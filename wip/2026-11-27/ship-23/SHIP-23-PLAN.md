@@ -93,7 +93,7 @@ The F6 reds close there.
 
 ## Shipped, 28 November 2026
 
-main a849f85cff, gh-pages cc0d233dee («gh-pages follows main»), Pages run 1393.
+main a849f85cff, gh-pages cc0d233dee («gh-pages follows main»), Pages run 1393 success, live check 91 success.
 
 - **Lines:** against live, 0 lines move in 40 works.
 - **Gate at rest:**

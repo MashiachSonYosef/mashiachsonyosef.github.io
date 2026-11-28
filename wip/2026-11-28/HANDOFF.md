@@ -5,7 +5,7 @@ For whichever session picks this up next. The owner is away for a month or more.
 ## Where the site stands
 
 - The site is the `main` branch. GitHub Pages serves `gh-pages`, which follows `main` after every ship (commit «gh-pages follows main»).
-- **Ship 23** seats the place card at rest: the card built from each source's own address (the one rule, `wip/2026-11-27/fresh-build/FRAME.md`). Today's card stands behind the switch «readings matched by spelling».
+- **Ship 23 is live** (main a849f85cff, gh-pages cc0d233dee, live check 91 green). It seats the place card at rest: the card built from each source's own address (the one rule, `wip/2026-11-27/fresh-build/FRAME.md`). Today's card stands behind the switch «readings matched by spelling».
   - Ship 23 also fixes the chapter head and the front door's title glosses, and puts STEP's asked credit on both cards and in the export.
   - Its plan is `wip/2026-11-27/ship-23/SHIP-23-PLAN.md`, and its runner and edits are in `wip/2026-11-27/ship-23/tools/`.
 - **The notes branch** is `claude/awesome-hypatia-2pxz43`. Everything written down lives there under `wip/<date>/`.
