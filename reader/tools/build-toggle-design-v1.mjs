@@ -209,10 +209,15 @@ if (startedAs(import.meta.url)) {
   // that row. Every other switch is drawn only with the switches
   const SERVED = new Map([
     ["sources", "on every book page"],
-    ["suggested", "on every book page"],
-    ["senses", "on every book page, its pill in the row of pills"],
     ["defaults", "on every book page the default picks reach, a pill per source in the row of pills"],
     ["second", "on every book page the default picks reach, in the note under the row of pills"],
+  ]);
+  // THE OLDER CARD'S SWITCHES (28 November 2026). Since the place card stands at rest, the word senses pill and the
+  // row of suggested sources belong to the card of readings matched by spelling (zone.html CARD_ONLY): a book page
+  // draws them only with that switch on. They are said so, and the page is refused if either is drawn at rest.
+  const OLDER = new Map([
+    ["suggested", "on a book page with «readings matched by spelling» on"],
+    ["senses", "on a book page with «readings matched by spelling» on, its pill in the row of pills"],
   ]);
   // WHAT A BOOK PAGE SERVES, SEEN THERE: the reader opened as a reader opens it, without ?rail=all, and each switch
   // it draws found on it: a row of the rail drawn outside the fold, the word senses pill and the default sources'
@@ -240,7 +245,8 @@ if (startedAs(import.meta.url)) {
   if (site) await site.close();
   const ids = new Set(toggles.map((t) => t.id)), seenServed = [...found.rail, ...found.pills].filter((id) => ids.has(id));
   const pillSaid = (id) => /row of pills/u.test(SERVED.get(id) || "");
-  const servedWrong = [...seenServed.filter((id) => !SERVED.has(id)).map((id) => `${id} is drawn on a book page and would be said drawn only with the switches`),
+  const servedWrong = [...seenServed.filter((id) => !SERVED.has(id) && !OLDER.has(id)).map((id) => `${id} is drawn on a book page and would be said drawn only with the switches`),
+    ...seenServed.filter((id) => OLDER.has(id)).map((id) => `${id} is drawn at rest and would be said ${OLDER.get(id)}`),
     ...[...SERVED.keys()].filter((id) => ids.has(id) && !seenServed.includes(id)).map((id) => `${id} would be said ${SERVED.get(id)} and is not drawn there`),
     ...found.rail.filter((id) => ids.has(id) && pillSaid(id)).map((id) => `${id} stands in the rail, not in the row of pills`),
     ...found.pills.filter((id) => SERVED.has(id) && !pillSaid(id)).map((id) => `${id} stands in the row of pills, and would be said ${SERVED.get(id)}`)];
@@ -257,7 +263,7 @@ if (startedAs(import.meta.url)) {
   // typed here is a claim about the future (check-scope-derived S1)
   const BOOK = (() => { try { return new URL(URL).searchParams.get("b") || zoneIdOf(defaultZoneUrl("")); } catch { return zoneIdOf(defaultZoneUrl("")); } })();
   const inTheRow = toggles.filter((t) => /row of pills/u.test(SERVED.get(t.id) || ""));
-  const tryIt = (t) => `<p class="try">${SERVED.get(t.id) || "drawn only with the switches"} · <a href="/${esc(BOOK)}/?rail=all#rail">try it on ${esc(BOOK)}</a></p>`;
+  const tryIt = (t) => `<p class="try">${SERVED.get(t.id) || OLDER.get(t.id) || "drawn only with the switches"} · <a href="/${esc(BOOK)}/?rail=all#rail">try it on ${esc(BOOK)}</a></p>`;
   const openCount = toggles.filter((t) => props[t.id]).length;
   const card = (t) => {
     const pr = props[t.id];
