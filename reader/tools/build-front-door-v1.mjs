@@ -541,6 +541,30 @@ const hasYear = (y) => y !== undefined && y !== null && y !== "" && y !== "S_NO_
 // reads it "nehemiah", the zone titles it "Nehemiah", and a case-sensitive
 // equals called that nobody. The word was never unattested — twenty-one routes
 // carry it, with their sources and their licenses. Only the test was wrong.
+// A book's title read where it stands: each word of the title is found in the
+// book's first verse, as the whole word (the gloss is STEP's pieces joined as
+// STEP writes them) or as the word's core piece (the gloss is that piece's),
+// by the zone's own piece readings from STEP (pg, s "tahot"). Every word of
+// the title must stand there, or there is no gloss.
+const titleGlossAt = (z) => {
+  const keys = (z.work_he_tokens || []).map((t) => t.k).filter(Boolean);
+  const first = (z.sections || [])[0];
+  if (!keys.length || !first || first.label !== "1:1") return "";
+  const out = [];
+  for (const k of keys) {
+    let hit = "";
+    for (const w of first.words || []) {
+      const pg = (w.pg || []).filter((p) => p.s === "tahot");
+      if (!pg.length) continue;
+      if (w.k === k) { hit = pg.map((p) => p.g).join("/").trim(); break; }
+      const core = pg.find((p) => p.r === "core" && p.k === k);
+      if (core) { hit = String(core.g).trim(); break; }
+    }
+    if (!hit) return "";
+    out.push(hit);
+  }
+  return out.join(" ");
+};
 const titleReading = (tokens, en) => {
   const key = (tokens || []).map((t) => t.k).filter(Boolean)[0];
   if (!key) return null;
@@ -778,11 +802,21 @@ for (const b of BOOKS) {
   // glossed under: the store's oldest displayable reading for the form's
   // exact key. This is the answer to the title being unreadable — not the
   // force-read, the record.
+  // THE TITLE IS READ AT ITS PLACE (28 November 2026). The store's oldest
+  // reading of the title's letters anywhere gave «bee» under Deuteronomy's
+  // title and a dictionary's definition of the book under Leviticus'. A
+  // title is a word only where it stands in the text: many books are named
+  // by their opening words, or by the prophet their first verse names, and
+  // there the gloss is STEP's reading of that word at that place
+  // (titleGlossAt). A title that does not stand in the first verse carries no
+  // gloss. The hover still names the store's record for the printed reading
+  // (glossSource), so a reading no record carries under the key is not shown.
   const titleKey = (z.work_he_tokens || []).map((t) => t.k).filter(Boolean)[0] || null;
-  const titleGloss = titleKey ? (STORE.glossFor(titleKey).text || "") : "";
+  const atPlace = titleGlossAt(z);
+  const titleGloss = titleKey && atPlace && glossSource(titleKey, atPlace) ? atPlace : "";
   books.push({ ...b, en: z.work || b.slug, byline: z.byline, sections, words, stamp: z.count_stamp || null,
     zoneBytes: zoneBytes.length, zoneSha256: sha256(zoneBytes),
-    he: z.work_he || "", heGloss: titleGloss, heGlossSrc: titleGloss ? glossSource(titleKey, titleGloss) : null, defOpen: !!(titleKey && titleGloss),
+    he: z.work_he || "", heGloss: titleGloss, heGlossSrc: titleGloss ? glossSource(titleKey, titleGloss) : null, defOpen: !!(titleKey && (STORE.glossFor(titleKey).text || "")),
     heTokens: z.work_he_tokens || [],
     reading: titleReading(z.work_he_tokens, z.work || b.slug),
     units, onWord, onSection, heldLicense, noText, byCoordinate, noCloser, works: worksCount });

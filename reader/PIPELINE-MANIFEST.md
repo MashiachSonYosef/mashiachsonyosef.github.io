@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-11-16.
 
-**193 rules declared · 181 named by a check · 12 unguarded.**
+**194 rules declared · 182 named by a check · 12 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -112,12 +112,13 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `own-pointing-rule-v1-a-row-whose-headwords-carry-no-points-takes-its-own-records-pointed-head-forms` | tools/apply-own-pointing-v1.mjs, tools/project-lattice-v12-v1.mjs | check-own-pointing-v1, check-audit-calls-v1, check-fold-strike-landing-v1, check-landings-v1 |
 | `partial-serve-rule-v1-a-work-served-in-part-says-so-where-the-part-is-missing` | zone.html | check-partial-serve-declared-v1 |
 | `parts-a-press-away-rule-v1-a-whole-form-whose-every-reading-reads-it-in-its-parts-says-the-readings-of-its-parts-are-a-press-away` | zone.html | check-whole-form-parts-v1 |
-| `parts-direction-rule-v1-the-first-part-of-a-hebrew-row-is-the-rightmost` | zone.html | check-parts-read-right-to-left-v1 |
+| `parts-direction-rule-v1-the-first-part-of-a-hebrew-row-is-the-rightmost` | zone.html, tools/place-card-v1.mjs | check-parts-read-right-to-left-v1 |
 | `paseq-place-rule-v1-a-paseq-the-edition-writes-inside-a-read-form-prints-there-and-not-after-the-place` | tools/apply-paseq-place-v1.mjs, zone.html | check-paseq-place-v1 |
 | `pass-through-rule-v1-a-sealed-layer-can-only-be-withheld-never-added` | tools/build-commentary-sidecar-v1.mjs, tools/build-commentary-sidecar-v2.mjs | check-sealed-layers-v1 |
 | `piece-class-rule-v1-a-one-letter-piece-is-asked-as-a-prefix-or-a-suffix-under-the-pointing` | zone.html | check-piece-class-v1 |
 | `piece-gloss-rule-v1-a-piece-reads-what-its-source-said-at-this-position-not-what-the-key-means-in-general` | tools/project-piece-gloss-v1.mjs | **UNGUARDED** |
 | `pipeline-manifest-rule-v1-a-rule-with-no-guard-is-printed-as-having-none` | tools/pipeline-manifest-v1.mjs | check-manifest-prints-unguarded-v1 |
+| `place-answers-rule-v1-a-reading-stands-at-a-word-only-where-a-source-puts-it-there-by-that-sources-own-address` | tools/build-place-answers-entries-v1.mjs, tools/build-place-answers-places-v1.mjs, tools/compare-place-answers-page-with-resting-lines-v1.mjs, tools/compare-place-answers-with-resting-lines-v1.mjs, tools/fetch-place-answers-sources-v1.sh, tools/join-place-answers-pin-v1.mjs, tools/make-place-answers-places-v1.sh, tools/make-place-answers-v1.sh, tools/place-answers-bridges-v1.mjs, tools/place-answers-entries-lib-v1.mjs, tools/place-answers-entries-openscriptures-v1.mjs, tools/place-answers-entries-strongs-v1.mjs, tools/place-answers-entries-tables-v1.mjs, tools/place-answers-entries-unabridged-bdb-v1.mjs, tools/place-answers-meet-v1.mjs, tools/place-answers-page-v1.mjs, tools/place-answers-places-v1.mjs, tools/place-answers-sources-v1.mjs, tools/place-card-v1.mjs, tools/print-place-answers-v1.mjs, tools/project-place-answers-page-v1.mjs, tools/say-place-answers-counts-v1.mjs, tools/say-place-answers-fetch-plan-v1.mjs, tools/say-place-answers-sources-v1.mjs, tools/say-place-answers-tag-v1.mjs, tools/say-place-answers-verse-v1.mjs, zone.html | check-place-answers-entries-v1, check-place-answers-page-v1, check-place-answers-places-v1, check-place-card-one-place-v1 |
 | `place-hold-rule-v1-a-row-the-corpus-lane-holds-at-a-place-rests-withheld-there-and-stands-at-every-other-place` | tools/apply-held-places-v1.mjs, tools/held-places-v1.mjs, zone.html | check-held-places-v1 |
 | `place-order-rule-v1-the-line-reads-what-the-source-gives-at-this-place` | tools/check-line-reads-the-place-v1.mjs | check-line-reads-the-place-v1 |
 | `plan-rule-v1-the-build-is-derived-and-every-fact-prints-its-basis` | tools/plan-build-v1.mjs | check-build-derived-v1 |
@@ -226,7 +227,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 46 of the 169 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 46 of the 192 tools that are not checks.
 
 Not called by any build stage:
 
@@ -257,10 +258,14 @@ Not called by any build stage:
 - `tools/build-demonstrations-v1.mjs`
 - `tools/build-gloss-table.mjs`
 - `tools/build-hoh-sidecar-v1.mjs`
+- `tools/build-place-answers-entries-v1.mjs`
+- `tools/build-place-answers-places-v1.mjs`
 - `tools/build-toggle-design-v1.mjs`
 - `tools/card-readings-v1.mjs`
 - `tools/carry-span-receipt-v1.mjs`
 - `tools/commentary-span-findings-v1.mjs`
+- `tools/compare-place-answers-page-with-resting-lines-v1.mjs`
+- `tools/compare-place-answers-with-resting-lines-v1.mjs`
 - `tools/count-stamp-v1.mjs`
 - `tools/declaration-v1.mjs`
 - `tools/default-spans-v1.mjs`
@@ -289,6 +294,7 @@ Not called by any build stage:
 - `tools/group-variant-sites-v1.mjs`
 - `tools/held-places-v1.mjs`
 - `tools/import-witnessed-orders-v1.mjs`
+- `tools/join-place-answers-pin-v1.mjs`
 - `tools/k-normalization-v1.mjs`
 - `tools/k-normalization-v2.mjs`
 - `tools/land-pointing-store-v2-v1.mjs`
@@ -308,16 +314,29 @@ Not called by any build stage:
 - `tools/names-gate-v1.mjs`
 - `tools/page-reading-v1.mjs`
 - `tools/pinned-v1.mjs`
+- `tools/place-answers-bridges-v1.mjs`
+- `tools/place-answers-entries-lib-v1.mjs`
+- `tools/place-answers-entries-openscriptures-v1.mjs`
+- `tools/place-answers-entries-strongs-v1.mjs`
+- `tools/place-answers-entries-tables-v1.mjs`
+- `tools/place-answers-entries-unabridged-bdb-v1.mjs`
+- `tools/place-answers-meet-v1.mjs`
+- `tools/place-answers-page-v1.mjs`
+- `tools/place-answers-places-v1.mjs`
+- `tools/place-answers-sources-v1.mjs`
+- `tools/place-card-v1.mjs`
 - `tools/place-leaders-v1.mjs`
 - `tools/plan-work-shards-v1.mjs`
 - `tools/planned-packs-v1.mjs`
 - `tools/pointer-map-v1.mjs`
 - `tools/pointing-grade-v1.mjs`
+- `tools/print-place-answers-v1.mjs`
 - `tools/project-declarations-v1.mjs`
 - `tools/project-hud-runs-v1.mjs`
 - `tools/project-hud-toggles-v1.mjs`
 - `tools/project-masoretic-marks-v1.mjs`
 - `tools/project-piece-gloss-v1.mjs`
+- `tools/project-place-answers-page-v1.mjs`
 - `tools/project-run-cards-v1.mjs`
 - `tools/project-source-suggested-v1.mjs`
 - `tools/project-toggle-headword-v1.mjs`
@@ -337,6 +356,11 @@ Not called by any build stage:
 - `tools/run-checks-v1.mjs`
 - `tools/run-fleet-v2.mjs`
 - `tools/run-restore-v5-fleet-v1.mjs`
+- `tools/say-place-answers-counts-v1.mjs`
+- `tools/say-place-answers-fetch-plan-v1.mjs`
+- `tools/say-place-answers-sources-v1.mjs`
+- `tools/say-place-answers-tag-v1.mjs`
+- `tools/say-place-answers-verse-v1.mjs`
 - `tools/serve-edition-v1.mjs`
 - `tools/serve-from-body-v1.mjs`
 - `tools/serve-from-stream-v2.mjs`
