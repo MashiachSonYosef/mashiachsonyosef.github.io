@@ -90,3 +90,21 @@ The F6 reds close there.
 - **Purple** is our language: anything we say in words, such as labels, notes, «Chapter:» and «25 verses».
 - **Bronze** is the structure that holds the page, a necessity rather than an addition: every frame and rule, the card and its outline, its lines to the held word, the verse labels, the buttons and the chips.
 - **Silver** is our layering: the line of every blob, the frame drawn round a run's words (the compspan boxes), and the card numbers.
+
+## Shipped, 28 November 2026
+
+main a849f85cff, gh-pages cc0d233dee («gh-pages follows main»), Pages run 1393.
+
+- **Lines:** against live, 0 lines move in 40 works.
+- **Gate at rest:**
+  - S1 holds: 0 lines differ.
+  - S2 differs on 54 cards. That is the new card, by design.
+- **Gate with today's card pinned on all 1,292 pages:** S1 and S2 hold, with 0 cards differing.
+- **Suite at rest:** 210 checks. Every red is named with its cause in `REDS-AT-REST.md`.
+- **Today's card forced:** 74 card checks run, and all pass but dictionary-kinds K5 (the chain books follow the place card).
+- **Mended on the way:**
+  - the switches page's account of the older card's switches;
+  - the book tables moved into a record (check-scope-derived);
+  - the door's title card opens as before;
+  - the chain books built at rest (check-chain-book-v2 C1).
+- **After the push:** check-nothing-unlanded-v1 is ok, and S/old stands at the new main.
