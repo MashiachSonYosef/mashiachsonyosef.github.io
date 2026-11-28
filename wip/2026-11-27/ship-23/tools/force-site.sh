@@ -17,6 +17,13 @@ if [ $MODE = force ]; then
   xargs -a $LIST sed -i "0,/<meta charset=\"utf-8\">/s||<meta charset=\"utf-8\">\n$LINE|"
   echo "pinned $(xargs -a $LIST grep -l "$LINE" | wc -l) of $(wc -l < $LIST) pages"
 else
-  xargs -a $LIST sed -i "/^$LINE\$/d"
+  # the pin went in right after the charset line, on a line of its own or ahead of what followed it; take out exactly that
+  python3 -I - $LIST <<'PY'
+import sys
+pin = '<meta charset="utf-8">\n<meta name="reader-card" content="spelling">'
+for p in open(sys.argv[1]).read().split():
+    s = open(p, encoding="utf-8").read()
+    if s.count(pin) == 1: open(p, "w", encoding="utf-8").write(s.replace(pin, '<meta charset="utf-8">', 1))
+PY
   sha256sum -c --quiet $M && echo "unpinned: every page equals its manifest"
 fi
