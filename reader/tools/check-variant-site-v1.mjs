@@ -53,7 +53,10 @@ const standing = existsSync(LEDGER)
   ? JSON.parse(readFileSync(LEDGER, "utf8")).standing || {}
   : {};
 
-// 1 · the scan: every served zone, every word
+// 1 · the scan: every zone on this disk, every word. Since 29 November 2026 every raw site the review found on this
+// shelf stands in the Tikkunei Zohar, which the owner holds off the site (data/work-status-v1.json, «held»): its bin is
+// out of the published tree, so a checkout scans none of them, and a builder that keeps the held bin scans them as
+// before (a held zone is still judged by what it carries; it is served by nothing)
 const zonesDir = join(K3, "data", "zones");
 const raw = [];         // marked sites carrying no record
 let vsCarried = 0;      // sites carried as records
@@ -90,7 +93,8 @@ for (const s of raw.filter((x) => !x.declared && standing[x.slug] && standing[x.
 // record is the fixture's, and it says so in its own words.
 const site = raw[0];
 if (!site && !vsCarried) {
-  console.log("\nSKIPPED (presentation) — no marked site and no carried record to render");
+  const heldOffTheSite = (() => { try { return Object.entries(JSON.parse(readFileSync(join(K3, "data", "work-status-v1.json"), "utf8")).works || {}).filter(([w, st]) => st && st.status === "held" && standing[w]).map(([w]) => w); } catch { return []; } })();
+  console.log(`\nSKIPPED (presentation) — no marked site and no carried record to render${heldOffTheSite.length ? ` (the review's raw sites stand in ${heldOffTheSite.join(", ")}, held off the site by the owner, its bin out of the published tree; a disk that keeps the held bin renders one)` : ""}`);
   console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
   process.exit(bad ? 1 : 0);
 }

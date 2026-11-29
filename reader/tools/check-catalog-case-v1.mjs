@@ -16,7 +16,11 @@
 //       door's row, as the row's link text, with the chip naming the door file;
 //       a work data/work-status-v1.json calls «tabled» (the tabling, 29
 //       November 2026) has no row on the door and no link there, and its own
-//       masthead still holds C2 and C3
+//       masthead still holds C2 and C3; a work it holds off the site («held»,
+//       the owner, 29 November 2026: «take it off our live page entirely»)
+//       is served by nothing, so it is judged by what stands for it: no row
+//       on the door, no link there, and its address answering with the held
+//       page; it has no masthead, so C2 and C3 have nothing of it to hold
 //   C2  and on its own masthead, under "listed in the catalog as", with the
 //       chip naming the door file and no plain-words note
 //   C3  the name keeps the catalog register's ink: it is not painted in the
@@ -84,9 +88,15 @@ for (const slug of served) {
 console.log(`— ${RULE} —`);
 console.log(`${served.length} served · ${named.length} named by an edition door · ${claimFirst.length} door-named behind a keyed Hebrew title (held by the claim register's checks) · ${unnamed.length} with no door row and no Hebrew title · door ${ORIGIN}/`);
 
+// the works held off the site (data/work-status-v1.json, «held»): the gate serves none of them, so none is in
+// `named`; each is held to its absence from the door and to its held page instead (C1), since the work the rule was
+// written for, the Tikkunei Zohar, is held since 29 November 2026
+const HELD = (() => { try { return Object.entries(JSON.parse(readFileSync(new URL("../data/work-status-v1.json", import.meta.url), "utf8")).works || {}).filter(([, s]) => s && s.status === "held").map(([slug]) => slug).sort(); } catch { return []; } })();
+if (HELD.length) console.log(`${HELD.length} held off the site by the owner, judged by what stands at their address: ${HELD.join(", ")}`);
+
 // nothing to hold is no verdict: a run with no assertion to make is SKIPPED
 // (exit 3), counted apart by the suite runner, never read as green
-if (!named.length && !unnamed.length) { console.log(`SKIPPED — no served work is named by an edition door and none stands without a door row and without a Hebrew title, so the rule has nothing to hold on this shelf`); process.exit(3); }
+if (!named.length && !unnamed.length && !HELD.length) { console.log(`SKIPPED — no served work is named by an edition door and none stands without a door row and without a Hebrew title, so the rule has nothing to hold on this shelf`); process.exit(3); }
 
 // the door, read as served; no door at this origin is no verdict
 let doorHtml = "";
@@ -116,6 +126,17 @@ const masthead = async (slug) => {
   });
 };
 
+// a work held off the site: no row on the door, no link there, and the held page at its address, which names the
+// work it holds and is no reader (tools/build-front-door-v1.mjs, ownerHeldPage)
+for (const slug of HELD) {
+  const row = rowOf(slug);
+  let page = "";
+  try { const r = await fetch(`${ORIGIN}/${slug}/`); page = r.ok ? await r.text() : ""; } catch { page = ""; }
+  const heldPage = page.includes(`<meta name="reader-held" content="${slug}">`) && !/<meta name="reader-book"/u.test(page);
+  check(`C1  a work held off the site has no row on the door, no link there, and its address answers with the held page  ·  ${slug}`,
+    !row && !doorHtml.includes(`href="/${slug}"`) && !doorHtml.includes(`href="/${slug}/`) && heldPage,
+    `${row ? `a row: "${row.text}"` : "no row"} · ${doorHtml.includes(`href="/${slug}`) ? "a link" : "no link"} · ${heldPage ? "the held page at its address" : page ? "a page at its address that is not the held page" : "nothing at its address"} · C2 and C3: no masthead to hold`);
+}
 // the works set aside until checked: no row on the door (tools/build-front-door-v1.mjs draws none)
 const TABLED = (() => { try { return new Set(Object.entries(JSON.parse(readFileSync(new URL("../data/work-status-v1.json", import.meta.url), "utf8")).works || {}).filter(([, s]) => s && s.status === "tabled").map(([slug]) => slug)); } catch { return new Set(); } })();
 for (const { slug, door } of named) {

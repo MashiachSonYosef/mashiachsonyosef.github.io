@@ -1,22 +1,30 @@
 {
  "schema_version": "WORK_STATUS_V1",
  "rule_id": "work-status-rule-v1-a-work-the-owner-calls-in-progress-says-so-on-the-door-and-on-every-page-of-it",
- "what": "Works the owner has called in progress, or tabled. The door marks an in-progress work's row; a tabled work has no row on the door (it is listed on /toggles/), and every page of either says so under its title in the note below, with the count of its words that have an English reading, read from the work's own zone. tools/build-front-door-v1.mjs reads this file and refuses a work the door does not serve. A work leaves this file when the owner says it is done.",
+ "what": "Works the owner has called in progress, tabled, or held off the site. The door marks an in-progress work's row; a tabled work has no row on the door (it is listed on /toggles/), and every page of either says so under its title in the note below, with the count of its words that have an English reading, read from the work's own zone. A held work is not served at all: the gate serves it under no verdict, its bin and its records stay out of the published tree, the census keeps its row and says it is held, and every address it was served at answers with a short page that prints the note below and links to its entry on /toggles/ (data/tabled-v1.json lists it under the same id). tools/build-front-door-v1.mjs reads this file and refuses a work the door does not serve, or, for a held work, one the catalog does not list at that address, one /toggles/ does not list, or one the gate's receipt still serves. A work leaves this file when the owner says it is done.",
  "works": {
   "tikkunei-zohar": {
    "work_id": "kabbalah/tikkunei-zohar",
-   "status": "tabled",
-   "note": "this work is kept off the home page until its English readings are checked as the Bible books' are; its pages stand at their address, and the switches page lists it.",
-   "ruled_before": {
-    "by": "the owner",
-    "on": "2026-11-08",
-    "words": "tikkunei zohar should probably be marked \"in progress\" or similar because i agree with you its not expert at all"
-   },
+   "status": "held",
+   "note": "The Tikkunei Zohar is held off this site for now.",
+   "ruled_before": [
+    {
+     "by": "the owner",
+     "on": "2026-11-08",
+     "words": "tikkunei zohar should probably be marked \"in progress\" or similar because i agree with you its not expert at all"
+    },
+    {
+     "by": "the owner",
+     "on": "2026-11-29",
+     "words": "even put tikkunei zohar over there for now imo, we want our real website to be served accurately right now then add slowly"
+    }
+   ],
    "ruled": {
     "by": "the owner",
     "on": "2026-11-29",
-    "words": "even put tikkunei zohar over there for now imo, we want our real website to be served accurately right now then add slowly"
-   }
+    "words": "btw dont do tikkunei zohar its a waste of tokens throw it in /toggles/ take it off our live page entirely imo"
+   },
+   "kept": "held, not discarded: its zone as last served, reader/data/zones/tikkunei-zohar.bin (sha256 54555ff6fe553054c98452df0d36d742a5c045f4535f734dcc24486c93e12246, 1,752,544 bytes), and the record of its resting lines, reader/data/resting-lines/tikkunei-zohar.json.gz (sha256 00d7b3a18414178c72e987891dca9659edecc96cc4e8ffa55e43604f2e00f6b5, 594,762 bytes), stand in this repository's history at commit dcd53f991cd34d4cd8cc749946cfbc2a2eca65d9, the last tree that served them; the zone's seal is carried in data/zone-store-held-v1.json once tools/emit-zone-store-v1.mjs has run after the gate"
   }
  }
 }

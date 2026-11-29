@@ -109,7 +109,15 @@
 //       rest shut nothing of it is drawn: no switch, no count, and it does
 //       not act there; and its search, every place of which is of a book at
 //       rest, answers a reading the book's card held back as the book's own
-//       search does, leaving out the sources shut whole. And on the first
+//       search does, leaving out the sources shut whole. Where every served
+//       work rests shut, because the one work outside the thirty-nine the
+//       site served is held off it by the owner (the Tikkunei Zohar, 29
+//       November 2026, data/work-status-v1.json «held»), the law is held on
+//       what stands for that work: it is served by nothing (the gate's
+//       receipt serves it not, the record the reader reads its seals from
+//       pins no bin of it, so the reader refuses it), and its address is the
+//       held page, which is no reader, so nothing of the kinds can act
+//       there. And on the first
 //       book at rest with a Targum beside it, a Targum word whose line
 //       stands on sources shut whole alone keeps today's rest on its card
 //       (its sidecar is out of the scope): nothing held back, no press, and
@@ -194,6 +202,8 @@ const side = (n, d = "") => console.log(`  --  ${n}${d ? "  ·  " + d : ""}`);
 const nf = (x) => Number(x).toLocaleString("en-US");
 const first = (list, n = 3) => list.slice(0, n).join(" · ") + (list.length > n ? ` · and ${list.length - n} more` : "");
 const gz = (path) => JSON.parse(gunzipSync(readFileSync(path)).toString("utf8"));
+// the works the owner holds off the site (data/work-status-v1.json, «held»; 29 November 2026): served by nothing
+const HELD = (() => { try { return Object.entries(JSON.parse(readFileSync(join(READER, "data", "work-status-v1.json"), "utf8")).works || {}).filter(([, s]) => s && s.status === "held").map(([slug]) => slug).sort(); } catch { return []; } })();
 
 console.log(`— ${DICTIONARY_KINDS_RULE_ID} —\n`);
 if (RECORD_IN !== join(READER, "data")) side("the record is read from another folder", RECORD_IN);
@@ -404,8 +414,11 @@ if (rule) {
   for (const b of books) if (!picked.includes(b)) faults.push(`${b}, a book the door files, does not rest shut`);
   for (const b of picked) if (!served.has(b)) faults.push(`${b} rests shut and is not served`);
   const servedLeft = left.filter((b) => served.has(b));
+  // a zone of a work the owner holds off the site may stand on this disk (a builder keeps a held bin): it is counted
+  // as held, never among the fixtures
+  const heldLeft = left.filter((b) => HELD.includes(b));
   check(`K1  the scope (${rec.scope.say}): of the zones on this disk a reader opens, it rests shut the thirty-nine books the door files, each served, and no other`, faults.length === 0,
-    faults.length ? first(faults) : `${picked.length} books rest shut · ${left.length} other zones keep today's rest: ${servedLeft.length} served (${servedLeft.join(", ")}), ${left.filter((b) => /\.commentary$/u.test(b)).length} commentaries beside a book, ${left.filter((b) => !served.has(b) && !/\.commentary$/u.test(b)).length} fixtures`);
+    faults.length ? first(faults) : `${picked.length} books rest shut · ${left.length} other zones keep today's rest: ${servedLeft.length} served (${servedLeft.join(", ") || "none"}), ${heldLeft.length} held off the site by the owner${heldLeft.length ? ` (${heldLeft.join(", ")})` : ""}, ${left.filter((b) => /\.commentary$/u.test(b)).length} commentaries beside a book, ${left.filter((b) => !served.has(b) && !HELD.includes(b) && !/\.commentary$/u.test(b)).length} fixtures`);
 }
 
 // ---- K2: one rule, one place --------------------------------------------------------------------------------------------
@@ -1107,7 +1120,28 @@ if (rule) {
       }
       await ctx.close();
       // the other work: nothing of the kinds drawn, and a shut source's pill still stands there
-      if (!OTHER) side("K4  the other work not judged: every served work rests shut");
+      // NO SERVED WORK OUTSIDE THE SCOPE, BECAUSE THE ONE THERE WAS IS HELD (29 November 2026): the law is held on
+      // what stands for it. A held work is served by nothing, so the kinds can act nowhere of it: the gate's receipt
+      // serves it not, data/zone-store-v1.json (the seals the reader reads) pins no bin of it, so the reader refuses
+      // it (fetchBin: «not on this shelf»), and its address is the held page, which is no reader. Where nothing is
+      // held either, the law has nothing to stand on, and says so
+      if (!OTHER && HELD.length) {
+        const pins = (() => { try { return JSON.parse(readFileSync(join(READER, "data", "zone-store-v1.json"), "utf8")).pins || {}; } catch { return null; } })();
+        // the gate's own receipt, read whole: zonesServed leaves a held work out whatever the receipt says
+        const gateServes = (() => { try { return JSON.parse(readFileSync(join(READER, "data", "serve-gate-receipt-v1.json"), "utf8")).served || []; } catch { return null; } })();
+        const faults = [];
+        for (const w of HELD) {
+          if (!gateServes) faults.push("data/serve-gate-receipt-v1.json does not read");
+          else if (gateServes.includes(w)) faults.push(`${w}: held, and the gate's receipt serves it`);
+          if (!pins) faults.push("data/zone-store-v1.json does not read");
+          else if (Object.keys(pins).some((f) => f === `${w}.bin` || f.startsWith(`${w}.`))) faults.push(`${w}: held, and data/zone-store-v1.json pins its bins for the reader`);
+          const f = join(READER, "..", w, "index.html");
+          const html = existsSync(f) ? readFileSync(f, "utf8") : "";
+          if (!html.includes(`<meta name="reader-held" content="${w}">`) || /<meta name="reader-book"/u.test(html)) faults.push(`${w}: its address is ${html ? "not the held page" : "empty"}`);
+        }
+        check(`K4  no served work stands outside the scope: the work outside it the site served, ${HELD.join(", ")}, is held off the site and served by nothing, so nothing of the kinds can act there (the gate serves it not, the reader's seals pin it not, its address is the held page)`,
+          faults.length === 0, faults.length ? first(faults) : `${HELD.length} held · every served work rests shut`);
+      } else if (!OTHER) side("K4  the other work not judged: every served work rests shut, and no work is held off the site");
       else {
         const ctx2 = await browser.newContext({ viewport: { width: 412, height: 915 } });
         const q = await ctx2.newPage();

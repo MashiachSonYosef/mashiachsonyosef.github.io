@@ -200,6 +200,21 @@ check("it names the site", splash.title.includes(SITE_NAME), `${splash.title} ·
   const TABLED = (() => { try { return Object.entries(JSON.parse(readFileSync(new URL("../data/work-status-v1.json", import.meta.url), "utf8")).works || {}).filter(([, s]) => s && s.status === "tabled").map(([slug]) => `/${slug}`); } catch { return []; } })();
   const NOT_REQUIRED = ["/front-door-counts-receipt-v1.json", "/toggles/", "/demonstrations/", ...TABLED];
   FINISHED.push(...NOT_REQUIRED);
+  // And a work the owner holds off the site (status «held»; the owner, 29 November 2026: «btw dont do tikkunei zohar
+  // its a waste of tokens throw it in /toggles/ take it off our live page entirely imo») is no finished book and no
+  // lawful destination: it is served by nothing, so it is in no list above, and a link to it from the door is stray.
+  // Its address still answers (a hold releases no published address), with the held page, which is held to that here.
+  {
+    const HELD = (() => { try { return Object.entries(JSON.parse(readFileSync(new URL("../data/work-status-v1.json", import.meta.url), "utf8")).works || {}).filter(([, s]) => s && s.status === "held").map(([slug]) => slug).sort(); } catch { return []; } })();
+    for (const slug of HELD) {
+      const f = join(site, slug, "index.html");
+      const html = existsSync(f) ? readFileSync(f, "utf8") : "";
+      const linked = splash.links.filter((h) => { const d = String(h).split(/[?#]/)[0]; return d === `/${slug}` || d.startsWith(`/${slug}/`); });
+      const heldPage = html.includes(`<meta name="reader-held" content="${slug}">`) && !/<meta name="reader-book"/u.test(html);
+      check(`a work held off the site has no way to it from the door, and its address answers with the held page  ·  /${slug}/`, !linked.length && heldPage,
+        `${linked.length ? `linked: ${linked.join(" ")}` : "not linked"} · ${heldPage ? "the held page at its address" : html ? "a page at its address that is not the held page" : "nothing at its address"}`);
+    }
+  }
   // And at the census — the register of every work the bridge records that
   // does not serve yet, standing at its own address since 2026-08-30 (the
   // owner's ask: not forgotten at the bottom of the home page). It is the

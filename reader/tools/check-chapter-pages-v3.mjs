@@ -57,6 +57,14 @@
 //       verse heading's anchor (#v3-7) lands on that verse, marked
 //   P6  and on a page the book never reaches (the bin refused by the
 //       network) the list stands, readings and all
+//   P7  a book the owner holds off the site (data/work-status-v1.json,
+//       «held»; the owner, 29 November 2026: «take it off our live page
+//       entirely») has no reader and no chapter page at any address: its own
+//       address and every chapter address it had (the chapters its zone
+//       names where its bin stands on this disk, and every address under its
+//       own) carry the held page, and the sitemap lists none of them. It is
+//       no stamped book of the door's, so P1 to P6 and L1 to L3 do not ask
+//       for its chapters
 //
 // A BROWSER THAT STOPS ANSWERING IS SAID AND THE PAGE READ AGAIN, NEVER
 // WAITED ON. Each book's page is given a time (PAGE_STALL_MS, 120 s); past
@@ -86,10 +94,14 @@ const attr = (html, re) => { const m = html.match(re); return m ? unesc(m[1]) : 
 const chOf = (l) => (String(l).includes(":") ? String(l).split(":")[0] : String(l));
 const idOf = (label) => `v${String(label).replace(/[^0-9a-z]+/gi, "-")}`;
 
+// the books the owner holds off the site: not the door's stamped books, whatever their bins carry (P7)
+const HELD = (() => { try { return Object.entries(JSON.parse(readFileSync(join(K3, "data", "work-status-v1.json"), "utf8")).works || {}).filter(([, s]) => s && s.status === "held").map(([slug]) => slug).sort(); } catch { return []; } })();
 const stamped = [];
+const heldOnDisk = new Map();
 for (const f of readdirSync(ZONES).sort()) {
   if (!f.endsWith(".bin") || f.slice(0, -4).includes(".") || f.startsWith("fixture-")) continue;
   let z; try { z = JSON.parse(gunzipSync(readFileSync(join(ZONES, f))).toString("utf8")); } catch { continue; }
+  if (HELD.includes(f.slice(0, -4))) { heldOnDisk.set(f.slice(0, -4), z); continue; }
   if (z.count_stamp) stamped.push({ slug: f.slice(0, -4), z });
 }
 if (!stamped.length) { console.log("SKIPPED — no stamped book on this disk"); process.exit(3); }
@@ -181,6 +193,28 @@ check("R1  the record of each book's lines is of this tree: the page it was read
 check("P3  the list is the record: every verse stands as a heading and its readings are the record's lines, one for one, credited as the record credits them", p3.length === 0 && r1.length === 0,
   p3.length ? few(p3, 2) : r1.length ? "not read where no record of this tree is kept" : `${num(readings)} readings on ${num(pages)} pages`);
 check("P4  the chapter page is the reader: book and chapter in its head, its own canonical, the book page's engine", p4.length === 0, few(p4));
+// P7 — a held book: the held page at its own address and at every chapter address it had, none in the sitemap
+{
+  const p7 = [];
+  let heldPages = 0;
+  for (const slug of HELD) {
+    const at = new Set([""]);
+    for (const sec of ((heldOnDisk.get(slug) || {}).sections || [])) { const l = String(sec.label || ""); if (l) at.add(chOf(l)); }
+    const dir = join(ROOT, slug);
+    if (existsSync(dir)) for (const e of readdirSync(dir, { withFileTypes: true })) if (e.isDirectory()) at.add(e.name);
+    for (const ch of at) {
+      const file = join(ROOT, slug, ch, "index.html");
+      const where = `/${slug}/${ch ? `${ch}/` : ""}`;
+      if (!existsSync(file)) { p7.push(`${where}: nothing at the address`); continue; }
+      const html = readFileSync(file, "utf8");
+      if (!html.includes(`<meta name="reader-held" content="${slug}">`) || /<meta name="reader-book"/u.test(html) || /<section id="porch"/u.test(html)) p7.push(`${where}: not the held page`);
+      else heldPages += 1;
+      if (sitemap.includes(`${where}</loc>`)) p7.push(`${where}: in the sitemap`);
+    }
+  }
+  check("P7  a book the owner holds off the site has the held page at its own address and at every chapter address it had, and the sitemap lists none", p7.length === 0,
+    p7.length ? few(p7) : HELD.length ? `${HELD.length} held · ${num(heldPages)} held pages` : "no book is held");
+}
 
 // ── in a browser, the publication itself served from the repository root ────
 const PAGE_MS = Number(process.env.PAGE_STALL_MS) || 120000;

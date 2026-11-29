@@ -44,6 +44,15 @@
 # and the lattice projection reads them too. It reads only this tree, and
 # over zones that carry its work it writes nothing.
 #
+# A WORK THE OWNER HOLDS OFF THE SITE IS IN NO STEP'S LIST (ship 28, 29
+# November 2026: his ruling on the works' status calls it «held»). The gate leaves it
+# out of its receipt's served set, and the shelf's own module leaves it out
+# of what it calls served even before the gate has run again, so the zones
+# step bakes nothing of it in the first round after a hold, and no step after
+# reads, records or chains it. The door writes the held page at every address
+# it was served at, and the copy over the site's root lays those pages over
+# the reader pages that stood there.
+#
 # WHAT IT NEEDS FROM OUTSIDE THE TREE, and only these: the corpus lane's
 # lattice (one file per book), the lists of its delta over that lattice
 # (pinned in data/lattice-delta/PIN.json, each by its size and sha256: the

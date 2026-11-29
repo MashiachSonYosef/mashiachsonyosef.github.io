@@ -146,7 +146,29 @@ export function zonesServed(dir = ZONES) {
   // `served` is what the door offers: the books no line refused AND whose
   // count is stamped beside its witnesses — the counted works, this launch
   const served = new Set(JSON.parse(readFileSync(receipt, "utf8")).served || []);
-  return zonesOnDisk(dir).filter((z) => served.has(z));
+  const held = new Set(zonesHeldByTheOwner(dir));
+  return zonesOnDisk(dir).filter((z) => served.has(z) && !held.has(z));
+}
+
+/** THE WORKS THE OWNER HOLDS OFF THE SITE (the ruling file beside the zones,
+ *  data/work-status-v1.json, status «held»; the owner, 29 November 2026, on
+ *  the Tikkunei Zohar: «btw dont do tikkunei zohar its a waste of tokens
+ *  throw it in /toggles/ take it off our live page entirely imo»).
+ *
+ *  The gate reads this and leaves them out of `served`
+ *  (tools/check-c0-refusals-v1.mjs, held_by_the_owner), and zonesServed
+ *  leaves them out as well, so that a tool asking before the gate has run
+ *  again never takes a held work for a served one. A round's zones step runs
+ *  before its records step, where the gate writes its receipt: without this,
+ *  the first round after a hold would read the work's zone again, bake it
+ *  and write its held bin. One rule, in the ruling file; asked here and at
+ *  the gate. No ruling file is no hold. */
+export const WORK_STATUS_RECORD = "work-status-v1.json";
+export function zonesHeldByTheOwner(dir = ZONES) {
+  const p = join(dir, "..", WORK_STATUS_RECORD);
+  if (!existsSync(p)) return [];
+  return Object.entries(JSON.parse(readFileSync(p, "utf8")).works || {})
+    .filter(([, s]) => s && s.status === "held").map(([slug]) => slug).sort();
 }
 
 /** Zones that also carry a commentary sidecar. A check about commentary has

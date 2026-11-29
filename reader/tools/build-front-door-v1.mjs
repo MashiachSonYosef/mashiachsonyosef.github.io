@@ -367,6 +367,17 @@ const WORK_STATUS = recordAt(WORK_STATUS_FILE, "the owner's ruling on the works 
 const statusOf = (slug) => (WORK_STATUS.works || {})[slug] || null;
 const statusWords = (s) => `${s.status.charAt(0).toUpperCase()}${s.status.slice(1)}: ${s.note}`;
 const wipTag = (slug) => { const s = statusOf(slug); return s ? `<span class="wip" title="${esc(statusWords(s))}">${esc(s.status)}</span>` : ""; };
+// A WORK THE OWNER HOLDS OFF THE SITE (status «held»; the owner, 29 November 2026, on the Tikkunei Zohar: «btw dont do
+// tikkunei zohar its a waste of tokens throw it in /toggles/ take it off our live page entirely imo»). It is not served:
+// the gate serves it under no verdict, so it has no reader page, no chapter page, no row on the door and no place in
+// the sitemap; every address it was served at answers with the held page below (the record's note and its entry on
+// /toggles/, nothing of its text, readings or cards); and the census keeps its row, saying so. Where it is listed on
+// /toggles/ is the tabled record's entry under the same id (data/tabled-v1.json), read here and never typed.
+const isHeld = (slug) => (statusOf(slug) || {}).status === "held";
+const HELD_WORKS = Object.keys(WORK_STATUS.works || {}).filter(isHeld).sort(byCodePoint);
+const TABLED_RECORD = recordAt(arg("tabled", "data/tabled-v1.json"), "the record of what is set aside and listed on /toggles/");
+const listedOnToggles = (slug) => (TABLED_RECORD.tabled || []).some((t) => t && t.id === slug);
+const TOGGLES_ENTRY = (slug) => `/toggles/#tabled-${slug}`;
 // The same catalog the masthead asks at runtime, asked once at build time:
 // does a record read this title's own form as the common name? Where one
 // does, its license rides the force-read line, exactly as it does inside.
@@ -1044,8 +1055,16 @@ for (const f of shelfZoneFiles()) {
     door: doorNameOf(z),
   });
 }
-// a status in the ruling file names a work the shelf serves, under its own work id, with words to say
+// a status in the ruling file names a work the shelf serves, under its own work id, with words to say; a work the
+// owner holds off the site is served by nothing, so a gate's receipt that still serves it is older than the hold and
+// is refused (the round's records step writes the gate's receipt before its door step), and the held work is held to
+// the catalog and to /toggles/ once the address rule stands, below
 for (const [slug, s] of Object.entries(WORK_STATUS.works || {})) {
+  if (isHeld(slug)) {
+    if (GATE_PASSED.has(slug) || ZONE_INFO.has(slug)) throw new Error(`${WORK_STATUS_FILE} holds ${slug} off the site, and the gate's receipt (${GATE}) still serves it; run tools/check-c0-refusals-v1.mjs --write; refusing output`);
+    if (!s.work_id || !s.note) throw new Error(`${WORK_STATUS_FILE}: ${slug} is held and names no work id or no note; refusing output`);
+    continue;
+  }
   const zi = ZONE_INFO.get(slug);
   if (!zi) throw new Error(`${WORK_STATUS_FILE} marks ${slug}, which the shelf does not serve; refusing output`);
   if (s.work_id && zi.work_id !== s.work_id) throw new Error(`${WORK_STATUS_FILE} marks ${slug} as ${s.work_id}, and its zone is ${zi.work_id}; refusing output`);
@@ -1069,6 +1088,14 @@ const addressOf = (id) => {
   const last = segs[segs.length - 1];
   return LAST_SEG_COUNT.get(last) > 1 ? segs.slice(1).join("-") : last;
 };
+// a held work is a work of the catalog at the address it holds, and /toggles/ lists it: the census keeps its row and
+// its held page points to that entry, so a hold the catalog or /toggles/ does not know is a page pointing nowhere
+for (const slug of HELD_WORKS) {
+  const s = statusOf(slug);
+  const inAtlas = Object.values(ATLAS.families).some((fam) => fam.works.some((w) => w.id === s.work_id && addressOf(w.id) === slug));
+  if (!inAtlas) throw new Error(`${WORK_STATUS_FILE} holds ${slug} as ${s.work_id}, and the catalog lists no such work at that address; refusing output`);
+  if (!listedOnToggles(slug)) throw new Error(`${WORK_STATUS_FILE} holds ${slug} off the site, and data/tabled-v1.json lists no entry ${slug} for its held page to point to on /toggles/; refusing output`);
+}
 const atlasRow = (w) => {
   const segs = w.id.split("/");
   const name = addressOf(w.id);
@@ -1173,7 +1200,17 @@ const rowsFramed = (rows) => {
   if (open) out.push("      </span>");
   return out;
 };
+// A HELD WORK KEEPS ITS ROW IN THE CENSUS, SAYING SO (29 November 2026). Under the tabling the row was drawn as
+// nothing, and the census went on counting the work in its family («53 works not yet served») over 52 rows: a count
+// with a silent hole in it. The row stands in the census's own register, the recorded id, with its units, the
+// record's note, and the way to its entry on /toggles/; it opens no record card, whose standing line can link a
+// work's page, and it links no page of the work. rowServes keeps it off the door.
+const heldRow = (w) => {
+  const slug = addressOf(w.id), s = statusOf(slug);
+  return `      <span class="atlas-row held" data-held="${esc(slug)}"><span class="aw" title="${esc(w.id)}">${esc(slug)}</span><span class="au">${n(w.units)} unit${w.units === 1 ? "" : "s"} · ${esc(s.note)} Listed on <a href="${esc(TOGGLES_ENTRY(slug))}">/toggles/</a>.</span></span>`;
+};
 const rowsHtml = (rows) => rows.map((r) => {
+  if (isHeld(addressOf(r.atlas.id))) return heldRow(r.atlas);
   // A TABLED WORK HAS NO ROW (the tabling, 29 November 2026; the owner: «even put tikkunei zohar over there for now
   // imo, we want our real website to be served accurately right now then add slowly»): its pages stand at their
   // address and /toggles/ lists it; the door offers only what is served as checked
@@ -1264,8 +1301,9 @@ const group24Row = (g) => {
 // column it always carried.
 // A TABLED WORK DOES NOT SERVE ON THE DOOR (the tabling, 29 November 2026): it has no row, so a family whose only
 // book is tabled holds nothing a reader can open here and rests shut in the fold with the others; the work stays in
-// the census and at its own address
-const rowServes = (r) => (!!r.book || ZONE_INFO.has(addressOf(r.atlas.id))) && (statusOf(addressOf(r.atlas.id)) || {}).status !== "tabled";
+// the census and at its own address. A HELD WORK IS NOT SERVED AT ALL (29 November 2026): the gate does not serve
+// it, so it is in no ZONE_INFO, and it is named here as well, so that no other road (a plan's tier) seats it on the door
+const rowServes = (r) => (!!r.book || ZONE_INFO.has(addressOf(r.atlas.id))) && !["tabled", "held"].includes((statusOf(addressOf(r.atlas.id)) || {}).status);
 const familySection = (fam) => {
   const lf = fam.ledger;
   const s = sums(fam.rows);
@@ -1514,6 +1552,12 @@ const countReceipt = {
     genesis_v3_pin_state: genesisPinState,
   },
   rendered: renderedTally,
+  // the works the owner holds off the site, counted apart (29 November 2026): not served, so not rendered and in none
+  // of the rendered figures; the C0 counts are the handoff's, of the whole library, and a hold does not move them
+  ...(HELD_WORKS.length ? { held_by_the_owner: {
+    says: "works the owner holds off the site (data/work-status-v1.json, status \u00abheld\u00bb): not served, so not rendered, and counted in none of the rendered figures; the C0 counts are the handoff's, of the whole library, and a hold does not move them",
+    works: HELD_WORKS.map((slug) => ({ address: slug, work_id: statusOf(slug).work_id })),
+  } } : {}),
 };
 const countReceiptJson = JSON.stringify(countReceipt, null, 2) + "\n";
 // The reader, working — the owner's home-page ruling: demonstration first.
@@ -1711,8 +1755,11 @@ const censusHead = censusSections.length
       // the catalog's own case (the owner, 31 October 2026), not plainly
       const doorNamed = [...ZONE_INFO.values()].filter((zi) => !(zi.heTokens || []).some((t) => t.k) && zi.door).length;
       const plain = ZONE_INFO.size - witnessed - doorNamed;
+      // the works the owner holds off the site are counted apart, never dropped from the sum in silence: the books
+      // serving are counted without them, and they are said here with the way to /toggles/ (29 November 2026)
+      const held = HELD_WORKS.length;
       return `    <section class="family census-head">
-      <p class="of">The state of the library: of the ${n(ZONE_INFO.size)} books serving, ${n(witnessed)} carry witnessed Hebrew titles — their own opening words, claimed from their own records —${doorNamed ? ` ${n(doorNamed)} ${doorNamed === 1 ? "carries" : "carry"} the name the corpus lane's edition door lists ${doorNamed === 1 ? "it" : "them"} under, in the catalog's own case —` : ""} and ${n(plain)} read plainly by their recorded ids. The editorial and machine-pointer title registers are built and empty: nothing on this site is guessed.</p>
+      <p class="of">The state of the library: of the ${n(ZONE_INFO.size)} books serving, ${n(witnessed)} carry witnessed Hebrew titles — their own opening words, claimed from their own records —${doorNamed ? ` ${n(doorNamed)} ${doorNamed === 1 ? "carries" : "carry"} the name the corpus lane's edition door lists ${doorNamed === 1 ? "it" : "them"} under, in the catalog's own case —` : ""} and ${n(plain)} read plainly by their recorded ids.${held ? ` Besides them, ${n(held)} ${held === 1 ? "work is" : "works are"} held off the site for now, listed on <a href="/toggles/">/toggles/</a>; ${held === 1 ? "it keeps its row" : "they keep their rows"} below.` : ""} The editorial and machine-pointer title registers are built and empty: nothing on this site is guessed.</p>
     </section>`;
     })()
   : "";
@@ -3155,14 +3202,17 @@ const heldFrom = (b) => {
   if (b.withheld_basis === "SEALED_HOLD_LEDGER") return `Held by the record: ${b.withheld_from}`;
   return `Held by this lane, not yet by a record: ${b.withheld_from}`;
 };
-const heldPage = (reason = "", from = "") => `<!doctype html>
+// One shell for every page that holds an address: its title, what its head carries besides, and what it says, with
+// the one way home under it. A withheld work's page is written by it byte for byte as it was written before the
+// owner's hold of 29 November 2026 gave the shell a second page.
+const heldShell = (title, head, body) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Withheld · ${SITE_NAME}</title>
+<title>${title} · ${SITE_NAME}</title>
 <link rel="canonical" href="/">
-<script>
+${head}<script>
 // One face since 2026-09-10, so there is nothing to decide and nothing to
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet, not by a second palette. Anything a device kept from the
@@ -3177,13 +3227,25 @@ const heldPage = (reason = "", from = "") => `<!doctype html>
   color:${SMALL_PAGE.dim};font:16px/1.6 Georgia,serif;padding:2rem;text-align:center}
   a{color:${SMALL_PAGE.dim}} p{max-width:34rem} .prov{font-size:.82em;color:${SMALL_PAGE.dim}}</style>
 </head>
-<body><p>This address is kept, and the work behind it is not being served.<br><br>
-${reason ? esc(reason) + "<br><br>" : ""}Nothing is shown in the meantime, and the
-address returns here when the holding ends.<br><br>
-${from ? `<span class="prov">${esc(from)}</span><br><br>` : ""}<a href="/">${SITE_NAME}</a></p>
+<body><p>${body}<a href="/">${SITE_NAME}</a></p>
 </body>
 </html>
 `;
+const heldPage = (reason = "", from = "") => heldShell("Withheld", "", `This address is kept, and the work behind it is not being served.<br><br>
+${reason ? esc(reason) + "<br><br>" : ""}Nothing is shown in the meantime, and the
+address returns here when the holding ends.<br><br>
+${from ? `<span class="prov">${esc(from)}</span><br><br>` : ""}`);
+// THE HELD PAGE (the owner, 29 November 2026: «throw it in /toggles/ take it off our live page entirely»). At every
+// address a work the owner holds off the site was served at, two sentences: the record's note, and where the work is
+// listed on /toggles/. Nothing of its text, its readings or its cards, and no reader: no engine, no zone asked for.
+// Its head names the work it holds and the status, as a reader page's does, so a check can tell the two apart, and
+// asks not to be indexed: the sitemap lists no held address, as it lists no withheld one.
+const ownerHeldPage = (slug) => {
+  const s = statusOf(slug);
+  return heldShell("Held",
+    `<meta name="robots" content="noindex">\n<meta name="reader-held" content="${esc(slug)}">\n<meta name="reader-status" content="${esc(s.status)}">\n<meta name="reader-status-note" content="${esc(s.note)}">\n`,
+    `${esc(s.note)}<br><br>\nIt is listed on <a href="${esc(TOGGLES_ENTRY(slug))}">/toggles/</a>, with everything else the site has set aside.<br><br>\n`);
+};
 for (const b of withheldBooks) {
   mkdirSync(join(OUT, b.slug), { recursive: true });
   writeFileSync(join(OUT, b.slug, "index.html"), heldPage(b.withheld_reason, heldFrom(b)));
@@ -3371,6 +3433,44 @@ for (const { slug, ch, page } of CHAPTER_PAGES) {
   mkdirSync(join(OUT, slug, ch), { recursive: true });
   writeFileSync(join(OUT, slug, ch, "index.html"), page);
   listed(`/${slug}/${ch}/`);
+}
+// EVERY ADDRESS A HELD WORK WAS SERVED AT ANSWERS WITH THE HELD PAGE (29 November 2026). A hold does not release a
+// published address any more than a withdrawal does: the work's own address and each chapter address it had are
+// written again with the held page, and none is listed in the sitemap. The chapters are the ones its zone names,
+// where its bin stands on this disk (a held bin is kept off the published tree, so a checkout has none), and every
+// address the site has published under the work's own, read off the site's tree: the build that took the reader off
+// an address writes the held page there, and every build after it keeps doing so. Nothing here is typed.
+{
+  const SITE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+  const plainSegment = (x) => /^[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(x) && !x.includes("..");
+  chapterReceipt.held_by_the_owner = {};
+  for (const slug of HELD_WORKS) {
+    const at = new Set();
+    const bin = join(ZONES, `${slug}.bin`);
+    if (existsSync(bin)) for (const sec of (read(bin).sections || [])) {
+      const label = String(sec.label || "");
+      if (label) at.add(label.includes(":") ? label.split(":")[0] : label);
+    }
+    const published = join(SITE_ROOT, slug);
+    if (existsSync(published)) for (const e of readdirSync(published, { withFileTypes: true }))
+      if (e.isDirectory() && existsSync(join(published, e.name, "index.html"))) at.add(e.name);
+    const chapters = [...at].filter(plainSegment).sort(byCodePoint);
+    const page = ownerHeldPage(slug);
+    if (HEBREW.test(page)) throw new Error(`${slug}: the held page printed a character of the text — refusing output`);
+    mkdirSync(join(OUT, slug), { recursive: true });
+    writeFileSync(join(OUT, slug, "index.html"), page);
+    for (const ch of chapters) {
+      mkdirSync(join(OUT, slug, ch), { recursive: true });
+      writeFileSync(join(OUT, slug, ch, "index.html"), page);
+    }
+    chapterReceipt.held_by_the_owner[slug] = {
+      work_id: statusOf(slug).work_id,
+      addresses: 1 + chapters.length,
+      what: "held off the site by the owner (data/work-status-v1.json): its own address and every chapter address it had (the chapters its zone names where its bin stands on the builder's disk, and every address the site published under its own) answer with the held page, the record's note and its entry on /toggles/, and nothing of its text, readings or cards; no chapter page, and none of them in the sitemap",
+    };
+    console.log(`  ${slug}: held by the owner · the held page at ${n(1 + chapters.length)} address${chapters.length ? "es" : ""}, none in the sitemap`);
+  }
+  if (!HELD_WORKS.length) delete chapterReceipt.held_by_the_owner;
 }
 writeFileSync(join(OUT, "chapter-pages-receipt-v1.json"), JSON.stringify(chapterReceipt, null, 1));
 // THE SITEMAP AND THE ROBOTS FILE: every address written above, whole, in

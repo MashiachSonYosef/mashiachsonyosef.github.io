@@ -19,6 +19,12 @@
 // rule's scope is the record of dictionary kinds' (the thirty-nine books,
 // asked of each zone's own fields by restsOffIn): the Tikkunei Zohar, a
 // Targum beside a book and a fixture keep today's order (the lead's call 2).
+// Since 29 November 2026 the Tikkunei Zohar is held off the site by the
+// owner (data/work-status-v1.json, «held»: «take it off our live page
+// entirely»): it is served by nothing and its bin is out of the published
+// tree. Where its zone still stands on a disk (a builder keeps a held bin)
+// it is judged here as any zone outside the scope is (G0: no stamp; G4: no
+// refusal typed for the sign), and G0 counts it apart, as held.
 // It is a sort, not a filter: a pool whose every reading carries the sign
 // keeps its order, so a signed leader stands only where its pool holds no
 // plain reading. What is held here, each recomputed:
@@ -131,6 +137,8 @@ for (const f of readdirSync(ZONES).filter((x) => x.endsWith(".bin") && carriesRe
   works.push({ name, zone, scope: restsOffIn(kinds.rec, zone), sidecar: existsSync(join(ZONES, `${name}.lattice.bin`)) ? join(ZONES, `${name}.lattice.bin`) : null });
 }
 const inScope = works.filter((w) => w.scope);
+// the zones on this disk of works the owner holds off the site (served by nothing; judged as zones outside the scope)
+const heldHere = (() => { try { const ws = JSON.parse(readFileSync(join(READER, "data", "work-status-v1.json"), "utf8")).works || {}; return works.filter((w) => (ws[w.name] || {}).status === "held").map((w) => w.name); } catch { return []; } })();
 
 // ---- G0: the stamp ---------------------------------------------------------------------------------------------------
 {
@@ -148,7 +156,7 @@ const inScope = works.filter((w) => w.scope);
     }
   }
   check("G0  a zone carries the stamp of Strong's sign last exactly where the record's scope reaches it, the stamp the rule makes, and each lattice sidecar carries its zone's", works.length > 0 && faults.length === 0,
-    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${inScope.length} works of the scope stamped (${STAMP.rule.slice(0, 18)}…) · ${works.length - inScope.length} other works unstamped · ${sidecars} sidecars, each its zone's`);
+    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${inScope.length} works of the scope stamped (${STAMP.rule.slice(0, 18)}…) · ${works.length - inScope.length} other works unstamped${heldHere.length ? `, ${heldHere.length} of them held off the site by the owner (${heldHere.join(", ")})` : ""} · ${sidecars} sidecars, each its zone's`);
 }
 
 // ---- G1: one rule, one place ---------------------------------------------------------------------------------------
