@@ -42,3 +42,8 @@ Found:
    - each dictionary under STEP's number: the line it cites here, else its entry's first line.
    The law: the page's pills at rest equal the ledger, and pressing a pill shows exactly its sources' cards.
 2. **The lexicon's title.** Does the lattice grade any unfoldingWord store row by the label «unfoldingWord Hebrew-Aramaic Lexicon» (fnv1a of text|label)? If none, we rename to «Unlocked Hebrew and Aramaic Lexicon» in every file we author.
+
+## The owner's answers, later on 29 November
+- **Approved:** the bare line at the 2 words no source reads (2 Samuel 7:22 word 5, Psalms 68:27 word 4). It is the next item after ship 25 and the divided word.
+- **A name's halves joined into one line** («Zuri- + -shaddai» → «Zurishaddai», «Beth- + -el»): ask Moses for a map first, made from STEP's file by his own code. One line per place where STEP writes one name in two halves: book, verse, the two word numbers, STEP's row for each half, and the name as one. The page joins exactly the listed places, and a check holds the page to the map. No guessing from hyphens.
+- **The owner's own restatement of the M/D design**, which they confirmed: 12 dictionaries; per word, at most one card (D) per dictionary, with that card's readings as pills (R). A dictionary with no entry for a word gives no card and no pills there. The same pill from several dictionaries shows once, and pressing it shows all of their cards. A divided word is no special case.
