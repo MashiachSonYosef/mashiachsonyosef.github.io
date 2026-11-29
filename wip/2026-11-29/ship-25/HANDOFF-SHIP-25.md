@@ -71,3 +71,7 @@ No other Zohar work (its English, prefix split, contents, pointing, bracketed re
 - **The label:** the lattice grades by it (2,301 cards as primary source). So keep the key and label, and print the work's title through a name map from the key (ship 26).
 - **The M/D ledger:** its shape was sent in `wip/2026-11-29/FOR-MOSES-2026-11-29-the-md-ledger.md`.
 - **Ruled by the owner, 29 November:** at the 34 runs where STEP's two names differ, the line prints the row's own name, the one STEP writes in its running text. A switch to the brief lexicon's spelling is a possible later addition.
+
+## The owner, 29 November, Leviticus 1:1 word 3 (משה), photographed on their desktop
+- **No commentary at the top of cards.** The owner crossed out «the letters only — the pointing stands on the page and is lifted here; …» and «joined by a maqaf to the word before — one breath, each word its own card»: «do we even need any commentary at the top of cards?». Take those top notes off the card (ship 26).
+- **The line read «pull out»; the card said no source gives it, and STEP reads «Moses».** On the ship-25 tree a fresh visitor gets «Moses» and no letters-only note. The owner's browser keeps a choice, the pointing lifted, which the page still reads at rest. Ship 26: no kept choice of a tabled or lifted state is read at rest; the owner can clear the site's data meanwhile.
