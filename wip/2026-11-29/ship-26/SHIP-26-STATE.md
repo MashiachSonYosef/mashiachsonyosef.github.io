@@ -49,3 +49,13 @@ The ship-26 run, relaunched from the chain step: the chain builder's lifted stat
 - The five checks that seeded kept choices were taught to open those states on `&rail=all` (hebrew-is-red H2, hud-runs, hud-toggles, line-reads-the-place P5/P6, run-cards), and each passes alone. The engine file is renamed to `engine-463492d26448.js`, and every chapter page names it. The chain books grow with the divided words' dictionary pills (Obadiah: 1,373 → 2,391 links at rest).
 - To do: confirm Pages run 1396 and live check 94.
 - **Next is ship 27:** the Zohar off the site as held pages; the title in the export and chips; the last head lines.
+
+## The owner on the phone, Leviticus 1:1 word 5 (יהוה): «the also given by more sources part is too squished and we are still serving every M/D apparently concurrently regardless of which R is selected?»
+Measured on the ship-26 tree: the filter works.
+- «Yahweh» shows STEP's card and both BDB files' (the three sources that give it).
+- «LORD» shows MACULA's and STEP's brief lexicon's.
+- «YHWH» shows UBS's alone.
+
+But each pressed pill shows its sources twice: first the record box (`.d-slot` / `renderDCard`, the record plus «ALSO GIVEN BY N MORE SOURCES», in a cramped scroll box), then the same sources' cards in the listing.
+
+**Ship 27, the page lane's call:** on the place card, drop the separate record box. The listing's cards are the pressed pill's D, so a card reads head, line, pills, and then the pressed pill's cards, once each and unsquished. Before doing it, find every check and the export that read `.d-slot` / the d-card (the credits and «the record, whole» move to the listing's card, or stay reachable there).
