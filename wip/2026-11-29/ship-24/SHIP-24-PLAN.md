@@ -59,13 +59,18 @@ At Daniel 1:8, 1:13, 1:15 and 1:16, 2 Kings 6:25 and Psalms 9:1, our text writes
 3. **The gate against live.** S1's line differences are exactly these words. S2's card differences are the cards of these words.
 4. **The whole suite at rest.** Every red is one of ship 23's named reds, or one these moves explain.
 
-## Next: ship 25, a word's pieces are not served apart at rest
+## Next: ship 25, the tabling
 
-The owner, 29 November: «if we are at least for now moving toward a singularized system which is the 12 dictionarys served by their default readings of the 39 books per word … why bother serving this half at all for now, its a compspan with the prefix split off … right now i want to be able to say: Yes I believe everything we serve is accurate. and that can happen when we do the 39/12 verbatim, THEN slowly add.» And after: «the point was about compspans».
+The owner, 29 November: «our layer is maximalist readiness, which is different from needing served … id table it. and what would be really helpful is memory, which means putting all this shit we are removing on our /toggles/ page as a placeholder … the link to letter matched book definitions, the prefix breakdowns with definitions, the future toggle potentials … even put tikkunei zohar over there for now imo, we want our real website to be served accurately right now then add slowly».
 
-The point is the compspan layer on every word of the 39 books, not any one word: the frames that split a word into its pieces, and the cells that serve each piece apart (the division buttons on the card, each piece's own pills and dictionary entries). Every piece cell is filled only by a source's own address. But a piece cell is our layer over the sources' word, and its dictionary pills are each entry's general meanings, which can set the line. So it is not yet something we can vouch for word by word.
+**The site serves the thirty-nine books, word by word.** Under each word goes the source's reading of the whole word. On its card go the word's own readings, the record, and each of the twelve dictionaries' entries as the dictionary gives it. Nothing else is served on the reader or the front door until it is checked as accurate.
 
-- **At rest a word is one cell and one card.** The line is the source's reading of the word: STEP's words, as now. The card holds the word's own pills, the record, and «At this word» with each dictionary's entry.
-- **The piece layer stands behind a switch, off at rest:** the frames inside a word, the division buttons, and each piece's own cell.
-- **A span of words that a source reads as one word stays one cell** (the six undivided STEP rows of ship 24). It is the source's own unit, not a split of ours.
-- The card checks that test the piece layer become laws of that switch, each with its reason. Then the 39/12 per word is checked as served, before anything is added back.
+**Everything else is tabled, not lost.** The maximal layer was built for readiness, not to be served now. It leaves the reader and the front door, and the switches page (`/toggles/`) keeps it as the project's memory. Each tabled thing has one entry there: what it is, what it holds, why it is tabled, and what it needs before it comes back.
+
+- **Readings matched by spelling**: the older card, every reading any dictionary files under the word's letters. Its switch moves to `/toggles/`.
+- **A word's pieces served apart**: the compspan layer of prefix, root and suffix breakdowns, each with its own cell, readings and definitions.
+- **The Tikkunei Zohar**: it leaves the front door and is listed on `/toggles/`.
+- **The reader's other content switches**: word senses, the concordance, and the other default sources' lines. Each is measured first: is it a reading served by a source's own address, or a layer of ours?
+- **What is planned and not built**: the sources to bring back by rule (BiblicalTools, the SDBH as HiperBiblia gives it, ETCBC's glosses), the shelving by who composed a dictionary, the other works of the library, joining a name's halves on the line, and the title cards read at their place.
+
+The first step is an inventory of what the live reader serves today beyond the thirty-nine books word by word. Each item is read for what it serves before it is moved. The card checks that test a tabled feature become laws of its switch, each with its reason.
