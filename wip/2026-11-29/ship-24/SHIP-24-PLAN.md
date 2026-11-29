@@ -59,7 +59,7 @@ At Daniel 1:8, 1:13, 1:15 and 1:16, 2 Kings 6:25 and Psalms 9:1, our text writes
 3. **The gate against live.** S1's line differences are exactly these words. S2's card differences are the cards of these words.
 4. **The whole suite at rest.** Every red is one of ship 23's named reds, or one these moves explain.
 
-## Next: ship 25, the tabling
+## In the same push: the tabling (the owner: «i would just cancel your current push, merge them together and then push»)
 
 The owner, 29 November: «our layer is maximalist readiness, which is different from needing served … id table it. and what would be really helpful is memory, which means putting all this shit we are removing on our /toggles/ page as a placeholder … the link to letter matched book definitions, the prefix breakdowns with definitions, the future toggle potentials … even put tikkunei zohar over there for now imo, we want our real website to be served accurately right now then add slowly».
 
@@ -74,3 +74,18 @@ The owner, 29 November: «our layer is maximalist readiness, which is different 
 - **What is planned and not built**: the sources to bring back by rule (BiblicalTools, the SDBH as HiperBiblia gives it, ETCBC's glosses), the shelving by who composed a dictionary, the other works of the library, joining a name's halves on the line, and the title cards read at their place.
 
 The first step is an inventory of what the live reader serves today beyond the thirty-nine books word by word. Each item is read for what it serves before it is moved. The card checks that test a tabled feature become laws of its switch, each with its reason.
+
+### What the tabling changes, as built (S/s13)
+
+- **`reader/zone.html`:**
+  - The content switches stand in a wrapper nothing unhides, so they are not on the row and not in the menu. They are: readings matched by spelling, the concordance, word senses, and the other sources' lines (MACULA, UBS, BDB) with their note.
+  - A choice kept on a device before the tabling is no longer read for them. The address still asks for one load (`?card=`, `?dict=`, `?senses=`, `?default=`).
+  - The menu's link to `/toggles/` is gone. The page is reached by its address.
+  - **A word's own card stands on the whole word:**
+    - the division row and the piece cells are not drawn (`#hud.whole-word`);
+    - the card no longer opens on the core piece;
+    - a card of several words keeps each word a press away;
+    - `?pieces=on` draws the pieces again.
+- **`data/work-status-v1.json`:** the Tikkunei Zohar is «tabled». `tools/build-front-door-v1.mjs` draws no row for a tabled work. Its pages stand at their address and say so under the title.
+- **`data/tabled-v1.json`:** one entry per tabled thing (what it is, why it waits, what it needs, how to reach it now). `tools/build-toggle-design-v1.mjs` draws it first on `/toggles/`. It covers the 3,400 other works and the other dictionaries as written entries.
+- **Not done here:** the chapter numbers in gold. They are listed under «planned» on `/toggles/`, because the color record says nothing but the Masoretic marks is gold, and that change has its own checks.
