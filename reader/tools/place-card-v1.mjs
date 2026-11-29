@@ -51,6 +51,19 @@
 //                      source reads on that part of the word by its own
 //                      address, in the card's order, each with its address
 //
+// WHERE A PAGE FINDS ONE SOURCE'S CARD (29 November 2026; the owner, of the
+// card at Leviticus 1:1 word 5: «do you not see my point on the M/D?»). The
+// live reader shows, under a pressed pill, one row of this listing: the card
+// of one source. So the drawing says where each row stands, in data and in
+// no words of its own: «At this word» is data-part="here", and a row there
+// drawn for one form of a word written one way and read another carries
+// data-form, the form's place among the word's forms; each box of «In the
+// dictionaries» is data-part="entries" with data-tag, the number it is drawn
+// under, data-ready once its rows are drawn and data-fault where its file
+// could not be fetched. A pill says where its card is: tag, the number a
+// dictionary's pill was found under (none where its entry is found by
+// another road), and fi, its form's place, where the word has two forms.
+//
 // No Hebrew letter is typed here: every one arrives in the data. Nothing is
 // matched by letters, and there is no list of readings to choose from.
 
@@ -418,10 +431,10 @@ export const placeCardOf = (host) => {
 
   /** The dictionaries under one of STEP's numbers: each in the fixed order, one line, opening to the whole entry. */
   const drawEntries = async (tag, forms, body, alive) => {
-    const box = el("div", ""); body.append(box);
+    const box = el("div", ""); box.dataset.part = "entries"; box.dataset.tag = tag; body.append(box);
     box.append(el("h3", "", "In the dictionaries"), el("p", "form-h", `STEP gives this word the number ${tag}. Each dictionary's own entry under that number:`));
     const wait = el("p", "form-h", "Opening the dictionaries…"); box.append(wait);
-    let F; try { F = await getFile(tagFile(tag)); } catch (err) { wait.textContent = "The dictionaries could not be fetched."; fault(err.message); return; }
+    let F; try { F = await getFile(tagFile(tag)); } catch (err) { wait.textContent = "The dictionaries could not be fetched."; box.dataset.fault = "1"; fault(err.message); return; }
     if (!alive()) return; wait.remove();
     const line = F.tags[tag]; if (!line) { box.append(el("p", "form-h", "STEP writes this number only in its note on the form written. The dictionaries are listed here for the numbers of STEP's main text, so none is shown under it.")); box.dataset.ready = "1"; return; }
     // what cites this place, by entry, so that the sense can be marked when the entry is opened
@@ -615,7 +628,10 @@ export const placeCardOf = (host) => {
     const f = formFor(e, reading, t);
     if (!f) return { pills: [], form: null, why: "The card's files do not say which form of the word this is." };
     const out = []; const seen = new Set();
-    const add = (text, src, how, cites = false, colloc = false, first = false) => { const s = tidy(text); if (!s || seen.has(`${src}\u0001${s}`)) return; seen.add(`${src}\u0001${s}`); out.push({ text: s, src, how, cites, ...(colloc ? { colloc: true } : {}), ...(first ? { first: true } : {}) }); };
+    // (tag: the number a dictionary's pill was found under; fi: the form's place among the word's forms, where it has
+    // two: where the pill's card stands in the listing, WHERE A PAGE FINDS ONE SOURCE'S CARD, in tools/place-card-v1.mjs)
+    const fi = e.f.length > 1 ? e.f.indexOf(f) : -1;
+    const add = (text, src, how, cites = false, colloc = false, first = false, tag = null) => { const s = tidy(text); if (!s || seen.has(`${src}\u0001${s}`)) return; seen.add(`${src}\u0001${s}`); out.push({ text: s, src, how, cites, ...(colloc ? { colloc: true } : {}), ...(first ? { first: true } : {}), ...(tag ? { tag } : {}), ...(fi >= 0 ? { fi } : {}) }); };
     const whole = a === 0 && b === t - 1;
     const tp = f.t && f.t.p ? f.t.p : null; const rows = f.t && f.t.rows ? f.t.rows.join(" + ") : "";
     const stepSpans = tp ? spansOf(tp.map((p) => p[3])) : [];
@@ -642,13 +658,14 @@ export const placeCardOf = (host) => {
       let F = null; try { F = await getFile(tagFile(tag)); } catch (err) { fault(err.message); }
       const line = F && F.tags ? F.tags[tag] : null;
       const lists = new Map(INDEX.dictionaries.map((k) => [k, []]));
-      const put = (key, text, how, cites = false, colloc = false, first = false) => lists.get(key).push([text, how, cites, colloc, first]);
+      // (under: the entry is one this number reaches, so the pill's card is the dictionary's row under the number)
+      const put = (key, text, how, cites = false, colloc = false, first = false, under = true) => lists.get(key).push([text, how, cites, colloc, first, under]);
       // what cites here comes first in its dictionary's pills
       for (const u of h.u || []) {
         if (u[1] >= 2) continue;
         const ent = `${u[0].slice(0, 6)}000000000`;
         const mine = u[1] === 0 ? !!line && (line.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent) : lettersIn(u[3]) === b - a + 1 && (f.m || []).some((x, j) => { const r = spansOf(f.m.map((y) => y[2]))[j]; return r && r[0] === a && r[1] === b && x[2] === u[3]; });
-        if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true);
+        if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true, false, false, u[1] === 0);
       }
       for (const bl of h.b || []) if (bl[9] === tag) for (const [txt, kind] of bl[6]) if (MEANT.includes(kind)) put("unabridged_bdb_1906", txt, `unabridged BDB ${bl[0]}, its line that cites this verse`, true);
       for (const o of h.o || []) if (o[4] === tag) for (const d of o[3]) put("openscriptures_bdb_1906", d, `Open Scriptures BDB ${o[0]}, its sense that cites this verse`, true);
@@ -662,8 +679,8 @@ export const placeCardOf = (host) => {
       for (const key of [...ORDER, ...INDEX.dictionaries.filter((k) => !ORDER.includes(k))]) {
         const list = lists.get(key) || [];
         // the BDB lines and senses that cite here lead both BDB files
-        if (key === "openscriptures_bdb_1906") for (const x of (lists.get("unabridged_bdb_1906") || []).filter((y) => y[2])) add(x[0], "unabridged_bdb_1906", x[1], true);
-        for (const x of list) add(x[0], key, x[1], x[2], x[3], x[4]);
+        if (key === "openscriptures_bdb_1906") for (const x of (lists.get("unabridged_bdb_1906") || []).filter((y) => y[2])) add(x[0], "unabridged_bdb_1906", x[1], true, false, false, x[5] ? tag : null);
+        for (const x of list) add(x[0], key, x[1], x[2], x[3], x[4], x[5] ? tag : null);
       }
     }
     // a UBS sense found by MACULA's dictionary form stands on its part where STEP gives that part no dictionary's
@@ -708,11 +725,12 @@ export const placeCardOf = (host) => {
     if (says.length) body.append(el("div", "say", ...says.map((s) => el("p", "", s))));
     if (e.f.some((f) => f.t && f.t.w === 0) && v.un) body.append(el("div", "say", el("p", "", "In this verse STEP's text has words that meet no word of ours:"), ...v.un.map((u) => el("p", "", he(u[1]), " ", rd(u[2]), el("span", "gap", ` (${u[0]})`)))));
     body.append(el("h3", "", "At this word"));
-    const here = el("div", ""); body.append(here); let drawn = 0;
-    for (const f of e.f) {
+    const here = el("div", ""); here.dataset.part = "here"; body.append(here); let drawn = 0;
+    e.f.forEach((f, fi) => {
       if (e.f.length > 1) here.append(el("p", "form-h", f.r === 2 ? "The form written: " : "The form read: ", he(f.s)));
       const before = here.childElementCount; drawHere(f, here); drawn += here.childElementCount - before;
-    }
+      if (e.f.length > 1) for (const row of [...here.children].slice(before)) row.dataset.form = String(fi);
+    });
     // what each source says here is drawn whole at once from the chapter's file: nothing at this word waits on a record
     here.dataset.ready = "1";
     pairSentence(e, here);

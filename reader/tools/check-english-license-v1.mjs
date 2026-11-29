@@ -94,9 +94,12 @@ const ruled = await p.evaluate(async () => {
       other.click();
       await new Promise((r) => setTimeout(r, 500));
       const g = wb.querySelector(".g");
-      // the record the pill was chosen from, as the card names it
-      const att = document.querySelector("#hud .d-card .att");
-      const named = att ? att.textContent.split(" · ")[0].trim() : "";
+      // the record the pill was chosen from, as the card names it: the older card's record box, or (ONE CARD PER
+      // READING, 29 November 2026; the owner: «do you not see my point on the M/D?») the place card's one card, by the
+      // store's label of its source's record (window.__placeCard.card), which the chip's hover names
+      const one = window.__placeCard && window.__placeCard.card;
+      const att = document.querySelector("#hud .d-slot:not([hidden]) .d-card .att");
+      const named = one ? one.label || "" : att ? att.textContent.split(" · ")[0].trim() : "";
       const chipEl = g.querySelector(".g-lic");
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       return { chip: !!chipEl, lic: chipEl ? chipEl.textContent : "", hover: chipEl ? chipEl.title : "", named, text: g.textContent.trim().slice(0, 40) };

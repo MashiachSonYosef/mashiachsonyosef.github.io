@@ -148,11 +148,13 @@ const proof = await p.evaluate(async () => {
   await new Promise((r) => setTimeout(r, 1200));
   const roles = [...document.querySelectorAll("#hud .kq-role")].map((x) => x.textContent);
   const keys = [...document.querySelectorAll("#hud .kq-key")].map((x) => x.textContent);
+  const head = document.querySelector("#hud > .head");
+  const site = head ? { said: head.dataset.variantSite || "", from: head.dataset.variantFrom || "" } : { said: "", from: "" };
   document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   await new Promise((r) => setTimeout(r, 250));
   return { found: true, before, after: wb.querySelector(".w").textContent, marked,
     role: roles.find((t) => /^variant site — /.test(t)) || "",
-    key: keys.find((t) => /Read from /.test(t)) || "" };
+    key: keys.find((t) => /Read from /.test(t)) || "", site };
 });
 // the owner, 2026-10-03: an underline is only ever one card or the selected
 // qere, so a variant site opens its record and wears no mark of its own
@@ -160,12 +162,15 @@ check("the marked word opens in the real reader and wears no underline of its ow
   proof.found && !proof.marked, proof.found ? (proof.marked ? "still underlined" : "plain, pressable") : "no vs word rendered");
 check("the carrier prints exactly as the source wrote it, wrapping included",
   proof.found && proof.before === carrierBefore);
-check("the card prints the record's own sentence as a variant site",
-  proof.found && proof.role === `variant site — ${SAID}`,
-  proof.found ? proof.role.slice(0, 70) || "(no variant-site line on the card)" : "");
-check("and says where the record is read from",
-  proof.found && proof.key.includes(`Read from ${FROM}`),
-  proof.found ? (proof.key || "(absent)").slice(0, 70) : "");
+// NO NOTES AT THE TOP OF CARDS, the variant site too (29 November 2026; the owner: «do we even need any commentary
+// at the top of cards?»): the card's head no longer prints «variant site — …» and where the record is read from. The
+// card still stands on the record: its sentence and its provenance ride the card's head as data, word for word
+check("the card's head prints no variant-site note, as it prints no other",
+  proof.found && !proof.role && !proof.key,
+  proof.found ? (proof.role || proof.key ? `still printed: ${(proof.role || proof.key).slice(0, 60)}` : "no variant-site line in the head") : "");
+check("and the card stands on the record: its own sentence and where it is read from, word for word",
+  proof.found && proof.site.said === SAID && proof.site.from === FROM,
+  proof.found ? `${proof.site.said ? "the sentence" : "no sentence"}, ${proof.site.from ? "its provenance" : "no provenance"}` : "");
 check("opening the record moved no character of the carrier",
   proof.found && proof.after === proof.before);
 

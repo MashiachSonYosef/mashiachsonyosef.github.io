@@ -26,13 +26,19 @@ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad++; });
 await p.goto(defaultZoneUrl(), { waitUntil: "networkidle" });
 await p.waitForSelector("section.seg .he-text .wb");
 
+// ONE CARD PER READING (29 November 2026; the owner: «do you not see my point on the M/D?»): on the place card the
+// pressed pill's record is its one card under the pills (the listing's one row shown), with no record box: its line
+// of readings is the D, its head (the source and its license) the M, and the listing is the box it scrolls in. The
+// older card keeps its record box, read as before.
 const read = () => p.evaluate(() => {
   const h = document.getElementById("hud"), hb = h.getBoundingClientRect();
-  const d = h.querySelector(".d-slot"), rows = h.querySelector(".rows");
-  const body = h.querySelector(".d-card .d-body"), foot = h.querySelector(".d-card .d-foot");
-  const db = d ? d.getBoundingClientRect() : null;
-  const first = h.querySelector(".d-card .d-text");
-  const m = h.querySelector(".d-card .d-foot .att");
+  const listing = h.querySelector(":scope > .place-card.one-card");
+  const one = listing ? [...listing.querySelectorAll(".row")].find((x) => !x.hidden && x.getClientRects().length) || null : null;
+  const d = listing ? one : h.querySelector(".d-slot"), rows = h.querySelector(".rows");
+  const body = listing ? listing : h.querySelector(".d-card .d-body"), foot = listing ? (one && one.querySelector(":scope > .src")) : h.querySelector(".d-card .d-foot");
+  const db = d ? (() => { const r = d.getBoundingClientRect(); if (!listing) return r; const lb = listing.getBoundingClientRect(); return { height: Math.max(0, Math.min(r.bottom, lb.bottom) - Math.max(r.top, lb.top)) }; })() : null;
+  const first = listing ? (one && [...one.querySelectorAll(".line")].find((x) => x.getClientRects().length)) || null : h.querySelector(".d-card .d-text");
+  const m = listing ? foot : h.querySelector(".d-card .d-foot .att");
   const inside = (e) => { const r = e.getBoundingClientRect(); return r.top >= hb.top - 1 && r.bottom <= hb.bottom + 1; };
   const starts = (e) => { const r = e.getBoundingClientRect(); return r.top >= hb.top - 1 && r.top < hb.bottom; };
   return {

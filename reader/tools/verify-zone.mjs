@@ -113,7 +113,8 @@ const hud = await page.evaluate(() => ({
   pills: [...document.querySelectorAll("#hud .r-pills button")].map((b) => b.textContent),
   pressed: [...document.querySelectorAll('#hud .r-pills button[aria-pressed="true"]')].map((b) => b.textContent),
   overflow: document.querySelector("#hud .r-pills ~ .r-overflow select")?.options?.length ?? 0,
-  licence: document.querySelector("#hud .lic-chip")?.textContent || "",
+  // (the place card's one card wears its license on its head, ONE CARD PER READING below; the older card's record its chip)
+  licence: (document.querySelector("#hud .lic-chip") || [...document.querySelectorAll("#hud > .place-card .row")].find((x) => !x.hidden)?.querySelector(":scope > .src .lic"))?.textContent || "",
   gloss: document.querySelector(".wb.active .g")?.textContent?.trim() || "",
 }));
 check("word HUD offers readings", hud.pills.length > 0, hud.pills.slice(0, 4).join(" | "));
@@ -135,8 +136,12 @@ const dInvariant = await page.evaluate(async () => {
   for (const p of pills) {
     p.click();
     await new Promise((r) => setTimeout(r, 30));
-    const texts = [...document.querySelectorAll("#hud .d-card .d-text")];
-    const atts = [...document.querySelectorAll("#hud .d-card .att")];
+    // ONE CARD PER READING (29 November 2026; the owner: «do you not see my point on the M/D?»): on the place card the
+    // D is the pressed pill's one card's line of readings and the M its head; the older card keeps its record box
+    const L = document.querySelector("#hud > .place-card.one-card");
+    const one = L ? [...L.querySelectorAll(".row")].find((x) => !x.hidden && x.getClientRects().length) || null : null;
+    const texts = L ? (one ? [...one.querySelectorAll(".line")].filter((x) => x.getClientRects().length) : []) : [...document.querySelectorAll("#hud .d-card .d-text")];
+    const atts = L ? (one ? [one.querySelector(":scope > .src")].filter(Boolean) : []) : [...document.querySelectorAll("#hud .d-card .att")];
     const clipped = texts.some((t) => t.scrollHeight > t.clientHeight + 2 || t.scrollWidth > t.clientWidth + 2);
     const empty = !texts.some((t) => t.textContent.trim().length);
     if (!texts.length || !atts.length || clipped || empty)
@@ -294,8 +299,11 @@ if (spanFacts.forms) {
           p.click();
           await new Promise((r) => setTimeout(r, 25));
           readings += 1;
-          const texts = [...document.querySelectorAll("#hud .d-card .d-text")];
-          const atts = [...document.querySelectorAll("#hud .d-card .att")];
+          // the place card's one card, or the older card's record box (ONE CARD PER READING, above)
+          const L = document.querySelector("#hud > .place-card.one-card");
+          const one = L ? [...L.querySelectorAll(".row")].find((x) => !x.hidden && x.getClientRects().length) || null : null;
+          const texts = L ? (one ? [...one.querySelectorAll(".line")].filter((x) => x.getClientRects().length) : []) : [...document.querySelectorAll("#hud .d-card .d-text")];
+          const atts = L ? (one ? [one.querySelector(":scope > .src")].filter(Boolean) : []) : [...document.querySelectorAll("#hud .d-card .att")];
           const clipped = texts.some((t) => t.scrollHeight > t.clientHeight + 2 || t.scrollWidth > t.clientWidth + 2);
           const empty = !texts.some((t) => t.textContent.trim().length);
           if (!texts.length || !atts.length || clipped || empty)

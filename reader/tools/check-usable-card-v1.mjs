@@ -11,6 +11,13 @@
 //
 // This runs the whole first chapter's worth of words at three window sizes,
 // because the failure it exists to catch only showed on some shapes of form.
+//
+// ONE CARD PER READING (29 November 2026; the owner: «do you not see my point
+// on the M/D?»): on the place card the record a pressed pill stands on is its
+// one card under the pills (the listing's one row shown), with no record box:
+// its line of readings is the record and its head (the source and its
+// license) the source, and the listing is the box it scrolls in. The older
+// card keeps its record box, read as before.
 // GUARDS: span-slice-rule-v1-compspan-template-exact-key
 //
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -91,6 +98,11 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
       };
       const inside = (e) => { const r = e.getBoundingClientRect(); return !!e && r.top >= hb.top - 1 && r.bottom <= hb.bottom + 1; };
       const pills = [...h.querySelectorAll(".r-pills button")];
+      // the record and its source: the place card's one card (ONE CARD PER READING, above), else the record box
+      const L = h.querySelector(":scope > .place-card.one-card");
+      const one = L ? [...L.querySelectorAll(".row")].find((x) => !x.hidden && x.getClientRects().length) || null : null;
+      const mEl = L ? one && one.querySelector(":scope > .src") : h.querySelector(".d-foot .att");
+      const dEl = L ? one && [...one.querySelectorAll(".line")].find((x) => x.getClientRects().length) : h.querySelector(".d-text");
       const divs = [...h.querySelectorAll(".b-cut .s-pills button")];
       const band = (q) => { const e = h.querySelector(q); return e ? { h: Math.round(e.getBoundingClientRect().height), all: e.scrollHeight } : null; };
       return {
@@ -99,7 +111,7 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
         divisions: divs.length, divisionsPressable: divs.filter(pressable).length,
         nowIn: inside(h.querySelector(".r-now")),
         nowText: (h.querySelector(".r-now .v")?.textContent || "").trim(),
-        mIn: inside(h.querySelector(".d-foot .att")),
+        mIn: !!mEl && inside(mEl),
         // the same hit-test on the structural bands: a division you can see
         // but cannot hit is a division that is not there
         blocks: [...h.querySelectorAll(".b-cell .s-pills button")].length,
@@ -124,14 +136,14 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
         divRowsAll: (() => { const box = h.querySelector(".b-cut .s-pills");
           if (!box || !box.children.length) return 0;
           return new Set([...box.children].map((c) => Math.round(c.getBoundingClientRect().top))).size; })(),
-        dStarts: (() => { const d = h.querySelector(".d-text"); if (!d) return false;
+        dStarts: (() => { const d = dEl; if (!d) return false;
           const r = d.getBoundingClientRect(); return r.top >= hb.top - 1 && r.top < hb.bottom; })(),
         cardIn: hb.top >= -1 && hb.bottom <= innerHeight + 1,
         // the card gives up height to stay under its word; a band's share is
         // read against the height it actually got, not the one it might have had
         constrained: !!h.style.maxHeight,
         overflow: h.scrollHeight - Math.round(hb.height),
-        readBand: band(".b-read .r-pills"), cutBand: band(".b-cut .s-pills"), dBody: band(".d-body"),
+        readBand: band(".b-read .r-pills"), cutBand: band(".b-cut .s-pills"), dBody: band(L ? ":scope > .place-card" : ".d-body"),
       };
     }));
     await p.keyboard.press("Escape");
@@ -241,12 +253,15 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
       const inside = (e) => { if (!e) return false; const r = e.getBoundingClientRect();
         return r.top >= hb.top - 1 && r.bottom <= hb.bottom + 1; };
       const P = (q) => [...h.querySelectorAll(q)];
+      // the record and its source: the place card's one card (ONE CARD PER READING, above), else the record box
+      const L = h.querySelector(":scope > .place-card.one-card");
+      const one = L ? [...L.querySelectorAll(".row")].find((x) => !x.hidden && x.getClientRects().length) || null : null;
       return {
         divisions: P(".b-cut .s-pills button").length, divPress: P(".b-cut .s-pills button").filter(press).length,
         blocks: P(".b-cell .s-pills button").length, blockPress: P(".b-cell .s-pills button").filter(press).length,
         readings: P(".r-pills button").length, readPress: P(".r-pills button").filter(press).length,
-        m: inside(h.querySelector(".d-foot .att")),
-        d: (() => { const x = h.querySelector(".d-text"); if (!x) return false;
+        m: inside(L ? one && one.querySelector(":scope > .src") : h.querySelector(".d-foot .att")),
+        d: (() => { const x = L ? one && [...one.querySelectorAll(".line")].find((y) => y.getClientRects().length) : h.querySelector(".d-text"); if (!x) return false;
           const r = x.getBoundingClientRect(); return r.top >= hb.top - 1 && r.top < hb.bottom; })(),
       };
     });
@@ -303,13 +318,18 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
     });
     await p.waitForTimeout(800);
     const r = await p.evaluate(() => {
-      const slot = document.querySelector("#hud .d-slot");
-      const body = document.querySelector("#hud .d-card .d-body");
-      const foot = document.querySelector("#hud .d-card .d-foot");
+      // the place card's one card stands in the listing, which is its slot; its line of readings the record, its
+      // head the source (ONE CARD PER READING, above); else the record box
+      const L = document.querySelector("#hud > .place-card.one-card");
+      const one = L ? [...L.querySelectorAll(".row")].find((x) => !x.hidden && x.getClientRects().length) || null : null;
+      const slot = L || document.querySelector("#hud .d-slot");
+      const body = L ? one : document.querySelector("#hud .d-card .d-body");
+      const foot = L ? one && one.querySelector(":scope > .src") : document.querySelector("#hud .d-card .d-foot");
       if (!slot || !body || !foot) return null;
       const sr = slot.getBoundingClientRect(), br = body.getBoundingClientRect(), fr = foot.getBoundingClientRect();
-      const line = parseFloat(getComputedStyle(document.querySelector("#hud .d-text") || body).lineHeight) || 26;
-      const visible = Math.max(0, Math.min(br.bottom, fr.top) - Math.max(br.top, sr.top));
+      const line = parseFloat(getComputedStyle((L ? body.querySelector(".line") : document.querySelector("#hud .d-text")) || body).lineHeight) || 26;
+      // the one card's source stands over its record (its head), the record box's under it (its foot)
+      const visible = L ? Math.max(0, Math.min(br.bottom, sr.bottom) - Math.max(fr.bottom, sr.top)) : Math.max(0, Math.min(br.bottom, fr.top) - Math.max(br.top, sr.top));
       // a record one line long standing whole IS the law satisfied — the
       // demand is two lines or the whole record, whichever is less; a window
       // squashed flat affords one line at rest, with the rest a scroll away

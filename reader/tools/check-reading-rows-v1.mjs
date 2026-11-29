@@ -112,7 +112,9 @@ if (word && word.i >= 0) for (const [w, h] of FLOORS) for (const state of FLOOR_
       (wb.querySelector(".w span") || wb.querySelector(".w")).click();
     }, { i, at });
     await p.waitForTimeout(800);
-    if (state === "whole") { const did = await p.evaluate(() => { const g = document.querySelector("#hud .d-foot .d-grow"); if (g) g.click(); return !!g; }); if (did) await p.waitForTimeout(400); }
+    // the record opened whole: the older card's record box grown whole, or (ONE CARD PER READING, 29 November 2026;
+    // the owner: «do you not see my point on the M/D?») the place card's one card's entry opened whole, where it has one
+    if (state === "whole") { const did = await p.evaluate(() => { const one = [...document.querySelectorAll("#hud > .place-card .row")].find((x) => !x.hidden); const g = document.querySelector("#hud .d-slot:not([hidden]) .d-foot .d-grow") || (one && one.querySelector("button.open[aria-expanded=\"false\"]")); if (g) g.click(); return !!g; }); if (did) await p.waitForTimeout(400); }
     const r = await p.evaluate(() => {
       const hud = document.getElementById("hud");
       if (!hud || hud.hidden) return null;

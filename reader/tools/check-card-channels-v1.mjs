@@ -29,6 +29,11 @@
 //       page asked «as written» (?maqaf=maqaf), read once more for it
 //   C6  with the concordance hud on, its table and its dropdown hold to C1
 //       and C2
+//   (ONE CARD PER READING, 29 November 2026; the owner: «do you not see my
+//   point on the M/D?»: the place card shows the pressed pill's one card and
+//   no record box, so the record and its lit sense, C2 and C3, are met on the
+//   older card, asked of the first page once more with ?card=spelling, where
+//   the record box still stands)
 // Every facet has to have been met at least once, or it fails as unexercised.
 // Usage: node tools/check-card-channels-v1.mjs [url] (one page; with none,
 // the first three served pages)
@@ -97,15 +102,16 @@ const take = (r, tag) => {
 
 let cards = 0;
 // the first page with the concordance off and on, and once more asked «as written», for the chains' heads (C5)
-const LOADS = URLS.flatMap((url, k) => (k === 0 ? [[url, "off"], [url, "on"], [`${url}${url.includes("?") ? "&" : "?"}maqaf=maqaf`, "off"]] : [[url, "off"]]));
+const LOADS = URLS.flatMap((url, k) => (k === 0 ? [[url, "off"], [url, "on"], [`${url}${url.includes("?") ? "&" : "?"}maqaf=maqaf`, "off"], [`${url}${url.includes("?") ? "&" : "?"}card=spelling`, "off"]] : [[url, "off"]]));
 for (const [url, dict] of LOADS) {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
   await p.goto(`${url}${url.includes("?") ? "&" : "?"}dict=${dict}`, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   const total = await p.evaluate(() => document.querySelectorAll(".he-text .wb:not(.mark)").length);
-  for (let i = 0; i < Math.min(dict === "on" ? 8 : PER, total); i += 1) {
-    const tag = `${(url.split("b=")[1] || url).replace("&maqaf=maqaf", " as written")} word ${i + 1}${dict === "on" ? " concordance" : ""}`;
+  const older = /[?&]card=spelling\b/u.test(url);
+  for (let i = 0; i < Math.min(dict === "on" || older ? 8 : PER, total); i += 1) {
+    const tag = `${(url.split("b=")[1] || url).replace("&maqaf=maqaf", " as written").replace("&card=spelling", " older card")} word ${i + 1}${dict === "on" ? " concordance" : ""}`;
     const ok = await p.evaluate((i) => { const wb = document.querySelectorAll(".he-text .wb:not(.mark)")[i]; if (!wb) return false; wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w")).click(); return true; }, i);
     if (!ok) continue;
     await p.waitForTimeout(450);

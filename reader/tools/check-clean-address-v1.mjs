@@ -572,7 +572,9 @@ for (const [href, ...expected] of WALK) {
   const card = await p.evaluate(() => {
     const h = document.getElementById("hud");
     return { open: !h.hidden, readings: h.querySelectorAll(".r-pills button").length,
-      lic: (h.querySelector(".d-card .d-foot")?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 52) };
+      // the record's credit: the older card's record box, or (ONE CARD PER READING, 29 November 2026; the owner: «do
+      // you not see my point on the M/D?») the head of the place card's one card, its source and license
+      lic: ((h.querySelector(".d-slot:not([hidden]) .d-card .d-foot") || [...h.querySelectorAll(":scope > .place-card .row")].find((x) => !x.hidden)?.querySelector(":scope > .src"))?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 52) };
   });
   check("  a word still reaches the store and opens its record",
     card.open && card.readings > 0, `${card.readings} readings · ${card.lic}`);
