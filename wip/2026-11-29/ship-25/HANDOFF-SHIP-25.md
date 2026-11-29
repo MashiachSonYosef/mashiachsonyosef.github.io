@@ -82,3 +82,10 @@ No other Zohar work (its English, prefix split, contents, pointing, bracketed re
 - Comparison: the list is 14 words. Note that the places' table needs the places files from s16 (`--places s16/reader/data/place-answers-v1/places`); a table made from them did not match ship 24's list, so the list was edited by dropping exactly the 13 PIECE:TAHOT words, and the comparison judged it.
 - Not run: the pinned lanes of the tabled switches.
 - To do: confirm the Pages run and the automatic live check.
+
+## The owner on live ship 25, 29 November (Exodus 2:23 word 2, בַּיָּמִים, phone)
+> «i think you overfitted some of these. if only 1 dictionary answers the card then so be it, also it shouldnt default to all M/D showing i think»
+
+The card showed one pill («in the + days», STEP's) and every dictionary box under it (BDB «day», the unabridged BDB «day», …). Ship 26 does two things:
+1. **No default to all cards.** `showPlaceCards` must never fall back to every card: a pill shows only its sources' cards. Bring back `placeSrcOfM` (the record's M → the source key; it is in `s25w/zone.before-wholepill.html`'s successor, see the history in this file), so the whole-word pill shows STEP's card alone. Where only one source answers, the card shows that one.
+2. **The dictionaries' pills at a divided word.** Each dictionary's line under the word's root number gives its readings as pills («day» here, from both BDB files: one pill opening both cards). This is the bereshit fix: find the road that builds the whole form's pool (`window.__placeCard.pools` stays empty there) and add those pills there, not in `pillsAt`.
