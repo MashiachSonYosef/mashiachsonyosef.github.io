@@ -43,3 +43,9 @@ The ship-26 run, relaunched from the chain step: the chain builder's lifted stat
 - **Next:**
   1. Teach those six to open their seeded states on `&rail=all` (as `tools/card-readings-v1.mjs` now does), and rerun them alone.
   2. Ship with `s26w/ship26.sh`: copy `s25w/ship25.sh` with BASE 9b0ca3b2d2, write the commit from `ship26-changes.md` and this file, and have gh-pages follow main.
+
+## SHIPPED, 29 November: main dcd53f991c, gh-pages 11d5722657 (Pages run 1396 queued at 17:07)
+- Ship 25 is confirmed live: Pages run 1395 succeeded, and live check 93 succeeded on 9b0ca3b2d2.
+- The five checks that seeded kept choices were taught to open those states on `&rail=all` (hebrew-is-red H2, hud-runs, hud-toggles, line-reads-the-place P5/P6, run-cards), and each passes alone. The engine file is renamed to `engine-463492d26448.js`, and every chapter page names it. The chain books grow with the divided words' dictionary pills (Obadiah: 1,373 → 2,391 links at rest).
+- To do: confirm Pages run 1396 and live check 94.
+- **Next is ship 27:** the Zohar off the site as held pages; the title in the export and chips; the last head lines.
