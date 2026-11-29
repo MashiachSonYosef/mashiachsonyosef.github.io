@@ -378,12 +378,16 @@ check("existing shelf fold and live-search hooks remain", () => {
   assert(opensWithNothing.length === 0, `a shelf rests open with nothing readable in it (${opensWithNothing.length})`);
   assert(inner.every((match) => !/\bopen\b/.test(match[1])), "a commentary fold rests open");
 });
-check("the door links every zone the receipt serves", () => {
+check("the door links every zone the receipt serves, but a tabled work, which it does not link", () => {
   // The rule this file guards, asserted directly: the door lists what the
   // zones carry. Every zone the receipt pins is reachable from the door.
+  // but a work set aside until it is checked (data/work-status-v1.json, «tabled», 29 November 2026): it is served at
+  // its address and counted, and the door draws no row for it, so it has no link here and must have none
+  const tabled = (() => { try { return new Set(Object.entries(JSON.parse(readFileSync(new URL("../data/work-status-v1.json", import.meta.url), "utf8")).works || {}).filter(([, s]) => s && s.status === "tabled").map(([slug]) => slug)); } catch { return new Set(); } })();
   for (const pinned of receipt.rendered.zones) {
     const slug = pinned.path.replace(/^data\/zones\//, "").replace(/\.bin$/, "");
-    assert(html.includes(`href="/${slug}"`), `the door does not link /${slug}`);
+    if (tabled.has(slug)) assert(!html.includes(`href="/${slug}"`), `the door links /${slug}, which is tabled`);
+    else assert(html.includes(`href="/${slug}"`), `the door does not link /${slug}`);
   }
 });
 

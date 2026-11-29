@@ -108,9 +108,11 @@ export const STATES = {
     holds: null,
   },
   lifted: {
-    says: "lifted: every switch that withholds a reading lifted — the pointing kept whatever a source points, a source's own signs printed, every source on, the word senses shown, the dictionaries that rest shut opened",
-    keep: { "fh.masorah": "keep", "fh.signs": "printed", "fh.sources.off": "[]", "fh.senses": "on", "fh.kinds": KINDS_OPEN },
-    holds: { pointing: "keep", signs: "printed", sources_off: [], senses: "on", defaults: "step", kinds: "open" },
+    // the word senses are tabled since ship 24 (data/tabled-v1.json): the page reads no kept choice for them, and
+    // what is tabled is not served, lifted or not
+    says: "lifted: every switch that withholds a reading lifted — the pointing kept whatever a source points, a source's own signs printed, every source on, the dictionaries that rest shut opened (the word senses are tabled)",
+    keep: { "fh.masorah": "keep", "fh.signs": "printed", "fh.sources.off": "[]", "fh.kinds": KINDS_OPEN },
+    holds: { pointing: "keep", signs: "printed", sources_off: [], senses: "off", defaults: "step", kinds: "open" },
   },
 };
 

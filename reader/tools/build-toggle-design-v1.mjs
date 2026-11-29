@@ -147,6 +147,10 @@ if (startedAs(import.meta.url)) {
   // eventually"): a record, never typed here, drawn as a list of what is
   // waiting; a toggle built leaves the record and appears above as a switch.
   const NAMED = (() => { try { return JSON.parse(readFileSync(arg("--named", join(HERE, "..", "data", "toggles-named-v1.json")), "utf8")); } catch { return { named: [] }; } })();
+  // THE TABLING (29 November 2026): what the site set aside until it is checked as accurate, one entry each, from
+  // its record (data/tabled-v1.json); drawn first on this page, as the project's memory
+  const TABLED = JSON.parse(readFileSync(join(HERE, "..", "data", "tabled-v1.json"), "utf8"));
+  if (TABLED.schema_version !== "TABLED_V1" || !Array.isArray(TABLED.tabled)) throw new Error("data/tabled-v1.json is not the tabled record");
   const props = existsSync(PROP) ? JSON.parse(readFileSync(PROP, "utf8")) : {};
   mkdirSync(SHOTS, { recursive: true });
 
@@ -207,17 +211,20 @@ if (startedAs(import.meta.url)) {
   // THE BOOK PAGE SERVES TWO ROWS); three switches stand above the rail, in the row of pills: the word senses pill,
   // one pill per default source on a work the default picks reach, and the second source, chosen in the note under
   // that row. Every other switch is drawn only with the switches
+  // (the default sources and the second stood here until the tabling of 29 November 2026; they are said below)
   const SERVED = new Map([
     ["sources", "on every book page"],
-    ["defaults", "on every book page the default picks reach, a pill per source in the row of pills"],
-    ["second", "on every book page the default picks reach, in the note under the row of pills"],
   ]);
   // THE OLDER CARD'S SWITCHES (28 November 2026). Since the place card stands at rest, the word senses pill and the
   // row of suggested sources belong to the card of readings matched by spelling (zone.html CARD_ONLY): a book page
   // draws them only with that switch on. They are said so, and the page is refused if either is drawn at rest.
+  // THE TABLING (29 November 2026, data/tabled-v1.json): the word senses and the other sources' lines are not on a
+  // book page at all; the address asks for them for one load. Said so, and the page is refused if one is drawn at rest
   const OLDER = new Map([
     ["suggested", "on a book page with «readings matched by spelling» on"],
-    ["senses", "on a book page with «readings matched by spelling» on, its pill in the row of pills"],
+    ["senses", "tabled: not on a book page; ?senses=on asks for it for one load"],
+    ["defaults", "tabled: not on a book page; ?default=macula, ubs or bdb asks for one for one load"],
+    ["second", "tabled with the default sources"],
   ]);
   // WHAT A BOOK PAGE SERVES, SEEN THERE: the reader opened as a reader opens it, without ?rail=all, and each switch
   // it draws found on it: a row of the rail drawn outside the fold, the word senses pill and the default sources'
@@ -234,7 +241,7 @@ if (startedAs(import.meta.url)) {
     if (shown(document.getElementById("default-pick"))) out.pills.push("defaults");
     return out;
   });
-  const other = await q.$("#default-pick button:not(#default-step):not([disabled])");
+  const other = found.pills.includes("defaults") ? await q.$("#default-pick button:not(#default-step):not([disabled])") : null;
   if (other) {
     // the chooser stands in the note once that source's book file is here (until then the note says it is fetching)
     await other.click();
@@ -359,6 +366,14 @@ if (startedAs(import.meta.url)) {
 <div class="law">
 <p class="big">Previews, by address.</p>
 <p>Besides the switches, a few ways of drawing the page are behind an address flag while the owner checks them: <a href="/${esc(BOOK)}/?mode=en">?mode=en</a> opens the English reader (the last reader chosen on a device is remembered); <a href="/${esc(BOOK)}/?mode=en&amp;chain=ltr">?chain=ltr</a> lays a maqaf chain's Hebrew words left to right in the English reader, each under its English, instead of as written; <a href="/${esc(BOOK)}/?blobs=runs">?blobs=runs</a> draws the frames on runs alone, as before 10 October; <a href="/${esc(BOOK)}/?rail=all#rail">?rail=all</a> draws every switch below.</p>
+</div>
+
+<div class="law" id="tabled">
+<p class="big">Tabled: set aside until checked (${esc(TABLED.ruled.on)}).</p>
+<p>The site serves the thirty-nine books word by word: under each word, the source's reading of the whole word; on its card, the word's own readings, the record, and each of the twelve dictionaries' entries as the dictionary gives it. What is below was served, or built to be served, and waits here until it is checked as accurate. The owner: «${esc(TABLED.ruled.words[2])}». The record is <code>data/tabled-v1.json</code>.</p>
+<ul class="ph-list">
+${TABLED.tabled.map((t) => `<li id="tabled-${esc(t.id)}"><b>${esc(t.lab)}.</b> ${esc(t.what)}. <i>Why it waits:</i> ${esc(t.why)}. <i>Needs:</i> ${esc(t.needs)}.${t.reach ? ` <i>Reached now by its address:</i> ${t.reach.split(", ").map((r) => r.startsWith("/") ? `<a href="${esc(r)}">${esc(r)}</a>` : `<a href="/${esc(BOOK)}/${esc(r)}">${esc(r)}</a>`).join(", ")}.` : ""}</li>`).join("\n")}
+</ul>
 </div>
 
 <div class="law">
