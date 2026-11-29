@@ -52,3 +52,13 @@ Found:
 - The note to STEP stands at 5de0a47f as drafted. Ezekiel's «Daniel», H1841H (14:14, 14:20, 28:3), is added to the language class: 10 rows under 5 numbers, plus H0426's own disagreement, all 95 of its rows Aramaic. The owner's optional lines are in `step-note-v1/run-1/step-note-addendum-v1.md` on the store; the owner sends the note.
 - BDB's homonym numeral as a bridge: agreed. Nothing to do.
 - Answer it in the next letter to Moses, with the two asks (the M/D ledger and the name halves' map) and the title question.
+
+## The owner, 29 November: the Tikkunei Zohar off the live site
+> «dont do tikkunei zohar its a waste of tokens throw it in /toggles/ take it off our live page entirely imo»
+
+Ship 26 (after ship 25, with the divided word's fix):
+- give it an entry in `data/tabled-v1.json` (why: the owner's word above);
+- stop serving it: its address and chapter pages, its zone in the served list, its resting lines, search and chain;
+- teach the checks that count 40 works to count 39.
+
+No other Zohar work (its English, prefix split, contents, pointing, bracketed references) until the owner says otherwise.
