@@ -97,3 +97,16 @@ The first step is an inventory of what the live reader serves today beyond the t
 - **The one exception is STEP's own word across two of ours** (the six undivided rows). It stays one cell, because it is the source's word, not a weld of ours.
 - **The quick review the owner asked for («12 or less»)** holds: across 305,431 words, no card names more than 9 sources. Those are STEP, MACULA, and seven dictionaries: STEP's brief lexicon, Strong's, the shorter and the full BDB, the UBS dictionary, the Lexical Index, and unfoldingWord. The counts: 222,031 words name 9 sources, 64,741 name 8, 12,564 name 7, 30 name 6, 6,062 name 3 (mostly particles STEP gives its own numbers), 1 names 2, and 2 name none (the two words no source reads).
 - **The lines step before these two changes** (stopped after it, to put them in): 126 lines moved over 128 words in 23 books. STEP's own line went from 304,494 to 304,616; MACULA's pieces from 53 to 20; Strong's by letters −48. No other line moved.
+
+### The blobs come back, the division buttons stay tabled (the owner, 29 November, later)
+
+«its fascinating to me that their full word form (AB, bereshit) includes our A+B automatically. so basically we could still blob it … with no need from us to add the compspan pill at all.»
+
+STEP's reading of the whole word, «in + beginning», carries STEP's own division: STEP gives the letters of each part. So the frame round each piece of a pressed word is the source's own cut of its own reading, not a layer of ours. `divisionFor` cuts it again at rest.
+
+What stays tabled is ours: the card's offer of other divisions (the whole form, the root alone, the prefix alone) and each piece's own cell with the dictionaries' meanings. The page changed, so the lines, chain books and door were made again before the gate.
+
+Two more facts from the end review:
+
+- The only lines under more than one word are the six STEP rows, each two words joined by a maqaf.
+- At 10 places STEP marks כֵּן of «עַל־כֵּן» as «<thus>», and the page now shows it. A letter-matched span hid it before.
