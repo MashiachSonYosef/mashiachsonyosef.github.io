@@ -32,7 +32,11 @@
 //   TAHOT's English, its source, its role), laid as the word's last field
 //   whatever the zone held before, so the same inputs give the same bytes.
 //   At a place the lattice gave pieces of its own, nothing: the zone's
-//   pieces must equal the list's, or this refuses. At a place whose pieces
+//   pieces must equal the list's, or this refuses; but for STEP's marks:
+//   where a piece's English is the list's with «<», «>», «[» and «]» taken
+//   out, as the lattice's walk takes them out, it takes the list's English,
+//   STEP's as STEP writes it, and nothing else of it moves (read words v1.2,
+//   relay v192.2, 29 November 2026). At a place whose pieces
 //   the pin holds back, nothing: the zone must carry none. At a place the
 //   pin holds whole (its entry holds «tags and pieces»), nothing at all: its
 //   read words carry no tag and the word no pieces, as before the list, or
@@ -89,7 +93,7 @@ import { typePostBuildWrite, writeZone } from "./zone-post-build-v1.mjs";
 import {
   READ_WORDS_RULE_ID, READ_WORDS_HOME, READ_WORDS_TOOL, PASEQ_PLACE_HOME, readReadWords, readPaseqList, receiptAgainst, latticeRead,
   placesOf, findPlace, wordNumberOf, carriedAt, piecesDue, HOLDS, holdsWhole, severalReadWords, strokesAgainst,
-  lostTagsOf, findLostTag, lostTagCarried, pinnedAt,
+  lostTagsOf, findLostTag, lostTagCarried, pinnedAt, amendedBy, MARKS_OUT,
 } from "./read-words-v1.mjs";
 
 const arg = (name, dflt = null) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : dflt; };
@@ -137,7 +141,7 @@ for (const place of places) {
   const carried = carriedAt(found, place), due = piecesDue(place), whole = holdsWhole(place);
   if (whole && carried.tags !== "none") { fault(`${where}: the pin holds the place whole, and its read words carry the tags ${JSON.stringify(found.reads.map((r) => r.tg ?? null))}`); continue; }
   if (carried.tags === "other") { fault(`${where}: its read words carry the tags ${JSON.stringify(found.reads.map((r) => r.tg ?? null))}, and the list gives ${JSON.stringify(place.words.map((w) => w.tag))}`); continue; }
-  if (due === "tied" && carried.pieces !== "the list's") { fault(`${where}: the lattice gave the place pieces of its own, and the zone's are not the list's (${carried.pieces === "none" ? "it carries none" : JSON.stringify(found.word.pg)})`); continue; }
+  if (due === "tied" && carried.pieces !== "the list's" && carried.pieces !== MARKS_OUT) { fault(`${where}: the lattice gave the place pieces of its own, and the zone's are not the list's (${carried.pieces === "none" ? "it carries none" : JSON.stringify(found.word.pg)})`); continue; }
   if (due === "held" && carried.pieces !== "none") { fault(`${where}: the pin holds the place's pieces back, and the zone carries ${JSON.stringify(found.word.pg)}`); continue; }
   if (due === "written" && carried.pieces === "other") { fault(`${where}: the zone carries pieces that are not the list's (${JSON.stringify(found.word.pg)})`); continue; }
   held.here.push({ place, found, carried, due, whole });
@@ -178,7 +182,9 @@ if (faults.length) refuse();
 const all = [...zones.values()].flatMap((z) => z.here), allLost = [...zones.values()].flatMap((z) => z.lost);
 const toSet = allLost.filter((h) => h.carried === "as it stood");
 // a place the pin holds whole is given nothing: no tag and no piece
-const toTag = all.filter((h) => !h.whole && h.carried.tags === "none"), toLay = all.filter((h) => h.due === "written" && h.carried.pieces === "none");
+const toTag = all.filter((h) => !h.whole && h.carried.tags === "none"), toLay = all.filter((h) => h.due === "written" && (h.carried.pieces === "none" || h.carried.pieces === MARKS_OUT));
+// a place whose own pieces are the list's but for STEP's marks (read words v1.2): each piece takes the list's English, STEP's as STEP writes it, and nothing else of it moves
+const toMark = all.filter((h) => h.due === "tied" && h.carried.pieces === MARKS_OUT);
 const heldWhole = all.filter((h) => h.whole);
 const count = (list, f) => list.reduce((n, h) => n + f(h), 0);
 const tagged = (h) => h.place.words.filter((w) => w.tag !== null).length;
@@ -188,11 +194,12 @@ console.log(`  pieces: ${toLay.length} place(s) to lay (${count(toLay, (h) => h.
 console.log(`  strokes: ${read.strokes.length} of ${paseq.lines.length} lines equal relay ${paseq.pin.relay}'s list; nothing to write`);
 if (read.pin.lost_tags) console.log(`  lost tags: ${allLost.length} place(s) · ${toSet.length} piece(s) to set with TAHOT's words · ${allLost.length - toSet.length} already set, the same${allLost.map((h) => ` · ${h.lost.book} ${h.lost.ref} word ${h.lost.word_number} ${h.lost.tag}: «${h.lost.was.g}» to «${h.lost.piece.g}»`).join("")}`);
 for (const h of all) console.log(`  ${h.place.book} ${h.place.ref} · word ${wordNumberOf(h.found.sec, h.found.at)} · ${h.place.words.map((w) => `${w.letters} ${w.tag ?? "no main tag"}`).join(" · ")} · ${h.whole ? "held whole by the pin: no tag, no piece" : `pieces ${h.due}${h.due === "written" ? `: ${h.place.pieces.map((x) => x.g).join(" / ")}` : ""}`}`);
-if (!toTag.length && !toLay.length && !toSet.length) { console.log("nothing to write"); process.exit(0); }
+console.log(`  marks: ${toMark.length} place(s) whose own pieces take back STEP's marks (${count(toMark, (h) => h.place.pieces.filter((x, i) => String(h.found.word.pg[i].g ?? "").trim() !== x.g).length)} pieces)${toMark.map((h) => ` · ${h.place.book} ${h.place.ref}`).join("")}`);
+if (!toTag.length && !toLay.length && !toSet.length && !toMark.length) { console.log("nothing to write"); process.exit(0); }
 if (DRY) { console.log("--dry: nothing written"); process.exit(0); }
 
 // ── the write ───────────────────────────────────────────────────────────
-const toDo = new Set([...toTag, ...toLay, ...toSet]);
+const toDo = new Set([...toTag, ...toLay, ...toSet, ...toMark]);
 for (const { zone, zPath, here, lost } of zones.values()) {
   if (!here.some((h) => toDo.has(h)) && !lost.some((h) => toDo.has(h))) continue;
   // a lost tag's piece: TAHOT's words for the place, in the piece's own place among the word's fields
@@ -201,6 +208,8 @@ for (const { zone, zPath, here, lost } of zones.values()) {
     if (!whole) found.reads.forEach((r, i) => { if (place.words[i].tag !== null) r.tg = place.words[i].tag; });
     // the pieces, the word's last field: laid again where the zone carried them, so no earlier run shows in the bytes
     if (due === "written") { delete found.word.pg; found.word.pg = place.pieces.map((x) => ({ k: x.k, g: x.g, s: x.s, r: x.r })); }
+    // a tied place's own pieces take the list's English where it is theirs but for STEP's marks: only g moves
+    if (due === "tied") found.word.pg.forEach((x, i) => { if (String(x.g ?? "").trim() !== place.pieces[i].g) x.g = place.pieces[i].g; });
   }
   const laid = here.filter((h) => h.due === "written"), wholeHere = here.filter((h) => h.whole);
   const ef = zone.emitted_from || (zone.emitted_from = {});
@@ -211,7 +220,7 @@ for (const { zone, zPath, here, lost } of zones.values()) {
     pin: `${READ_WORDS_HOME}/PIN.json`,
     relay: read.pin.relay,
     letter: read.pin.letter,
-    ...(read.pin.amendment ? { amended_by: { relay: read.pin.amendment.relay, letter: read.pin.amendment.letter } } : {}),
+    ...amendedBy(read.pin),
     list: { file: pinnedAt(read.pin, read.pin.read_words), sha256: read.pin.read_words.sha256, lines: read.pin.read_words.lines },
     ...(lost.length ? { lost_tags: { file: pinnedAt(read.pin, read.pin.lost_tags), sha256: read.pin.lost_tags.sha256, here: lost.map((h) => ({ ref: h.lost.ref, section_word: h.found.at, word: h.lost.word_number, tag: h.lost.tag, piece: h.lost.piece.g, stood: h.lost.was.g })) } } : {}),
     counts: {
@@ -229,7 +238,7 @@ for (const { zone, zPath, here, lost } of zones.values()) {
   };
   typePostBuildWrite(zone, {
     tool: READ_WORDS_TOOL,
-    fields: ["emitted_from.read_words", ...(here.length ? ["sections[].words[].w[].tg"] : []), ...(laid.length || lost.length ? ["sections[].words[].pg"] : [])],
+    fields: ["emitted_from.read_words", ...(here.length ? ["sections[].words[].w[].tg"] : []), ...(laid.length || lost.length || here.some((h) => toMark.includes(h)) ? ["sections[].words[].pg"] : [])],
     why: here.length
       ? `a read form of two or three words carried no tag for any of its words in the lattice the zone was projected from, and at some places no pieces; the corpus lane's list (relay v192${read.pin.amendment ? `, amended by relay ${read.pin.amendment.relay}` : ""}) gives each read word its main tag and its pieces${lost.length ? "; and a lattice piece that lost TAHOT's tag and English takes TAHOT's words for its place" : ""}`
       : "a lattice piece lost TAHOT's tag and English where TAHOT writes its mark inside the word; the corpus lane's list of lost tags gives the piece TAHOT's words for its place",

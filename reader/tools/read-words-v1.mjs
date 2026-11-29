@@ -105,8 +105,54 @@ export const readReadWords = (pinPath) => {
     amendment = { receipt: JSON.parse(take(a.receipt, false, a.folder).toString("utf8")), verify: JSON.parse(take(a.verify_receipt, false, a.folder).toString("utf8")) };
     lostTags = take(pin.lost_tags, true);
   } else if (pin.read_words.amends || pin.lost_tags) throw new PinFault(`${pinPath} names an amended list or lost tags, and no amendment`);
-  return { pin, receipt, counts, amendment, lostTags, lines: take(pin.read_words, true), strokes: take(pin.strokes, true) };
+  // A SECOND AMENDMENT (relay v192.2, 29 November 2026: STEP's English as STEP writes it). The first amendment's list
+  // stays in its folder, read as the bytes the pin names, and the second's list is the pin's list; the second may
+  // change nothing but a piece's English, and that only by giving back STEP's own marks (secondAmendmentFaults)
+  let secondAmendment = null;
+  const lines = take(pin.read_words, true);
+  if (pin.second_amendment) {
+    const b = pin.second_amendment;
+    if (!pin.amendment) throw new PinFault(`${pinPath}: it names a second amendment and no first`);
+    for (const k of ["rule", "receipt", "verify_receipt", "amends"]) if (!b[k] || !b[k].file) throw new PinFault(`${pinPath}: its second amendment names no ${k}`);
+    take(b.rule, false, b.folder);
+    const amended = take(b.amends, true, b.amends.folder);
+    secondAmendment = { receipt: JSON.parse(take(b.receipt, false, b.folder).toString("utf8")), verify: JSON.parse(take(b.verify_receipt, false, b.folder).toString("utf8")) };
+    const faults = secondAmendmentFaults(amended, lines);
+    if (faults.length) throw new PinFault(`${pinPath}: its second amendment changes more than STEP's marks: ${faults.length} · ${faults[0]}`);
+  }
+  return { pin, receipt, counts, amendment, secondAmendment, lostTags, lines, strokes: take(pin.strokes, true) };
 };
+
+/** The list the first amendment wrote: the pin's list, or, where a second amendment followed it, the list that one amends. */
+export const firstAmendedList = (pin) => (pin.second_amendment ? pin.second_amendment.amends : pin.read_words);
+
+/** Where the second amendment's list parts from the list it amends otherwise than its rule allows (read words v1.2,
+ *  RULE.md 2 and 3.4): the same lines in the same order with every field, a piece's English (english_tahot) alone
+ *  changed, and a changed English the old one with STEP's marks given back (the old is the new with «<», «>», «[» and
+ *  «]» taken out, runs of spaces closed and the ends trimmed). [] where it parts by that alone. */
+export const secondAmendmentFaults = (before, after) => {
+  const out = [];
+  const bare = (t) => String(t).replace(/[[\]<>]/gu, "").replace(/\s+/gu, " ").trim();
+  const walk = (x, y, at) => {
+    if (Array.isArray(x)) { if (!Array.isArray(y) || x.length !== y.length) out.push(`${at}: not the same list`); else x.forEach((v, i) => walk(v, y[i], `${at}.${i}`)); return; }
+    if (x && typeof x === "object") {
+      if (!y || typeof y !== "object" || Array.isArray(y) || JSON.stringify(Object.keys(x)) !== JSON.stringify(Object.keys(y))) { out.push(`${at}: not the same fields`); return; }
+      for (const k of Object.keys(x)) walk(x[k], y[k], `${at}.${k}`);
+      return;
+    }
+    if (x === y) return;
+    if (!/\.english_tahot$/u.test(at) || typeof x !== "string" || typeof y !== "string" || bare(y) !== x) out.push(`${at}: ${JSON.stringify(x)} became ${JSON.stringify(y)}`);
+  };
+  if (before.length !== after.length) out.push(`${before.length} lines became ${after.length}`);
+  else before.forEach((l, i) => walk(l, after[i], `line ${i + 1}`));
+  return out;
+};
+
+/** The amendments a zone's record names, in order: the first as amended_by, a second as amended_again_by; {} where the pin carries none. */
+export const amendedBy = (pin) => ({
+  ...(pin.amendment ? { amended_by: { relay: pin.amendment.relay, letter: pin.amendment.letter } } : {}),
+  ...(pin.second_amendment ? { amended_again_by: { relay: pin.second_amendment.relay, letter: pin.second_amendment.letter } } : {}),
+});
 
 /** Where a file of the pin is kept, as a zone's record names it: its folder and its name. */
 export const pinnedAt = (pin, d) => `${d.folder || pin.folder}/${d.file}`;
@@ -127,7 +173,7 @@ export const readPaseqList = (pinPath) => {
  *  the pin's bytes, read the list the pin says it amends and the pin's counts,
  *  was made under the amendment's rule, and its second count agrees. [] where
  *  they agree. */
-export const receiptAgainst = ({ pin, receipt, amendment }, paseqPin) => {
+export const receiptAgainst = ({ pin, receipt, amendment, secondAmendment }, paseqPin) => {
   const out = [];
   const said = (receipt && receipt.outputs) || {};
   for (const d of [pin.read_words.amends || pin.read_words, pin.strokes, pin.counts, pin.rule]) {
@@ -139,7 +185,7 @@ export const receiptAgainst = ({ pin, receipt, amendment }, paseqPin) => {
   if (pin.amendment) {
     const a = (amendment && amendment.receipt) || {}, v = (amendment && amendment.verify) || {};
     const outs = new Map((Array.isArray(a.outputs) ? a.outputs : []).map((o) => [o.file, o]));
-    for (const d of [pin.read_words, pin.lost_tags]) {
+    for (const d of [firstAmendedList(pin), pin.lost_tags]) {
       const o = outs.get(d.file);
       if (!o || o.bytes !== d.bytes || o.sha256 !== d.sha256) out.push(`the amendment's receipt names ${d.file} as ${o ? `${o.bytes} bytes, ${String(o.sha256).slice(0, 12)}` : "nothing"}, and the pin as ${d.bytes} bytes, ${String(d.sha256).slice(0, 12)}`);
     }
@@ -148,6 +194,18 @@ export const receiptAgainst = ({ pin, receipt, amendment }, paseqPin) => {
     if (!sameBytes((a.inputs || {})["v192 counts"], pin.counts)) out.push("the amendment's receipt did not read the counts the pin names");
     if (((a.rule || {}).sha256 || null) !== pin.amendment.rule.sha256) out.push("the amendment's receipt was not made under the amendment's rule as the pin names it");
     if (!(v.agree === true && v.failures === 0)) out.push("the amendment's second count does not say it agrees");
+  }
+  // the second amendment's receipt names the pin's list by its bytes, read the first amendment's list, was made under
+  // its own rule, and its second count agrees with no fault
+  if (pin.second_amendment) {
+    const b = (secondAmendment && secondAmendment.receipt) || {}, v = (secondAmendment && secondAmendment.verify) || {};
+    const outs = new Map((Array.isArray(b.outputs) ? b.outputs : []).map((o) => [o.file, o]));
+    const o = outs.get(pin.read_words.file), d = pin.read_words;
+    if (!o || o.bytes !== d.bytes || o.sha256 !== d.sha256) out.push(`the second amendment's receipt names ${d.file} as ${o ? `${o.bytes} bytes, ${String(o.sha256).slice(0, 12)}` : "nothing"}, and the pin as ${d.bytes} bytes, ${String(d.sha256).slice(0, 12)}`);
+    const read = (b.inputs || {})["v1.1 list"], a1 = pin.second_amendment.amends;
+    if (!read || read.bytes !== a1.bytes || read.sha256 !== a1.sha256) out.push(`the second amendment's receipt did not read the list the pin says it amends (${String((read || {}).sha256).slice(0, 12)} against ${String(a1.sha256).slice(0, 12)})`);
+    if (((b.rule || {}).sha256 || null) !== pin.second_amendment.rule.sha256) out.push("the second amendment's receipt was not made under its rule as the pin names it");
+    if (!(v.agrees === true && v.faults === 0)) out.push("the second amendment's second count does not say it agrees");
   }
   return out;
 };
@@ -251,18 +309,28 @@ export const wordNumberOf = (sec, at) => (sec.words || []).slice(0, at + 1).filt
 
 // a zone's piece is the list's where its letters, its role and its source are, and its English is, the ends trimmed as the page trims them
 const samePiece = (has, want) => !!has && has.k === want.k && has.r === want.r && has.s === want.s && String(has.g ?? "").trim() === want.g;
+// STEP's marks taken out of an English, as the lattice's walk and the list before relay v192.2 took them out: «<», «>», «[» and «]», runs of spaces closed, the ends trimmed
+const marksOut = (t) => String(t ?? "").replace(/[[\]<>]/gu, "").replace(/\s+/gu, " ").trim();
+// the same piece, but for STEP's marks: the zone's English is the list's with them taken out
+const samePieceButMarks = (has, want) => !!has && has.k === want.k && has.r === want.r && has.s === want.s && String(has.g ?? "").trim() === marksOut(want.g);
+/** A zone's pieces at a place that are the list's but for STEP's marks (read words v1.2: the lattice's walk, and the
+ *  list before it, took «<», «>», «[» and «]» out of STEP's English; the list now gives it as STEP writes it). */
+export const MARKS_OUT = "the list's, STEP's marks taken out";
 
 /** What a zone carries at a place it was found at, against the list:
  *    tags    "none" where no read word carries a tag, "the list's" where
  *            each carries its main tag and a read word with none carries
  *            none, else "other"
  *    pieces  "none" where the word carries no pieces, "the list's" where
- *            they are the read words' pieces in order, else "other" */
+ *            they are the read words' pieces in order, MARKS_OUT where they
+ *            are but for STEP's marks, which the list gives and the zone's
+ *            English lacks, else "other" */
 export const carriedAt = ({ word, reads }, place) => {
   const has = reads.map((r) => (r.tg === undefined ? null : r.tg));
   const tags = has.every((t) => t === null) ? "none" : has.every((t, i) => t === place.words[i].tag) ? "the list's" : "other";
   const pg = word.pg;
-  const pieces = pg === undefined ? "none" : Array.isArray(pg) && pg.length === place.pieces.length && pg.every((x, i) => samePiece(x, place.pieces[i])) ? "the list's" : "other";
+  const pieces = pg === undefined ? "none" : Array.isArray(pg) && pg.length === place.pieces.length && pg.every((x, i) => samePiece(x, place.pieces[i])) ? "the list's"
+    : Array.isArray(pg) && pg.length === place.pieces.length && pg.every((x, i) => samePiece(x, place.pieces[i]) || samePieceButMarks(x, place.pieces[i])) ? MARKS_OUT : "other";
   return { tags, pieces };
 };
 

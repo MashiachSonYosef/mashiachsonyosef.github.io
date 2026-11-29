@@ -1537,7 +1537,7 @@
       openscriptures_lexical_index: ["Lexical Index", "Open Scriptures, CC BY 4.0"],
       unfoldingword_uhal: ["unfoldingWord Hebrew and Aramaic Lexicon", "CC BY-SA 4.0"],
     };
-    const srcHead = (key, extra) => { const d = el("div", "src", el("b", "", SRC[key][0]), lic(SRC[key][1])); if (extra) d.append(el("span", "", extra)); return d; };
+    const srcHead = (key, extra) => { const d = el("div", "src", el("b", "", SRC[key][0]), lic(SRC[key][1])); d.dataset.src = key; if (extra) d.append(el("span", "", extra)); return d; };
     // how a number reaches an entry, in plain words, by the letter the data gives
     const REACHED = { N: "found by the number alone", L: "found by the number and its letter", T: "filed under STEP's own number", E: "found by the number and the letter that STEP's list and the Lexical Index both give", S: "several lines of the index name this one entry" };
     const ABSENT = { 0: "This dictionary has no entry under this number.", B: "The index names no entry of Brown-Driver-Briggs for this number.", P: "This is STEP's own number; no dictionary is filed under it.", W: "This dictionary files one entry under this number, and by its own reference to Brown-Driver-Briggs that entry is another word of the number than the one STEP's letter names." };
@@ -1964,12 +1964,7 @@
       if (key === "openscriptures_lexical_index") return e.def !== undefined ? [e.def] : [];
       if (key === "unfoldingword_uhal") return (e.senses || []).flatMap((x) => (x.glosses || []).map((g) => g.t));
       if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).flatMap((m) => ((m.LEXSenses || [])[0] || {}).Glosses || []));
-      if (key === "openscriptures_bdb_1906") {
-        // the one line's meanings (the first sense's, as the line prints them), then every meaning the whole entry marks
-        const seen = new Set(); const groups = [];
-        for (const df of e.defs || []) { if (df.phrase) { if (seen.has(df.phrase.at)) continue; seen.add(df.phrase.at); } const k = df.sense ? df.sense.join(".") : ""; let g = groups[groups.length - 1]; if (!g || g.key !== k) { g = { key: k, d: [] }; groups.push(g); } g.d.push(df.phrase ? df.phrase.t : df.joined ? df.joined.whole : df.t); }
-        return [...(groups[0] ? groups[0].d : []), ...bdbMarked(e)];
-      }
+      if (key === "openscriptures_bdb_1906") return [...bdbFirst(e), ...bdbMarked(e)];
       if (key === "unabridged_bdb_1906") {
         // the record's one line: its head's runs the file classes as the entry's meaning, else as its opening
         const its = (e.head.italics || []).filter((x) => tidy(x.t));
@@ -1977,6 +1972,22 @@
         return (main.length ? main : its.filter((x) => x.kind === "opening")).map((x) => x.t);
       }
       return [];
+    };
+    /** The Open Scriptures BDB's one line: the meanings of its first sense, as the line prints them (DRAW's first). */
+    const bdbFirst = (e) => {
+      const seen = new Set(); const groups = [];
+      for (const df of e.defs || []) { if (df.phrase) { if (seen.has(df.phrase.at)) continue; seen.add(df.phrase.at); } const k = df.sense ? df.sense.join(".") : ""; let g = groups[groups.length - 1]; if (!g || g.key !== k) { g = { key: k, d: [] }; groups.push(g); } g.d.push(df.phrase ? df.phrase.t : df.joined ? df.joined.whole : df.t); }
+      return groups[0] ? groups[0].d : [];
+    };
+    /** A dictionary's one line on the card (DRAW[key].first): the readings its record shows first. Where the card offers
+     *  each source's own line as its reading pills (the owner, 29 November 2026: «add the up to 12 M/D cards ... add their
+     *  R pills ... when the R pill is selected it shows that M/D card»), these are a dictionary's pills. */
+    const firstLineOf = (key, e) => {
+      if (!e) return [];
+      if (key === "openscriptures_bdb_1906") return bdbFirst(e);
+      if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => { const m = (b.LEXMeanings || [])[0]; return m ? (((m.LEXSenses || [])[0] || {}).Glosses || []) : []; });
+      if (key === "unfoldingword_uhal") return meaningsOf(key, e).slice(0, 6);
+      return meaningsOf(key, e);
     };
     /** The meanings the Open Scriptures BDB's whole entry prints (DRAW.openscriptures_bdb_1906.whole, by marked): each
      *  run of its text (its head, then each sense up to its first sub-sense), the marks inside the run in order, a mark
@@ -2009,7 +2020,7 @@
       const f = formFor(e, reading, t);
       if (!f) return { pills: [], form: null, why: "The card's files do not say which form of the word this is." };
       const out = []; const seen = new Set();
-      const add = (text, src, how, cites = false, colloc = false) => { const s = tidy(text); if (!s || seen.has(`${src}\u0001${s}`)) return; seen.add(`${src}\u0001${s}`); out.push({ text: s, src, how, cites, ...(colloc ? { colloc: true } : {}) }); };
+      const add = (text, src, how, cites = false, colloc = false, first = false) => { const s = tidy(text); if (!s || seen.has(`${src}\u0001${s}`)) return; seen.add(`${src}\u0001${s}`); out.push({ text: s, src, how, cites, ...(colloc ? { colloc: true } : {}), ...(first ? { first: true } : {}) }); };
       const whole = a === 0 && b === t - 1;
       const tp = f.t && f.t.p ? f.t.p : null; const rows = f.t && f.t.rows ? f.t.rows.join(" + ") : "";
       const stepSpans = tp ? spansOf(tp.map((p) => p[3])) : [];
@@ -2036,7 +2047,7 @@
         let F = null; try { F = await getFile(tagFile(tag)); } catch (err) { fault(err.message); }
         const line = F && F.tags ? F.tags[tag] : null;
         const lists = new Map(INDEX.dictionaries.map((k) => [k, []]));
-        const put = (key, text, how, cites = false, colloc = false) => lists.get(key).push([text, how, cites, colloc]);
+        const put = (key, text, how, cites = false, colloc = false, first = false) => lists.get(key).push([text, how, cites, colloc, first]);
         // what cites here comes first in its dictionary's pills
         for (const u of h.u || []) {
           if (u[1] >= 2) continue;
@@ -2049,14 +2060,15 @@
         const coll = line ? ubsCollocations(recordsShown("ubs_sdbh_hebrew_v0_9_2", line, e.f).map((id) => ((F.entries || {}).ubs_sdbh_hebrew_v0_9_2 || {})[id])) : new Set();
         if (line) for (const key of INDEX.dictionaries) for (const id of recordsShown(key, line, e.f)) {
           const ent = key === "unabridged_bdb_1906" ? (F.unabridged || {})[id] : ((F.entries || {})[key] || {})[id];
-          for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)));
+          const firstLine = new Set(firstLineOf(key, ent).map(tidy));
+          for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
         }
         const ORDER = ["ubs_sdbh_hebrew_v0_9_2", "openscriptures_bdb_1906", "unabridged_bdb_1906"];
         for (const key of [...ORDER, ...INDEX.dictionaries.filter((k) => !ORDER.includes(k))]) {
           const list = lists.get(key) || [];
           // the BDB lines and senses that cite here lead both BDB files
           if (key === "openscriptures_bdb_1906") for (const x of (lists.get("unabridged_bdb_1906") || []).filter((y) => y[2])) add(x[0], "unabridged_bdb_1906", x[1], true);
-          for (const x of list) add(x[0], key, x[1], x[2], x[3]);
+          for (const x of list) add(x[0], key, x[1], x[2], x[3], x[4]);
         }
       }
       // a UBS sense found by MACULA's dictionary form stands on its part where STEP gives that part no dictionary's
@@ -2083,7 +2095,8 @@
         p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
         p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
         p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
-        p(el("b", "", "unfoldingWord Hebrew and Aramaic Lexicon. "), `© unfoldingWord (CC BY-SA 4.0). The whole lexicon is read here: one entry under each Strong's number its own list names, with no letter, and unfoldingWord marks every entry as needing edits. Under a number it has no entry for, the card says so. Where its entry is, by its own reference to Brown-Driver-Briggs, another word of the number than the one STEP's letter names, the card says so and does not show it. Revision ${rev("unfoldingword_uhal")}.`),
+        // (the credit its licence asks, in its own words: «Original work available at https://door43.org/.», relay v225)
+        p(el("b", "", "unfoldingWord Hebrew and Aramaic Lexicon. "), "© unfoldingWord (CC BY-SA 4.0). Original work available at ", link("https://door43.org/", "https://door43.org/"), `. The whole lexicon is read here: one entry under each Strong's number its own list names, with no letter, and unfoldingWord marks every entry as needing edits. Under a number it has no entry for, the card says so. Where its entry is, by its own reference to Brown-Driver-Briggs, another word of the number than the one STEP's letter names, the card says so and does not show it. Revision ${rev("unfoldingword_uhal")}.`),
         p("Every line of the card stands where its source puts it: at this verse and word, or under the number STEP gives the word. The file and revision of each source are written in the card's data (", link(`${DATA}index.json`, "index.json"), ")."),
       ];
     };
@@ -7114,6 +7127,62 @@
     : Object.keys((index && index.m_sources) || {}).find((id) => index.m_sources[id] && index.m_sources[id].key === src)) || null;
   // opts.doc and opts.quiet: the exporter asks a word's cells by their own address with no card open (the chapter's
   // file it fetched itself), and what it asks is neither the open card's pools nor the cells it last drew
+  // ONE CARD PER SOURCE, ITS READINGS AS PILLS (29 November 2026; the owner, of the card at Exodus 4:9 word 20:
+  // «youre still serving the old R pills here it looks like, the R need to match the D/M you chose», and then: «you
+  // dont need to serve all the M/D cards at one time right? ... add the up to 12 M/D cards lets say 1 example is
+  // "into, in, ontop" / add their R pills so for the 1 example the 3 R pills are into, in and ontop / then when the R
+  // pill is selected it shows that M/D card»). Each source the card lists gives one card at this word: STEP's and
+  // MACULA's at this place, and each dictionary's line under the number STEP gives the word, the line it cites here
+  // where it cites this very place, else its entry's first line (firstLineOf in the place card's block). The pills
+  // are that card's readings, every one of them and no other: no meaning from deeper in an entry («to adopt», «to
+  // take revenge») stands as a pill at rest. Pressing a pill shows its source's card (showPlaceCards). The whole list
+  // of a word's pieces and senses stands with the pieces switch (?pieces=on, tabled), as before.
+  const leadPills = (pills) => {
+    const by = new Map();
+    for (const x of pills || []) { if (!by.has(x.src)) by.set(x.src, []); by.get(x.src).push(x); }
+    const keep = new Set();
+    for (const [src, xs] of by) {
+      if (src === "step" || src === "macula") { xs.forEach((x) => keep.add(x)); continue; }
+      const cited = xs.filter((x) => x.cites);
+      const first = xs.filter((x) => x.first);
+      (cited.length ? cited : first.length ? first : [xs.find((x) => !x.colloc) || xs[0]]).forEach((x) => keep.add(x));
+    }
+    return (pills || []).filter((x) => keep.has(x));
+  };
+  // THE PRESSED PILL'S CARD (ONE CARD PER SOURCE, above): the listing under the frame shows, at rest, the cards of
+  // the sources the pressed pill stands for, and no other's. A row of the listing is a source's card where its head
+  // names the source (data-src, the place card's srcHead); the rows of other sources rest hidden, and a heading over
+  // no shown row rests hidden with them. Nothing pressed, or a pill no source of the place answers gives (the line no
+  // source gives), shows every card, as the pieces switch does (?pieces=on, tabled). The dictionaries' rows arrive
+  // after their files, so the listing is watched and each row that arrives is shown or hidden as it lands.
+  const PLACE_SHOWS = new WeakMap();   // a listing -> the sources whose cards it shows (null: every card)
+  const showPlaceCards = (listing, srcs) => {
+    if (!listing) return;
+    const watched = PLACE_SHOWS.has(listing);
+    const said = (x) => (x ? [...x].sort().join(" ") : "");
+    const was = said(PLACE_SHOWS.get(listing));
+    PLACE_SHOWS.set(listing, piecesOn() || !srcs || !srcs.size ? null : srcs);
+    // another pill's cards open at their top
+    if (watched && said(PLACE_SHOWS.get(listing)) !== was) listing.scrollTop = 0;
+    // (what the listing shows, for a check to read: the sources, or null for every card)
+    window.__placeCard.shows = PLACE_SHOWS.get(listing) ? [...PLACE_SHOWS.get(listing)] : null;
+    const apply = () => {
+      const on = PLACE_SHOWS.get(listing);
+      for (const row of listing.querySelectorAll(".row")) {
+        const head = row.querySelector(":scope > .src");
+        if (head) row.hidden = !!on && !on.has(head.dataset.src);
+      }
+      for (const h of listing.querySelectorAll("h3")) {
+        const sec = h.parentNode === listing ? h.nextElementSibling : h.parentNode;
+        if (!sec) continue;
+        const rows = [...sec.querySelectorAll(".row")];
+        const none = !!on && rows.length > 0 && rows.every((r) => r.hidden);
+        if (sec === h.parentNode) sec.hidden = none; else { h.hidden = none; sec.hidden = none; }
+      }
+    };
+    apply();
+    if (!watched) new MutationObserver(apply).observe(listing, { childList: true, subtree: true });
+  };
   const placePool = async (surface, opts) => {
     const pp = opts.piecePlace || null;
     const doc = opts.doc || (placeOpen && placeOpen.doc) || null;
@@ -7147,7 +7216,7 @@
     if (dp && sourcesOff.has(dp.mId)) off += 1;
     else if (dp) groups.set(readingKey(dp.text), { text: dp.text, year: Infinity, ledger: -1, records: [makeRow(dp.text, 1, dp.own)] });
     const kindsAct = kindsActOn(opts.bin || zone), resting = [];
-    for (const [i, x] of ((got && got.pills) || []).entries()) {
+    for (const [i, x] of (piecesOn() ? ((got && got.pills) || []) : leadPills(got && got.pills)).entries()) {
       const mId = placePillM(x.src);
       if (!mId || !index.m_sources[mId]) continue;
       if (sourcesOff.has(mId)) { off += 1; continue; }
@@ -10132,9 +10201,10 @@
     const volSlot = document.createElement("div"); volSlot.className = "vol-slot";
     hud.replaceChildren(...(opts.back ? [backButton(opts.back)] : []), head, now, rows, dSlot, partsSlot, hohSlot, volSlot, prov);
     // the listing under the frame (THE PLACE ANSWERS UNDER TODAY'S CARD, above)
+    let placeListing = null;
     if (placeAt) {
       const listing = document.createElement("div"); listing.className = "place-card";
-      hud.append(listing);
+      hud.append(listing); placeListing = listing;
       PLACE.draw(listing, placeOpen.doc, placeAt.v, placeAt.e, () => myGen === hudGen);
       window.__placeCard.open.drawn = true;
       window.__placeCard.times.push({ label: window.__placeCard.open.label, i: wordPos, ms: performance.now() - placeT0 });
@@ -10881,6 +10951,8 @@
         const body = document.createElement("div"); body.className = "d-body";
         const foot = document.createElement("div"); foot.className = "d-foot";
         dCard.replaceChildren(body, foot);
+        // the listing shows the pressed pill's sources' cards (THE PRESSED PILL'S CARD, above)
+        showPlaceCards(placeListing, unoffered ? null : new Set(selected.records.map((r) => (PLACE_PILLS.get(r) || {}).src).filter(Boolean)));
         // the line no source gives at this place (unoffered, above): no record stands under a pill not pressed
         if (unoffered) {
           const say = document.createElement("p"); say.className = "d-text line-unoffered";

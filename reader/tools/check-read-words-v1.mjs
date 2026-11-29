@@ -96,7 +96,7 @@ import { serveTree } from "./serve-tree-v1.mjs";
 import {
   READ_WORDS_RULE_ID, READ_WORDS_HOME, READ_WORDS_TOOL, PASEQ_PLACE_HOME, readReadWords, readPaseqList, receiptAgainst,
   placesOf, namedReadings, findPlace, wordNumberOf, carriedAt, piecesDue, HOLDS, holdsWhole, severalReadWords, strokesAgainst,
-  lostTagsOf, findLostTag, lostTagCarried, pinnedAt,
+  lostTagsOf, findLostTag, lostTagCarried, pinnedAt, amendedBy,
 } from "./read-words-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -230,7 +230,7 @@ const saidOf = (x) => `${x.place.book} ${x.place.ref}`;
     if (!rec || rec.rule_id !== READ_WORDS_RULE_ID || rec.applied_by !== READ_WORDS_TOOL || rec.relay !== read.pin.relay || !rec.list || rec.list.sha256 !== read.pin.read_words.sha256 || rec.list.lines !== read.pin.read_words.lines)
       faults.push(`${book}: the zone's record ${rec ? `names list ${String((rec.list || {}).sha256).slice(0, 12)} of relay ${rec.relay}` : "is missing"}`);
     else if (!same(rec.here, mine.here) || !same(rec.counts, mine.counts)) faults.push(`${book}: the zone's record says ${JSON.stringify(rec.counts)} and a recount gives ${JSON.stringify(mine.counts)}${same(rec.counts, mine.counts) ? ", and its places are not the recount's" : ""}`);
-    else if (rec.list.file !== pinnedAt(read.pin, read.pin.read_words) || !same(rec.amended_by ?? null, read.pin.amendment ? { relay: read.pin.amendment.relay, letter: read.pin.amendment.letter } : null)) faults.push(`${book}: the zone's record names the list's file or the amendment otherwise than the pin`);
+    else if (rec.list.file !== pinnedAt(read.pin, read.pin.read_words) || !same({ ...(rec.amended_by ? { amended_by: rec.amended_by } : {}), ...(rec.amended_again_by ? { amended_again_by: rec.amended_again_by } : {}) }, amendedBy(read.pin))) faults.push(`${book}: the zone's record names the list's file or the amendment otherwise than the pin`);
     else if (!same(rec.lost_tags ?? null, lostHere.length ? { file: pinnedAt(read.pin, read.pin.lost_tags), sha256: read.pin.lost_tags.sha256, here: lostHere } : null)) faults.push(`${book}: the zone's record of its lost tags is not the list's (${JSON.stringify(rec.lost_tags ?? null).slice(0, 160)})`);
     if (!pb || pb.rule_id !== EXEMPTION_RULE_ID || !(pb.wrote || []).includes("emitted_from.read_words") || !String(pb.by).includes(READ_WORDS_TOOL)) faults.push(`${book}: the write is not typed on the zone (emitted_from.post_build)`);
   }
