@@ -69,7 +69,10 @@
 //       does not lay carries none, each place held within its class found
 //       on its zone (the pairs, the places call 4 holds and the places where
 //       call 4 makes STEP's reading stand; and STEP's «}+» places, none since
-//       v1.2)
+//       v1.2). A place the place lines lay (place-lines-rule-v1, ship 24: the
+//       zone's emitted_from.place_lines names the word) carries STEP's own row
+//       at the place, by that later rule, and is not the bridge's write; it
+//       is counted apart
 //   B4  in the record of the lines at rest, the line over every laid place
 //       is its pieces in order as the page draws them with the signs at
 //       rest, under that word alone, credited to the pieces' source; but
@@ -230,6 +233,9 @@ const saidOf = (p) => `${p.book} ${p.place}`;
   // fault, since whether it carries any could not be said
   const laidIds = new Set(laid.map(saidOf));
   const heldSeen = new Map();
+  // the words the place lines laid, as each zone's record names them («numbers 2:12 entry 9»)
+  const placeLined = (zone, book) => { const h = ((zone && zone.emitted_from && zone.emitted_from.place_lines) || {}).here; return new Set((h || []).map((x) => x.ref).filter((r) => String(r).startsWith(`${book} `))); };
+  let byPlaceLines = 0;
   for (const l of bridge.places12) {
     if (l.use !== "NEW_PIECES" || laidIds.has(`${l.book} ${l.place}`)) continue;
     const why = heldOf(l, bridge.call4);
@@ -239,11 +245,12 @@ const saidOf = (p) => `${p.book} ${p.place}`;
     if (!word || word.s !== (l.lattice_v12 || {}).surface) { if (why) faults.push(`${l.book} ${l.place} (held: ${why}): not found on its zone by its verse, its word number and the lattice's surface`); continue; }
     unlaid += 1;
     if (why) heldSeen.set(why, (heldSeen.get(why) || 0) + 1);
-    if (word.pg !== undefined) faults.push(`${l.book} ${l.place} (${l.class}${why ? `, held: ${why}` : ""}): the pin does not lay it, and the word carries pieces`);
+    if (word.pg !== undefined && placeLined(zone, l.book).has(`${l.book} ${l.ref} entry ${sec.words.indexOf(word)}`)) byPlaceLines += 1;
+    else if (word.pg !== undefined) faults.push(`${l.book} ${l.place} (${l.class}${why ? `, held: ${why}` : ""}): the pin does not lay it, and the word carries pieces`);
   }
   check("B3  nothing else is written: each zone's record names v1.2's list, the list it extends (v1.1) and its laid places as a recount gives them, and its write is typed; a zone with no laid place carries no record; and every place of the list the lattice gives no pieces that the pin does not lay carries none, each place held within its class found on its zone",
     faults.length === 0 && records === byBook.size,
-    faults.length ? `${faults.length} · ${first(faults)}` : `${records} zones' records recount · ${without} zones on disk with no laid place carry none · ${nf(unlaid)} places the pin does not lay carry no pieces${heldSeen.size ? ` (held within their class: ${[...heldSeen].map(([k, v]) => `${nf(v)} ${k}`).join(", ")})` : ""}`);
+    faults.length ? `${faults.length} · ${first(faults)}` : `${records} zones' records recount · ${without} zones on disk with no laid place carry none · ${nf(unlaid)} places the pin does not lay carry no pieces${heldSeen.size ? ` (held within their class: ${[...heldSeen].map(([k, v]) => `${nf(v)} ${k}`).join(", ")})` : ""}, but ${nf(byPlaceLines)} the place lines lay, STEP's own row at the place`);
 }
 
 // ---- B4: the record of the lines at rest ------------------------------------------------------------

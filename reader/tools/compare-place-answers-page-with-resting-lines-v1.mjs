@@ -76,8 +76,16 @@ const shown = (s) => s.split(SIGN_GAP).join("␣");
 const BY_PLACES = "the places' comparison", BY_THIS = "this tool";
 const OTHER_SOURCE = "the live line is another source's";
 const TWO_SIGNS = "the live page tests a tied word's whole line with its one-sign test; a word of two signs slips it";
+// SHIP 24 (29 November 2026): the live page stands a word joined by a maqaf alone at rest (words-stand-alone-rule-v1,
+// ship 10a), and with the span store's cells tabled no letter-matched cell ties it to its neighbor; a word whose
+// every part is a sign keeps them, as any word standing alone does («<thus>» under כֵּן of «עַל־כֵּן» where STEP marks
+// it so, «<and> + <obj.>»). The second reader draws a tied word's lone signs as gaps.
+const STANDS_ALONE = "the live page stands a maqaf word alone at rest, and a word whose every part is a sign keeps them; the second reader draws a tied word's lone signs as gaps";
 // the words this tool lists itself: book, verse, the word's place among the verse's entries, the cause
-const ALSO = [["judges", "19:13", 2, OTHER_SOURCE], ["ii-samuel", "5:8", 9, TWO_SIGNS], ["isaiah", "10:15", 12, TWO_SIGNS]];
+// (Judges 19:13 entry 2, «the live line is another source's», left the list with ship 24: the word carries STEP's
+// row at its place, tools/apply-place-lines-v1.mjs. The two words of TWO_SIGNS are words that stand alone since.)
+const ALSO = [["ii-samuel", "5:8", 9], ["isaiah", "10:15", 12], ["genesis", "18:5", 9], ["genesis", "19:8", 25], ["genesis", "33:10", 14], ["genesis", "38:26", 7],
+  ["numbers", "10:31", 8], ["numbers", "14:43", 9], ["judges", "6:22", 13], ["ii-samuel", "18:20", 18], ["jeremiah", "29:28", 2], ["jeremiah", "38:4", 11]].map((x) => [...x, STANDS_ALONE]);
 // the credit the live reader gives a line it made of STEP's own parts
 const STEPS_CREDIT = "PIECE:TAHOT";
 // the places' verdicts, as that tool writes them
@@ -87,6 +95,7 @@ const NO_LINE = "no line today", SHARED = "today's line stands under more than o
  *  word is tied to a neighbor). */
 function holds(cause, d) {
   if (cause === OTHER_SOURCE) return d.today !== null && d.credit !== "" && d.credit !== STEPS_CREDIT;
+  if (cause === STANDS_ALONE) return d.tied && d.pieces.length >= 1 && d.pieces.every(signOnly) && d.today === d.pieces.join(" + ") && d.mine !== "" && d.mine.split(SIGN_GAP).join("") === "";
   if (cause === TWO_SIGNS) return d.tied && d.pieces.length >= 2 && d.pieces.every(signOnly) && d.today === d.pieces.join(" + ") && d.mine !== "" && d.mine.split(SIGN_GAP).join("") === "";
   if (cause === NO_LINE) return d.today === null;
   if (cause === SHARED) return d.today !== null && d.under !== 1;
@@ -119,6 +128,17 @@ for (const [book] of BOOKS) {
     for (const v of doc.verses) {
       const lineAt = new Map(); for (const r of lineOfVerse.get(v.l) || []) for (let k = 0; k < r[1]; k += 1) lineAt.set(r[0] + k, r);
       let before = null; // the entry before this one, where it is a word
+      // ONE UNDIVIDED ROW ACROSS WORDS IS DRAWN ONCE (ship 24, place-lines-rule-v1): where our text writes two
+      // words joined by a maqaf and STEP's text one, with no division of STEP's between them (the places' kind 6),
+      // the reader prints the row's line once over the words, and the live record gives that one line under each
+      // of them; so the line here is the row's whole line, its parts once each, at every word of the run
+      const rowsOf = (x) => { const f = x && x.m === undefined && drawnForms(x).find((g) => g.t && g.t.w === 6 && g.t.p); return f ? JSON.stringify(f.t.rows) : null; };
+      const unitLine = new Map();
+      { const es = v.e.filter((x) => x.m === undefined);
+        for (let a = 0; a < es.length;) { const r = rowsOf(es[a]); let z = a; while (r && z + 1 < es.length && rowsOf(es[z + 1]) === r) z += 1;
+          if (z > a) { const seen = new Set(), parts = []; for (const x of es.slice(a, z + 1)) for (const f of drawnForms(x)) for (const q of (f.t && f.t.p) || []) { const k = JSON.stringify([q[0], q[1], q[3]]); if (!seen.has(k)) { seen.add(k); parts.push(q); } }
+            for (const x of es.slice(a, z + 1)) unitLine.set(x, plainLine(parts)); }
+          a = z + 1; } }
       for (const e of v.e) {
         if (e.m !== undefined) { before = null; continue; }
         words += 1;
@@ -126,7 +146,7 @@ for (const [book] of BOOKS) {
         // file carries it (t.g where a sign is hidden, else the parts trimmed and joined); two read forms' lines are joined
         const lines = []; const pieces = [];
         for (const f of drawnForms(e)) { if (!f.t || !f.t.p) continue; pieces.push(...piecesOf(f.t.p)); const g = f.t.g !== undefined ? f.t.g : plainLine(f.t.p); if (!lines.includes(g)) lines.push(g); }
-        const mine = lines.join(" + "); const row = lineAt.get(e.i);
+        const mine = unitLine.has(e) ? unitLine.get(e) : lines.join(" + "); const row = lineAt.get(e.i);
         if (!row) noLine += 1; else if (row[1] !== 1) sharedLine += 1;
         const today = row ? row[2] : null;
         if (today === mine) { same += 1; if (mine.includes(SIGN_GAP)) withGap += 1; }

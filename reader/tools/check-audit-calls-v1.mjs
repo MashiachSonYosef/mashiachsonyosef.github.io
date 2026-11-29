@@ -104,7 +104,11 @@
 //       place (its place pieces, which print where every piece says
 //       something, or a place where STEP's reading stands, A10's); and
 //       otherwise it is held over exactly its words with v181's text and
-//       credit (a bridged mark set aside, as the page sets it aside)
+//       credit (a bridged mark set aside, as the page sets it aside). Where
+//       STEP's own text writes the words as one word and its row does not
+//       divide them (each word carries the unit, pu, from the place lines,
+//       ship 24), the record reads the unit whole, with the unit's line and
+//       STEP's credit: the source's own word, not a line across words of ours
 //   A12 call 7: 7a lands no fact (no row of its list carries collocations or
 //       picked_at, and no row of the store a fact the facts slot does not
 //       name); 7b's rows are UBS's own category where they carry no name
@@ -413,7 +417,7 @@ if (picksIx) for (const [b, e] of Object.entries(picksIx.books || {})) for (cons
 // ---- A11: call 3, relay v181's lines over several words -----------------------------------------------------------------
 {
   const p3 = pin.call3_lines_over_several_words_v181 || null, faults = [];
-  let lines = [], wordByWord = 0, held = 0;
+  let lines = [], wordByWord = 0, held = 0, stepUnits = 0;
   if (!p3 || !p3.list) faults.push("the pin names no list of relay v181's lines over several words");
   else try { lines = readPinnedLines(join(HOME, p3.folder, p3.list.file), p3.list, `${p3.folder}/${p3.list.file}`); } catch (e) { if (!(e instanceof PinFault)) throw e; faults.push(e.message); }
   const recs = new Map();
@@ -431,15 +435,20 @@ if (picksIx) for (const [b, e] of Object.entries(picksIx.books || {})) for (cons
     const own = words.map((w, j) => (w && !w.mark ? { e: a.entry + j, own: (Array.isArray(w.pg) && w.pg.length > 0 && w.pg.every((x) => String((x && x.g) || "").trim())) || standsIn.has(`${l.book} ${z.nAt.get(`${label}\u0001${a.entry + j}`)}`) } : null)).filter(Boolean);
     const units = r.get(label) || [];
     const whole = units.find((u) => u[0] === a.entry && u[1] === b.entry - a.entry + 1);
-    if (own.every((o) => o.own)) {
+    // STEP's own word over these words, undivided in its row (pu, tools/apply-place-lines-v1.mjs): read whole
+    const ws = words.filter((w) => w && !w.mark), pu = ws.length > 1 && ws.every((w) => w.pu) ? ws[0].pu : null;
+    const stepUnit = !!pu && pu.n === ws.length && ws.every((w) => w.pu.row === pu.row && w.pu.n === pu.n);
+    if (stepUnit && whole && whole[2] === pu.g && whole[3] === "PIECE:TAHOT") stepUnits += 1;
+    else if (stepUnit) faults.push(`${where}: STEP's own word over these words, and the record ${whole ? `reads it as «${String(whole[2]).slice(0, 30)}» [${whole[3]}], not the unit's «${String(pu.g).slice(0, 30)}» [PIECE:TAHOT]` : "does not read it whole"}`);
+    else if (own.every((o) => o.own)) {
       if (own.every((o) => units.some((u) => u[0] === o.e && u[1] === 1))) wordByWord += 1;
       else faults.push(`${where}: every word has its own reading at the place, and the record ${whole ? `reads it whole, «${String(whole[2]).slice(0, 30)}» [${whole[3]}]` : "does not read each word under a line of its own"}`);
     } else if (whole && whole[2] === l.line && whole[3] === l.credit) held += 1;
     else faults.push(`${where}: some word has no reading of its own at the place, and the record ${whole ? `holds it as «${String(whole[2]).slice(0, 30)}» [${whole[3]}], not v181's «${String(l.line).slice(0, 30)}» [${l.credit}]` : "does not hold it over exactly its words"}`);
   });
-  check("A11 call 3: each of relay v181's lines over several words reads word by word in the records where every word has its own reading at the place, and otherwise is held over exactly its words with v181's text and credit",
+  check("A11 call 3: each of relay v181's lines over several words reads word by word in the records where every word has its own reading at the place, whole where STEP's own word stands over them undivided, and otherwise is held over exactly its words with v181's text and credit",
     lines.length > 0 && faults.length === 0,
-    faults.length ? `${nf(faults.length)} (of ${nf(lines.length)} lines, ${nf(wordByWord)} read word by word and ${held} held as the rule holds them) · ${first(faults)}` : `${nf(lines.length)} lines · ${nf(wordByWord)} read word by word · ${held} held, some word of each with no reading of its own`);
+    faults.length ? `${nf(faults.length)} (of ${nf(lines.length)} lines, ${nf(wordByWord)} read word by word, ${held} held as the rule holds them and ${stepUnits} read whole as STEP's own word) · ${first(faults)}` : `${nf(lines.length)} lines · ${nf(wordByWord)} read word by word · ${held} held, some word of each with no reading of its own · ${stepUnits} read whole, STEP's own word over them`);
 }
 
 // ---- A12: call 7 -------------------------------------------------------------------------------------------------------------

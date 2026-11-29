@@ -1322,7 +1322,8 @@
   const SENSES_KEY = "fh.senses", SENSE_PRINTS = "word sense, not definition: ";
   let sensesPref = (() => {
     const q = QUERY.get("senses"); if (q === "on" || q === "off") return q;
-    try { return localStorage.getItem(SENSES_KEY) === "on" ? "on" : "off"; } catch { return "off"; }
+    /* tabled (ship 24): a choice kept on this device before the tabling is not read; the address still asks for one load */
+    return "off";
   })();
   window.__senses = sensesPref;
   let WORD_SENSES = null;               // the record, once it is here
@@ -2203,7 +2204,8 @@
   const CARD_REST = META("reader-card") === "spelling" ? "spelling" : "place";
   let cardPref = (() => {
     const q = QUERY.get("card"); if (CARDS.includes(q)) return q;
-    try { const v = localStorage.getItem(CARD_KEY); return CARDS.includes(v) ? v : CARD_REST; } catch { return CARD_REST; }
+    /* tabled (ship 24): a choice kept on this device before the tabling is not read; the address still asks for one load */
+    return CARD_REST;
   })();
   const PLACE = placeCardOf({ data: `${ROOT}data/place-answers-v1/page/`, fault: (words) => { window.__placeCard.faults.push(words); } });
   // STEP'S ASKED CREDIT (the brief of 27 November 2026, F9; STEP's license summary, relay v224): wherever this page
@@ -2298,7 +2300,8 @@
   const DFLT_IDS = ["step", "macula", "ubs", "bdb"];
   let dfltFirst = (() => {
     const q = QUERY.get("default"); if (DFLT_IDS.includes(q)) return q;
-    try { const v = localStorage.getItem(DFLT_KEY); return DFLT_IDS.includes(v) ? v : "step"; } catch { return "step"; }
+    /* tabled (ship 24): a choice kept on this device before the tabling is not read; the address still asks for one load */
+    return "step";
   })();
   // the reader's second for each first ({first: second}; a first it does not
   // name takes the auto second): as kept on the device, and as it stands on
@@ -3358,6 +3361,12 @@
         // are words, each its own cell and card. The place is counted
         // (rested), and is a cell again once the reader opens the
         // dictionaries that rest shut
+        // THE TABLING (29 November 2026): a place the span store names is a dictionary's entry for several words
+        // as one thing, found by the words' letters (the ink's key), not by the source's address; on the card that
+        // reads each place by its source's own address (cardPref "place", at rest) it is not laid, and its words
+        // stand as words. «readings matched by spelling» (?card=spelling) lays it as before. STEP's own row across
+        // two of our words is laid below, as the source's word
+        if (cardPref !== "spelling") { rested.push(pl); continue; }
         if (kindsHere && kindsPref === "shut" && !spanLineRow(pl.key, pl, masorah === "only")) { rested.push(pl); continue; }
         const numbered = []; let n = 0;
         (sec.words || []).forEach((w, i) => { if (!w.mark) { n += 1; numbered.push({ i, n }); } });
@@ -3378,6 +3387,32 @@
         taken.set(sec.unit, m);
         out.push(rc);
       }
+      // ONE ROW OF STEP'S ACROSS TWO OF OUR WORDS, UNDIVIDED, IS ONE CELL (place-lines-rule-v1, ship 24, 29 November
+      // 2026). Where our text writes two words joined by a maqaf and STEP's text one, and STEP's row has no division
+      // between them (Daniel 1:8, 1:13, 1:15, 1:16, 2 Kings 6:25, Psalms 9:1), STEP's English for the whole is the
+      // reading of both: the words carry the unit (pu, tools/apply-place-lines-v1.mjs), and they stand in one cell
+      // at rest, as a place a dictionary names as one thing does, its line the row's line printed once
+      // (refreshJoinGloss) and each word a press away on its card. A unit whose very words a laid span holds is
+      // that span's cell (Daniel 1:13 and 1:15). A span the span store matches by its letters that takes one word
+      // of the unit and one beside it (Psalms 9:1, «‘To die for the son’» over the second word of STEP's «alumoth»
+      // and «labben») gives way: STEP's own unit is the source's word, and the span is the letters' match
+      for (const sec of zone.sections || []) (sec.words || []).forEach((w, i) => {
+        const u = w && w.pu; if (!u || u.at !== 0 || !(u.n > 1)) return;
+        const idx = Array.from({ length: u.n }, (_, k) => i + k);
+        if (!idx.every((x, k) => sec.words[x] && !sec.words[x].mark && sec.words[x].pu && sec.words[x].pu.row === u.row && sec.words[x].pu.at === k)) { skipped.push({ ref: sec.label, key: u.row, why: "the unit's words are not where it says" }); return; }
+        const m = taken.get(sec.unit) || new Map();
+        const held = [...new Set(idx.map((x) => m.get(x)).filter(Boolean))];
+        if (held.some((o) => o.idx.length === idx.length && o.idx.every((x) => idx.includes(x)))) return;
+        for (const o of held) {
+          out.splice(out.indexOf(o), 1);
+          for (const x of o.idx) if (m.get(x) === o) m.delete(x);
+          skipped.push({ ...(o.span || {}), why: "overlaps one row of STEP's across words, which stands" });
+        }
+        const rc = { unit: sec.unit, idx, keys: idx.map((x) => sec.words[x].k), label: sec.label, text: idx.map((x) => sec.words[x].s).join(" "), named: [[0, idx.length - 1]], placeUnit: u };
+        for (const x of idx) m.set(x, rc);
+        taken.set(sec.unit, m);
+        out.push(rc);
+      });
       return { cards: out, skipped, rested };
     };
     // the toggle ledger's runs of one lattice, in the HUD runs' own shape
@@ -8100,7 +8135,7 @@
   // the readings and the places are the sources' and the lane's, the order
   // and the counts are arithmetic.
   const DICT = {
-    pref: (() => { const q = QUERY.get("dict"); if (q === "on" || q === "off") return q; try { return localStorage.getItem("fh.dict") === "on" ? "on" : "off"; } catch { return "off"; } })(),
+    pref: (() => { const q = QUERY.get("dict"); if (q === "on" || q === "off") return q; /* tabled (ship 24): a choice kept on this device before the tabling is not read; the address still asks for one load */ return "off"; })(),
     ixP: null, shards: new Map(), booksP: null, zones: new Map(),
   };
   const dictOn = () => DICT.pref === "on";
@@ -8723,6 +8758,8 @@
     }, true);
     placeHud();
   };
+  // the tabled pieces, asked for by the address (?pieces=on) or kept on this device (fh.pieces); off at rest
+  const piecesOn = (() => { let on = null; return () => { if (on === null) { try { const q = new URLSearchParams(location.search).get("pieces"); on = q ? q === "on" : localStorage.getItem("fh.pieces") === "on"; } catch { on = false; } } return on; }; })();
   const openHud = async (el, region, unitId, wordPos, opts = {}) => {
     closeHud(false);
     const myGen = ++hudGen;
@@ -8735,6 +8772,12 @@
     const placeT0 = placeOn ? performance.now() : 0;
     placeOpen = null; window.__placeCard.pools = {};
     hud.classList.toggle("place", placeOn);
+    // A WORD'S PIECES ARE NOT SERVED APART AT REST (the tabling, ship 24; the owner, 29 November 2026: «the prefix
+    // breakdowns with definitions» to /toggles/). A word's own card stands on the whole word: the divisions of the
+    // word and the cell of each piece, with the readings and the dictionaries' meanings a piece carries alone, are
+    // not drawn, and the card opens on the whole word, never on its core piece. A card of several words (a run, a
+    // chain, a span) keeps each word a press away. ?pieces=on, or fh.pieces kept on the device, draws them.
+    hud.classList.toggle("whole-word", placeOn && !opts.run && !opts.chain && !piecesOn());
     // the place answers' index that a fault kept away is asked again by the next card (A FAULT IS NOT AN ABSENCE)
     if (placeMissed) { placeMissed = false; placeIndexAsked().then(() => paintCardSwitch()); }
     // what a fault kept away is asked for again by the next card (A FAULT IS
@@ -9337,7 +9380,7 @@
     // the word without its prefix and its ending; the set, the place's own reading, stands above them ("here the
     // source reads", below), and the division pressed again stands on the set whole, as before.
     const coreAt = setCut && word && Array.isArray(word.pg) ? word.pg.reduce((at, p, i) => (p && p.r === "core" ? (at === -1 ? i : -2) : at), -1) : -1;
-    if (setWhole && coreAt >= 0 && !mem.cut && !mem.cells.get(SET_KEY) && !cover.some((c) => mem.cells.get(c.surface))) { setWhole = false; cellIdx = coreAt; }
+    if (setWhole && coreAt >= 0 && !hud.classList.contains("whole-word") && !mem.cut && !mem.cells.get(SET_KEY) && !cover.some((c) => mem.cells.get(c.surface))) { setWhole = false; cellIdx = coreAt; }
     const selectedRecordRef = { m: null };
     // A route object is rebuilt from the shard every time the card opens, so
     // remembering the object itself remembers nothing — the new pool holds
@@ -12121,6 +12164,20 @@
         if (at[0] === j) unitSpan.set(j, u.length); else unitSkip.add(j);
       });
     }
+    // ONE UNDIVIDED ROW OF STEP'S ACROSS WORDS OF THE RUN PRINTS ONCE (place-lines-rule-v1, ship 24): the words of
+    // a unit (pu) each read STEP's English for the whole at their place; the run prints it once over them, one
+    // part tied to all their ink, as a unit a default source reads prints (dfltUnitOf above)
+    const unitText = new Map();
+    if (heldRun === null && run.__words && run.__words.length === wbs.length) {
+      run.__words.forEach((w, j) => {
+        const u = w && w.pu; if (!u || u.at !== 0 || unitSpan.has(j) || unitSkip.has(j)) return;
+        const ws = run.__words.slice(j, j + u.n);
+        if (ws.length !== u.n || !ws.every((x, k) => x && x.pu && x.pu.row === u.row && x.pu.at === k && readsItsPlace(x))) return;
+        if (memRun && ws.some((x) => memRun.cells.get(x.k))) return;
+        unitSpan.set(j, u.n); unitText.set(j, u.g);
+        for (let k = 1; k < u.n; k += 1) unitSkip.add(j + k);
+      });
+    }
     const parts = [];
     if (heldRun !== null) run.classList.add("chosen");
     // A BLOCK OF SEVERAL WORDS THE READER RULED PRINTS ONCE OVER ITS WORDS (21 November 2026). A run ruled on a
@@ -12164,7 +12221,7 @@
       const said = t && t !== "\u2014" ? t : "";
       // a chip may never be dropped for want of a reading beside it
       if (!said && !lic) continue;
-      parts.push({ t: said, lic, wi: j, wn: unitSpan.get(j) || 1 });
+      parts.push({ t: unitText.has(j) ? unitText.get(j) : said, lic, wi: j, wn: unitSpan.get(j) || 1 });
     }
     let line = run.__gloss;
     if (!line) {
@@ -12480,6 +12537,10 @@
   const lettersIn = (s) => [...String(s || "")].filter((c) => HEB_LETTER.test(c)).join("");
   const divisionFor = (word, parts) => {
     if (!word || parts.length < 2 || word.kq) return null;
+    // (A word's blobs follow its line's own parts at rest too. The owner, 29 November 2026: «their full word form
+    // (AB, bereshit) includes our A+B automatically. so basically we could still blob it». The frame round each piece
+    // is STEP's own division of its own reading, letter for letter; what is tabled is the card's offer of other
+    // divisions and each piece's own cell, not the source's division drawn on its word.)
     const own = lettersIn(word.s);
     const fits = (cells) => !!cells && cells.length === parts.length && cells.every(Boolean) && cells.join("") === own;
     // THE READER'S OWN DIVISION LEADS where the line reads it (a word ruled
@@ -19026,7 +19087,9 @@
         m.addEventListener("click", () => { passing = true; try { pill.click(); } finally { passing = false; } paintMenu(); });
         mirrors.set(pill.id, m);
       }
-      if (m.nextSibling !== next) menuPick.insertBefore(m, next);
+      // (a mirror not yet in the menu is put in, too: with no link left in the menu, the last mirror goes before
+      // nothing, and a new one's nextSibling is null as well)
+      if (m.parentNode !== menuPick || m.nextSibling !== next) menuPick.insertBefore(m, next);
       next = m;
       const said = document.getElementById(pill.getAttribute("aria-describedby") || "");
       m.firstChild.textContent = pill.textContent;

@@ -132,6 +132,13 @@ if has zones; then
     || { echo "round-v1: the spelling bridge's pieces were not laid" >&2; grep -E "^FAIL" "$WORK/spelling-bridge.log" >&2 || true; tail -2 "$WORK/spelling-bridge.log" >&2; exit 1; }
   grep -E "^  pieces:" "$WORK/spelling-bridge.log" | sed 's/^  /   /' || true
 
+  echo "── zones · where the line is not STEP's own row at the place, STEP's row laid ─"
+  # right after the spelling bridge, for its reason: the tools after it read a
+  # place's pieces (tools/apply-place-lines-v1.mjs, place-lines-rule-v1)
+  node tools/apply-place-lines-v1.mjs --stamp "$STAMP" > "$WORK/place-lines.log" 2>&1 \
+    || { echo "round-v1: STEP's rows were not laid at the places the list names" >&2; grep -E "^FAIL" "$WORK/place-lines.log" >&2 || true; tail -2 "$WORK/place-lines.log" >&2; exit 1; }
+  grep -E "^  [0-9,]+ to lay" "$WORK/place-lines.log" | sed 's/^  /   /' || true
+
   echo "── zones · the witnessed columns baked, the line read again ────────────"
   rm -rf "$WORK/zones" && mkdir -p "$WORK/zones"
   for b in $(served); do

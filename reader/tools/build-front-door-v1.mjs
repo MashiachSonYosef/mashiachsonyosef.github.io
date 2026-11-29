@@ -1174,6 +1174,10 @@ const rowsFramed = (rows) => {
   return out;
 };
 const rowsHtml = (rows) => rows.map((r) => {
+  // A TABLED WORK HAS NO ROW (the tabling, 29 November 2026; the owner: «even put tikkunei zohar over there for now
+  // imo, we want our real website to be served accurately right now then add slowly»): its pages stand at their
+  // address and /toggles/ lists it; the door offers only what is served as checked
+  if ((statusOf(addressOf(r.atlas.id)) || {}).status === "tabled") return "";
   if (!r.book) return atlasRow(r.atlas);
   if (seated.has(r.book.slug)) return seatedRow(r.book);
   // GENESIS GOES THROUGH THE SAME PIPELINE AS THE OTHER THIRTY-EIGHT. It was
@@ -1258,7 +1262,10 @@ const group24Row = (g) => {
 // empty shelf with its counts is the honest state, not a hidden one — and
 // every unserved record stands below in the census, unchanged in every
 // column it always carried.
-const rowServes = (r) => !!r.book || ZONE_INFO.has(addressOf(r.atlas.id));
+// A TABLED WORK DOES NOT SERVE ON THE DOOR (the tabling, 29 November 2026): it has no row, so a family whose only
+// book is tabled holds nothing a reader can open here and rests shut in the fold with the others; the work stays in
+// the census and at its own address
+const rowServes = (r) => (!!r.book || ZONE_INFO.has(addressOf(r.atlas.id))) && (statusOf(addressOf(r.atlas.id)) || {}).status !== "tabled";
 const familySection = (fam) => {
   const lf = fam.ledger;
   const s = sums(fam.rows);

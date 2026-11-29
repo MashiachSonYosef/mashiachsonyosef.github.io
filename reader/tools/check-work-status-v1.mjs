@@ -18,7 +18,11 @@
 //   W1  the ruling file names only works the shelf serves (a zone and pages
 //       of their own), each with a status and a note
 //   W2  the door carries the status beside each marked work's name, right
-//       after the link that opens it, and no status anywhere else
+//       after the link that opens it, and no status anywhere else; a work
+//       whose status is «tabled» (the tabling, 29 November 2026: set aside
+//       until it is checked, listed on /toggles/) has no row on the door at
+//       all, no link to it and no status, while its own pages stand at their
+//       address and say so (W3, W4)
 //   W3  every page of a marked work carries the status and the note as metas,
 //       exactly as the file words them, and no page of any other work
 //       carries either
@@ -65,13 +69,15 @@ const zoneOf = (slug) => { const p = join(READER, "data", "zones", `${slug}.bin`
 {
   const door = readFileSync(join(ROOT, "index.html"), "utf8");
   const faults = [];
-  for (const [slug, s] of marked) {
+  const tabled = marked.filter(([, s]) => s.status === "tabled"), shown = marked.filter(([, s]) => s.status !== "tabled");
+  for (const [slug] of tabled) if (door.includes(`href="/${slug}"`)) faults.push(`${slug}: tabled, and the door still links to it`);
+  for (const [slug, s] of shown) {
     const re = new RegExp(`href="/${slug}" title="open this book">[^<]*</a><span class="wip" title="[^"]*">${s.status.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</span>`);
     if (!re.test(door)) faults.push(`${slug}: no status beside its name`);
   }
   const tags = (door.match(/<span class="wip"/g) || []).length;
-  if (tags !== marked.length) faults.push(`${tags} status tags on the door for ${marked.length} marked works`);
-  check("W2 the door carries the status beside each marked work's name, and nowhere else", !faults.length, faults.length ? faults.join(" · ") : `${tags} tag(s)`);
+  if (tags !== shown.length) faults.push(`${tags} status tags on the door for ${shown.length} marked works it shows`);
+  check("W2 the door carries the status beside each marked work's name, and nowhere else; a tabled work has no row on the door", !faults.length, faults.length ? faults.join(" · ") : `${tags} tag(s) · ${tabled.length} tabled work(s), no row: ${tabled.map(([slug]) => slug).join(", ") || "none"}`);
 }
 
 // W3: every reader page under the repository root, by the work it names

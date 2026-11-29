@@ -13,7 +13,10 @@
 // the records they carry, and the page is held to the record, not to me.
 //
 //   C1  every served zone the edition door names prints that name on the
-//       door's row, as the row's link text, with the chip naming the door file
+//       door's row, as the row's link text, with the chip naming the door file;
+//       a work data/work-status-v1.json calls «tabled» (the tabling, 29
+//       November 2026) has no row on the door and no link there, and its own
+//       masthead still holds C2 and C3
 //   C2  and on its own masthead, under "listed in the catalog as", with the
 //       chip naming the door file and no plain-words note
 //   C3  the name keeps the catalog register's ink: it is not painted in the
@@ -113,10 +116,15 @@ const masthead = async (slug) => {
   });
 };
 
+// the works set aside until checked: no row on the door (tools/build-front-door-v1.mjs draws none)
+const TABLED = (() => { try { return new Set(Object.entries(JSON.parse(readFileSync(new URL("../data/work-status-v1.json", import.meta.url), "utf8")).works || {}).filter(([, s]) => s && s.status === "tabled").map(([slug]) => slug)); } catch { return new Set(); } })();
 for (const { slug, door } of named) {
   const row = rowOf(slug);
-  check(`C1  the door's row prints the record's name  ·  ${slug}`, !!row && row.text === door.name, row ? `"${row.text}" · want "${door.name}"` : "no row on the door");
-  check(`    with the chip naming the door's record`, !!row && /class="chip att"/u.test(row.att) && row.att.includes(`: ${doorLabel(door)}<`), row ? row.att.replace(/<[^>]+>/gu, "").slice(0, 80) || "(no attestation cell)" : "");
+  if (TABLED.has(slug)) check(`C1  a tabled work has no row on the door, and no link there  ·  ${slug}`, !row && !doorHtml.includes(`href="/${slug}"`), row ? `a row: "${row.text}"` : "no row, no link");
+  else {
+    check(`C1  the door's row prints the record's name  ·  ${slug}`, !!row && row.text === door.name, row ? `"${row.text}" · want "${door.name}"` : "no row on the door");
+    check(`    with the chip naming the door's record`, !!row && /class="chip att"/u.test(row.att) && row.att.includes(`: ${doorLabel(door)}<`), row ? row.att.replace(/<[^>]+>/gu, "").slice(0, 80) || "(no attestation cell)" : "");
+  }
   const m = await masthead(slug);
   check(`C2  the masthead prints it under the catalog register  ·  ${slug}`, m.lab === "listed in the catalog as" && m.en === door.name && !m.unnamed, `"${m.lab}": ${m.en}`);
   check(`    with the chip naming the door's record, and no plain-words note`, m.chip === `attested: ${doorLabel(door)}` && (!door.record || m.chipTitle.includes(door.record)) && !m.note, `${m.chip || "(no chip)"} · ${m.note || "no note"}`);

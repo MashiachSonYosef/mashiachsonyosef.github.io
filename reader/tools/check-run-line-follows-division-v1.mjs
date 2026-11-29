@@ -24,6 +24,13 @@
 //       the words, and still after the run's card is opened again and
 //       closed with nothing pressed
 //
+// Where no run of the span store reads whole any more (ship 24: the place
+// lines laid STEP's own row at the last seven that did), there is no
+// division for the line to follow: every run's words read their own at the
+// place, and the page stands them as words. D1 then holds that (no run cell
+// on the span's words, each word under a line of its own), and D2 and D3 say
+// why they are not run.
+//
 // The run is found in the data, never named: the first served zone whose
 // span store names a run of two or more words apart (no maqaf) at a place
 // of its own, one that still reads whole at rest where any does (call 3
@@ -111,6 +118,29 @@ const divisionButton = (name) => p.evaluate((name) => {
   return btn ? { pressed: btn.getAttribute("aria-pressed") === "true" } : null;
 }, name);
 
+// every run reads its words (none reads whole): the words stand as words, each under its own line, no run cell on them
+if (found.words) {
+  const stood = await p.evaluate(({ ref, key }) => {
+    const strip = (t) => String(t || "").replace(/[\u0591-\u05C7]/gu, "").replace(/\s+/gu, " ").trim();
+    const sec = [...document.querySelectorAll("section.seg")].find((x) => (x.querySelector(".vnum") || {}).textContent?.trim() === ref);
+    if (!sec) return { error: "the verse is not on the page" };
+    const cell = [...sec.querySelectorAll(".wjoin")].some((j) => strip([...j.querySelectorAll(":scope .wj-ink > .wb > .w")].map((w) => w.textContent).join(" ")) === key);
+    const ks = key.split(" "), wbs = [...sec.querySelectorAll(".he-text .wb")].filter((wb) => !wb.closest(".wjoin"));
+    const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const x = g.cloneNode(true); x.querySelectorAll(".g-lic, .g-pcs-lic").forEach((y) => y.remove()); return x.textContent.replace(/\s+/gu, " ").trim(); };
+    for (let i = 0; i + ks.length <= wbs.length; i += 1) {
+      const seq = wbs.slice(i, i + ks.length);
+      if (seq.every((wb, j) => strip((wb.querySelector(":scope > .w") || {}).textContent) === ks[j])) return { cell, lines: seq.map(lineOf) };
+    }
+    return { cell, lines: null };
+  }, { ref: found.ref, key: found.key });
+  check("D1  no run of the span store reads whole, so the run's words stand as words, each under a line of its own, no run cell on them (call 3)",
+    !stood.error && !stood.cell && Array.isArray(stood.lines) && stood.lines.length === found.last - found.first + 1 && stood.lines.every((t) => t && t !== "\u2014"),
+    stood.error || (stood.cell ? "a run cell stands on the span's words" : stood.lines ? stood.lines.map((t) => `"${t}"`).join(" · ") : "the span's words are not found standing on the page"));
+  console.log("  --  D2, D3 not run: no run of the span store reads whole, so no run's line has a division to follow");
+  await b.close();
+  console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
+  process.exit(bad ? 1 : 0);
+}
 const before = await read();
 const D1 = found.words ? "D1  every word of the run reads its own at the place, so before anything is pressed its line reads the words, piece by piece, the entry a press away (call 3)" : "D1  the run's line reads the span entry before anything is pressed, some word of it having no reading of its own at the place";
 if (before.error) { check(D1, false, before.error); await b.close(); process.exit(1); }

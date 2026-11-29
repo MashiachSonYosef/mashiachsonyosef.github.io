@@ -194,7 +194,11 @@ check("it names the site", splash.title.includes(SITE_NAME), `${splash.title} ·
   // and two pages served by their addresses with no link from the door, the
   // owner's ruling of 2026-10-02: the switches and the demonstrations. Each is
   // still a lawful destination, so a link to it would not be stray; none is owed.
-  const NOT_REQUIRED = ["/front-door-counts-receipt-v1.json", "/toggles/", "/demonstrations/"];
+  // And a work set aside until it is checked (data/work-status-v1.json, status «tabled»; the owner, 29 November
+  // 2026: «even put tikkunei zohar over there for now»): its pages stand at their address and say so, the door
+  // draws no row for it, and /toggles/ lists it. A link to it would not be stray; none is owed.
+  const TABLED = (() => { try { return Object.entries(JSON.parse(readFileSync(new URL("../data/work-status-v1.json", import.meta.url), "utf8")).works || {}).filter(([, s]) => s && s.status === "tabled").map(([slug]) => `/${slug}`); } catch { return []; } })();
+  const NOT_REQUIRED = ["/front-door-counts-receipt-v1.json", "/toggles/", "/demonstrations/", ...TABLED];
   FINISHED.push(...NOT_REQUIRED);
   // And at the census — the register of every work the bridge records that
   // does not serve yet, standing at its own address since 2026-08-30 (the
