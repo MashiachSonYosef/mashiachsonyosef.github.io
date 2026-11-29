@@ -47,3 +47,8 @@ Found:
 - **Approved:** the bare line at the 2 words no source reads (2 Samuel 7:22 word 5, Psalms 68:27 word 4). It is the next item after ship 25 and the divided word.
 - **A name's halves joined into one line** («Zuri- + -shaddai» → «Zurishaddai», «Beth- + -el»): ask Moses for a map first, made from STEP's file by his own code. One line per place where STEP writes one name in two halves: book, verse, the two word numbers, STEP's row for each half, and the name as one. The page joins exactly the listed places, and a check holds the page to the map. No guessing from hyphens.
 - **The owner's own restatement of the M/D design**, which they confirmed: 12 dictionaries; per word, at most one card (D) per dictionary, with that card's readings as pills (R). A dictionary with no entry for a word gives no card and no pills there. The same pill from several dictionaries shows once, and pressing it shows all of their cards. A divided word is no special case.
+
+## Relay v226 (0ea0a2f8), received through the owner, 29 November: nothing waits on the page lane
+- The note to STEP stands at 5de0a47f as drafted. Ezekiel's «Daniel», H1841H (14:14, 14:20, 28:3), is added to the language class: 10 rows under 5 numbers, plus H0426's own disagreement, all 95 of its rows Aramaic. The owner's optional lines are in `step-note-v1/run-1/step-note-addendum-v1.md` on the store; the owner sends the note.
+- BDB's homonym numeral as a bridge: agreed. Nothing to do.
+- Answer it in the next letter to Moses, with the two asks (the M/D ledger and the name halves' map) and the title question.
