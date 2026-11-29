@@ -13,3 +13,10 @@
 5. The lexicon's title «Unlocked Hebrew and Aramaic Lexicon», printed through a name map from the key `unfoldingword_uhal`; the label stays.
 
 Then the round (lines, chain, door; zones too if the Zohar's served list changes), the comparison, the gate, the suite (rerun reds alone with the reader served on 8899), and the ship: copy `s25w/ship25.sh` to s26w with BASE 9b0ca3b2d2.
+
+## 29 November, afternoon: items 1, 3, 4 and 5 built (see ship26-changes.md); the run launched at 13:14
+- The helper's diff is `s26w/ship26.diff`.
+- The run: `s26w/rebuild-and-verify.sh` runs the round's lines, chain and door, then `run-ship-26.sh` (switches, linesdiff, compare, gate, suite26rest). The old tree is `S/old`, a detached worktree at 9b0ca3b2d2, recreated after I removed it by mistake.
+- Expect checks that seed kept choices in localStorage to go red. They need `&rail=all` or the live lane (`s26w/variant.py`). Triage them as owed by item 4, or teach them.
+- **Item 2 (the Zohar) waits.** It is a coordinated change (gate c0-refusals, work status, door, zone store, unpublishing the pages), then a round. The owner decides first: the 296 published pages each become a "held" page pointing to /toggles/, or are deleted.
+- **Owner questions:** print the new title in the export and rail chips too? Keep the other head lines (the ketiv/qere role, «looked up by its headword», the variant site)?
