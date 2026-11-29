@@ -1,0 +1,61 @@
+Ship 27: one card per reading, the source with the best fill-out; no sentence of ours on the card; the lexicon's title in the export and on the chips
+
+The owner, 29 November 2026, of the card at Leviticus 1:1 word 5: «the also given by more sources part is too squished and we are still serving every M/D apparently concurrently regardless of which R is selected?», then, over four photographs: «do you not see my point on the M/D?», and, of which card a reading several sources give should show: «just default to the one with the best % fillout so usually STEP for now».
+
+ONE CARD PER READING
+A pressed pill shows ONE card under the pills, the card of one source that gives its reading, and nothing else of the listing (zone.html showPlaceCards, placeCardRow). Gone from the card at rest:
+- the record box (.d-slot), which rests hidden and empty; renderDCard still builds the record off the page, so the line, the selected record and the export keep working;
+- «also given by»;
+- the listing's headings and the sentences that open its parts («STEP gives this word the number …»);
+- the sentences a row says of itself («This number reaches 2 records of this dictionary …», «In small letters: MACULA's wording …», «This record's headword is spelled otherwise …»).
+The card keeps its own parts: the source's name and license, its Hebrew and reading, «Open the whole entry», «cites this very word», and STEP's own address. The credits stay at the listing's foot, one press away. With no pill pressed, no card shows. Only the tabled pieces switch (?pieces=on) shows every card, the headings and the record box, as before.
+Which row is the source's card:
+- STEP's and MACULA's row at this word; on a word written one way and read another, the row of the pill's own form (the pill's fi, the row's data-form).
+- A dictionary's row under the number its pill was found under (the pill's tag, the box's data-tag), where that row shows a record; else its row at this word.
+- While that number's box waits for its file, the card waits with it, so a card does not change under the reader once it stands.
+The place card's block marks what this needs as data only, carried line for line into place.html and zone.html (tools/place-card-v1.mjs): data-part on «At this word» and on each dictionary box, data-tag, data-form, data-fault, and the pill's tag and fi. No new words.
+For checks, window.__placeCard.card names the card that stands: {src, part, tag, form, m, label, name, year}.
+
+WHICH SOURCE: THE BEST FILL-OUT
+Of the pill's sources, the card is the source ranked first by fill-out. Fill-out is the share of the 39 books' 305,431 words at which the source gives a card, a reading line that shows at rest. The ranking is measured, not typed into the page. tools/measure-card-source-fillout-v1.mjs draws every word of the 929 chapters with the place card's own block, in Node, and writes data/card-source-fillout-v1.json, which the page reads (placeRankOf). A source the record does not rank, or every source before the record lands, falls back to the order the listing draws.
+- STEP: 305,430 (100.00%)
+- MACULA: 305,424 (100.00%)
+- STEP's brief lexicon: 299,368 (98.01%), tied with Strong's and ranked first by the card's order
+- Strong's: 299,368 (98.01%)
+- Brown-Driver-Briggs, the Open Scriptures file: 299,338 (98.01%)
+- the Lexical Index: 299,338 (98.01%)
+- the unabridged Brown-Driver-Briggs: 296,810 (97.18%)
+- UBS: 273,111 (89.42%)
+- Unlocked Hebrew and Aramaic Lexicon: 238,564 (78.11%)
+At Leviticus 1:1 word 5: «Yahweh» shows STEP's card, «LORD» MACULA's (the brief lexicon gives it too, ranked lower), «YHWH» UBS's, «Existent» Strong's, «Jehovah» the Lexical Index's.
+
+NO COMMENTARY ON THE CARD
+The card's head no longer prints «looked up by its headword» or the variant-site line with its «Read from …». Both stay as the head's data. The sentence on a line no source gives moved from the record box to the readings band, where it stands until a pill is pressed.
+
+THE LEXICON'S TITLE
+The export prints «Unlocked Hebrew and Aramaic Lexicon» (titleOfM) for the source line, the Sources list and «also attested by»; the citation is still keyed by the store's label. The rail's source chip and kinds chip wear the title too.
+
+THE CHECKS TAUGHT
+They read the card that stands, not the record box:
+- check-citations-v1 C10, C11
+- check-english-license-v1 (its record had gone unread)
+- check-pill-whole-v1
+- check-variant-site-v1 (the head's data)
+- check-card-channels-v1 C3 (on the older card, ?card=spelling)
+- check-reading-rows-v1
+- check-clean-address-v1
+- check-record-pinned-v1
+- check-usable-card-v1 (a null it crashed on)
+- check-dictionary-toggle-v1 D9
+- tools/verify-zone.mjs
+Each passes alone, or stands at its own red of ship 26 with the same faults.
+
+THE ROUND
+The round of 29 November (stamp 2026-11-16): 0 of 403,507 lines moved. The chain was read again on this page: 12 books, 124,295 links at rest. The comparison holds at its 14 known differences. The gate at rest against live: every sampled line and chip the same; every sampled first card the same pills, with the same one pressed; no card differs. The suite at rest: 154 of 210 checks pass (ship 26: 148). Its four new reds (contents-shut, declarations-branch, live-line-asks-its-own-word, maqaf-pair-drawn) were the two lanes' clash on one port, and each passes alone; every other red stands as on ship 26.
+
+WHAT IS LEFT
+- The export and a ruled line credit the pill's lead record in the place answers' order (STEP, MACULA, UBS, the BDBs, then the others). Where only dictionaries give a pill, that can be another source than the card's: at Genesis 1:1 word 1, «beginning» cites UBS while the card shows the Open Scriptures BDB. Ordering the place pills by fill-out changes the lead and moves the chain; it is a ship of its own.
+- When the listing yields its floor (placeHud's fitsHere, measured as the card opens), the readings take room the one card then needs: at Leviticus 1:1 word 5, 1280 by 900, about 100px stand empty under the pills over a card cut to 117 of its 256px, which scrolls. The fit is to be measured again once the card stands.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01YaByYdukgpv1g24zxvj3Td
