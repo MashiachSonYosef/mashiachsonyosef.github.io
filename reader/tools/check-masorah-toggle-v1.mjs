@@ -33,13 +33,15 @@
 //       the corpus's red (the owner, 2026-11-09: "we shouldn't write the
 //       hebrew twice just write the pointed version not the stripped
 //       version"; until then the head led with the bare consonants and set
-//       the pointed form faint beside them); the position is said in words
-//       under it; every reading is back; a lattice order in "reads first"
+//       the pointed form faint beside them); nothing is said under it (the
+//       owner, 29 November 2026: «do we even need any commentary at the top
+//       of cards?»); every reading is back; a lattice order in "reads first"
 //       has fallen back to oldest
 //   M6  and across all three, the Hebrew of the section never changed by a
 //       byte, and neither did the number of words on it
 //   M7  ONLY again, pressed by the reader, restores exactly the first pool,
-//       and the head now names the setting
+//       and the head says nothing of the setting (no notes at the top of
+//       cards, 29 November 2026; the rail names it, where it was pressed)
 //   M8  NO CARD CARRIES A POINTING SWITCH OF ITS OWN (the owner,
 //       2026-10-03: "lets just take that toggle off individual cards for now
 //       id put it in the collapsed"): the card opens with no checkbox in it,
@@ -231,8 +233,8 @@ check("  \"the letters only\" can be pressed", pressedLetters);
 await p.waitForTimeout(900);
 const letters = await cardNow();
 const bareK = await p.evaluate(() => { const wb = document.querySelector("section.seg .he-text .wb.active"); const z = window.__zone; if (!wb || !z) return null; const s = wb.querySelector(".w").textContent.trim(); for (const sec of z.sections) for (const w of sec.words || []) if (w.s === s) return w.k || (w.w && w.w[0] && w.w[0].k) || null; return null; });
-check("M5  letters: the head is the word as the page writes it, once, in the word's own red; every reading is back",
-  letters && letters.headMode === "letters" && bareK && letters.head.trim() === letters.surface && letters.headInk === letters.wordInk && letters.withheld === 0 && keep && letters.pills.length === keep.pills.length && /letters only/u.test(letters.headLine),
+check("M5  letters: the head is the word as the page writes it, once, in the word's own red, with no note under it; every reading is back",
+  letters && letters.headMode === "letters" && bareK && letters.head.trim() === letters.surface && letters.headInk === letters.wordInk && letters.withheld === 0 && keep && letters.pills.length === keep.pills.length && letters.headLine === "",
   letters ? `head "${letters.head}" (the line's word "${letters.surface}") · ink ${letters.headInk} (the word's ${letters.wordInk}) · ${letters.pills.length} readings (keep had ${keep ? keep.pills.length : "?"})` : "no card");
 check("    and a lattice order in \"reads first\" has fallen back to oldest", letters && /oldest/i.test(letters.order), letters ? `reads first: ${letters.order}` : "");
 
@@ -247,7 +249,7 @@ const pressedOnly = await press("only this pointing");
 check("  \"only this pointing\" is live and can be pressed", pressedOnly);
 await p.waitForTimeout(700);
 const back = await cardNow();
-check("M7  only again, pressed, restores exactly the first pool and names the setting in the head", back && only && JSON.stringify(back.pills) === JSON.stringify(only.pills) && back.withheld === only.withheld && back.unpointed === only.unpointed && back.headMode === "" && /only readings of this pointing/u.test(back.headLine),
+check("M7  only again, pressed, restores exactly the first pool and says nothing of the setting in the head", back && only && JSON.stringify(back.pills) === JSON.stringify(only.pills) && back.withheld === only.withheld && back.unpointed === only.unpointed && back.headMode === "" && back.headLine === "",
   back ? `head "${back.headLine}"` : "no card");
 
 // M8 — no card carries a pointing switch of its own; the setting is the book's

@@ -115,6 +115,11 @@ export const placeCardOf = (host) => {
     return out;
   };
 
+  // THE WORK'S OWN TITLE, BY ITS KEY (29 November 2026; the owner's ruling on unfoldingWord's lexicon): the card
+  // prints the lexicon's title, «Unlocked Hebrew and Aramaic Lexicon», wherever it names the work, and the store's
+  // label for it stays as the store gives it (the corpus lane's lattice grades its rows by the label). The page names
+  // the work by the same map where it prints a record's source (credits("titles"))
+  const TITLES = { unfoldingword_uhal: "Unlocked Hebrew and Aramaic Lexicon" };
   // what each source is called on the card, and its license (plain names; the credits in full say the rest)
   const SRC = {
     step: ["STEP Bible", "CC BY 4.0"],
@@ -125,7 +130,7 @@ export const placeCardOf = (host) => {
     unabridged_bdb_1906: ["Brown-Driver-Briggs, unabridged", "public domain"],
     ubs_sdbh_hebrew_v0_9_2: ["UBS Dictionary of Biblical Hebrew", "CC BY-SA 4.0"],
     openscriptures_lexical_index: ["Lexical Index", "Open Scriptures, CC BY 4.0"],
-    unfoldingword_uhal: ["unfoldingWord Hebrew and Aramaic Lexicon", "CC BY-SA 4.0"],
+    unfoldingword_uhal: [TITLES.unfoldingword_uhal, "CC BY-SA 4.0"],
   };
   const srcHead = (key, extra) => { const d = el("div", "src", el("b", "", SRC[key][0]), lic(SRC[key][1])); d.dataset.src = key; if (extra) d.append(el("span", "", extra)); return d; };
   // how a number reaches an entry, in plain words, by the letter the data gives
@@ -673,9 +678,11 @@ export const placeCardOf = (host) => {
   // (name: the data's own name, for the link where a line has little room: the older card's record line)
   const STEP_CREDIT = { words: "data created by STEPBible.org based on work at Tyndale House, Cambridge", href: "https://STEPBible.github.io/STEPBible-Data", text: "STEPBible.github.io/STEPBible-Data", name: "STEPBible-Data" };
   /** The credits in full: one paragraph a source, as each source asks to be credited; the revisions are the data's own.
-   *  credits("step"): STEP's own credit, its words and its link, for a page that names a STEP record elsewhere. */
+   *  credits("step"): STEP's own credit, its words and its link, for a page that names a STEP record elsewhere.
+   *  credits("titles"): each work's own title by its key (TITLES), for a page that names the work elsewhere. */
   const credits = (only) => {
     if (only === "step") return { ...STEP_CREDIT };
+    if (only === "titles") return { ...TITLES };
     const S = (INDEX && INDEX.sources) || {}; const rev = (k) => ((S[k] || {}).revision || (((S[k] || {}).files || [])[0] || {}).revision || "");
     const link = (href, text) => { const a = el("a", "", text || href.replace(/^https?:\/\//, "")); a.href = href; a.rel = "noopener"; return a; };
     const p = (...kids) => el("p", "", ...kids);
@@ -686,7 +693,7 @@ export const placeCardOf = (host) => {
       p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
       p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
       // (the credit its licence asks, in its own words: «Original work available at https://door43.org/.», relay v225)
-      p(el("b", "", "unfoldingWord Hebrew and Aramaic Lexicon. "), "© unfoldingWord (CC BY-SA 4.0). Original work available at ", link("https://door43.org/", "https://door43.org/"), `. The whole lexicon is read here: one entry under each Strong's number its own list names, with no letter, and unfoldingWord marks every entry as needing edits. Under a number it has no entry for, the card says so. Where its entry is, by its own reference to Brown-Driver-Briggs, another word of the number than the one STEP's letter names, the card says so and does not show it. Revision ${rev("unfoldingword_uhal")}.`),
+      p(el("b", "", `${TITLES.unfoldingword_uhal}. `), "© unfoldingWord (CC BY-SA 4.0). Original work available at ", link("https://door43.org/", "https://door43.org/"), `. The whole lexicon is read here: one entry under each Strong's number its own list names, with no letter, and unfoldingWord marks every entry as needing edits. Under a number it has no entry for, the card says so. Where its entry is, by its own reference to Brown-Driver-Briggs, another word of the number than the one STEP's letter names, the card says so and does not show it. Revision ${rev("unfoldingword_uhal")}.`),
       p("Every line of the card stands where its source puts it: at this verse and word, or under the number STEP gives the word. The file and revision of each source are written in the card's data (", link(`${DATA}index.json`, "index.json"), ")."),
     ];
   };

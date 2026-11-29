@@ -96,7 +96,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `lone-letter-rule-v1-a-letter-the-print-leaves-standing-alone-is-printed-as-printed-and-marked-by-the-record-that-names-it` | tools/apply-lone-letters-v1.mjs | check-lone-letters-v1 |
 | `made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it` | tools/apply-made-spaces-v1.mjs, tools/gloss-store-v1.mjs, tools/bake-search-index-v1.mjs, tools/bake-witnessed-order-v1.mjs, tools/build-front-door-v1.mjs, zone.html | check-made-spaces-v1, check-ledger-divisions-v1, check-provider-characters-v1, check-search-v1 |
 | `mam-restore-v5-rights-rule-v1-one-record-for-the-edition-the-credit-on-every-page` | tools/emit-mam-restore-v5-rights-v1.mjs | check-restore-serve-v1 |
-| `maqaf-rule-v2-one-c0-per-word` | tools/zone-lib-v1.mjs, tools/regloss-zone.mjs, zone.html | check-k-maqaf-preserved-v2, check-maqaf-pair-drawn-v1, check-dictionary-kinds-v1, check-run-card-forms-v1 |
+| `maqaf-rule-v2-one-c0-per-word` | tools/zone-lib-v1.mjs, tools/regloss-zone.mjs | check-k-maqaf-preserved-v2, check-maqaf-pair-drawn-v1, check-dictionary-kinds-v1, check-run-card-forms-v1 |
 | `mark-inventory-rule-v1-closed-set-over-route-text` | tools/mark-inventory-v1.mjs | check-mark-inventory-closed-v1 |
 | `masorah-toggle-rule-v1-the-pointing-is-kept-the-gate-or-lifted-and-the-page-never-changes` | zone.html | check-masorah-toggle-v1 |
 | `masoretic-marks-rule-v1-every-mark-is-gold-by-its-class-never-by-a-code-point-range` | tools/project-masoretic-marks-v1.mjs, zone.html | check-masoretic-gold-v1, check-color-channels-v1 |

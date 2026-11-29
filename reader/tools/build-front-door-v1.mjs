@@ -2066,7 +2066,9 @@ ${page.sections.join("\n")}
   var DEF_POS = ${JSON.stringify(DEF_POSITIONS)};
   var defOrder = (function () {
     var held = null;
-    try { held = localStorage.getItem(DEF_KEY); } catch (e) { /* a device that remembers nothing still reads */ }
+    // NO KEPT CHOICE IS READ AT REST (29 November 2026; the owner, of a card that read a choice their own device had
+    // kept: «we want our real website to be served accurately right now then add slowly»). The reader's «reads first»
+    // stands under its rail's fold and the door offers no switch of it, so the door reads none kept on this device
     for (var i = 0; i < DEF_POS.length; i++) if (DEF_POS[i].id === held && DEF_POS[i].live) return held;
     return "oldest";
   })();

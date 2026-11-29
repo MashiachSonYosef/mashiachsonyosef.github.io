@@ -275,7 +275,8 @@ let chapters = 0, words = 0, asData = 0, boxes = 0, rowsDrawn = 0, opened = 0, e
 const tagFiles = new Map();
 const tagFileOf = (tag) => { const f = `${String(Math.floor(Number(tag.slice(1, 5)) / ((index.filed || {}).tags_a_file || 50))).padStart(3, "0")}.json.gz`; if (!tagFiles.has(f)) tagFiles.set(f, JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "t", f))).toString("utf8"))); return tagFiles.get(f); };
 const tagLine = (tag) => tagFileOf(tag).tags[tag] || null;
-const SOURCE_NAMES = { stepbible_tbesh_gloss: "STEP Bible's brief lexicon", openscriptures_strongs: "Strong's dictionary", openscriptures_bdb_1906: "Brown-Driver-Briggs, the Open Scriptures file", unabridged_bdb_1906: "Brown-Driver-Briggs, unabridged", ubs_sdbh_hebrew_v0_9_2: "UBS Dictionary of Biblical Hebrew", openscriptures_lexical_index: "Lexical Index", unfoldingword_uhal: "unfoldingWord Hebrew and Aramaic Lexicon" };
+// (unfoldingWord's lexicon by its own title, the owner's ruling of 29 November 2026; the store's label stays the store's)
+const SOURCE_NAMES = { stepbible_tbesh_gloss: "STEP Bible's brief lexicon", openscriptures_strongs: "Strong's dictionary", openscriptures_bdb_1906: "Brown-Driver-Briggs, the Open Scriptures file", unabridged_bdb_1906: "Brown-Driver-Briggs, unabridged", ubs_sdbh_hebrew_v0_9_2: "UBS Dictionary of Biblical Hebrew", openscriptures_lexical_index: "Lexical Index", unfoldingword_uhal: "Unlocked Hebrew and Aramaic Lexicon" };
 const differs = [], notWhole = [], notOpened = [];
 const P6_CHAPTERS = [];
 const t0 = Date.now();

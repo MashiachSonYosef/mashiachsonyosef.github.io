@@ -39,7 +39,8 @@ for (const book of books) {
   // and the HUD record's runs, cut with every part on, are the reader's to ask for)
   await p.addInitScript(() => { try { localStorage.setItem("fh.runs", "own"); localStorage.setItem("fh.maqaf-join", "maqaf"); } catch { /* a device that remembers nothing still reads */ } });
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-  await p.goto(`http://127.0.0.1:${PORT}/zone.html?b=${book}`, { waitUntil: "networkidle", timeout: 90000 });
+  // ship 26: no kept choice is read at rest, only under ?rail=all (the owner, 29 November 2026)
+  await p.goto(`http://127.0.0.1:${PORT}/zone.html?b=${book}&rail=all`, { waitUntil: "networkidle", timeout: 90000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
   await p.waitForFunction(() => !!window.__hudRuns, null, { timeout: 30000 });
   const r = await p.evaluate(async (cards) => {

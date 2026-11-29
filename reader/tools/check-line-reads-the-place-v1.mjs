@@ -90,8 +90,10 @@ const LINES = () => {
   }
   return { out, judged, skipped };
 };
-const ready = async (p) => {
-  await p.goto(URL, { waitUntil: "networkidle", timeout: 90000 });
+// ship 26: no kept choice is read at rest, only under ?rail=all (the owner, 29 November 2026); P5 and P6 seed one, P1-P4 stay plain
+const KEPT_URL = `${URL}${URL.includes("?") ? "&" : "?"}rail=all`;
+const ready = async (p, url = URL) => {
+  await p.goto(url, { waitUntil: "networkidle", timeout: 90000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
   await p.waitForFunction(() => !!window.__zone, null, { timeout: 30000 });
   await p.waitForTimeout(1200);
@@ -244,7 +246,7 @@ const ready = async (p) => {
   await ctx.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.sources.off", JSON.stringify(["M4"])); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); } catch { /* fresh reader */ } });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-  await ready(p);
+  await ready(p, KEPT_URL);
   await p.waitForFunction(() => (window.__livePending || 0) === 0, null, { timeout: 600000 }).catch(() => {});
   await p.waitForTimeout(500);
   const { out } = await p.evaluate(LINES);
@@ -261,7 +263,7 @@ const ready = async (p) => {
   await ctx.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); } catch { /* fresh reader */ } });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-  await ready(p);
+  await ready(p, KEPT_URL);
   const pressed = await p.evaluate(async () => {
     const row = document.querySelector('.rail .row[data-toggle="order"]');
     const btn = row && [...row.querySelectorAll(".dfp")].find((x) => /oldest first/i.test(x.textContent));
