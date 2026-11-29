@@ -27,3 +27,19 @@ Then the round (lines, chain, door; zones too if the Zohar's served list changes
 3. **The card head:** «looked up by its headword» and the variant-site line come off as commentary. The ketiv/qere buttons stay, because they are a control, not a note.
 
 The ship-26 run, relaunched from the chain step: the chain builder's lifted state now opens on `?rail=all` (`tools/card-readings-v1.mjs`), since kept choices are read only on the rail.
+
+## Ship 26's run, 29 November afternoon: built and checked, NOT shipped
+- **Round:** exit 0 (chain and door rebuilt after the lifted-state fix). Lines: 0 of 403,507 moved. Comparison: ok (14 words).
+- **Gate at rest:** only S2. 14 cards differ, each a divided word gaining its dictionaries' pills (and MACULA's whole reading); none loses a pill, and the pressed pill is the same on every one. That is the owed change.
+- **Suite at rest:** 148 of 210 (ship 25: 155). 12 new reds against suite25rest.
+  - Six pass when rerun alone, with the reader served on 8899: they were the lanes' port clash.
+  - **Six are real**, and all test switch positions a seeded kept choice sets. Since item 4 (no kept choice read at rest), they need `&rail=all` in their page URLs, or their lane:
+    - check-hebrew-is-red-v1 H2 (the pointing positions);
+    - check-hud-runs-v1 H1;
+    - check-hud-toggles-v1 G2;
+    - check-line-reads-the-place-v1 P5 («TAHOT switched off»);
+    - check-run-cards-v1 R2 («numbers»);
+    - one other: the rerun logs are in `s26w/ship26/rerun-*.log`.
+- **Next:**
+  1. Teach those six to open their seeded states on `&rail=all` (as `tools/card-readings-v1.mjs` now does), and rerun them alone.
+  2. Ship with `s26w/ship26.sh`: copy `s25w/ship25.sh` with BASE 9b0ca3b2d2, write the commit from `ship26-changes.md` and this file, and have gh-pages follow main.
