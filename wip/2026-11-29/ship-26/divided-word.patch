@@ -1,0 +1,87 @@
+--- a/reader/zone.html
++++ b/reader/zone.html
+@@ -9943,9 +9943,19 @@
+       }
+       got = { pills, form: null, why: pills.length ? null : "No source reads every word of this block at its place." };
+     } else if (pp && doc) got = await PLACE.pillsAt(doc, pp.ref, pp.n, pp.reading, pp.a, pp.b, Number.isInteger(pp.t) ? pp.t : pp.b + 1);
++    // A DIVIDED WORD IS A WORD LIKE ANY OTHER (the owner, 29 November 2026): the whole word's cell asked with its
++    // root's cells (pp.dicts: only the card's set at rest names them, setAsk) gives, after the place's own readings,
++    // each dictionary's pills under the root's number, as a word of one piece gives them under its own. An ask that
++    // names no dicts (the line's record, placeCite; a line read live, placeLiveLine) reads the whole cell as before
++    if (got && pp && !pp.ns && Array.isArray(pp.dicts) && doc) {
++      const each = await Promise.all(pp.dicts.map(([a, b]) => PLACE.pillsAt(doc, pp.ref, pp.n, pp.reading, a, b, pp.t)));
++      const seen = new Set(got.pills.map((x) => `${x.src}\u0001${x.text}`));
++      const pills = got.pills.concat(each.flatMap((g) => (g.pills || []).filter((x) => x.src !== "step" && x.src !== "macula" && !seen.has(`${x.src}\u0001${x.text}`) && seen.add(`${x.src}\u0001${x.text}`))));
++      got = { ...got, pills, why: pills.length ? null : got.why };
++    }
+     const groups = new Map(); let off = 0;
+     // what the place answers gave this cell, and what the card offers of it, for a check to read
+-    if (!opts.quiet) (window.__placeCard.pools || (window.__placeCard.pools = {}))[surface] = { at: pp ? { ref: pp.ref, n: pp.n, reading: pp.reading, a: pp.a, b: pp.b, t: Number.isInteger(pp.t) ? pp.t : pp.b + 1, ...(pp.ns ? { ns: pp.ns, ts: pp.ts } : {}) } : null, surface, gave: ((got && got.pills) || []).map((x) => [x.text, x.src]), colloc: ((got && got.pills) || []).filter((x) => x.colloc && !x.cites).map((x) => x.text), why: got ? got.why : null };
++    if (!opts.quiet) (window.__placeCard.pools || (window.__placeCard.pools = {}))[surface] = { at: pp ? { ref: pp.ref, n: pp.n, reading: pp.reading, a: pp.a, b: pp.b, t: Number.isInteger(pp.t) ? pp.t : pp.b + 1, ...(pp.ns ? { ns: pp.ns, ts: pp.ts } : {}), ...(pp.dicts ? { dicts: pp.dicts } : {}) } : null, surface, gave: ((got && got.pills) || []).map((x) => [x.text, x.src]), colloc: ((got && got.pills) || []).filter((x) => x.colloc && !x.cites).map((x) => x.text), why: got ? got.why : null };
+     // under a default source other than STEP, the line's own reading at this place (opts.place, why "default": that
+     // source's own words here, by the default picks' address) is a pill of the cell, first, credited as the line is
+     const layerNow = dfltLayerNow();
+@@ -12310,6 +12320,20 @@
+       }
+       return L ? { ref: openSite.ref, n, a, b: a + L - 1, t, reading: role === "ketiv" || role === "qere" ? role : "form" } : null;
+     };
++    // THE SET AT REST, ASKED AS THE WHOLE WORD (A DIVIDED WORD IS A WORD LIKE ANY OTHER, placePool): under the place
++    // card at rest, the set's division stands whole, and its cell is the word's whole cell, with each block's letters
++    // (piecePlaceOf's, counted on from the first block it places) for the dictionaries under the root's number: the
++    // core pieces' cells (the source's prefixes and endings carry STEP's own numbers, under which no dictionary is
++    // filed). Off the place card, or with the pieces switch on, the set stays its one pill
++    const setAsk = () => {
++      if (!setWhole || cover !== setCut || !placeOn || !placeOpen || placeOpen.gen !== hudGen || !hud.classList.contains("whole-word")) return null;
++      const i0 = cover.findIndex((c) => piecePlaceOf(c.surface));
++      const p0 = i0 >= 0 ? piecePlaceOf(cover[i0].surface) : null;
++      if (!p0 || p0.ns) return null;
++      let a = p0.a - cover.slice(0, i0).reduce((s, c) => s + lettersIn(c.surface).length, 0);
++      const cells = cover.map((c) => { const r = [a, a + lettersIn(c.surface).length - 1]; a = r[1] + 1; return r; });
++      return { ...p0, a: cells[0][0], b: cells[cells.length - 1][1], dicts: cells.filter((r, i) => word.pg[i] && word.pg[i].r === "core") };
++    };
+     // THE PLACE A CELL STANDS AT FOR THE DICTIONARIES THAT REST SHUT (kindsAt):
+     // on a word's card the open word's, for its own key and its pieces' keys
+     // alike; on a run's card the word under a cell of one word, found as
+@@ -12634,10 +12658,13 @@
+       }
+       return out;
+     };
+-    const coverText = () => (setWhole ? spanJoin(placeSet.text) : saidOnce(cover.map((c, i) => formOfText(c.surface, textOfCell(c.surface, i), bin === zone && openName === false && pointingNow(openPointed) === "only"))).join(" + "));
++    // (the set whole reads the reading pressed on it, where one was: under the place card the set's cell offers the
++    // dictionaries' readings of the whole word too, A DIVIDED WORD IS A WORD LIKE ANY OTHER, and the painters read
++    // a ruling on it so, setRuling)
++    const coverText = () => (setWhole ? (picked.get(SET_KEY) ? textOfCell(SET_KEY) : spanJoin(placeSet.text)) : saidOnce(cover.map((c, i) => formOfText(c.surface, textOfCell(c.surface, i), bin === zone && openName === false && pointingNow(openPointed) === "only"))).join(" + "));
+     // and the chip of what it reads: the set's own source, or each block's
+     const coverChip = () => {
+-      let rs = setWhole ? (placeSet.rs.length ? placeSet.rs : null) : [];
++      let rs = setWhole ? (picked.get(SET_KEY) ? readingsOfCell(SET_KEY) : placeSet.rs.length ? placeSet.rs : null) : [];
+       if (!setWhole) for (const [i, c] of cover.entries()) { const r = readingsOfCell(c.surface, i); if (r === null) { rs = null; break; } rs.push(...r); }
+       return rs && rs.length ? licenseChipFor(rs) : null;
+     };
+@@ -13220,9 +13247,12 @@
+       label.append("Readings");
+       const quoted = setWhole ? joinCut(cover) : cover.length > 1 ? surface : "";
+       if (quoted) label.append(" · ", Object.assign(document.createElement("span"), { className: "he-q", lang: "he", dir: "rtl", textContent: quoted }));
++      // under the place card at rest the set is the whole word's, asked of the place answers with its pieces'
++      // dictionaries (wholeAsk, placePool's dicts)
++      const wholeAsk = surface === SET_KEY ? setAsk() : null;
+       // the set, one reading of the division whole: its source's own row at
+       // this place, the place's words byte for byte, one record, one license
+-      if (setWhole && !cache.has(SET_KEY)) {
++      if (setWhole && !wholeAsk && !cache.has(SET_KEY)) {
+         const row = [0, placeSet.text, placeSet.text, placeSet.mId, null, null, null];
+         PLACE_ROWS.add(row);
+         const one = [{ text: placeSet.text, year: Infinity, ledger: 0, records: [row], place: true, placeFirst: true }];
+@@ -13241,10 +13271,10 @@
+       // the key and the place read once, before the fetch: a division the
+       // reader presses meanwhile must not file this cell's pool under another
+       // cell's place
+-      const askKey = poolKey(surface), askPlace = piecePlaceOf(surface);
++      const askKey = poolKey(surface), askPlace = wholeAsk || piecePlaceOf(surface);
+       if (!cache.has(askKey)) {
+         try {
+-          const at = placeOfCell(surface);
++          const at = wholeAsk ? placeSet : placeOfCell(surface);
+           let got = await poolFor(surface, { ...(at ? { place: at } : {}), piecePlace: askPlace, bin, kindsAt: kindsAtCell, pills: true, spanAt: spanPlaceOfCell(surface), ruled: picked.get(surface) || null, heldAt: openHeld && surface === openHeld.k ? openHeld : null });
+           // the whole form, where the set has its division: the set is not a
+           // reading of the form as one word, and stands on its division; the
