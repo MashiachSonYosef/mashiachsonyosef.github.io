@@ -62,3 +62,11 @@ Ship 26 (after ship 25, with the divided word's fix):
 - teach the checks that count 40 works to count 39.
 
 No other Zohar work (its English, prefix split, contents, pointing, bracketed references) until the owner says otherwise.
+
+## Relay v227 (7a645854), 29 November
+- **The name halves map:** `name-halves-v1/run-1/name-halves-map-v1.tsv`, made from STEP's «+» mark.
+  - 765 runs: 754 names and 11 psalm-title phrases. Join the names only.
+  - Our text writes it as one word 37 times and as one word each 725 times; 3 places are 2 words for 3 rows.
+  - STEP's two names differ at 34 runs: an owner question.
+- **The label:** the lattice grades by it (2,301 cards as primary source). So keep the key and label, and print the work's title through a name map from the key (ship 26).
+- **The M/D ledger:** its shape was sent in `wip/2026-11-29/FOR-MOSES-2026-11-29-the-md-ledger.md`.
