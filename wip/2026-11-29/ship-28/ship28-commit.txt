@@ -1,0 +1,32 @@
+Ship 28: the Tikkunei Zohar held off the site; every address it was served at says so and points to /toggles/
+
+The owner, 29 November 2026: «btw dont do tikkunei zohar its a waste of tokens throw it in /toggles/ take it off our live page entirely imo».
+
+ONE RULE IN DATA
+data/work-status-v1.json gives the work the status «held»: «The Tikkunei Zohar is held off this site for now.» The ruling is quoted word for word, the two earlier rulings are kept beside it, and «kept» names where the work's bytes stand: its zone as last served (sha256 and size) and the record of its resting lines, both at dcd53f991c. Every builder and check reads that status.
+
+WHAT IS NO LONGER SERVED
+- The gate (tools/check-c0-refusals-v1.mjs) keeps a held work's verdict in «passed» and «stamped» but never in «served», and names it in its receipt under held_by_the_owner. L1b lets a stamped, passing work stand unserved only where the owner holds it. L3 requires every page at a held work's address to be the held page.
+- tools/zones-on-disk-v1.mjs zonesServed() and tools/held-places-v1.mjs leave a held work out, so no step bakes or counts its zone as served.
+- The zone (reader/data/zones/tikkunei-zohar.bin) is out of the published tree (check-c0-refusals L4: a work the gate does not serve keeps its bin out of it). It stays on disk, ignored, and in history. Its resting-lines record (reader/data/resting-lines/tikkunei-zohar.json.gz) is removed. The zone store no longer pins it, so /reader/zone.html?b=tikkunei-zohar opens nothing.
+- /toggles/ lists the work, held, and no longer links to its address (data/tabled-v1.json: its reach emptied, its «what» saying it is held).
+
+THE HELD PAGE
+The door (tools/build-front-door-v1.mjs) writes one held page at the work's own address and at each of its 295 chapter addresses, 296 in all. Each page reads «The Tikkunei Zohar is held off this site for now. It is listed on /toggles/, with everything else the site has set aside.» and links home. Each carries noindex, and none is in the sitemap. The census keeps the work's row, saying it is held and linking only to /toggles/. Its head counts 39 books serving, plus one work held apart. The door's counts receipt and the chapter pages' receipt count it apart (held_by_the_owner). The door refuses a gate receipt that still serves a held work, and a held work the catalog or /toggles/ does not list.
+
+THE CHECKS TAUGHT
+- check-work-status-v1 W1–W4: a held work is not served and not pinned, its seal is kept, it has its own page, /toggles/ lists it, the door has no row or link for it, and its addresses show the held page.
+- check-catalog-case-v1 C1: no row or link, and the held page at its address.
+- check-front-door-three-counts-v1: a held work is in no rendered figure and is named as held.
+- check-clean-address-v1: no link from the door, and the held page at its address.
+- check-chapter-pages-v3 P7: the held page at every one of its addresses, none in the sitemap.
+- check-dictionary-kinds-v1 K1, K4 and check-sign-does-not-lead-v1 G0: the held zone counted apart.
+- check-edition-serve-v1 and check-variant-site-v1, whose only subject is this zone: they still judge it where its bin is on disk, and otherwise skip, naming the held work as the reason.
+- check-hebrew-is-red-v1 H3 reads its witnesses from the lines the reader draws (the resting-lines records), not from the zone's keyed lines, and asks the chapter page of the first such line. Every drawn line that quoted Hebrew in its English (1,559) was the Tikkunei Zohar's. With it held, no served work draws one, and H3 says it has nothing to judge.
+- check-masoretic-gold-v1 G4 takes as «a work the record does not carry» only a work the page serves. A held zone on disk is opened by no reader.
+
+THE ROUND
+The round of 29 November (stamp 2026-11-16, steps records, lines, chain, door): 39 works and 305,431 words, 305,425 lines. The only lines gone are the Tikkunei Zohar's 98,082. In the 39 books no line moved, and every word stands under a line. The chain was read again: 12 books, 124,295 links at rest, as before. The comparison holds at its 14 known differences. The gate at rest against live: every check passes. The suite at rest: 156 of 210 checks pass (ship 27: 154). Of its four new reds, two (no-line-under-hebrew, search) were the two lanes' clash on one port and pass alone. The other two (hebrew-is-red H3, masoretic-gold G4) had the held work as their only witness; they are taught above and pass alone. Every other red stands as on ship 27, with the same faults (dictionary-kinds K4, K5 among them).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01YaByYdukgpv1g24zxvj3Td
