@@ -124,3 +124,27 @@ Two more facts from the end review:
   - W2 (the status on the door): a tabled work has no row.
   - check-words-stand-alone-v1 tests the span store's cells, laid only under the card matched by spelling. It joins that card's laws.
 - The page's comments said «ship 25» for the tabling, from when it was planned as its own ship. They now say ship 24. The book pages copy them, and the door rebuilds them.
+
+## The suite at rest, and the laws of the tabled switches (29 November, morning)
+
+The whole suite at rest: 210 checks, 145 pass. Ship 23's 38 named reds stand as they were, and no check went green. Every one of the 27 that went red is accounted for in `suite-triage.tsv`:
+
+- **Laws the tabling moves, taught and passing:**
+  - A11 (STEP's undivided units read whole);
+  - W2, catalog-case C1, clean-address and three-counts (a tabled work has no row and no link on the door);
+  - spelling-bridge B3 (57 held places the place lines lay, STEP's row by the later rule);
+  - run-line-follows-division (no run reads whole any more, so the words stand as words);
+  - the rules manifest, emitted again (12 unguarded).
+- **Two real faults, mended:**
+  - the menu's mirrors (`insertBefore`, above);
+  - the door's Kabbalah shelf resting open with nothing readable in it. A tabled work now does not serve on the door (`rowServes`), so the family rests shut in the fold.
+- **The suite's shared server stopped under eight checks** (once by my own run beside the lanes). Each passes run alone.
+- **Laws of a tabled switch**, run with the page pinned to that switch (`variant.py`) and put back by its sha256 after each lane (`after-suite.sh`). All pass:
+  - the card matched by spelling: words-stand-alone, word-address, span-store;
+  - the pieces: usable-card, choice-memory, compspan-coverage, ruled-equals-first-paint, spelling-bridge;
+  - both: readers-faults-cards C10;
+  - a choice kept on the device, with the card matched by spelling: landing-holds-the-card, default-spans S3.
+
+One finding for the record. Under BDB chosen, ship 23 drew 87 of BDB's units across words as one line. Those units are laid by the same span machinery that the place card now rests. So the other sources' lines, as they stood, need the card matched by spelling too. The two are tabled together.
+
+Not new: check-front-door-opens-title stays red, as in ship 23 (the door's title card still opens a card matched by spelling, handoff item 3).
