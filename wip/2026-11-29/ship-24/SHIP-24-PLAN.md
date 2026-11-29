@@ -110,3 +110,17 @@ Two more facts from the end review:
 
 - The only lines under more than one word are the six STEP rows, each two words joined by a maqaf.
 - At 10 places STEP marks כֵּן of «עַל־כֵּן» as «<thus>», and the page now shows it. A letter-matched span hid it before.
+
+## The checks on the final page (29 November, morning)
+
+- **The lines against live:** 137 words move, all to STEP's own reading (M9 48, MACULA's pieces 33, no line 14, M4 12, STEP's own again 9, M14 7, M19 6, M17 4, M3 2, M33 2). The comparison passes with its 27 listed words.
+- **The gate against live (two reds, both explained):**
+  - S1: the lines that differ are exactly the moved words it samples (Lamentations 3:25, Ruth 3:5, 3:12, 3:17, Zephaniah 2:9), each on both readers.
+  - S2: 14 first cards open on the whole word («*and + these») where the old card opened on the core piece («*these | those»). Photographed, Exodus 1:1's card has STEP, MACULA and UBS reading at the place, the BSB suggested, and the seven dictionaries' own entries under H0428 (`S/s24w/exodus1-new.png`).
+- **A page fault the suite found:** opening the menu threw (`insertBefore`). `paintMenu` puts each mirror before the next one, starting from the menu's link. With the link gone, a new mirror's `nextSibling` (null) equaled the start (null), so it was never put in, and the next insert failed. Mended: a mirror not yet in the menu is put in. On the mended page, the menu holds English reader, framed, card numbering, reset, and the commentary.
+- **The chain books follow the card at rest.** Ship 23 built them with the page pinned to the card matched by spelling. This round builds them from the place card: 148,098 links at rest where the old card gave 512,247. Built from the old card, they would serve the letter-matched readings this ship tables.
+- **Three laws move with the tabling:**
+  - A11 (relay v181's lines over several words) reads STEP's undivided units whole: Daniel 1:13 and 1:15.
+  - W2 (the status on the door): a tabled work has no row.
+  - check-words-stand-alone-v1 tests the span store's cells, laid only under the card matched by spelling. It joins that card's laws.
+- The page's comments said «ship 25» for the tabling, from when it was planned as its own ship. They now say ship 24. The book pages copy them, and the door rebuilds them.
