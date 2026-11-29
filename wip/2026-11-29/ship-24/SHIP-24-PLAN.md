@@ -148,3 +148,7 @@ The whole suite at rest: 210 checks, 145 pass. Ship 23's 38 named reds stand as 
 One finding for the record. Under BDB chosen, ship 23 drew 87 of BDB's units across words as one line. Those units are laid by the same span machinery that the place card now rests. So the other sources' lines, as they stood, need the card matched by spelling too. The two are tabled together.
 
 Not new: check-front-door-opens-title stays red, as in ship 23 (the door's title card still opens a card matched by spelling, handoff item 3).
+
+## Shipped (29 November, 06:55 UTC)
+
+main a272878127, gh-pages 4f4e30bdf3 («gh-pages follows main»), Pages run 1394, live check 92 green («the live site is this build»). check-nothing-unlanded-v1 passes on the shipped tree. The live-tree copy (S/old) stands at a272878127.
