@@ -20,3 +20,10 @@ Then the round (lines, chain, door; zones too if the Zohar's served list changes
 - Expect checks that seed kept choices in localStorage to go red. They need `&rail=all` or the live lane (`s26w/variant.py`). Triage them as owed by item 4, or teach them.
 - **Item 2 (the Zohar) waits.** It is a coordinated change (gate c0-refusals, work status, door, zone store, unpublishing the pages), then a round. The owner decides first: the 296 published pages each become a "held" page pointing to /toggles/, or are deleted.
 - **Owner questions:** print the new title in the export and rail chips too? Keep the other head lines (the ketiv/qere role, «looked up by its headword», the variant site)?
+
+## The owner left three calls to the page lane («sounds good your call», 29 November). Decided, for ship 27:
+1. **The Tikkunei Zohar's 296 published pages:** each becomes a held page pointing to /toggles/ (the house law; old links land somewhere that explains). Ship 27 does this with the coordinated removal (gate c0-refusals, work status, door, zone store) and the checks to teach.
+2. **The lexicon's title:** «Unlocked Hebrew and Aramaic Lexicon» everywhere the page prints the name: the card, the credits, the d-slot foot, and also the export and the source chips. One name on every surface; the data label stays.
+3. **The card head:** «looked up by its headword» and the variant-site line come off as commentary. The ketiv/qere buttons stay, because they are a control, not a note.
+
+The ship-26 run, relaunched from the chain step: the chain builder's lifted state now opens on `?rail=all` (`tools/card-readings-v1.mjs`), since kept choices are read only on the rail.
