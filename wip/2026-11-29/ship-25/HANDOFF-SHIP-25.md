@@ -70,3 +70,4 @@ No other Zohar work (its English, prefix split, contents, pointing, bracketed re
   - STEP's two names differ at 34 runs: an owner question.
 - **The label:** the lattice grades by it (2,301 cards as primary source). So keep the key and label, and print the work's title through a name map from the key (ship 26).
 - **The M/D ledger:** its shape was sent in `wip/2026-11-29/FOR-MOSES-2026-11-29-the-md-ledger.md`.
+- **Ruled by the owner, 29 November:** at the 34 runs where STEP's two names differ, the line prints the row's own name, the one STEP writes in its running text. A switch to the brief lexicon's spelling is a possible later addition.
