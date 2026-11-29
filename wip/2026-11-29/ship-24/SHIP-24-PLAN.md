@@ -59,10 +59,13 @@ At Daniel 1:8, 1:13, 1:15 and 1:16, 2 Kings 6:25 and Psalms 9:1, our text writes
 3. **The gate against live.** S1's line differences are exactly these words. S2's card differences are the cards of these words.
 4. **The whole suite at rest.** Every red is one of ship 23's named reds, or one these moves explain.
 
-## Next: ship 25, the card at rest shows only the source's own division
+## Next: ship 25, a word's pieces are not served apart at rest
 
-The owner, 29 November, on the Genesis 1:1 card: «right now i want to be able to say: Yes I believe everything we serve is accurate. and that can happen when we do the 39/12 verbatim, THEN slowly add.»
+The owner, 29 November: «if we are at least for now moving toward a singularized system which is the 12 dictionarys served by their default readings of the 39 books per word … why bother serving this half at all for now, its a compspan with the prefix split off … right now i want to be able to say: Yes I believe everything we serve is accurate. and that can happen when we do the 39/12 verbatim, THEN slowly add.» And after: «the point was about compspans».
 
-- The four division buttons under the line (ב + ראשית, בראשית, ראשית, ב) are each filled only by a source's own address. But in a lone part's cell, the dictionaries' pills are each entry's general meanings, not its meaning here, and pressing one can set the line to one of them («chief» under בְּרֵאשִׁית).
-- So at rest the card shows only the source's own division, with its pills, the record, and «At this word». The other divisions stand behind a switch, off at rest.
-- The card checks that test the other divisions become laws of that switch, each with its reason.
+The point is the compspan layer on every word of the 39 books, not any one word: the frames that split a word into its pieces, and the cells that serve each piece apart (the division buttons on the card, each piece's own pills and dictionary entries). Every piece cell is filled only by a source's own address. But a piece cell is our layer over the sources' word, and its dictionary pills are each entry's general meanings, which can set the line. So it is not yet something we can vouch for word by word.
+
+- **At rest a word is one cell and one card.** The line is the source's reading of the word: STEP's words, as now. The card holds the word's own pills, the record, and «At this word» with each dictionary's entry.
+- **The piece layer stands behind a switch, off at rest:** the frames inside a word, the division buttons, and each piece's own cell.
+- **A span of words that a source reads as one word stays one cell** (the six undivided STEP rows of ship 24). It is the source's own unit, not a split of ours.
+- The card checks that test the piece layer become laws of that switch, each with its reason. Then the 39/12 per word is checked as served, before anything is added back.
