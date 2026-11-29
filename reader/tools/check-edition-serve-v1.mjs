@@ -122,7 +122,13 @@ for (const f of bins) {
   if (seen.has(key)) l5.push(`${name}: claims ${key}, already claimed by ${seen.get(key)}`); else seen.set(key, name);
 }
 
-if (!onRoute) { console.log(`SKIPPED — ${zonesRead} zones read and none rides ${ROUTE}; the laws L2 to L6 had nothing to judge`); process.exit(bad ? 1 : 3); }
+// THE ONE EDITION ZONE IS HELD (29 November 2026): the Tikkunei Zohar, the only work the shelf serves by the edition
+// route, is held off the site by the owner (data/work-status-v1.json, «held»: «take it off our live page entirely»),
+// so its bin is out of the published tree and a checkout carries no edition zone. Where a builder keeps the held bin
+// on its disk this check judges it as it always has (a held zone is still the edition's); where none stands, the
+// laws have nothing to judge, and the check says which held work that is, never a pass
+const heldOffTheSite = (() => { try { return Object.entries(JSON.parse(readFileSync(join(K3, "data", "work-status-v1.json"), "utf8")).works || {}).filter(([, s]) => s && s.status === "held").map(([slug]) => slug).sort(); } catch { return []; } })();
+if (!onRoute) { console.log(`SKIPPED — ${zonesRead} zones read and none rides ${ROUTE}; the laws L2 to L6 had nothing to judge${heldOffTheSite.length ? ` (held off the site by the owner, its bin out of the published tree: ${heldOffTheSite.join(", ")}; restore a held bin to this disk to judge it)` : ""}`); process.exit(bad ? 1 : 3); }
 console.log(`\n— ${onRoute} edition zone(s) among ${zonesRead} —`);
 check("L2  every edition zone names its edition: the door's row and the receipt's hashes", l2.length === 0, l2.length ? `${l2.length} short — ${few(l2)}` : `${onRoute} named`);
 check("L3  its identity is the edition's own position space, units per the unit map", l3.length === 0, l3.length ? `${l3.length} off — ${few(l3)}` : "rows and units equal the edition's");

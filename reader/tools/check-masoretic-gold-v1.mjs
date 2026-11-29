@@ -39,6 +39,7 @@
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { zonesServed } from "./zones-on-disk-v1.mjs";
 const PORT = process.env.SERVE_PORT || "8899";   // the runner serves 8899; a hand run says its own
 let bad = 0;
 const check = (name, ok, say) => { console.log(`${ok ? "  ok " : "FAIL "} ${name}${say ? `  ·  ${say}` : ""}`); if (!ok) bad += 1; };
@@ -73,7 +74,10 @@ const store = JSON.parse(readFileSync("data/zone-store-v1.json", "utf8"));
 // keeps the seal of every other work of the shelf)
 const heldSeals = existsSync("data/zone-store-held-v1.json") ? (JSON.parse(readFileSync("data/zone-store-held-v1.json", "utf8")).pins || {}) : {};
 const outside = Object.keys({ ...heldSeals, ...(store.pins || {}) }).map((k) => k.replace(/\.bin$/u, "")).sort().filter((k) => !R.books.includes(k) && !k.includes(".") && !k.startsWith("fixture-"));
-const other = outside.find((k) => existsSync(`data/zones/${k}.bin`));
+// (a work the page serves: a zone on disk the owner holds off the site, its bin kept out of the tree, is opened by
+// no reader, so it is no witness here; the Tikkunei Zohar, held 29 November 2026, data/work-status-v1.json)
+const servedNow = new Set(zonesServed("data/zones"));
+const other = outside.find((k) => existsSync(`data/zones/${k}.bin`) && servedNow.has(k));
 const { chromium } = await loadPlaywright();
 const b = await chromium.launch(launchOptions());
 const open = async (book) => {
@@ -221,7 +225,7 @@ if (other) {
   const g4 = await q.evaluate(() => ({ on: document.documentElement.dataset.markInk || "", n: document.querySelectorAll(".mg, .mg-all, [data-l]").length }));
   check(`G4  a work the record does not carry (${other}) is one color`, g4.on !== "gold" && g4.n === 0, `${g4.n} gold runs · ink ${g4.on || "unset"}`);
   await q.close();
-} else if (outside.length) console.log(`  --  G4  a work the record does not carry is one color  ·  not judged: none of the ${outside.length.toLocaleString("en-US")} works the store pins outside the record has its zone on this checkout`);
+} else if (outside.length) console.log(`  --  G4  a work the record does not carry is one color  ·  not judged: none of the ${outside.length.toLocaleString("en-US")} works the store pins outside the record is served from a zone on this checkout`);
 else check("G4  a work the record does not carry is one color", false, "the store pins no work outside the record");
 await b.close();
 console.log(bad ? `${bad} failure(s)` : "all ok");

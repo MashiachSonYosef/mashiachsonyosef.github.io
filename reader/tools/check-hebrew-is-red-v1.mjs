@@ -38,13 +38,13 @@
 //
 // Usage: node tools/check-hebrew-is-red-v1.mjs [--root <repository root>]
 import { readFileSync, existsSync, statSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, dirname, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
+import { readRecord, recordPath } from "./resting-lines-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : d; };
@@ -55,19 +55,33 @@ const ROOT = arg("root", join(HERE, "..", ".."));
 // (data/y-nav-labels-v1.json), so H4 has numerals to judge, or of the first
 // with a built first chapter where no served work has them (H4 then says so
 // and holds the numerals it finds, which may be none); and the served works
-// whose keyed lines quote Hebrew in their English stand for H3, the one that
-// quotes most first (its own first page is asked; the next is asked only
-// where that page shows no such line).
+// whose drawn lines quote Hebrew in their English stand for H3, the one that
+// quotes most first (the chapter page of its first such line is asked; the
+// next is asked only where that page shows no such line). THE LINES DRAWN,
+// NOT THE ZONE'S KEYED LINES (29 November 2026): since the line under a word
+// of the thirty-nine books became STEP's own row (ship 24), the keyed lines
+// that quote Hebrew (Strong's «for» and a Hebrew word, «--angel») stand under no word, so the
+// witnesses are read from the resting-lines records, what the reader draws as
+// each work opens. The lines that quoted Hebrew were the Tikkunei Zohar's,
+// held off the site that day (data/work-status-v1.json); where no served work
+// draws such a line, H3 has nothing to judge and says so.
 const ZONES = join(HERE, "..", "data", "zones");
 const HE_IN = /[\u05D0-\u05EA]/u;
 const served = zonesServed(ZONES);
-const quotesOf = (bk) => { try { const z = JSON.parse(gunzipSync(readFileSync(join(ZONES, `${bk}.bin`))).toString("utf8")); return Object.values(z.gloss || {}).filter((v) => typeof v === "string" && HE_IN.test(v)).length; } catch { return 0; } };
+const quotesOf = (bk) => {
+  const rec = readRecord(recordPath(join(HERE, ".."), bk));
+  let n = 0, first = null;
+  for (const [sec, lines] of (rec && rec.sections) || []) for (const l of lines || []) if (typeof l[2] === "string" && HE_IN.test(l[2]) && /[A-Za-z]/u.test(l[2])) { n += 1; if (first === null) first = String(sec); }
+  return { n, first };
+};
 const NAV = (() => { try { return JSON.parse(readFileSync(join(HERE, "..", "data", "y-nav-labels-v1.json"), "utf8")).works || {}; } catch { return {}; } })();
 const numbered = (bk) => !!(NAV[bk] && NAV[bk].sections && Object.keys(NAV[bk].sections).length);
 const built = served.filter((bk) => existsSync(join(ROOT, bk, "1", "index.html")));
 const BOOK = arg("book", "") || built.find(numbered) || built[0] || "";
-const QUOTING = arg("quoting", "") ? [arg("quoting", "")]
-  : served.map((bk) => [bk, existsSync(join(ROOT, bk, "index.html")) ? quotesOf(bk) : 0]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([bk]) => bk);
+const QUOTING = arg("quoting", "") ? [{ bk: arg("quoting", ""), first: null }]
+  : served.filter((bk) => existsSync(join(ROOT, bk, "index.html"))).map((bk) => ({ bk, ...quotesOf(bk) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 4);
+// a line's section names its chapter page: «12:4» is /<work>/12/, a section with no verse in it is its own page
+const pageOf = (x) => `/${x.bk}/${x.first === null ? "" : `${x.first.split(":")[0]}/`}`;
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  -  " + d : ""}`); };
 if (!BOOK) { console.log(`SKIPPED — no served work has a built first chapter under ${ROOT}`); process.exit(3); }
@@ -166,9 +180,9 @@ try {
     const p = await ctx.newPage();
     const found = QUOTING.length > 0;
     let r = null, asked = "";
-    for (const work of QUOTING) {
-      asked = work;
-      await p.goto(`${base}/${work}/`, { waitUntil: "networkidle", timeout: 180000 });
+    for (const q of QUOTING) {
+      asked = pageOf(q);
+      await p.goto(`${base}${asked}`, { waitUntil: "networkidle", timeout: 180000 });
       await p.waitForSelector("section.seg .he-text .wb", { timeout: 120000 });
       await p.waitForTimeout(1200);
       r = await p.evaluate(() => {
@@ -204,9 +218,10 @@ try {
       if (r && r.glosses > 0) break;
     }
     await ctx.close();
-    check("H3  a run of Hebrew inside a line's English is named to the highlight and painted red",
+    if (!found) console.log(`  --  H3  a run of Hebrew inside a line's English is named to the highlight and painted red  -  not judged: no line any of the ${served.length} served works draws at rest quotes Hebrew in its English (their resting-lines records)`);
+    else check("H3  a run of Hebrew inside a line's English is named to the highlight and painted red",
       !!r && r.glosses > 0 && r.covered && r.allCovered && r.px && r.px.reds > 20 && r.px.blues === 0,
-      !found ? "no served work's keyed lines quote Hebrew in their English" : !r ? "no reading" : r.glosses === 0 ? `no line of the first page of ${QUOTING.join(", ")} quotes Hebrew in its English` : `/${asked}/ · ${r.glosses} lines quote Hebrew in their English, each named · «${r.text}»: ${r.px ? `${r.px.reds} red pixels, ${r.px.blues} blue, in the run's box` : "the run has no box"}`);
+      !r ? "no reading" : r.glosses === 0 ? `no line of ${QUOTING.map(pageOf).join(", ")} quotes Hebrew in its English` : `${asked} · ${r.glosses} lines quote Hebrew in their English, each named · «${r.text}»: ${r.px ? `${r.px.reds} red pixels, ${r.px.blues} blue, in the run's box` : "the run has no box"}`);
   }
 
   // H5: the census

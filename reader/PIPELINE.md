@@ -441,6 +441,28 @@
 > held to the bytes its list names. The round reads no store address: its
 > inputs are local copies held to the bytes their pins name, and no pin or
 > record is rewritten for the move.
+>
+> Since 29 November 2026 (ship 28) a work the owner holds off the site is
+> served by nothing (the owner, on the Tikkunei Zohar: «btw dont do
+> tikkunei zohar its a waste of tokens throw it in /toggles/ take it off our
+> live page entirely imo»). `data/work-status-v1.json` gives it the status
+> «held», with the note its pages print and where its bytes are kept, and
+> `data/tabled-v1.json` lists it on /toggles/ under the same id. The rule
+> is read at the gate: `tools/check-c0-refusals-v1.mjs` keeps a held work's
+> verdict and leaves it out of `served`, naming it under
+> `held_by_the_owner`; and `zonesServed` (`tools/zones-on-disk-v1.mjs`)
+> leaves it out as well, so that the zones step, which runs before the gate
+> writes its receipt, passes it over in the first round after a hold too.
+> The zones, lines and chain steps read and bake nothing of it, the zone
+> store moves its seal to the held record, and its bin and the
+> record of its resting lines are out of the published tree (L4; they stand
+> in the history at the commit the ruling names). The door writes the held
+> page at its own address and at every chapter address it had (the chapters
+> its zone names where a builder keeps the held bin, and every address the
+> site published under its own), lists none of them in the sitemap, keeps
+> its row in the census saying it is held, counts it apart in the census
+> head, the counts receipt and the chapter pages' receipt, and refuses a
+> gate's receipt that still serves it.
 
 As recorded on 2026-08-15: run `./build.sh` and every published byte is
 rebuilt from sealed inputs. Run it twice and the outputs are byte-identical.

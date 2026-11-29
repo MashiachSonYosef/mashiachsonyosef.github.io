@@ -378,7 +378,7 @@ check("existing shelf fold and live-search hooks remain", () => {
   assert(opensWithNothing.length === 0, `a shelf rests open with nothing readable in it (${opensWithNothing.length})`);
   assert(inner.every((match) => !/\bopen\b/.test(match[1])), "a commentary fold rests open");
 });
-check("the door links every zone the receipt serves, but a tabled work, which it does not link", () => {
+check("the door links every zone the receipt serves, but a tabled work, which it does not link (a held work is in no rendered zone: below)", () => {
   // The rule this file guards, asserted directly: the door lists what the
   // zones carry. Every zone the receipt pins is reachable from the door.
   // but a work set aside until it is checked (data/work-status-v1.json, «tabled», 29 November 2026): it is served at
@@ -389,6 +389,24 @@ check("the door links every zone the receipt serves, but a tabled work, which it
     if (tabled.has(slug)) assert(!html.includes(`href="/${slug}"`), `the door links /${slug}, which is tabled`);
     else assert(html.includes(`href="/${slug}"`), `the door does not link /${slug}`);
   }
+});
+check("a work the owner holds off the site is counted apart: in no rendered figure, named as held, and not linked", () => {
+  // A work data/work-status-v1.json holds off the site («held»; the owner, 29 November 2026: «take it off our live
+  // page entirely») is not served, so the gate's receipt does not serve it and the door renders none of it: its
+  // records are in no rendered figure. A count that loses a work says so, never in silence (the same day): the
+  // receipt names every held work under held_by_the_owner, and the door links none of them.
+  const statuses = (() => { try { return JSON.parse(readFileSync(new URL("../data/work-status-v1.json", import.meta.url), "utf8")).works || {}; } catch { return {}; } })();
+  const held = Object.entries(statuses).filter(([, s]) => s && s.status === "held");
+  const named = new Map(((receipt.held_by_the_owner || {}).works || []).map((w) => [w.address, w]));
+  for (const [slug, s] of held) {
+    assert(!receipt.rendered.zones.some((z) => z.path === `data/zones/${slug}.bin`), `the receipt renders ${slug}, which the owner holds off the site`);
+    // the gate's own receipt, read whole: zonesServed leaves a held work out whatever the receipt says
+    assert(!(readJson(arg("serve-gate", "data/serve-gate-receipt-v1.json")).served || []).includes(slug), `the gate's receipt serves ${slug}, which the owner holds off the site`);
+    assert(named.has(slug) && named.get(slug).work_id === s.work_id, `the receipt does not name ${slug} among the works held by the owner`);
+    assert(!html.includes(`href="/${slug}"`) && !html.includes(`href="/${slug}/`), `the door links /${slug}, which the owner holds off the site`);
+  }
+  assert.equal(named.size, held.length, "the receipt names a work as held that the ruling file does not hold");
+  if (held.length) assert.match(String(receipt.held_by_the_owner.says || ""), /counted in none of the rendered figures/u, "the receipt does not say what its held works are counted in");
 });
 
 console.log(`\nall checks passed · ${passed} assertions · ${dynamicRendered.toLocaleString("en-US")} rendered COMPspan records`);

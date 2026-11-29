@@ -51,6 +51,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
+import { zonesServed } from "./zones-on-disk-v1.mjs";
 
 export const PLACE_HOLD_RULE_ID = "place-hold-rule-v1-a-row-the-corpus-lane-holds-at-a-place-rests-withheld-there-and-stands-at-every-other-place";
 export const HELD_PLACES_HOME = "data/held-places";
@@ -78,14 +79,17 @@ export const readHeldPlaces = (k3) => {
   return { pin, places, held };
 };
 
-/** The works this tree serves the lane's zones in: each commentary zone's works (its file), and the Tikkunei Zohar's book zone. */
+/** The works this tree serves the lane's zones in: each commentary zone's works (its file), and the Tikkunei Zohar's
+ *  book zone where the gate serves it. Since 29 November 2026 the owner holds the Tikkunei Zohar off the site
+ *  (data/work-status-v1.json, «held»): its bin may stand on a builder's disk and is served by nothing, so a place of it
+ *  is a place of a work no zone serves, and is named so in the pin (works_not_served), never laid on a held bin. */
 export const servedWorks = (zonesDir) => {
   const out = new Map();
   for (const f of readdirSync(zonesDir).filter((x) => x.endsWith(".commentary.bin") && !x.startsWith("fixture-")).sort()) {
     const z = JSON.parse(gunzipSync(readFileSync(join(zonesDir, f))).toString("utf8"));
     for (const w of z.works || []) out.set(w.id, { file: f, kind: "commentary" });
   }
-  if (existsSync(join(zonesDir, "tikkunei-zohar.bin"))) out.set("kabbalah/tikkunei-zohar", { file: "tikkunei-zohar.bin", kind: "book" });
+  if (existsSync(join(zonesDir, "tikkunei-zohar.bin")) && zonesServed(zonesDir).includes("tikkunei-zohar")) out.set("kabbalah/tikkunei-zohar", { file: "tikkunei-zohar.bin", kind: "book" });
   return out;
 };
 
