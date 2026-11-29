@@ -1,0 +1,44 @@
+# Ship 25: where it stands (29 November 2026, page lane)
+
+Not shipped yet. Live is still ship 24 (main a272878127).
+
+## What is in the ship tree (scratch s13, uncommitted)
+- **The M/D cards** (the owner, 29 Nov): each source gives one card at a word, its readings are the pills, and pressing a pill shows only the cards of the sources that give it.
+  - `zone.html`: `leadPills` (each dictionary's cited-here line, else its `first` line); `showPlaceCards` with `PLACE_SHOWS`, called from `renderDCard`, with `window.__placeCard.shows` set for checks.
+  - The place-card block (`tools/place-card-v1.mjs`, carried into `place.html` and `zone.html`): `bdbFirst`, `firstLineOf`, and the `first` mark on pills.
+  - Exodus 4:9 word 20 shows 8 pills, down from 59.
+- **Read words v1.2** (relay v192.2): `data/read-words/read-words-v1.2/` and `PIN.json`'s `second_amendment`.
+  - `tools/read-words-v1.mjs`: `secondAmendmentFaults`, `amendedBy`, `MARKS_OUT`.
+  - `apply-read-words-v1`: gives STEP's marks back at the 6 tied places.
+  - `check-read-words-v1`: reads `amended_again_by`.
+  - The zones step laid all 13 places.
+- **unfoldingWord's asked credit** (relay v225) in the credits in full.
+- **`data/tabled-v1.json`**: the pieces entry's wording.
+
+## Running (detached)
+`s25w/rebuild-and-verify.sh` does the following, in order:
+1. the round: records, lines, chain, door (zones, stamps, search and defaults already ran in this round);
+2. the places table, then `--write-list` (this should drop 13 entries from `lines-known-to-differ.tsv`, 27 → 14);
+3. `run-ship-25.sh`: switches, linesdiff, compare, gate at rest, suite25rest.
+
+Logs: `s25w/round1.log` and `s25w/ship25/run.log`. Triage the suite against suite24rest, run the pinned lanes (`s24w/after-suite.sh`), then ship with `s25w/ship25.sh` (BASE a272878127; it merges gh-pages after main). Replace `@@ROUND@@` in the commit draft with the round's counts first.
+
+## Next, owner's ruling of 29 November: a divided word is no special case
+> «STEP says in + beginning, for bereshit. thats 1 R pill, 1 D, 1 M»
+
+Bereshit must work like every word: STEP's pill and card, MACULA's, and each dictionary's card under the word's numbers (the root's), with that card's readings as pills.
+
+Today, at rest, a divided word offers only its whole-word pill. Its card shows every card because the pill maps to no place pill.
+
+Found:
+- The whole word's pool does not go through `placePool` (`window.__placeCard.pools` stays empty at Genesis 1:1 word 1). Find the road that builds the whole form's pool (`poolFor`, `piecePlaceOf`, "the whole form" near `zone.html` 12417 and 13260).
+- Then give it each dictionary's pills under the word's tags, filed the way the listing files them (`draw`'s tags: the root first).
+- Tried and reverted: `tagsHere` in `pillsAt` (it changes the whole cell that `placeCite` and the live line ask too, so it could move lines) and `placeSrcOfM` (it hid the dictionaries, the opposite of the ruling). Backups: `s25w/*.before-*`.
+
+## Asks for Moses (not yet sent)
+1. **A ledger, the second road for the M/D law.** Per word place and per source:
+   - that source's card readings, byte for byte;
+   - STEP and MACULA: their reading at the place;
+   - each dictionary under STEP's number: the line it cites here, else its entry's first line.
+   The law: the page's pills at rest equal the ledger, and pressing a pill shows exactly its sources' cards.
+2. **The lexicon's title.** Does the lattice grade any unfoldingWord store row by the label «unfoldingWord Hebrew-Aramaic Lexicon» (fnv1a of text|label)? If none, we rename to «Unlocked Hebrew and Aramaic Lexicon» in every file we author.
