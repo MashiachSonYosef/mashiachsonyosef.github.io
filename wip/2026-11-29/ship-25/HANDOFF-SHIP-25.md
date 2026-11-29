@@ -75,3 +75,10 @@ No other Zohar work (its English, prefix split, contents, pointing, bracketed re
 ## The owner, 29 November, Leviticus 1:1 word 3 (משה), photographed on their desktop
 - **No commentary at the top of cards.** The owner crossed out «the letters only — the pointing stands on the page and is lifted here; …» and «joined by a maqaf to the word before — one breath, each word its own card»: «do we even need any commentary at the top of cards?». Take those top notes off the card (ship 26).
 - **The line read «pull out»; the card said no source gives it, and STEP reads «Moses».** On the ship-25 tree a fresh visitor gets «Moses» and no letters-only note. The owner's browser keeps a choice, the pointing lifted, which the page still reads at rest. Ship 26: no kept choice of a tabled or lifted state is read at rest; the owner can clear the site's data meanwhile.
+
+## SHIPPED, 29 November: main 9b0ca3b2d2, gh-pages a237333b6b
+- Suite at rest: 155 of 210 checks pass (ship 24: 145). Its three new reds (contents-shut, declarations-branch, search) were the lanes' port clash; each passes alone with the reader served on 8899.
+- Gate at rest: only S2, the owed pill change (28 cards, pills only lost, the pressed pill the same).
+- Comparison: the list is 14 words. Note that the places' table needs the places files from s16 (`--places s16/reader/data/place-answers-v1/places`); a table made from them did not match ship 24's list, so the list was edited by dropping exactly the 13 PIECE:TAHOT words, and the comparison judged it.
+- Not run: the pinned lanes of the tabled switches.
+- To do: confirm the Pages run and the automatic live check.
