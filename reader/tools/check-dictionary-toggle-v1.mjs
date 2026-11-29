@@ -428,8 +428,11 @@ for (let i = 0; i < Math.min(60, n1) && !hw; i += 1) {
   if (!(await tap(i))) break;
   if ((await tabState()) !== "table") { await esc(); continue; }
   await settle();
-  const note = await p.evaluate(() => { const x = [...document.querySelectorAll("#hud > .head p.kq-role")].find((y) => /^looked up by its headword/u.test(y.textContent)); return x ? x.textContent : null; });
-  const m = note && note.match(/^looked up by its headword (\S+) . the form as written is keyed (\S+)$/u);
+  // NO NOTES AT THE TOP OF CARDS (29 November 2026; the owner: «do we even need any commentary at the top of
+  // cards?»): the head no longer prints «looked up by its headword …»; the card keeps the headword and the key of
+  // the form as written in its head's data (data-headword, data-form-key), read here
+  const note = await p.evaluate(() => { const h = document.querySelector("#hud > .head"); return h && h.dataset.formKey ? [h.dataset.headword || "", h.dataset.formKey] : null; });
+  const m = note && note[0] && note[1] ? [null, note[0], note[1]] : null;
   if (m && letters(m[1]) !== letters(m[2])) {
     const row = await rowOf(); const cps = await cardPills(); const store = await storeHere();
     await openMenu(); await p.waitForTimeout(250);

@@ -80,7 +80,10 @@ const r = await p.evaluate((text) => {
     capPx: Math.round(innerHeight * 0.32),
     regionScrolls: (() => { const g = document.querySelector("#hud .rows");
       return !!g && g.scrollHeight > g.clientHeight + 1; })(),
-    dStillBelow: !!document.querySelector("#hud .d-card"),
+    // the pressed pill's record under the band: the older card's record box, or (ONE CARD PER READING, 29 November
+    // 2026; the owner: «do you not see my point on the M/D?») the place card's one card, the pressed pill's source's
+    dStillBelow: !!document.querySelector("#hud .d-slot:not([hidden]) .d-card")
+      || [...document.querySelectorAll("#hud > .place-card .row")].filter((x) => !x.hidden && x.getClientRects().length).length === 1,
   };
 }, LONG);
 check("the worst route in the catalog is not clipped", !r.clippedV && !r.clippedH,

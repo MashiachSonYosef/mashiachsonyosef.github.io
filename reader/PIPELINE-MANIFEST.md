@@ -118,7 +118,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `piece-class-rule-v1-a-one-letter-piece-is-asked-as-a-prefix-or-a-suffix-under-the-pointing` | zone.html | check-piece-class-v1 |
 | `piece-gloss-rule-v1-a-piece-reads-what-its-source-said-at-this-position-not-what-the-key-means-in-general` | tools/project-piece-gloss-v1.mjs | **UNGUARDED** |
 | `pipeline-manifest-rule-v1-a-rule-with-no-guard-is-printed-as-having-none` | tools/pipeline-manifest-v1.mjs | check-manifest-prints-unguarded-v1 |
-| `place-answers-rule-v1-a-reading-stands-at-a-word-only-where-a-source-puts-it-there-by-that-sources-own-address` | tools/build-place-answers-entries-v1.mjs, tools/build-place-answers-places-v1.mjs, tools/compare-place-answers-page-with-resting-lines-v1.mjs, tools/compare-place-answers-with-resting-lines-v1.mjs, tools/fetch-place-answers-sources-v1.sh, tools/join-place-answers-pin-v1.mjs, tools/make-place-answers-places-v1.sh, tools/make-place-answers-v1.sh, tools/place-answers-bridges-v1.mjs, tools/place-answers-entries-lib-v1.mjs, tools/place-answers-entries-openscriptures-v1.mjs, tools/place-answers-entries-strongs-v1.mjs, tools/place-answers-entries-tables-v1.mjs, tools/place-answers-entries-unabridged-bdb-v1.mjs, tools/place-answers-meet-v1.mjs, tools/place-answers-page-v1.mjs, tools/place-answers-places-v1.mjs, tools/place-answers-sources-v1.mjs, tools/place-card-v1.mjs, tools/print-place-answers-v1.mjs, tools/project-place-answers-page-v1.mjs, tools/say-place-answers-counts-v1.mjs, tools/say-place-answers-fetch-plan-v1.mjs, tools/say-place-answers-sources-v1.mjs, tools/say-place-answers-tag-v1.mjs, tools/say-place-answers-verse-v1.mjs, zone.html | check-place-answers-entries-v1, check-place-answers-page-v1, check-place-answers-places-v1, check-place-card-one-place-v1 |
+| `place-answers-rule-v1-a-reading-stands-at-a-word-only-where-a-source-puts-it-there-by-that-sources-own-address` | tools/build-place-answers-entries-v1.mjs, tools/build-place-answers-places-v1.mjs, tools/compare-place-answers-page-with-resting-lines-v1.mjs, tools/compare-place-answers-with-resting-lines-v1.mjs, tools/fetch-place-answers-sources-v1.sh, tools/join-place-answers-pin-v1.mjs, tools/make-place-answers-places-v1.sh, tools/make-place-answers-v1.sh, tools/measure-card-source-fillout-v1.mjs, tools/place-answers-bridges-v1.mjs, tools/place-answers-entries-lib-v1.mjs, tools/place-answers-entries-openscriptures-v1.mjs, tools/place-answers-entries-strongs-v1.mjs, tools/place-answers-entries-tables-v1.mjs, tools/place-answers-entries-unabridged-bdb-v1.mjs, tools/place-answers-meet-v1.mjs, tools/place-answers-page-v1.mjs, tools/place-answers-places-v1.mjs, tools/place-answers-sources-v1.mjs, tools/place-card-v1.mjs, tools/print-place-answers-v1.mjs, tools/project-place-answers-page-v1.mjs, tools/say-place-answers-counts-v1.mjs, tools/say-place-answers-fetch-plan-v1.mjs, tools/say-place-answers-sources-v1.mjs, tools/say-place-answers-tag-v1.mjs, tools/say-place-answers-verse-v1.mjs, zone.html | check-place-answers-entries-v1, check-place-answers-page-v1, check-place-answers-places-v1, check-place-card-one-place-v1 |
 | `place-hold-rule-v1-a-row-the-corpus-lane-holds-at-a-place-rests-withheld-there-and-stands-at-every-other-place` | tools/apply-held-places-v1.mjs, tools/held-places-v1.mjs, zone.html | check-held-places-v1 |
 | `place-lines-rule-v1-the-line-under-a-word-is-steps-own-row-at-its-place-cut-onto-our-letters` | tools/apply-place-lines-v1.mjs, tools/compare-place-answers-page-with-resting-lines-v1.mjs, tools/round-v1.sh, zone.html | check-spelling-bridge-v1 |
 | `place-order-rule-v1-the-line-reads-what-the-source-gives-at-this-place` | tools/check-line-reads-the-place-v1.mjs | check-line-reads-the-place-v1 |
@@ -228,7 +228,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 47 of the 193 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 47 of the 194 tools that are not checks.
 
 Not called by any build stage:
 
@@ -310,6 +310,7 @@ Not called by any build stage:
 - `tools/make-kq-fixture-zone-v1.mjs`
 - `tools/mam-apparatus-census-v1.mjs`
 - `tools/mark-inventory-v1.mjs`
+- `tools/measure-card-source-fillout-v1.mjs`
 - `tools/name-lists-v1.mjs`
 - `tools/name-the-titles-v1.mjs`
 - `tools/names-gate-v1.mjs`

@@ -1608,6 +1608,10 @@
      (placeHud's fitsHere): the frame's bands are owed first, and the card keeps its place at its word */
   #hud.place.yield > .place-card { min-height: 0; }
   #hud.place.yield > .rows { flex-grow: 1; }
+  /* ONE CARD PER READING (29 November 2026; the owner: «do you not see my point on the M/D?»): the one card under
+     the pills stands with no rule over it, and the record box rests hidden on the place card */
+  #hud > .place-card.one-card .row { border-top: none; }
+  #hud .d-slot[hidden] { display: none; }
   /* what scrolls, and what does not */
   /* The card is a stack of bands, and each keeps its own share.
      One region that scrolled as a whole meant whichever band came first could
@@ -1865,6 +1869,8 @@
   /* the line no source gives at this place (unoffered): a sentence in the record's own ink, owed its whole height
      where a record is owed two lines (fitBandsNow, sayWhole) */
   #hud .d-text.line-unoffered { font-size: 1rem; line-height: 1.45; }
+  /* and under one card, where the record box rests hidden, in the readings band under the pills (ONE CARD PER READING) */
+  #hud .b-read > .line-unoffered { font-size: 0.86rem; line-height: 1.4; margin: 0.35rem 0 0.1rem; }
   #hud .att a { color: var(--link); }
   /* R pills — one route per pill, one selected at a time (the reader's law). */
   #hud .r-label { margin: 0.5rem 0 0.3rem; color: var(--faint); font-size: 0.74rem;
@@ -4585,10 +4591,10 @@
 
     /** The dictionaries under one of STEP's numbers: each in the fixed order, one line, opening to the whole entry. */
     const drawEntries = async (tag, forms, body, alive) => {
-      const box = el("div", ""); body.append(box);
+      const box = el("div", ""); box.dataset.part = "entries"; box.dataset.tag = tag; body.append(box);
       box.append(el("h3", "", "In the dictionaries"), el("p", "form-h", `STEP gives this word the number ${tag}. Each dictionary's own entry under that number:`));
       const wait = el("p", "form-h", "Opening the dictionaries…"); box.append(wait);
-      let F; try { F = await getFile(tagFile(tag)); } catch (err) { wait.textContent = "The dictionaries could not be fetched."; fault(err.message); return; }
+      let F; try { F = await getFile(tagFile(tag)); } catch (err) { wait.textContent = "The dictionaries could not be fetched."; box.dataset.fault = "1"; fault(err.message); return; }
       if (!alive()) return; wait.remove();
       const line = F.tags[tag]; if (!line) { box.append(el("p", "form-h", "STEP writes this number only in its note on the form written. The dictionaries are listed here for the numbers of STEP's main text, so none is shown under it.")); box.dataset.ready = "1"; return; }
       // what cites this place, by entry, so that the sense can be marked when the entry is opened
@@ -4782,7 +4788,10 @@
       const f = formFor(e, reading, t);
       if (!f) return { pills: [], form: null, why: "The card's files do not say which form of the word this is." };
       const out = []; const seen = new Set();
-      const add = (text, src, how, cites = false, colloc = false, first = false) => { const s = tidy(text); if (!s || seen.has(`${src}\u0001${s}`)) return; seen.add(`${src}\u0001${s}`); out.push({ text: s, src, how, cites, ...(colloc ? { colloc: true } : {}), ...(first ? { first: true } : {}) }); };
+      // (tag: the number a dictionary's pill was found under; fi: the form's place among the word's forms, where it has
+      // two: where the pill's card stands in the listing, WHERE A PAGE FINDS ONE SOURCE'S CARD, in tools/place-card-v1.mjs)
+      const fi = e.f.length > 1 ? e.f.indexOf(f) : -1;
+      const add = (text, src, how, cites = false, colloc = false, first = false, tag = null) => { const s = tidy(text); if (!s || seen.has(`${src}\u0001${s}`)) return; seen.add(`${src}\u0001${s}`); out.push({ text: s, src, how, cites, ...(colloc ? { colloc: true } : {}), ...(first ? { first: true } : {}), ...(tag ? { tag } : {}), ...(fi >= 0 ? { fi } : {}) }); };
       const whole = a === 0 && b === t - 1;
       const tp = f.t && f.t.p ? f.t.p : null; const rows = f.t && f.t.rows ? f.t.rows.join(" + ") : "";
       const stepSpans = tp ? spansOf(tp.map((p) => p[3])) : [];
@@ -4809,13 +4818,14 @@
         let F = null; try { F = await getFile(tagFile(tag)); } catch (err) { fault(err.message); }
         const line = F && F.tags ? F.tags[tag] : null;
         const lists = new Map(INDEX.dictionaries.map((k) => [k, []]));
-        const put = (key, text, how, cites = false, colloc = false, first = false) => lists.get(key).push([text, how, cites, colloc, first]);
+        // (under: the entry is one this number reaches, so the pill's card is the dictionary's row under the number)
+        const put = (key, text, how, cites = false, colloc = false, first = false, under = true) => lists.get(key).push([text, how, cites, colloc, first, under]);
         // what cites here comes first in its dictionary's pills
         for (const u of h.u || []) {
           if (u[1] >= 2) continue;
           const ent = `${u[0].slice(0, 6)}000000000`;
           const mine = u[1] === 0 ? !!line && (line.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent) : lettersIn(u[3]) === b - a + 1 && (f.m || []).some((x, j) => { const r = spansOf(f.m.map((y) => y[2]))[j]; return r && r[0] === a && r[1] === b && x[2] === u[3]; });
-          if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true);
+          if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true, false, false, u[1] === 0);
         }
         for (const bl of h.b || []) if (bl[9] === tag) for (const [txt, kind] of bl[6]) if (MEANT.includes(kind)) put("unabridged_bdb_1906", txt, `unabridged BDB ${bl[0]}, its line that cites this verse`, true);
         for (const o of h.o || []) if (o[4] === tag) for (const d of o[3]) put("openscriptures_bdb_1906", d, `Open Scriptures BDB ${o[0]}, its sense that cites this verse`, true);
@@ -4829,8 +4839,8 @@
         for (const key of [...ORDER, ...INDEX.dictionaries.filter((k) => !ORDER.includes(k))]) {
           const list = lists.get(key) || [];
           // the BDB lines and senses that cite here lead both BDB files
-          if (key === "openscriptures_bdb_1906") for (const x of (lists.get("unabridged_bdb_1906") || []).filter((y) => y[2])) add(x[0], "unabridged_bdb_1906", x[1], true);
-          for (const x of list) add(x[0], key, x[1], x[2], x[3], x[4]);
+          if (key === "openscriptures_bdb_1906") for (const x of (lists.get("unabridged_bdb_1906") || []).filter((y) => y[2])) add(x[0], "unabridged_bdb_1906", x[1], true, false, false, x[5] ? tag : null);
+          for (const x of list) add(x[0], key, x[1], x[2], x[3], x[4], x[5] ? tag : null);
         }
       }
       // a UBS sense found by MACULA's dictionary form stands on its part where STEP gives that part no dictionary's
@@ -4875,11 +4885,12 @@
       if (says.length) body.append(el("div", "say", ...says.map((s) => el("p", "", s))));
       if (e.f.some((f) => f.t && f.t.w === 0) && v.un) body.append(el("div", "say", el("p", "", "In this verse STEP's text has words that meet no word of ours:"), ...v.un.map((u) => el("p", "", he(u[1]), " ", rd(u[2]), el("span", "gap", ` (${u[0]})`)))));
       body.append(el("h3", "", "At this word"));
-      const here = el("div", ""); body.append(here); let drawn = 0;
-      for (const f of e.f) {
+      const here = el("div", ""); here.dataset.part = "here"; body.append(here); let drawn = 0;
+      e.f.forEach((f, fi) => {
         if (e.f.length > 1) here.append(el("p", "form-h", f.r === 2 ? "The form written: " : "The form read: ", he(f.s)));
         const before = here.childElementCount; drawHere(f, here); drawn += here.childElementCount - before;
-      }
+        if (e.f.length > 1) for (const row of [...here.children].slice(before)) row.dataset.form = String(fi);
+      });
       // what each source says here is drawn whole at once from the chapter's file: nothing at this word waits on a record
       here.dataset.ready = "1";
       pairSentence(e, here);
@@ -5011,6 +5022,28 @@
     window.__placeCard.here = !!PLACE_BOOK;
     return ix;
   }, (e) => { placeMissed = !/: 404$/u.test(String((e && e.message) || "")); PLACE_BOOK = null; window.__placeCard.here = false; return null; });
+  // WHICH SOURCE'S CARD A PILL SHOWS (29 November 2026; the owner, of a pill several sources give: «just default to
+  // the one with the best % fillout so usually STEP for now»). The sources ranked by their fill-out, the share of the
+  // 39 books' words at which each gives a card, as data/card-source-fillout-v1.json measures it with the place card's
+  // own block (tools/measure-card-source-fillout-v1.mjs): the page types no order of the sources. Asked by the first
+  // place card; a fetch that failed is let go, so the next card asks again (A FAULT IS NOT AN ABSENCE), and a card
+  // open when the record lands is shown again by it (ONE CARD PER READING, showPlaceCards)
+  let FILLOUT = null, filloutAsked = null;
+  const PLACE_APPLY = new WeakMap();      // a listing -> what shows its pressed pill's card, run again when the record lands
+  const filloutReady = () => {
+    if (FILLOUT || filloutAsked) return filloutAsked || Promise.resolve(FILLOUT);
+    filloutAsked = fetch(`${ROOT}data/card-source-fillout-v1.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`card-source-fillout-v1.json: ${r.status}`))))
+      .then((x) => {
+        FILLOUT = x && x.sources && typeof x.sources === "object" ? x : null;
+        const open = hud.querySelector(":scope > .place-card");
+        if (open && PLACE_APPLY.has(open)) PLACE_APPLY.get(open)();
+        return FILLOUT;
+      })
+      .catch((e) => { filloutAsked = null; window.__placeCard.faults.push(String((e && e.message) || e)); return null; });
+    return filloutAsked;
+  };
+  // a source's place in that ranking (rank 1 first); a source the record does not rank stands after every one it ranks
+  const placeRankOf = (src) => { const x = FILLOUT && FILLOUT.sources[src]; return x && Number.isFinite(Number(x.rank)) ? Number(x.rank) : Infinity; };
   // THE SWITCHES THAT ACT ONLY ON THE OLDER CARD, each with why (they are not offered while the place card stands;
   // every other switch moves the line under a word, or the page's face, and stays):
   //   dictPill    the concordance hud: the card opens to a table of the readings of the word's letters and where
@@ -8099,15 +8132,17 @@
     // note: the provider's remark on its own file, which prints apart from the
     // text it stood in, as it does on the card: provider-note-rule-v1)
     const received = { mId, headwords: Array.isArray(lead[6]) ? lead[6].map(String) : [], route: routePrinted(lead), definition: lead[2] ? recordPrinted(lead) : "", own: DFLT_OWN.get(lead) || null, note: fileNoteOf(lead) };
+    // (title: the work's own title where the place card titles it by its key, the name the file prints, THE LEXICON'S
+    // OWN TITLE; label: the store's, byte for byte, by which the file keeps one citation a source)
     return post.ok
-      ? { ok: true, text: ownText, piece, received, label: m.label, posture: m.licensePosture,
+      ? { ok: true, text: ownText, piece, received, label: m.label, title: titleOfM(m), posture: m.licensePosture,
           // two years, said apart (TWO YEARS, above): year is the edition's, for
           // the Sources list; wy is this row's own, the year its wording was
           // written, for the record. The file printed the edition's year under
           // the word "wording", so a Strong's row of 1890 read "wording year
           // not supplied" beside a chip on the page that said 1890.
           pointer: m.licensePointer, year: hasYear(m.sourceYear) ? m.sourceYear : "", wy: hasYear(lead[4]) ? lead[4] : "", obligations: post.obligations,
-          also: also.map((x) => `${x.label} · ${hasYear(x.sourceYear) ? `edition ${adYear(x.sourceYear)}` : "edition year not supplied"} · ${x.licensePosture}`) }
+          also: also.map((x) => `${titleOfM(x)} · ${hasYear(x.sourceYear) ? `edition ${adYear(x.sourceYear)}` : "edition year not supplied"} · ${x.licensePosture}`) }
       : { ok: false, why: post.why, label: m.label };
   };
 
@@ -8457,7 +8492,7 @@
         // (the value's own spaces are settled, not the line's: settling the
         // whole line took its indent with them and the line hung out of its record)
         if (src.at) L.push(`    for: ${`${zone.work || ""} ${src.at}`.replace(/\s+/gu, " ").trim()}`);
-        L.push(`    source: [${cite(src)}] ${src.label}${hasYear(src.wy) ? ` \u00b7 wording ${adYear(src.wy)}${yearMarkOf(src.received.mId, src.wy) ? ` (${yearMarkOf(src.received.mId, src.wy)})` : ""}` : ""}`);
+        L.push(`    source: [${cite(src)}] ${src.title || src.label}${hasYear(src.wy) ? ` \u00b7 wording ${adYear(src.wy)}${yearMarkOf(src.received.mId, src.wy) ? ` (${yearMarkOf(src.received.mId, src.wy)})` : ""}` : ""}`);
         const deed = licenseDeed(src.posture);
         L.push(`    license: ${licenseName(src.posture)}${deed ? ` \u2014 ${deed}` : ""}`);
         { const sc = stepCreditOf(src.received.mId); if (sc) L.push(`    credit: ${sc.words.charAt(0).toUpperCase()}${sc.words.slice(1)}. Source: ${sc.href}`); }
@@ -8509,7 +8544,7 @@
           if (g !== lastGroup) { L.push(""); L.push(`### ${SAY_GROUP[g]}`); lastGroup = g; lastName = ""; }
           if (nm !== lastName) { L.push(""); L.push(`${nm}${licenseDeed(s.posture) ? ` \u2014 ${licenseDeed(s.posture)}` : ""}`); lastName = nm; }
           L.push("");
-          L.push(`- [${n}] ${s.posture} — ${s.label}${yearTag(s.year, "edition")}`);
+          L.push(`- [${n}] ${s.posture} — ${s.title || s.label}${yearTag(s.year, "edition")}`);
           L.push(`    license: ${licenseName(s.posture)}${licenseDeed(s.posture) ? ` \u2014 ${licenseDeed(s.posture)}` : ""}`);
           (s.obligations || []).forEach((o) => L.push(`    obligation, in our words: ${o}`));
           // a STEP record's citation carries STEP's credit and its link (stepCreditOf), as its line on the card does
@@ -9924,40 +9959,81 @@
     }
     return (pills || []).filter((x) => keep.has(x));
   };
-  // THE PRESSED PILL'S CARD (ONE CARD PER SOURCE, above): the listing under the frame shows, at rest, the cards of
-  // the sources the pressed pill stands for, and no other's. A row of the listing is a source's card where its head
-  // names the source (data-src, the place card's srcHead); the rows of other sources rest hidden, and a heading over
-  // no shown row rests hidden with them. NO DEFAULT TO EVERY CARD (29 November 2026; the owner, of the card at Exodus
-  // 2:23 word 2: «if only 1 dictionary answers the card then so be it, also it shouldnt default to all M/D showing i
-  // think»): a pill whose records carry no place answers' pill shows the cards of its records' own sources
-  // (placeSrcOfM), and the line no source gives shows the card of the source its sentence names, or none; only the
-  // pieces switch (?pieces=on, tabled) shows every card. The dictionaries' rows arrive after their files, so the
-  // listing is watched and each row that arrives is shown or hidden as it lands.
-  const PLACE_SHOWS = new WeakMap();   // a listing -> the sources whose cards it shows (null: every card, the pieces switch only)
-  const showPlaceCards = (listing, srcs) => {
+  // THE PRESSED PILL'S CARD (ONE CARD PER SOURCE, above). NO DEFAULT TO EVERY CARD (29 November 2026; the owner, of
+  // the card at Exodus 2:23 word 2: «if only 1 dictionary answers the card then so be it, also it shouldnt default to
+  // all M/D showing i think»): a pill whose records carry no place answers' pill shows the card of its records' own
+  // source (placeSrcOfM), and the line no source gives shows the card of the source its sentence names, or none; only
+  // the pieces switch (?pieces=on, tabled) shows every card, with the record box over them, as before. A row of the
+  // listing is a source's card where its head names the source (data-src, the place card's srcHead). The
+  // dictionaries' rows arrive after their files, so the listing is watched and shown again as each row lands.
+  // ONE CARD PER READING (29 November 2026; the owner, of the card at Leviticus 1:1 word 5, in four photographs: «do
+  // you not see my point on the M/D?»). A pressed pill shows ONE card under the pills, the card of one of the sources
+  // that give its reading, and nothing else of the listing: no record box over it (the record box rests hidden and
+  // empty on the place card, oneCard in openHud), no heading of a part of the listing, no sentence that opens a part
+  // («STEP gives this word the number …») and no note over the listing. The card keeps its own: the source's name and
+  // license, its line of readings, «Open the whole entry», its «cites this verse»; the credits stay at the listing's
+  // foot, one press away. WHICH SOURCE («just default to the one with the best % fillout so usually STEP for now»):
+  // of the pill's sources, the one ranked first by its fill-out (placeRankOf, the record data/card-source-fillout-v1.json);
+  // a source the record does not rank, or every source until the record lands, in the order the listing draws them.
+  // Which row is that source's card (placeCardRow): STEP's or MACULA's at this word, on a word written one way and read
+  // another the row of the pill's own form (the pill's fi, the row's data-form); a dictionary's row in «In the
+  // dictionaries» under the number its pill was found under (the pill's tag, the box's data-tag) where the row shows a
+  // record, else its row at this word (a UBS entry found by MACULA's dictionary form); while that number's box waits
+  // for its file the card waits with it, so a pill's card does not change under the reader once it stands.
+  const PLACE_SHOWS = new WeakMap();   // a listing -> its pressed pill's sources, [{ src, tag, fi }] (null: every card, the pieces switch only)
+  // a line of a row the row shows: not inside a fold of the row that rests shut (records that wait behind a press)
+  const shownIn = (row, x) => { for (let y = x.parentElement; y && y !== row; y = y.parentElement) if (y.hidden) return false; return true; };
+  // a source's card in a listing: its row, null where it has none, or "wait" where its row waits for a file
+  const placeCardRow = (listing, ask) => {
+    const mine = [...listing.querySelectorAll(".row")].filter((r) => { const h = r.querySelector(":scope > .src"); return !!h && h.dataset.src === ask.src; });
+    const atWord = mine.filter((r) => r.parentElement && r.parentElement.dataset.part === "here");
+    const ofForm = Number.isInteger(ask.fi) ? atWord.filter((r) => r.dataset.form === String(ask.fi)) : [];
+    const here = (ofForm.length ? ofForm : atWord)[0] || null;
+    if (ask.src === "step" || ask.src === "macula") return here;
+    if (!ask.tag && here) return here;
+    const boxes = [...listing.querySelectorAll("[data-part=\"entries\"]")].filter((b) => !ask.tag || b.dataset.tag === ask.tag);
+    const named = mine.find((r) => boxes.includes(r.parentElement) && [...r.querySelectorAll(".line")].some((x) => shownIn(r, x)));
+    if (named) return named;
+    if (boxes.some((b) => b.dataset.ready !== "1" && b.dataset.fault !== "1")) return "wait";
+    return here;
+  };
+  const showPlaceCards = (listing, asks) => {
     if (!listing) return;
     const watched = PLACE_SHOWS.has(listing);
-    const said = (x) => (x ? [...x].sort().join(" ") : "");
-    const was = said(PLACE_SHOWS.get(listing));
-    PLACE_SHOWS.set(listing, piecesOn() ? null : srcs || new Set());
-    // another pill's cards open at their top
+    const said = (x) => (x ? x.map((a) => `${a.src}|${a.tag || ""}|${Number.isInteger(a.fi) ? a.fi : ""}`).join(" ") : "every");
+    const was = watched ? said(PLACE_SHOWS.get(listing)) : null;
+    PLACE_SHOWS.set(listing, piecesOn() ? null : asks || []);
+    // another pill's card opens at its top
     if (watched && said(PLACE_SHOWS.get(listing)) !== was) listing.scrollTop = 0;
-    // (what the listing shows, for a check to read: the sources, or null for every card)
-    window.__placeCard.shows = PLACE_SHOWS.get(listing) ? [...PLACE_SHOWS.get(listing)] : null;
     const apply = () => {
-      const on = PLACE_SHOWS.get(listing);
-      for (const row of listing.querySelectorAll(".row")) {
-        const head = row.querySelector(":scope > .src");
-        if (head) row.hidden = !!on && !on.has(head.dataset.src);
+      const asked = PLACE_SHOWS.get(listing);
+      const every = asked === null;
+      let pick = null;
+      if (!every) {
+        const drawn = [...listing.querySelectorAll(".row > .src")].map((h) => h.dataset.src);
+        const at = (src) => (drawn.includes(src) ? drawn.indexOf(src) : drawn.length);
+        const ranked = asked.map((a, i) => [a, i]).sort((x, y) => placeRankOf(x[0].src) - placeRankOf(y[0].src) || at(x[0].src) - at(y[0].src) || x[1] - y[1]).map((x) => x[0]);
+        for (const a of ranked) { const r = placeCardRow(listing, a); if (r === "wait") break; if (r) { pick = r; break; } }
       }
-      for (const h of listing.querySelectorAll("h3")) {
-        const sec = h.parentNode === listing ? h.nextElementSibling : h.parentNode;
-        if (!sec) continue;
-        const rows = [...sec.querySelectorAll(".row")];
-        const none = !!on && rows.length > 0 && rows.every((r) => r.hidden);
-        if (sec === h.parentNode) sec.hidden = none; else { h.hidden = none; sec.hidden = none; }
+      for (const row of listing.querySelectorAll(".row")) if (row.querySelector(":scope > .src")) row.hidden = !every && row !== pick;
+      for (const x of listing.querySelectorAll("h3, .form-h, .say")) x.hidden = !every;
+      // nor a sentence of ours on the card that stands (the owner, of the card at Leviticus 1:1 word 3: «lots of added
+      // words do we even need any commentary at the top of cards?»): what a row says of itself («This number reaches 2
+      // records …», «In small letters: …») rests with the pieces switch; the source's own address stays, its words
+      for (const x of listing.querySelectorAll(".row p.sub")) x.hidden = !every && !x.textContent.startsWith("STEP's own address");
+      // (what the listing shows, for a check to read: the source whose card stands and where, or null for every card;
+      // and the record that source's card stands for: the store's label of its M, the name the export prints for it,
+      // and the year its source states of itself, where the store says it does)
+      if (listing.isConnected) {
+        const head = pick ? pick.querySelector(":scope > .src") : null;
+        window.__placeCard.shows = every ? null : head ? [head.dataset.src] : [];
+        const mId = head ? placePillM(head.dataset.src) : null, m = (mId && index && index.m_sources && index.m_sources[mId]) || null;
+        window.__placeCard.card = every || !pick ? null : { src: head.dataset.src, part: pick.parentElement.dataset.part || "", tag: pick.parentElement.dataset.tag || null, form: pick.dataset.form || null,
+          m: mId, label: m ? m.label : null, name: m ? titleOfM(m) : null, year: mId ? placeYear(mId) : null };
+        window.__placeCard.asked = every ? null : asked.map((a) => a.src);
       }
     };
+    PLACE_APPLY.set(listing, apply);
     apply();
     if (!watched) new MutationObserver(apply).observe(listing, { childList: true, subtree: true });
   };
@@ -11848,14 +11924,12 @@
     const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Close");
     x.addEventListener("click", closeHud);
     head.append(b, x);
-    // LOOK UP BY THE HEADWORD: the card says which key it answered under, so
-    // a reading found under the dictionary entry is never mistaken for one
-    // found under the form as written
-    if (region && region.form_k) {
-      const hLine = document.createElement("p"); hLine.className = "kq-role";
-      hLine.textContent = `looked up by its headword${region.hp ? ` ${region.hp}` : ""} — the form as written is keyed ${region.form_k}`;
-      head.append(hLine);
-    }
+    // LOOK UP BY THE HEADWORD: the card answered under the dictionary's key, and
+    // the form as written is keyed otherwise. NO NOTES AT THE TOP OF CARDS (29
+    // November 2026; the owner: «do we even need any commentary at the top of
+    // cards?»): the head no longer says «looked up by its headword»; which key
+    // the card answered under stays in its data, for a check to read
+    if (region && region.form_k) { head.dataset.headword = region.hp || ""; head.dataset.formKey = region.form_k; }
     // THE MASORAH, said on the card in words. A card whose readings were
     // withheld says so and says how many. A toggle that changes what a card
     // offers without the card saying so is the page deciding quietly.
@@ -11918,6 +11992,8 @@
     // record's to say, not this page's to guess. Two such sites stood in the
     // live zones as typography to guess at; under the variant-site rule they
     // are carried as records the reader opens, and this is where they open.
+    // (Since 29 November 2026 the head prints neither: NO NOTES AT THE TOP OF
+    // CARDS, the variant site too, below.)
     // RULE 2 (owner, 2026-09-02): a maqaf compound is one C0 per word, each
     // its own card, and the joiner rides as ink on the word before. The card
     // says so in plain English, in one line, on both words of the pair; it
@@ -12016,14 +12092,11 @@
     // NO NOTES AT THE TOP OF CARDS (29 November 2026; the owner crossed out «joined by a maqaf to the word before —
     // one breath, each word its own card»: «do we even need any commentary at the top of cards?»). A word a maqaf
     // joins says nothing of it in the head: the line draws the stroke between the words, as the scribes wrote it
-    if (word.vs && word.vs.said) {
-      const vsLine = document.createElement("p"); vsLine.className = "kq-role";
-      vsLine.textContent = `variant site — ${word.vs.said}`;
-      head.append(vsLine);
-      const vsKey = document.createElement("p"); vsKey.className = "kq-key";
-      vsKey.textContent = `${word.vs.from ? `Read from ${word.vs.from}. ` : ""}The wrapped form prints exactly as the source wrote it; this card is the record the mark opens.`;
-      head.append(vsKey);
-    }
+    // NO NOTES AT THE TOP OF CARDS, the variant site too (29 November 2026; the owner: «do we even need any
+    // commentary at the top of cards?»): a variant site's card no longer prints «variant site — …» and where its
+    // record is read from in the head; the wrapped form still prints on the line exactly as the source wrote it, and
+    // the record's sentence and provenance stay in the card's data, for a check to read
+    if (word.vs && word.vs.said) { head.dataset.variantSite = word.vs.said; if (word.vs.from) head.dataset.variantFrom = word.vs.from; }
     const status = document.createElement("p"); status.textContent = "Fetching one shard…";
     if (opts.back) hud.replaceChildren(backButton(opts.back), head, status);
     else hud.replaceChildren(head, status);
@@ -12047,6 +12120,8 @@
       const node = s && Array.isArray(zone.nodes) ? zone.nodes[s.node] : null;
       const chapterNo = node && Number.isInteger(node.num) ? node.num : s ? Number(String(s.label).split(":")[0]) : NaN;
       window.__placeCard.open = { label: s ? s.label : null, i: wordPos, chapter: chapterNo, drawn: false };
+      // the sources' ranking by fill-out, which chooses the one card a pill shows (WHICH SOURCE'S CARD A PILL SHOWS)
+      filloutReady();
       let doc = null;
       try { doc = await PLACE.chapter(BOOK, chapterNo); }
       catch (e) {
@@ -12995,10 +13070,20 @@
     hud.replaceChildren(...(opts.back ? [backButton(opts.back)] : []), head, now, rows, dSlot, partsSlot, hohSlot, volSlot, prov);
     // the listing under the frame (THE PLACE ANSWERS UNDER TODAY'S CARD, above)
     let placeListing = null;
+    // ONE CARD PER READING (29 November 2026; the owner, of the card at Leviticus 1:1 word 5: «do you not see my point
+    // on the M/D?»): on the place card the pressed pill's card is the one card under the pills (showPlaceCards), so
+    // the record box rests hidden and empty, and the record a pill stands on is still made (renderDCard) for the
+    // line, the export and the reading's ruling, off the page; the pieces switch (?pieces=on, tabled) keeps the
+    // record box over every card, as before
+    const oneCard = !!placeAt && !piecesOn();
+    dSlot.hidden = oneCard;
     if (placeAt) {
       const listing = document.createElement("div"); listing.className = "place-card";
+      listing.classList.toggle("one-card", oneCard);
       hud.append(listing); placeListing = listing;
       PLACE.draw(listing, placeOpen.doc, placeAt.v, placeAt.e, () => myGen === hudGen);
+      // no card stands until a pill is pressed (NO DEFAULT TO EVERY CARD)
+      showPlaceCards(listing, []);
       window.__placeCard.open.drawn = true;
       window.__placeCard.times.push({ label: window.__placeCard.open.label, i: wordPos, ms: performance.now() - placeT0 });
     }
@@ -13747,17 +13832,22 @@
         const body = document.createElement("div"); body.className = "d-body";
         const foot = document.createElement("div"); foot.className = "d-foot";
         dCard.replaceChildren(body, foot);
-        // the listing shows the pressed pill's sources' cards (THE PRESSED PILL'S CARD, above)
+        // the listing shows the pressed pill's card (THE PRESSED PILL'S CARD and ONE CARD PER READING, above): each of
+        // its sources with where its card stands (the pill's number, tag, and its form, fi)
         // (NO DEFAULT TO EVERY CARD: a record with no place answers' pill is its own M's source's; the line no source
         // gives, the card of the source its sentence names, STEP's or MACULA's own reading here, or no card)
-        showPlaceCards(placeListing, new Set(unoffered ? [unoffered.whose ? (unoffered.whose === "STEP" ? "step" : "macula") : null].filter(Boolean)
-          : selected.records.map((r) => (PLACE_PILLS.get(r) || {}).src || placeSrcOfM(r[3])).filter(Boolean)));
+        showPlaceCards(placeListing, unoffered ? (unoffered.whose ? [{ src: unoffered.whose === "STEP" ? "step" : "macula" }] : [])
+          : selected.records.map((r) => { const x = PLACE_PILLS.get(r); return x ? { src: x.src, tag: x.tag || null, fi: x.fi } : { src: placeSrcOfM(r[3]) }; }).filter((a) => a.src));
+        // (under one card the record box rests hidden, so the sentence on the line no source gives, below, stands in
+        // the readings band under the pills, until a pill is pressed: ONE CARD PER READING)
+        { const was = readRow.querySelector(":scope > .line-unoffered"); if (was) was.remove(); }
         // the line no source gives at this place (unoffered, above): no record stands under a pill not pressed
         if (unoffered) {
           const say = document.createElement("p"); say.className = "d-text line-unoffered";
           say.dataset.line = unoffered.line; if (unoffered.own) say.dataset.own = unoffered.own;
           say.textContent = `The line here, \u00ab${unoffered.line}\u00bb, is ${unoffered.ord ? `the reading the order \u00ab${unoffered.ord}\u00bb puts first, an order of readings matched by spelling, and no source gives it` : "today\u2019s reading, which no source gives"} at this place${unoffered.own ? `; ${unoffered.whose} reads \u00ab${unoffered.own}\u00bb` : ""}.`;
           body.append(say);
+          if (oneCard) { const band = say.cloneNode(true); band.className = "line-unoffered"; readRow.append(band); }
           dCard.dataset.row = ""; dCard.dataset.key = surface;
           return;
         }
@@ -14386,7 +14476,7 @@
       drawPills();
       readRow.append(pills);
       selectedRecordRef.m = unoffered ? null : index.m_sources[selected.records[0][3]] || null;
-      renderDCard(); dSlot.replaceChildren(dCard);
+      renderDCard(); if (!oneCard) dSlot.replaceChildren(dCard);
       paintGloss();
       // AND FIT THE BANDS TO WHAT ARRIVED. The readings are fetched, so this
       // band was last measured holding one line — "Fetching one shard…" — and
@@ -18418,7 +18508,7 @@
       for (const g of groups) {
         const isOff = g.ids.every((m) => sourcesOff.has(m));
         const chip = Object.assign(document.createElement("button"), { type: "button", className: "kind-chip",
-          textContent: (SHORT_REC && SHORT_REC.names && SHORT_REC.names[g.key]) || g.label || g.key });
+          textContent: SOURCE_TITLES[g.key] || (SHORT_REC && SHORT_REC.names && SHORT_REC.names[g.key]) || g.label || g.key });
         chip.dataset.key = g.key; chip.dataset.ids = g.ids.join(" "); chip.dataset.family = g.family.id;
         chip.disabled = !open;
         chip.setAttribute("aria-pressed", String(open && !isOff));
@@ -18514,8 +18604,12 @@
       g.corpus = g.ids.map((id) => CORPUS_OF(id)).find(Boolean) || "UNDECLARED";
       g.shelfCorpus = g.ids.map((id) => SHELF_CORPUS_OF(id)).find(Boolean) || "UNDECLARED";
       g.lang = [...new Set(g.ids.map(LANG_OF).filter(Boolean))].sort().join(" + ");
-      g.label = [...g.labels].sort((a, b) => a.length - b.length)[0] || g.key;
-      const short = SHORT_REC && SHORT_REC.names && SHORT_REC.names[g.key];
+      // THE LEXICON'S OWN TITLE on its chip too (29 November 2026; the owner's ruling on unfoldingWord's lexicon,
+      // one name on every surface): a source the place card titles by its key (SOURCE_TITLES) wears that title on
+      // its chip and in its full name; the store's labels stay the store's, in the declarations under the chip
+      const titled = SOURCE_TITLES[g.key] || null;
+      g.label = titled || [...g.labels].sort((a, b) => a.length - b.length)[0] || g.key;
+      const short = titled || (SHORT_REC && SHORT_REC.names && SHORT_REC.names[g.key]);
       g.short = short || (g.label.length > 18 ? `${g.label.slice(0, 17)}…` : g.label);
       g.shortIsFallback = !short;
       // a chip of several ids is a set too; its price is the set's, not the sum
