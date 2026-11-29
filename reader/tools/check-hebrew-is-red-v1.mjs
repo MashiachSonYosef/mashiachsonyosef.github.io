@@ -137,7 +137,8 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await ctx.addInitScript((m) => { try { localStorage.setItem("fh.masorah", m); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); } catch { /* the default stands */ } }, pos);
     const p = await ctx.newPage();
-    await p.goto(`${base}/${BOOK}/1/`, { waitUntil: "networkidle", timeout: 180000 });
+    // ship 26: no kept choice is read at rest, only under ?rail=all (the owner, 29 November 2026)
+    await p.goto(`${base}/${BOOK}/1/?rail=all`, { waitUntil: "networkidle", timeout: 180000 });
     await p.waitForSelector("section.seg .he-text .wb", { timeout: 120000 });
     await openWord(p);
     const a = await p.evaluate(audit);

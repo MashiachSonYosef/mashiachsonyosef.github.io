@@ -97,7 +97,8 @@ const load0 = async (withRuns, cards) => {
   await p.unroute("**/data/hud-runs/**").catch(() => {});
   await p.route("**/data/hud-runs/**", (r) => r.fulfill({ status: 404, body: "" }));
   if (!withRuns) await p.route("**/data/run-cards/**", (r) => r.fulfill({ status: 404, body: "" }));
-  await p.goto(`${BASE}?b=${BOOK}`, { waitUntil: "networkidle" });
+  // ship 26: no kept choice is read at rest, only under ?rail=all (the owner, 29 November 2026)
+  await p.goto(`${BASE}?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   // every section built, as the page builds one when the reader comes near
   // (its body waits on the section as __body); a fast scroll can pass one by

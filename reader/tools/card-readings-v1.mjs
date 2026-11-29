@@ -209,7 +209,9 @@ export const readCards = async (browser, base, work, stateName, { from = 0, to =
     const p = await ctx.newPage();
     const errors = [];
     p.on("pageerror", (e) => errors.push(String(e && e.message)));
-    await p.goto(`${base}/zone.html?b=${work}`, { waitUntil: "networkidle" });
+    // a kept choice is read only on the rail (?rail=all) since ship 26 (the owner, 29 November 2026: a choice kept on
+    // the device moved the line at Leviticus 1:1 word 3), so the lifted state, which keeps its switches lifted, opens there
+    await p.goto(`${base}/zone.html?b=${work}${state.keep ? "&rail=all" : ""}`, { waitUntil: "networkidle" });
     if (state.keep) {
       await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, state.keep);
       await p.reload({ waitUntil: "networkidle" });

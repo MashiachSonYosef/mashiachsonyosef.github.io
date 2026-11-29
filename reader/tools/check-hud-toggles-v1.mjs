@@ -71,7 +71,8 @@ const open = async (book, pref) => {
   await ctx.addInitScript((pref) => { try { localStorage.setItem("fh.maqaf-join", pref.maqaf); localStorage.setItem("fh.runs", pref.runs); } catch { /* a device that remembers nothing still reads */ } }, pref);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-  await p.goto(`http://127.0.0.1:${PORT}/zone.html?b=${book}`, { waitUntil: "networkidle", timeout: 90000 });
+  // ship 26: no kept choice is read at rest, only under ?rail=all (the owner, 29 November 2026)
+  await p.goto(`http://127.0.0.1:${PORT}/zone.html?b=${book}&rail=all`, { waitUntil: "networkidle", timeout: 90000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
   await p.waitForTimeout(500);
   return { ctx, p };
