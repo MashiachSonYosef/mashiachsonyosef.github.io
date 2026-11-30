@@ -185,10 +185,16 @@
 //       prints with a pointer beside it (data-pointer) and names the
 //       pointer's rows (data-pointer-by); that pill stands where the plain
 //       one stood, the pointer's own pill of the old card joining it
+// THE BEREAN STANDARD BIBLE ON THE CARD (source-suggested-rule-v1; ship 31 of 30 November 2026, the owner: «is it
+// not just adding it as a 13th dictionary?»). With --expect data/source-suggested/index.json (the BSB's index, told
+// by its rule_id): on S2 a card may gain a pill the BSB alone carries (its data-by is the index's own label for it),
+// whose text is the BSB's cell at the card's word, words or exactly a dash, trimmed, as the new build's book file lays it
+// (data/source-suggested/<book>.json, by the zone's numbering of the words). Where its words are another pill's,
+// the BSB joins that pill and the card prints what it printed. Nothing is owed on S1: the BSB leads no line at rest.
 // The sample: every fifth served book with a chapter page, the first and the
 // last among them, chapter 1 and the middle chapter of each; no book is
 // named here (check-scope-derived S1). Without two origins the check skips.
-// Usage: node tools/check-same-product-v1.mjs --old <origin> --new <origin> [--every 5] [--chapters 2] [--diff <path>] [--expect <data/default-picks/index.json>] [--expect <data/dictionary-kinds-v1.json>] [--expect <data/audit-calls/PIN.json>] [--expect <data/form-of-pills-v1.json>] [--expect <data/spelling-bridge/PIN.json>]
+// Usage: node tools/check-same-product-v1.mjs --old <origin> --new <origin> [--every 5] [--chapters 2] [--diff <path>] [--expect <data/default-picks/index.json>] [--expect <data/dictionary-kinds-v1.json>] [--expect <data/audit-calls/PIN.json>] [--expect <data/form-of-pills-v1.json>] [--expect <data/spelling-bridge/PIN.json>] [--expect <data/source-suggested/index.json>]
 //   --diff writes every differing card in full (old pills, new pills, the
 //   pills only one build carries) and, after the cards, every differing line
 //   (old and new, with their chips), one per "line:" entry, so a batch that
@@ -239,7 +245,8 @@ const AUDIT_CALLS_RULE = "audit-calls-landing-rule-v1-each-call-lands-as-its-lan
 const RUNS_RULE = "run-reads-its-words-rule-v1-a-run-whose-every-word-has-its-own-reading-at-the-place-reads-word-by-word-the-joined-reading-a-press-away";
 const FORM_OF_RULE = "form-of-pills-rule-v3-the-pointer-stays-the-sources-bytes-the-resolution-rides-beside-it-a-pure-pointer-prints-the-english-the-lanes-map-carries-one-reading-one-pill";
 const ONE_PILL_RULE = "pointer-one-pill-rule-v1-a-pointer-whose-resolution-prints-as-another-reading-of-the-card-is-that-readings-pill-the-pointer-beside-it";
-let EXPECT = "", KINDS = null, AUDIT = null, FORM_OF = null, NAMES = null, ENTRIES = null, BRIDGE = null;
+const SUGGESTED_RULE = "source-suggested-rule-v1-a-running-bible-reads-the-whole-word-and-is-credited-by-name";
+let EXPECT = "", KINDS = null, AUDIT = null, FORM_OF = null, NAMES = null, ENTRIES = null, BRIDGE = null, BSB = null;
 const refuse = (why) => { console.log(`REFUSED — ${why}`); process.exit(2); };
 for (const [i, a] of process.argv.entries()) {
   if (a !== "--expect") continue;
@@ -281,7 +288,12 @@ for (const [i, a] of process.argv.entries()) {
     try { const got = laidOf(readBridge(path)); if (got.faults.length) refuse(`--expect ${path}: ${got.faults[0]}`); laid = got.laid; } catch (e) { if (e instanceof PinFault) refuse(`--expect ${path}: ${e.message}`); throw e; }
     BRIDGE = { rec, path, laid, byBook: new Map(), credit: `PIECE:${PIECE_SOURCE.toUpperCase()}` };
   }
-  else refuse(`--expect ${path}: its rule_id ${JSON.stringify(rec.rule_id || null)} is not an expectation this check knows (${DEFAULT_PICKS_RULE}…, ${DICTIONARY_KINDS_RULE_ID}, ${AUDIT_CALLS_RULE}, ${FORM_OF_RULE}, ${NAMES_GATE_RULE_ID}, ${ENTRY_GATE_RULE_ID}, ${SPELLING_BRIDGE_RULE_ID})`);
+  else if (rec.rule_id === SUGGESTED_RULE) {
+    if (BSB) refuse(`--expect names two indexes of ${SUGGESTED_RULE}`);
+    if (!rec.m || !rec.m.label) refuse(`--expect ${path}: the index under ${SUGGESTED_RULE} names no source`);
+    BSB = { rec, path, id: rec.m.label, dir: dirname(path), byBook: new Map() };
+  }
+  else refuse(`--expect ${path}: its rule_id ${JSON.stringify(rec.rule_id || null)} is not an expectation this check knows (${DEFAULT_PICKS_RULE}…, ${DICTIONARY_KINDS_RULE_ID}, ${AUDIT_CALLS_RULE}, ${FORM_OF_RULE}, ${NAMES_GATE_RULE_ID}, ${ENTRY_GATE_RULE_ID}, ${SPELLING_BRIDGE_RULE_ID}, ${SUGGESTED_RULE})`);
 }
 // (b) and (c) from the audit-calls pin: call 7 lands under the gloss rule, call 3 under its own rule, held to relay
 // v181's list of the lines over several words, read here byte for byte against the pin
@@ -479,6 +491,18 @@ const bridgeIn = (z) => {
 };
 let bridgeMoved = 0;
 const bridgeLines = new Set();   // the default lines the bridge's pieces moved, by word, for S2's pressed pill
+// the BSB's words at a word of a section (--expect its index): its cell in the new build's book file, words, trimmed
+const bsbWordsAt = (z, secId, i) => {
+  if (!BSB) return null;
+  if (!BSB.byBook.has(z)) { let f = null; try { f = JSON.parse(readFileSync(join(BSB.dir, `${z}.json`), "utf8")); } catch { f = null; } BSB.byBook.set(z, f); }
+  const f = BSB.byBook.get(z), zone = newOf(z).zone, si = Number(String(secId).slice(1));
+  if (!f || !zone || !zone.sections || !zone.sections[si]) return null;
+  const n0 = zone.sections.slice(0, si).reduce((n, sec) => n + (sec.words || []).length, 0);
+  const c = f.places[n0 + i];
+  const t = c ? String(c[0]).trim() : "";
+  return t && (c[1] === "WORDS" || (c[1] === "DASH" && t === "-")) ? t : null;
+};
+let bsbCards = 0, bsbPills = 0;
 const wordAt = (z, secId, i) => { const zone = newOf(z).zone; const sec = zone && zone.sections ? zone.sections[Number(String(secId).slice(1))] : null; return sec ? (sec.words || [])[i] || null : null; };
 const keysOfWord = (w, pieces = false) => (w ? [w.k, ...(Array.isArray(w.w) ? w.w.map((r) => r && r.k) : []), ...(pieces && Array.isArray(w.pg) ? w.pg.map((p) => p && p.k) : [])].filter(Boolean) : []);
 const placeAt = (z, secId, i) => {
@@ -1110,7 +1134,10 @@ for (const { z, ch } of pages) {
     for (const o of olds) if (!newKeys.has(o.k)) faults.push(`it lost «${o.t}» [${o.by.join(" ")}]${KINDS && restsHere(z) ? ", not carried by sources that rest shut alone at this place" : ""}`);
     const gained = news.filter((q) => !oldKeys.has(q.k));
     const byEntry = gained.filter((q) => !gainOk(q) && entryGain(q));
-    if (gained.some((q) => !gainOk(q) && !byEntry.includes(q))) faults.push(`it carries ${gained.filter((q) => !gainOk(q) && !byEntry.includes(q)).map((q) => `«${q.t}»`).join(", ")}, which the old card lacks`);
+    // (j) the BSB's own words at this word, a pill it alone carries
+    const bsbHere = BSB && C.at ? bsbWordsAt(z, C.at[0], C.at[1]) : null;
+    const byBsb = bsbHere ? gained.filter((q) => !gainOk(q) && !byEntry.includes(q) && q.by.length === 1 && q.by[0] === BSB.id && String(q.t).replace(/^\*/u, "") === bsbHere) : [];
+    if (gained.some((q) => !gainOk(q) && !byEntry.includes(q) && !byBsb.includes(q))) faults.push(`it carries ${gained.filter((q) => !gainOk(q) && !byEntry.includes(q) && !byBsb.includes(q)).map((q) => `«${q.t}»`).join(", ")}, which the old card lacks`);
     if (JSON.stringify(olds.map((o) => o.k).filter((t) => newKeys.has(t) && !moved.has(t))) !== JSON.stringify(news.map((q) => q.k).filter((t) => oldKeys.has(t) && !moved.has(t)))) faults.push("the pills both carry do not keep their order");
     else if (moved.size && JSON.stringify(olds.map((o) => o.k).filter((t) => newKeys.has(t))) !== JSON.stringify(news.map((q) => q.k).filter((t) => oldKeys.has(t)))) why.push(`the order: ${moved.size} pill(s) a source that rests shut carried beside others stand where their other carriers sort them`);
     const pressedA = olds.find((o) => o.pressed) || null, pressedC = news.find((q) => q.pressed) || null;
@@ -1119,6 +1146,7 @@ for (const { z, ch } of pages) {
     if (faults.length) { s2.push(`${z} ${ch} card ${i + 1}: ${faults.join("; ")}`); if (DIFF) diffLines.push(`== ${z} ${ch} card ${i + 1}\n  old: ${x}\n  new: ${y}\n  only old: ${A.said.filter((t) => !C.said.includes(t)).join(" | ")}\n  only new: ${C.said.filter((t) => !A.said.includes(t)).join(" | ")}`); continue; }
     if (shutLost) { kindsCards += 1; kindsPillsLost += shutLost; why.push(`kinds: ${shutLost} pill(s) of the dictionaries that rest shut, held back ${C.held}`); }
     if (entryLost || byEntry.length) { entryCards += 1; entryPillsLost += entryLost; entryPillsGained += byEntry.length; why.push(`entries: ${byEntry.length ? `gained ${byEntry.map((q) => `«${String(q.t).replace(/^\*/u, "")}»`).join(", ")}, a row the ledger moves, now of the place's own entry` : ""}${byEntry.length && entryLost ? "; " : ""}${entryLost ? `lost ${entryLost} pill(s) of rows the ledger moves, now of another entry` : ""}`); }
+    if (byBsb.length) { bsbCards += 1; bsbPills += byBsb.length; why.push(`bsb: gained «${String(byBsb[0].t).replace(/^\*/u, "")}», the BSB's own words at this word`); }
     if (nameLost) { namesCards += 1; namesPillsLost += nameLost; why.push(`names: ${nameLost} pill(s) name rows alone carried, at a place that is no name; held back by name ${A.nameHeld} → ${C.nameHeld}`); }
     if (why.some((w) => w.startsWith("the pointer fold"))) owedCards["the pointer fold"] += 1;
     if (signMoved) owedCards["strongs sign"] += 1;
@@ -1135,8 +1163,8 @@ const shipSaid = [EXPECT ? `${owedSeen.stands} line(s) where STEP's own words st
 const shipCards = Object.entries(owedCards).filter(([, nn]) => nn > 0).map(([why, nn]) => `${nn} ${why}`);
 check(`S1 every sampled line and its chip are the same on both builds, under every switch both carry${EXPECT ? ", but the fills at rest the index names, each reading the second's words, STEP's own words where the old line is bare or where STEP spells or parts the word otherwise, and the hidden sign's gap beside them in their run" : ""}${KINDS ? ", and on a book the record rests shut, the lines a source it rests shut carried or ranked, each moved to a source it does not" : ""}${SIGN ? ", the lines whose pieces opened with Strong's sign, each moved to a plain reading" : ""}${RUNS ? ", and the words of a run whose every word reads its own at the place, each reading its own" : ""}${NAMES ? ", and at a place that is not a name, the lines name rows alone carried, each moved off them" : ""}${ENTRIES ? ", and the lines carried by rows the new ledger moves to another entry than the place's, each moved off them" : ""}${BRIDGE ? ", and at a place the spelling bridge lays, the place's own pieces" : ""}`, !failed.length && pages.length > 0 && !s1.length && !expected.length,
   `${linesCompared.toLocaleString("en-US")} lines compared on ${pages.length} pages${EXPECT ? ` · ${filledSeen} fill(s) and STEP's words at rest on them, ${neighborsSeen} gap(s) beside them${expected.length ? `, ${expected.length} not as owed: ${expected.slice(0, 3).join("; ")}` : ", each as owed"}` : ""}${shipSaid.length ? ` · ${shipSaid.join(", ")}, each as owed` : ""}${kindsSaid}${NAMES ? ` · ${namesMoved} line(s) the names gate moved, each as owed` : ""}${ENTRIES ? ` · ${entriesMoved} line(s) the entry gate moved over ${ENTRIES.list}, each as owed` : ""}${BRIDGE ? ` · ${bridgeMoved} line(s) at a place the spelling bridge lays, each the place's own pieces` : ""}${!EXPECT && expected.length ? ` · ${expected.length} not as owed: ${expected.slice(0, 3).join("; ")}` : ""}${s1.length ? ` · ${s1.length} differ: ${s1.slice(0, 4).join("; ")}` : ""}${skipped.length ? ` · not compared: ${[...new Set(skipped.map((x) => x.split(": ")[1]))].join(", ")} (${skipped.length})` : ""}${failed.length ? ` · failed to read: ${failed.slice(0, 3).join("; ")}` : ""}`);
-check(`S2 the first cards of every sampled chapter carry the same pills, the same one pressed${KINDS ? ", but on a book the record rests shut, the pills of the sources it rests shut alone at the card's place, held back and counted" : ""}${FORM_OF ? ", a plain pill whose English a pill prints with its pointer beside it" : ""}${SIGN || EXPECT ? ", the reading a word's line moved from as owed" : ""}${RUNS ? ", and the card of a word of a run that fell, opened on the word" : ""}${WSA ? ", and the card of a word that stood in a joined cell and stands alone on the new build, the word's own card with its gates: no pill gained, the same reading pressed" : ""}${NAMES ? ", and at a place that is not a name, the pills name rows alone carried, held back and counted" : ""}${ENTRIES ? ", and the pills of rows the new ledger moves: gained where the row is now of the place's own entry, lost where it is now of another" : ""}`, !failed.length && cardsCompared > 0 && !s2.length,
-  `${cardsCompared} cards compared${KINDS ? ` · ${kindsCards} card(s) lost ${kindsPillsLost} pill(s) of the dictionaries that rest shut, each held back` : ""}${NAMES ? ` · ${namesCards} card(s) lost ${namesPillsLost} pill(s) name rows alone carried, each held back by name` : ""}${ENTRIES ? ` · ${entryCards} card(s) moved by rows the ledger moves: ${entryPillsGained} pill(s) gained, ${entryPillsLost} lost` : ""}${shipCards.length ? ` · cards that differ as owed: ${shipCards.join(", ")}` : ""}${s2.length ? ` · ${s2.length} differ: ${s2.slice(0, 3).join("; ")}` : ""}`);
+check(`S2 the first cards of every sampled chapter carry the same pills, the same one pressed${KINDS ? ", but on a book the record rests shut, the pills of the sources it rests shut alone at the card's place, held back and counted" : ""}${FORM_OF ? ", a plain pill whose English a pill prints with its pointer beside it" : ""}${SIGN || EXPECT ? ", the reading a word's line moved from as owed" : ""}${RUNS ? ", and the card of a word of a run that fell, opened on the word" : ""}${WSA ? ", and the card of a word that stood in a joined cell and stands alone on the new build, the word's own card with its gates: no pill gained, the same reading pressed" : ""}${NAMES ? ", and at a place that is not a name, the pills name rows alone carried, held back and counted" : ""}${ENTRIES ? ", and the pills of rows the new ledger moves: gained where the row is now of the place's own entry, lost where it is now of another" : ""}${BSB ? ", and a pill the BSB alone carries, its own words at the card's word" : ""}`, !failed.length && cardsCompared > 0 && !s2.length,
+  `${cardsCompared} cards compared${BSB ? ` · ${bsbCards} card(s) gained the BSB's own words, ${bsbPills} pill(s)` : ""}${KINDS ? ` · ${kindsCards} card(s) lost ${kindsPillsLost} pill(s) of the dictionaries that rest shut, each held back` : ""}${NAMES ? ` · ${namesCards} card(s) lost ${namesPillsLost} pill(s) name rows alone carried, each held back by name` : ""}${ENTRIES ? ` · ${entryCards} card(s) moved by rows the ledger moves: ${entryPillsGained} pill(s) gained, ${entryPillsLost} lost` : ""}${shipCards.length ? ` · cards that differ as owed: ${shipCards.join(", ")}` : ""}${s2.length ? ` · ${s2.length} differ: ${s2.slice(0, 3).join("; ")}` : ""}`);
 console.log(bad ? `\n${bad} failing` : "\nall checks passed");
 // every differing line too (7 November 2026): "line: <book> <chapter> <switch> <section> #<n> <surface>: "<old>" [<chip>] → "<new>" [<chip>]", so an accounting can read every move, not the four the summary names
 // (the moves owed at rest, "fill:", "step's words:" and "gap beside STEP's words:", are written as they are met and

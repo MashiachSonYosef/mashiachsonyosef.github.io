@@ -163,7 +163,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `source-defaults-rule-v1-a-source-may-rest-off-by-the-owners-ruling-and-the-reader-may-turn-it-on` | zone.html | check-overlays-v1, check-source-switch-v1 |
 | `source-short-names-rule-v1-a-shelf-chip-wears-a-short-name-this-record-keeps-and-the-full-name-on-press` | tools/check-source-switch-v1.mjs | check-source-switch-v1 |
 | `source-strike-rule-v1-a-source-whose-text-needs-a-providers-permission-is-struck-whole-and-the-hole-is-typed` | tools/strike-source-v1.mjs, tools/bake-witnessed-order-v1.mjs, tools/regloss-zone.mjs, tools/type-witnessed-drops-v1.mjs | check-witnessed-order-v1 |
-| `source-suggested-rule-v1-a-running-bible-reads-the-whole-word-and-is-credited-by-name` | tools/project-source-suggested-v1.mjs, zone.html | check-source-suggested-v1 |
+| `source-suggested-rule-v1-a-running-bible-reads-the-whole-word-and-is-credited-by-name` | tools/project-source-suggested-v1.mjs, zone.html | check-same-product-v1, check-source-suggested-v1 |
 | `source-switch-rule-v1-a-reading-remembers-who-carried-it` | tools/gloss-store-v1.mjs, zone.html, tools/gloss-m-v1.mjs | check-carrier-survives-v1, check-line-follows-card-v1, check-source-switch-v1, check-proper-name-v1 |
 | `source-year-rule-v1-a-row-carries-its-sources-year-of-writing-and-an-older-witnesss-year-already-on-it-stands` | tools/apply-source-years-v1.mjs | check-source-years-v1 |
 | `span-carry-rule-v1-a-receipt-may-travel-only-to-a-table-proved-identical` | tools/carry-span-receipt-v1.mjs | check-span-receipt-carried-identical-v1 |

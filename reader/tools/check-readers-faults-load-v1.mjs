@@ -313,10 +313,12 @@ await attempt("11b", "a file whose first fetch failed is asked for again when ne
     const here = await p.evaluate(() => !!window.__latticeStore);
     out.push(["the lattice", n.failed === 1 && here, `asked for ${n.asked} times, ${here ? "here" : "never here"}`]);
     await ctx.close(); }
-  { // the source-suggested file: asked for by the first card; the second card asks again and wears its row
+  { // the BSB's book file: asked for by the first card; asked again when next needed, and the cards after wear its row.
+    // Since ship 31 the card asks for it with its own files and again by its pills, so the first card may already ask
+    // again and wear the row; the law is the asking again, not which card first wears it
     const { ctx, p } = await visit(); const n = await once(p, "**/data/source-suggested/amos.json*");
     await load(p, "amos"); const c1 = await card(p, "1:2", 3); const c2 = await card(p, "1:3", 5);
-    out.push(["the source-suggested file", n.failed === 1 && !c1 && c2, `asked for ${n.asked} times, its row on the second card ${c2 ? "yes" : "no"}`]);
+    out.push(["the BSB's book file", n.failed === 1 && n.asked >= 2 && c2, `asked for ${n.asked} times, its row on the first card ${c1 ? "yes" : "no"}, on the second ${c2 ? "yes" : "no"}`]);
     await ctx.close(); }
   { // the map of pointers: asked for once, after the first paint; the next card asks again
     const { ctx, p } = await visit(); const n = await once(p, "**/data/form-of-pills-v1.json*");
