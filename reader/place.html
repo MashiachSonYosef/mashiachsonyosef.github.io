@@ -206,8 +206,12 @@ const placeCardOf = (host) => {
   // citation's runs come with their kinds in the chapter file (h.b: its seventh place, [words, kind] each), so the card
   // fetches no record to say them.
   const SAID_AS_MEANING = ["main_gloss", "opening"];
+  // A CARD'S LINE SAYS A READING ONCE (30 November 2026; the owner: «checking all cards have the right buttons»): where
+  // a source's line gives the same reading twice, letter for letter («be created», «be created»; «take» four times),
+  // it prints once, in its first place; the whole entry, a press away, keeps every one where the source puts it
+  const once = (xs) => [...new Set(xs)];
   const italicsSaid = (runs, most = Infinity) => {
-    const meant = runs.filter((x) => SAID_AS_MEANING.includes(x.kind)).map((x) => tidy(x.t)).filter(Boolean);
+    const meant = once(runs.filter((x) => SAID_AS_MEANING.includes(x.kind)).map((x) => tidy(x.t)).filter(Boolean));
     const plain = [...new Set(runs.filter((x) => !SAID_AS_MEANING.includes(x.kind)).map((x) => tidy(x.t)).filter(Boolean))];
     const out = [];
     if (meant.length) out.push(rd(meant.map((x) => `«${x}»`).join(", ")));
@@ -224,21 +228,23 @@ const placeCardOf = (host) => {
   // label for it stays as the store gives it (the corpus lane's lattice grades its rows by the label). The page names
   // the work by the same map where it prints a record's source (credits("titles"))
   const TITLES = { unfoldingword_uhal: "Unlocked Hebrew and Aramaic Lexicon" };
-  // what each source is called on the card, and its license (plain names; the credits in full say the rest)
+  // what each source is called on the card, and its license (plain names; the credits in full say the rest). ONE NAME ON
+  // EVERY SURFACE (30 November 2026; CLAUDE.md: a name in more than one place matches exactly): the name is the source's
+  // everywhere the site names it (the export, the chain, the rail's chips and their record of short names), and the
+  // chip is its license alone, named as the license declarations name it, so a license reads
+  // one way on the card and in the file it leaves in
   const SRC = {
     step: ["STEP Bible", "CC BY 4.0"],
     macula: ["MACULA Hebrew", "CC BY 4.0"],
     stepbible_tbesh_gloss: ["STEP Bible's brief lexicon", "CC BY 4.0"],
-    openscriptures_strongs: ["Strong's dictionary", "Open Scriptures file, CC BY 4.0"],
+    openscriptures_strongs: ["Strong's dictionary", "CC BY 4.0"],
     openscriptures_bdb_1906: ["Brown-Driver-Briggs, the Open Scriptures file", "CC BY 4.0"],
-    unabridged_bdb_1906: ["Brown-Driver-Briggs, unabridged", "public domain"],
+    unabridged_bdb_1906: ["Brown-Driver-Briggs, unabridged", "Public Domain"],
     ubs_sdbh_hebrew_v0_9_2: ["UBS Dictionary of Biblical Hebrew", "CC BY-SA 4.0"],
-    openscriptures_lexical_index: ["Lexical Index", "Open Scriptures, CC BY 4.0"],
+    openscriptures_lexical_index: ["Lexical Index", "CC BY 4.0"],
     unfoldingword_uhal: [TITLES.unfoldingword_uhal, "CC BY-SA 4.0"],
   };
   const srcHead = (key, extra) => { const d = el("div", "src", el("b", "", SRC[key][0]), lic(SRC[key][1])); d.dataset.src = key; if (extra) d.append(el("span", "", extra)); return d; };
-  // how a number reaches an entry, in plain words, by the letter the data gives
-  const REACHED = { N: "found by the number alone", L: "found by the number and its letter", T: "filed under STEP's own number", E: "found by the number and the letter that STEP's list and the Lexical Index both give", S: "several lines of the index name this one entry" };
   const ABSENT = { 0: "This dictionary has no entry under this number.", B: "The index names no entry of Brown-Driver-Briggs for this number.", P: "This is STEP's own number; no dictionary is filed under it.", W: "This dictionary files one entry under this number, and by its own reference to Brown-Driver-Briggs that entry is another word of the number than the one STEP's letter names." };
   const KIND_WORDS = ["", "written and read", "written, not read", "read, not written"];
   const kindWords = (k) => KIND_WORDS[k] || "";
@@ -301,11 +307,10 @@ const placeCardOf = (host) => {
     if (t && t.p) {
       const row = el("div", "row", srcHead("step"));
       row.append(partsLine(t.p.map((p) => el("span", "", he(p[3]), " ", p[0] === null ? el("span", "gap", "(no English given)") : rd(p[0].trim())))));
-      row.append(el("p", "sub", `STEP's own address: ${t.rows.join(" + ")}`));
       body.append(row);
     } else if (t && t.other) {
       const row = el("div", "row", srcHead("step", "another word stands here in its text"));
-      row.append(partsLine(t.other.map((p) => el("span", "", he(p[0]), " ", p[1] === null ? "" : rd(p[1].trim())))), el("p", "sub", `STEP's own address: ${t.rows.join(" + ")}. Its reading is not laid on this word.`));
+      row.append(partsLine(t.other.map((p) => el("span", "", he(p[0]), " ", p[1] === null ? "" : rd(p[1].trim())))), el("p", "sub", "Its reading is not laid on this word."));
       body.append(row);
     }
     const m = f.m || f.mo;
@@ -320,7 +325,7 @@ const placeCardOf = (host) => {
     const h = f.h || {};
     if (h.u) {
       const very = h.u.filter((u) => u[1] < 2), verse = h.u.filter((u) => u[1] >= 2);
-      const glosses = (u) => (u[2].length ? u[2].map((g) => `«${tidy(g)}»`).join(", ") : "(a sense with no gloss)");
+      const glosses = (u) => (u[2].length ? once(u[2].map((g) => `«${tidy(g)}»`)).join(", ") : "(a sense with no gloss)");
       if (very.length) {
         const row = el("div", "row", srcHead("ubs_sdbh_hebrew_v0_9_2", "cites this very word"));
         // a sense under the entry STEP's number reaches is the word's own; one found by MACULA's dictionary form names the part it stands on
@@ -337,7 +342,7 @@ const placeCardOf = (host) => {
     }
     if (h.o) {
       const row = el("div", "row", srcHead("openscriptures_bdb_1906", "cites this verse"));
-      for (const o of h.o) row.append(el("p", "line", o[2] ? el("span", "gap", `${o[2]} `) : "", rd(o[3].length ? o[3].map((d) => `«${tidy(d)}»`).join(", ") : "(no meaning is marked in this sense)")));
+      for (const o of h.o) row.append(el("p", "line", o[2] ? el("span", "gap", `${o[2]} `) : "", rd(o[3].length ? once(o[3].map((d) => `«${tidy(d)}»`)).join(", ") : "(no meaning is marked in this sense)")));
       body.append(row);
     }
     drawUnabridgedHere(h, body);
@@ -399,7 +404,7 @@ const placeCardOf = (host) => {
         const seen = new Set(); const groups = [];
         for (const df of e.defs || []) { if (df.phrase) { if (seen.has(df.phrase.at)) continue; seen.add(df.phrase.at); } const key = df.sense ? df.sense.join(".") : ""; let g = groups[groups.length - 1]; if (!g || g.key !== key) { g = { key, d: [] }; groups.push(g); } g.d.push(tidy(df.phrase ? df.phrase.t : df.joined ? df.joined.whole : df.t)); }
         const w = (e.w || [])[0]; const more = groups.slice(1).reduce((a, g) => a + g.d.length, 0);
-        return [w ? he(w.t) : "", " ", groups.length ? rd(groups[0].d.map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no meaning is marked in this entry)"), more ? el("span", "gap", ` … and ${more} more in its senses`) : ""];
+        return [w ? he(w.t) : "", " ", groups.length ? rd(once(groups[0].d).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no meaning is marked in this entry)"), more ? el("span", "gap", ` … and ${more} more in its senses`) : ""];
       },
       whole: (e, cited) => {
         // the entry's running text, its senses in their own nesting; the meanings the file marks are drawn as glosses
@@ -425,7 +430,7 @@ const placeCardOf = (host) => {
       // The base form that holds a sense cited at this very word stands first; where none is, the base forms in the file's
       // order, said as such. `cited` is { very, verse }: the senses cited at this very word, and at the verse only.
       first: (e, cited) => {
-        const forms = e.BaseForms || []; const gl = (m) => (((m.LEXSenses || [])[0] || {}).Glosses || []).map((g) => `«${tidy(g)}»`).join(", ") || "(no gloss)";
+        const forms = e.BaseForms || []; const gl = (m) => once((((m.LEXSenses || [])[0] || {}).Glosses || []).map((g) => `«${tidy(g)}»`)).join(", ") || "(no gloss)";
         const lead = forms.filter((b) => (b.LEXMeanings || []).some((m) => cited.very.has(m.LEXID)));
         const out = [he(e.Lemma), " "];
         if (lead.length) { lead.forEach((b, i) => { const ms = b.LEXMeanings || []; const hit = ms.filter((m) => cited.very.has(m.LEXID)); if (i) out.push(el("span", "gap", " | ")); out.push(rd(hit.map(gl).join(" | ")), ms.length > hit.length ? el("span", "gap", ` … (${ms.length} senses of this word)`) : ""); }); return out; }
@@ -437,7 +442,8 @@ const placeCardOf = (host) => {
         const forms = e.BaseForms || []; const lead = forms.filter((b) => (b.LEXMeanings || []).some((m) => cited.very.has(m.LEXID)));
         const out = [el("p", "", he(e.Lemma), (e.StrongCodes || []).length ? ` · its numbers: ${e.StrongCodes.join(", ")}` : "")];
         const draw = (b) => {
-          const nodes = [el("p", "", el("span", "k", forms.length > 1 ? `word ${forms.indexOf(b) + 1} of ${forms.length} under this entry` : "the word"), (b.PartsOfSpeech || []).join(", "))];
+          // (the word's parts of speech, as the file gives them, and no count of ours over them)
+          const nodes = [el("p", "", (b.PartsOfSpeech || []).join(", "))];
           for (const m of b.LEXMeanings || []) {
             const s = (m.LEXSenses || [])[0] || {}; const d = el("div", "sense", rd((s.Glosses || []).map((g) => `«${tidy(g)}»`).join(", ") || "(no gloss)"));
             if (cited.very.has(m.LEXID) || cited.verse.has(m.LEXID)) { d.classList.add("cited"); d.append(el("span", "cited-note", cited.very.has(m.LEXID) ? "cites this very word" : "cites this verse")); }
@@ -462,7 +468,7 @@ const placeCardOf = (host) => {
       },
     },
     unfoldingword_uhal: {
-      first: (e) => { const g = []; for (const s of e.senses || []) for (const x of s.glosses || []) g.push(tidy(x.t)); return [he(e.headword.t), " ", g.length ? rd(g.slice(0, 6).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no gloss)"), g.length > 6 ? el("span", "gap", ` … (${g.length})`) : ""]; },
+      first: (e) => { const g0 = []; for (const s of e.senses || []) for (const x of s.glosses || []) g0.push(tidy(x.t)); const g = once(g0); return [he(e.headword.t), " ", g.length ? rd(g.slice(0, 6).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no gloss)"), g.length > 6 ? el("span", "gap", ` … (${g.length})`) : ""]; },
       whole: (e) => [el("p", "", he(e.headword.t), ` ${e.part_of_speech ? tidy(e.part_of_speech.t) : ""}`), ...(e.senses || []).map((s) => el("div", "sense", el("span", "lab", `sense ${s.label}`), s.title ? `${tidy(s.title.t)} ` : "", rd((s.glosses || []).map((x) => `«${tidy(x.t)}»`).join(", ")), (s.citations || []).length ? el("p", "how", `cites ${s.citations.map((c) => tidy(c.t)).join("; ")}`) : ""))],
     },
   };
@@ -591,19 +597,16 @@ const placeCardOf = (host) => {
             try {
               if (isB) { whole.append(el("p", "how", "Opening the record…")); const U = await getFile(unFile(id)); whole.replaceChildren(...unabridgedWhole(U.entries[id], cited, (line.own || {})[id] || null)); }
               else whole.append(...DRAW[key].whole(F.entries[key][id], cited).filter(Boolean));
-              if (REACHED[how]) whole.append(el("p", "how", `This entry is ${REACHED[how]} (${id}).`));
               whole.dataset.ready = "1";
             } catch (err) { whole.replaceChildren(el("p", "how", "The entry could not be fetched.")); delete whole.dataset.drawn; fault(err.message); }
           });
         }
       };
       if (ids.length) { const list = several ? el("ul", "records") : row; if (several) row.append(list); drawRecords(ids, list); }
-      if (behind.length) {
-        const btn = el("button", "more-btn", `Other records this number also stands on: ${behind.length}`); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
-        const ul = el("ul", "records"); ul.hidden = true; drawRecords(behind, ul);
-        btn.addEventListener("click", () => { ul.hidden = !ul.hidden; btn.setAttribute("aria-expanded", String(!ul.hidden)); });
-        row.append(btn, ul);
-      }
+      // NO MACHINE ID AND NO SENTENCE OF OURS INSIDE THE CARD (30 November 2026; the owner: «lots of added words do we
+      // even need any commentary at the top of cards?»): how a number reached an entry («found by the number alone»,
+      // with the entry's id), which word of an entry a sense is under, STEP's own address, and the records a number
+      // also stands on that are another word's are not drawn; the card holds this word's records in the source's words
     }
     box.dataset.ready = "1";
   };
@@ -785,18 +788,40 @@ const placeCardOf = (host) => {
   // card and in its export
   // (name: the data's own name, for the link where a line has little room: the older card's record line)
   const STEP_CREDIT = { words: "data created by STEPBible.org based on work at Tyndale House, Cambridge", href: "https://STEPBible.github.io/STEPBible-Data", text: "STEPBible.github.io/STEPBible-Data", name: "STEPBible-Data" };
+  // EACH SOURCE CREDITED BY ITS KEY, IN ONE PLACE (30 November 2026; the owner: «exports are actually pushing out what
+  // the cards say»). short: the source's line of the card's short credits, which name the source of the card shown
+  // (a page that shows one card shows that line alone: c-credit's spans carry data-src); asks: the credit the
+  // source's license or its own file asks, in the source's words, where it asks one, printed wherever the source is
+  // cited (the export's records and sources); href: the source's public record, which the export links in place of
+  // a path of ours
+  const CREDIT = {
+    step: { short: "STEP Bible: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
+    macula: { short: "MACULA Hebrew, CC BY 4.0; its English is Cherith's.", asks: "MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/. Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics.", href: "https://github.com/Clear-Bible/macula-hebrew/" },
+    stepbible_tbesh_gloss: { short: "STEP Bible's brief lexicon: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
+    openscriptures_strongs: { short: "Strong's dictionary: the Open Scriptures file, CC BY 4.0.", asks: "", href: "https://github.com/openscriptures/HebrewLexicon" },
+    openscriptures_bdb_1906: { short: "Brown-Driver-Briggs, the Open Scriptures file, CC BY 4.0.", asks: "", href: "https://github.com/openscriptures/HebrewLexicon" },
+    openscriptures_lexical_index: { short: "Lexical Index: the Open Scriptures file, CC BY 4.0.", asks: "", href: "https://github.com/openscriptures/HebrewLexicon" },
+    unabridged_bdb_1906: { short: "Brown-Driver-Briggs, unabridged, as formatted by Eliran Wong, public domain.", asks: "", href: "https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon" },
+    ubs_sdbh_hebrew_v0_9_2: { short: "UBS Dictionary of Biblical Hebrew © United Bible Societies, CC BY-SA 4.0.", asks: "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under CC BY-SA 4.0.", href: "https://github.com/ubsicap/ubs-open-license" },
+    // (the credit its license asks, in its own words: «Original work available at https://door43.org/.», relay v225)
+    unfoldingword_uhal: { short: `${TITLES.unfoldingword_uhal} © unfoldingWord, CC BY-SA 4.0. Original work available at https://door43.org/.`, asks: "Original work available at https://door43.org/.", href: "https://door43.org/" },
+  };
   /** The credits in full: one paragraph a source, as each source asks to be credited; the revisions are the data's own.
    *  credits("step"): STEP's own credit, its words and its link, for a page that names a STEP record elsewhere.
-   *  credits("titles"): each work's own title by its key (TITLES), for a page that names the work elsewhere. */
+   *  credits("titles"): each source's name as the card prints it, by its key (SRC's names, TITLES), for a page that
+   *  names the source elsewhere: the export, the chips (ONE NAME ON EVERY SURFACE, 30 November 2026).
+   *  credits("asks"): each source's credit by its key (CREDIT: its short line, the credit it asks, its public record),
+   *  for a page that cites the source elsewhere: the export. */
   const credits = (only) => {
     if (only === "step") return { ...STEP_CREDIT };
-    if (only === "titles") return { ...TITLES };
+    if (only === "asks") return Object.fromEntries(Object.entries(CREDIT).map(([k, v]) => [k, { ...v }]));
+    if (only === "titles") return { ...Object.fromEntries(Object.entries(SRC).map(([k, v]) => [k, v[0]])), ...TITLES };
     const S = (INDEX && INDEX.sources) || {}; const rev = (k) => ((S[k] || {}).revision || (((S[k] || {}).files || [])[0] || {}).revision || "");
     const link = (href, text) => { const a = el("a", "", text || href.replace(/^https?:\/\//, "")); a.href = href; a.rel = "noopener"; return a; };
     const p = (...kids) => el("p", "", ...kids);
     return [
       p(el("b", "", "STEP Bible. "), `The English under each word, the division of a word into its parts, the number on each part and the brief lexicon are ${STEP_CREDIT.words} (CC BY 4.0). Source: `, link(STEP_CREDIT.href, STEP_CREDIT.text), `. Revision ${rev("step_tahot")}.`),
-      p(el("b", "", "MACULA. "), "MACULA Hebrew Linguistic Datasets, available at ", link("https://github.com/Clear-Bible/macula-hebrew/"), ` (CC BY 4.0). Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics (CC BY 4.0). Revision ${rev("macula_hebrew")}.`),
+      p(el("b", "", `${SRC.macula[0]}. `), "MACULA Hebrew Linguistic Datasets, available at ", link("https://github.com/Clear-Bible/macula-hebrew/"), ` (CC BY 4.0). Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics (CC BY 4.0). Revision ${rev("macula_hebrew")}.`),
       p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
       p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
       p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
@@ -841,7 +866,8 @@ const placeCardOf = (host) => {
     const full = el("div", "credits-full"); full.hidden = true;
     const btn = el("button", "more-btn", "Whose words these are: the credits in full"); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
     btn.addEventListener("click", () => { if (!full.childElementCount) full.append(...credits()); full.hidden = !full.hidden; btn.setAttribute("aria-expanded", String(!full.hidden)); });
-    tail.append(el("p", "c-credit", "STEP Bible: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0. MACULA Hebrew Linguistic Datasets, CC BY 4.0; its English is Cherith's. UBS Dictionary of Biblical Hebrew © United Bible Societies, CC BY-SA 4.0. Strong's and Brown-Driver-Briggs: the Open Scriptures files, CC BY 4.0; the unabridged Brown-Driver-Briggs as formatted by Eliran Wong, public domain."), btn, full);
+    // (one line a source, each by its key, so a page that shows one card names that card's source: CREDIT)
+    tail.append(el("p", "c-credit", ...Object.entries(CREDIT).map(([k, c]) => { const s = el("span", "", `${c.short} `); s.dataset.src = k; return s; })), btn, full);
   };
 
   // the card body's own look, each rule under the element `draw` draws into; the colors and the faces are the page's own

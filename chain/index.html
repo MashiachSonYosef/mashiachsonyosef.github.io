@@ -36,6 +36,12 @@
  .w li b { font-weight:400; }
  .w li i { font-style:normal; color:var(--faint); padding-left:.4rem; font-size:.7rem; }
  .w .none { margin:.15rem 0 0; font-size:.72rem; color:var(--faint); }
+ .w .k a { color:inherit; text-decoration:none; }
+ .w .ln { margin:.1rem 0 0; font-size:.72rem; color:var(--faint); }
+ .w .ln b { font-weight:400; color:var(--ink); }
+ .w li.on b { font-weight:700; }
+ .w li.on::after { content:" · pressed: the line"; color:var(--faint); font-size:.68rem; }
+ h2 a { color:inherit; text-decoration:none; }
  .w li.more { color:var(--faint); font-size:.7rem; }
  footer { margin-top:2rem; font-size:.72rem; color:var(--faint); line-height:1.6; max-width:44rem; }
  a { color:var(--muted); }
@@ -49,93 +55,93 @@
  p.away { font-size:.76rem; color:var(--muted); line-height:1.6; max-width:44rem; margin:1.4rem 0 0; border-top:1px solid var(--line); padding-top:.8rem; }
 </style></head><body><div class="wrap">
 <h1>the chain</h1>
-<p class="lede">These are books this site serves, with the meaning taken out. Every word is the fingerprint of its own bytes, every reading is the fingerprint of its own text, and the links under a word are what that word's card prints when a reader presses it, read off the reading page itself. <b>Nothing in them is written by this project.</b> Strip the language away and only the joins are left, so a stranger can walk a whole book without reading a sentence of our prose or believing any of it.</p>
+<p class="lede">These are books this site serves, with the meaning taken out. Every word is the fingerprint of its own bytes and every reading the fingerprint of its own text. Under each word stand its line, the reading the page draws under it, and the readings its card offers when a reader presses the word, each with the source whose card a press of it shows, read off the reading page itself.</p>
 <p class="lede">The two numbers under each book are the sha256 of the files themselves, as served. Download one, hash it, compare. If it matches, everything inside it is the copy this page stands behind — and every fingerprint inside it can be recomputed the same way, with a tool that is not ours.</p>
-<p class="nums">12 books · 14,354 words · 124,295 links at rest · 124,959 with the switches lifted · 10.7 MB</p>
+<p class="nums">12 books · 14,354 words · 124,295 readings · 10.9 MB</p>
 <details class="recipe"><summary>how to recompute any number on this page</summary>
 <dl>
 <dt>the function</dt><dd>sha256 over the UTF-8 bytes of the string, with no normalization, no trimming and no case folding. A book's pages print the first 12 hex digits; all 64 for every one of them are in that book's chain-v1.json.gz. The two numbers on this page are sha256 over the FILES, byte for byte as served.</dd>
-<dt>a word</dt><dd>the Hebrew as the reading page prints it: vowels, cantillation and all, the licensed text untouched.</dd>
-<dt>a reading</dt><dd>a pill's text exactly as the word's card prints it. Open the reading page, press a word, hash each pill: those are the links under that word, credited to the source the pill's title names.</dd>
-<dt>at rest, and lifted</dt><dd>the cards were read twice: as a first visit finds the page, and with every switch that withholds a reading lifted. Each book's file holds both.</dd>
-<dt>what is not here</dt><dd>only the word is pressed. A division or a block the card offers and does not open on is named in the file and its readings are a press away.</dd>
+<dt>a word</dt><dd>the Hebrew as the reading page prints it, with its maqaf where it has one: vowels, cantillation and all, the licensed text untouched.</dd>
+<dt>the line</dt><dd>the reading the page draws under the word, as it draws it: its pieces joined « + ».</dd>
+<dt>a reading</dt><dd>a pill's text exactly as the word's card prints it. Open the reading page, press a word, hash each pill: those are the readings under that word. Press a pill and hash the name its card prints: that is the source beside it.</dd>
+<dt>what is not here</dt><dd>only the word is pressed, as a first visit finds the page. A form or a run's word the card shows and does not open on is named in the file, and its readings are a press away.</dd>
 <dt>what it proves</dt><dd>custody: the bytes served are the bytes received, and the line from a word to a reading goes where this site says it goes.</dd>
 <dt>what it does not prove</dt><dd>that any dictionary is right. A fingerprint is a fact about a file, never about the truth of what the file says.</dd>
 </dl></details>
 <ul class="books">
 <li>
-   <a href="amos/">amos</a>
-   <span class="c"><b>146</b> sections · <b>2,042</b> words · <b>16,846</b> links at rest · <b>16,937</b> with the switches lifted · <b>10,608</b> distinct fingerprints · 1469 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;d2f2f6c349db7ba0a0fd51604f2194d495bdfb5b7aedd7822a46eaee26b51b65</span>
-   <span class="fp">index.html &nbsp;706fd8ec5bac7aeb0c9508a3d38da38c6b0ecc46e1bbe23d9e09ce5b67c04775</span>
+   <a href="amos/">Amos</a>
+   <span class="c"><b>146</b> sections · <b>2,042</b> words · <b>16,846</b> readings under <b>2,042</b> words · <b>9,485</b> distinct fingerprints · 1501 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;e953d80c2721ef8cfc445e36ba586664be7c368242ef12551a83e96652ef9774</span>
+   <span class="fp">index.html &nbsp;c5af184163f686d0fe5abe6a583d2d682c7bce8a006aeda7c58b6aba951a8ce0</span>
   </li>
 <li>
-   <a href="habakkuk/">habakkuk</a>
-   <span class="c"><b>56</b> sections · <b>671</b> words · <b>6,108</b> links at rest · <b>6,129</b> with the switches lifted · <b>5,662</b> distinct fingerprints · 607 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;820b7f068c82d0a3a179856a0ff0fb3a03c99c8d4c13613dfbbe6bbd90f7b10a</span>
-   <span class="fp">index.html &nbsp;d3869282e5d69d2e553e58ae7e8c87a3c80be96475a048949e7f1da63de7708f</span>
+   <a href="habakkuk/">Habakkuk</a>
+   <span class="c"><b>56</b> sections · <b>671</b> words · <b>6,108</b> readings under <b>671</b> words · <b>5,144</b> distinct fingerprints · 616 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;9de954e3cc2adf2c08d8eb180b1b20a92af240fea5e7d4cb8d41abe453bf926f</span>
+   <span class="fp">index.html &nbsp;e99faf83774355ee89e8006bcbdb08f0768d0d13d4df69f8b937e38744e928ff</span>
   </li>
 <li>
-   <a href="haggai/">haggai</a>
-   <span class="c"><b>38</b> sections · <b>600</b> words · <b>5,091</b> links at rest · <b>5,128</b> with the switches lifted · <b>3,175</b> distinct fingerprints · 439 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;3348795be849e4f14d9ee9c787246de0038bdb3c6e7a30e8fb0c4376aea11731</span>
-   <span class="fp">index.html &nbsp;4d9a34f51ef7e2e9e13b0379bf24415556fc731a2920770e063ca97c0dbae5dc</span>
+   <a href="haggai/">Haggai</a>
+   <span class="c"><b>38</b> sections · <b>600</b> words · <b>5,091</b> readings under <b>600</b> words · <b>2,834</b> distinct fingerprints · 449 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;a5bf8e0ccf66bb877dbcbcbee5996b852399b7921d787501ad089fc3079f8ec2</span>
+   <span class="fp">index.html &nbsp;26c15c93300c8f43cea5c50e3306392c7724df8a3011461249b78e32765d9050</span>
   </li>
 <li>
-   <a href="hosea/">hosea</a>
-   <span class="c"><b>197</b> sections · <b>2,381</b> words · <b>19,974</b> links at rest · <b>20,097</b> with the switches lifted · <b>13,168</b> distinct fingerprints · 1767 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;bab2a1d5766031efcd81cc212f304aa5f0ecfd3891b9ebec41481c8479d3c8e7</span>
-   <span class="fp">index.html &nbsp;c34102968ff3263d014ec617c723843f4de1d86011dd5c36d9c75b58874174c5</span>
+   <a href="hosea/">Hosea</a>
+   <span class="c"><b>197</b> sections · <b>2,381</b> words · <b>19,974</b> readings under <b>2,381</b> words · <b>11,710</b> distinct fingerprints · 1799 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;60c4592379ba411e760813c7392c6bbe5e55fadd50212af4b512c9791a5924b3</span>
+   <span class="fp">index.html &nbsp;e1195b8e5daeef3c9510162cd41c7cf3bab78f56410028d4e9b06dde09d450de</span>
   </li>
 <li>
-   <a href="joel/">joel</a>
-   <span class="c"><b>73</b> sections · <b>957</b> words · <b>8,097</b> links at rest · <b>8,131</b> with the switches lifted · <b>6,097</b> distinct fingerprints · 759 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;678d2d6ed8201caf26df2fe416691c9986a45b27155343ef5ab1cd3bdbfba7f8</span>
-   <span class="fp">index.html &nbsp;739610793a98eef84a8cb7fd1ce5c11618a3d84a204d1153832ecb6dbf656724</span>
+   <a href="joel/">Joel</a>
+   <span class="c"><b>73</b> sections · <b>957</b> words · <b>8,097</b> readings under <b>957</b> words · <b>5,473</b> distinct fingerprints · 771 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;b2e40c210da5c0e5749b009a225246df471713179b68f9f2024548c1824a687b</span>
+   <span class="fp">index.html &nbsp;b4b2c614cf309eb3c2f45b02950ee8a03aadfb700d2bfe5dcfe7800aaf9b364b</span>
   </li>
 <li>
-   <a href="jonah/">jonah</a>
-   <span class="c"><b>48</b> sections · <b>688</b> words · <b>6,262</b> links at rest · <b>6,280</b> with the switches lifted · <b>4,276</b> distinct fingerprints · 538 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;b30c555d42a01f5dbc095761965e33d2080b81849b4a441d72f3d43ed9db084c</span>
-   <span class="fp">index.html &nbsp;91128f5d68e7da35dd9cead26a9ce4f7d84d19c7f143c31b5e2be77c48d79b6a</span>
+   <a href="jonah/">Jonah</a>
+   <span class="c"><b>48</b> sections · <b>688</b> words · <b>6,262</b> readings under <b>688</b> words · <b>3,811</b> distinct fingerprints · 546 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;04693ac80889c448c2e5b1bdb555955196262706da3dd9e3614b7338fc9416e1</span>
+   <span class="fp">index.html &nbsp;119af42091037573c4fd7b4e061552c022873958601e0c30400ff688900efebe</span>
   </li>
 <li>
-   <a href="malachi/">malachi</a>
-   <span class="c"><b>55</b> sections · <b>876</b> words · <b>7,987</b> links at rest · <b>8,045</b> with the switches lifted · <b>5,378</b> distinct fingerprints · 684 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;b1056c213454bf48c8595cacbeed010b76ce7c9c57bbb88bfa85d50f2b28667f</span>
-   <span class="fp">index.html &nbsp;6baaab78818dfc4348abaa376cd2dd130ca1af978b26271af6257cbc3da7e500</span>
+   <a href="malachi/">Malachi</a>
+   <span class="c"><b>55</b> sections · <b>876</b> words · <b>7,987</b> readings under <b>876</b> words · <b>4,845</b> distinct fingerprints · 699 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;a088d252ce9ef8886d1eeaca05127efa1af055aa662e21ba4bd1f2485ab09524</span>
+   <span class="fp">index.html &nbsp;395872ab5085fc73cf6edcf63c0d53587c529c2cf1ed93ce3fe038e4f979b3ac</span>
   </li>
 <li>
-   <a href="micah/">micah</a>
-   <span class="c"><b>105</b> sections · <b>1,396</b> words · <b>12,340</b> links at rest · <b>12,402</b> with the switches lifted · <b>9,289</b> distinct fingerprints · 1125 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;8f1d4ae0c88017d93db285bc78e8be3a36df6c3616fd5d48e7640520ff099a94</span>
-   <span class="fp">index.html &nbsp;78f0816760de22f4659c7bf1fc5feee13af8d695048856de85ed030572c8400e</span>
+   <a href="micah/">Micah</a>
+   <span class="c"><b>105</b> sections · <b>1,396</b> words · <b>12,340</b> readings under <b>1,396</b> words · <b>8,322</b> distinct fingerprints · 1140 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;6fef1fb686b98787e31f644ffc8cc30bf51bd56c243e90c00e58202955a02be8</span>
+   <span class="fp">index.html &nbsp;51eaab97d906f958f9be6910f574e35bb6cd83116912f49070013b0e6e39f82b</span>
   </li>
 <li>
-   <a href="nahum/">nahum</a>
-   <span class="c"><b>47</b> sections · <b>558</b> words · <b>4,872</b> links at rest · <b>4,898</b> with the switches lifted · <b>4,860</b> distinct fingerprints · 510 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;959a26d37c1a6731f0e3f2c619d5b9b1b9c62f885b21aedde714c1ad544b0ae8</span>
-   <span class="fp">index.html &nbsp;c17d3f22e5fde023d34083027a2dfc13b59de5a6f8448c27abfdc96d955eb2fc</span>
+   <a href="nahum/">Nahum</a>
+   <span class="c"><b>47</b> sections · <b>558</b> words · <b>4,872</b> readings under <b>558</b> words · <b>4,412</b> distinct fingerprints · 515 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;2b3c7c698d39d13d2f869da9e1f2d2cb3f1c28fd91ff846b7fae7ae69554d9c7</span>
+   <span class="fp">index.html &nbsp;8fe36296972e1619d1f285d24c18f8f00eb4db31acbb19830cc879b27b948831</span>
   </li>
 <li>
-   <a href="obadiah/">obadiah</a>
-   <span class="c"><b>21</b> sections · <b>291</b> words · <b>2,391</b> links at rest · <b>2,408</b> with the switches lifted · <b>2,298</b> distinct fingerprints · 255 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;c17793595d2e505b9a5fc84bea0fd282b9a88cdd020333a5b4c1311fd5273774</span>
-   <span class="fp">index.html &nbsp;a711a46ecaeface027edd3f48fe62fb995f5349614f885ad3a91969784e592bb</span>
+   <a href="obadiah/">Obadiah</a>
+   <span class="c"><b>21</b> sections · <b>291</b> words · <b>2,391</b> readings under <b>291</b> words · <b>2,087</b> distinct fingerprints · 259 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;a66b324ed82cad86f700c98358b17885574506bf0c60365390b69be796693e6e</span>
+   <span class="fp">index.html &nbsp;a1bef064009bfd0f514664de70fc58391ec8172ec11a360df512fc13405d858d</span>
   </li>
 <li>
-   <a href="zechariah/">zechariah</a>
-   <span class="c"><b>211</b> sections · <b>3,127</b> words · <b>27,646</b> links at rest · <b>27,790</b> with the switches lifted · <b>13,682</b> distinct fingerprints · 2136 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;606f402b4ab98992fae1903cd1fee61b58779a4039905b5f8b46188228bbd11c</span>
-   <span class="fp">index.html &nbsp;7ecfb919816f8742be20b0e0c83c686544381bd6642b81389fd40791ec37202c</span>
+   <a href="zechariah/">Zechariah</a>
+   <span class="c"><b>211</b> sections · <b>3,127</b> words · <b>27,646</b> readings under <b>3,127</b> words · <b>12,103</b> distinct fingerprints · 2209 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;45a4ef8b65ffbe8c03ffebaa7b74723655cce55d21be8662c23597decebfdcb8</span>
+   <span class="fp">index.html &nbsp;da2b974320d43075c0c2c19ef01d19c07ecaa9fa242090fe3e2ce9df28465213</span>
   </li>
 <li>
-   <a href="zephaniah/">zephaniah</a>
-   <span class="c"><b>53</b> sections · <b>767</b> words · <b>6,681</b> links at rest · <b>6,714</b> with the switches lifted · <b>5,326</b> distinct fingerprints · 630 KB</span>
-   <span class="fp">chain-v1.json.gz &nbsp;876bc7fbd27c817a0299af5287473b550e7ab6f3fbf33e43d28a8c9e389c4d86</span>
-   <span class="fp">index.html &nbsp;8fdf6e631956547e2d7c5bddd9f8610232b0a6f8ab0560d98bb77f3fcadabdb4</span>
+   <a href="zephaniah/">Zephaniah</a>
+   <span class="c"><b>53</b> sections · <b>767</b> words · <b>6,681</b> readings under <b>767</b> words · <b>4,835</b> distinct fingerprints · 645 KB</span>
+   <span class="fp">chain-v1.json.gz &nbsp;1020beaff73ee9dd58c7f04c8ece9fd47755736a68914a90d1476855d7fe239f</span>
+   <span class="fp">index.html &nbsp;bface5040b5cd1d8e350d7c96661506b30d9e2152b698a9b3f4fd85b97f3e9d9</span>
   </li>
 </ul>
-<p class="away">This is 12 books of the 39 the reading side serves — 14,354 words of 305,431. The rest are not here and the reason is size and time, not doubt: every word of a chained book is pressed twice and its card read, and a word here costs about 779 bytes once its links are written out, so chaining the whole shelf would be near 227 MB of files. Every book that is here was read off the same reading page by the same command. Nothing was chosen for being clean.</p>
-<footer>Read off the reading pages by <code>tools/build-chain-book-v2.mjs</code>: every word pressed, its card read. If a book here and the book it mirrors ever disagree — a word missing, a link moved, a count off — one of them is wrong, and both are published.</footer>
+<p class="away">This is 12 books of the 39 this site serves — 14,354 words of 305,431. The rest are not here for size and time: every word of a chained book is pressed and its card read, and a word here costs about 795 bytes once its readings are written out, so chaining the whole shelf would be near 232 MB of files. Every book here was read off the same reading page by the same command.</p>
+<footer>Read off the reading pages by <a href="../reader/tools/build-chain-book-v2.mjs">build-chain-book-v2.mjs</a>: every word pressed and its card read.</footer>
 </div></body></html>

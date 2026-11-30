@@ -19,32 +19,47 @@
 // WHAT THE LINKS UNDER A WORD ARE. They are what that word's card prints
 // when a reader presses the word, read off the reading page itself, never
 // worked out here (tools/card-readings-v1.mjs says why, and holds the one
-// reading of a card): the card's rows of buttons, the lines it prints above
-// its pills, and every pill, with the source its title names. Twice: at
-// rest, as a first visit finds the page, and with every switch that
-// withholds a reading lifted. So anyone can do what the outside reader did
-// on 12 November 2026: press a word, hash each pill, and find it here under
-// that word, credited as the card credits it, with nothing left over on
-// either side.
+// reading of a card): the line the page draws under the word, the card's
+// rows of buttons a reader sees, the lines it prints above its pills, and
+// every pill, with the source whose card a press of it shows, by the name
+// that card prints. At rest, as a first visit finds the page. So anyone can
+// do what the outside reader did on 12 November 2026: press a word, hash
+// each pill, and find it here under that word; press the pill, hash the
+// name its card prints, and find that beside it.
+//
+// THE CARD THAT STANDS IS THE SOURCE (30 November 2026; the owner: «final
+// touchup on chain»). Until then a link named the source its pill's title
+// names, the lead of the pill's records in the place answers' order, and
+// the card a press of the pill shows is the best filled out of its sources
+// (the owner: «just default to the one with the best % fillout»): one link
+// in nine named a source whose card the press does not show. The source was
+// hashed by the store's label, which no reader sees («STEP Bible Translators
+// Amalgamated Hebrew OT aligned component translation» for «STEP Bible»).
+// Now it is the card's own name. The state with every switch lifted is not
+// read: its switches are tabled, on the rail and not on the reader at rest
+// (the owner's ruling of 29 November), so no first visit sees its links.
 //
 // WHAT IS NOT HERE, said in the file and on the page. Only the word is
-// pressed. A division or a block the card offers and does not open on is
+// pressed. A form or a run's word the card shows and does not open on is
 // named (its button is fingerprinted) and its readings are a press away:
 // they are not in the file, and the file counts how many such buttons there
-// are.
+// are. A row the card holds and does not show is not read.
 //
 // WHAT A FINGERPRINT IS COMPUTED FROM, exactly, so anyone can recompute it
 // without asking us. Every hash below is sha256 over UTF-8 bytes, with no
 // normalization, no trimming and no case folding, printed as its first 12 hex
 // digits and carried in full in the file beside the page:
 //
-//   the word        the Hebrew as the page prints it, vowels, cantillation
-//                   and all: the licensed text, untouched
+//   the word        the Hebrew as the page prints it, with its maqaf where it
+//                   has one, vowels, cantillation and all: the licensed text,
+//                   untouched
 //   the key         the consonantal key that word is looked up under
 //   a reading       a pill's text, or a line the card prints above its
 //                   pills, exactly as the card prints it
-//   a source        the source's label, as the pill's title or the line's
-//                   chip says it
+//   a source        the source's name as its card prints it: the card a press
+//                   of the pill shows, or the source a line's chip names
+//   the line        the reading the page draws under the word, as it draws
+//                   it (its pieces joined « + »)
 //   a button        a division, a block, a form or a run's word, as its
 //                   button prints it
 //
@@ -79,7 +94,7 @@ import { sha256Of, whyNotOfThisTree } from "./resting-lines-v1.mjs";
 import { CHAIN_RULE_ID, STATES, readCards, labelsFor, saidOf } from "./card-readings-v1.mjs";
 
 export { CHAIN_RULE_ID };
-export const CHAIN_SCHEMA = "CHAIN_BOOK_V3";
+export const CHAIN_SCHEMA = "CHAIN_BOOK_V4";
 export const CHAIN_FILE = "chain-v1.json.gz";
 export const CHAIN_SHORT = 12;
 /** how many links the PAGE prints per word; the file beside it carries them all */
@@ -134,6 +149,12 @@ export const CHAIN_CSS = `
  .w li b { font-weight:400; }
  .w li i { font-style:normal; color:var(--faint); padding-left:.4rem; font-size:.7rem; }
  .w .none { margin:.15rem 0 0; font-size:.72rem; color:var(--faint); }
+ .w .k a { color:inherit; text-decoration:none; }
+ .w .ln { margin:.1rem 0 0; font-size:.72rem; color:var(--faint); }
+ .w .ln b { font-weight:400; color:var(--ink); }
+ .w li.on b { font-weight:700; }
+ .w li.on::after { content:" · pressed: the line"; color:var(--faint); font-size:.68rem; }
+ h2 a { color:inherit; text-decoration:none; }
  .w li.more { color:var(--faint); font-size:.7rem; }
  footer { margin-top:2rem; font-size:.72rem; color:var(--faint); line-height:1.6; max-width:44rem; }
  a { color:var(--muted); }
@@ -159,10 +180,11 @@ const RECIPE = {
   function: "sha256 over the UTF-8 bytes of the string, with no normalization, no trimming and no case folding",
   printed: `the first ${CHAIN_SHORT} hex digits; the whole 64 for every one of them is in full_by_short`,
   inputs: {
-    word: "the Hebrew as the page prints it: vowels, cantillation and all, the licensed text untouched",
+    word: "the Hebrew as the page prints it, with its maqaf where it has one: vowels, cantillation and all, the licensed text untouched",
     key: "the consonantal key the word is looked up under",
+    line: "the reading the page draws under the word, as it draws it, its pieces joined « + »",
     reading: "a pill's text, or a line the card prints above its pills, exactly as the card prints it",
-    source: "the source's label, as the pill's title or the line's chip says it",
+    source: "the source's name as its card prints it: the card a press of the pill shows, or the source a line's chip names",
     button: "a division, a block, a form or a run's word, as its button on the card prints it",
     mark: "the kind of a scribal mark as the book's own record names it",
     role: "which half of a word written one way and read another, as the book's own record names it",
@@ -171,8 +193,8 @@ const RECIPE = {
   },
   recompute: "take the string, sha256 it, compare the first 12 hex digits. Nothing here needs this site's code to check.",
 };
-const SHAPE = "sections[].cells[] in the book's own order, one cell per entry of the book. A word: { w, k, rest, lifted }. A scribal mark: { w, mark }; it is not a word and has no card. A word written one way and read another: { w, halves: [{ role, w, k }], rest, lifted }. `rest` and `lifted` are the word's card read in the two states read_off.states describes, each { forms, chain, chain_words, divisions, blocks, here, pool, on, over }: the first five are the card's rows of buttons where it has them, { of: [each button], on: the one pressed, or null }; `here` is the lines the card prints above its pills, [{ is: \"here\" or \"suggested\", r, s }]; `pool` is the index in pools[] of the card's pills, in the card's own order, or null where it prints none; `on` is the pill that stands pressed; `over`, where the word stands in a run one card joins, is the run's first and last word as the card's own head counts them, from 1 in the section with the marks not counted. A pill in a pool: { r, s, y, by, ym } — the reading, the source its title names, the year its title says (null where it says the source gives none), every source behind it where more than one, and any words the title sets beside the year. One list of pills is written once in pools[] and named by its index wherever a card prints it. Two pills of one card can print one text (two readings that point to one other entry print that entry's English alike); they are two links here, as they are two pills there, and the counts say how many repeat another.";
-const NOT_HERE = "Only the word is pressed. A division, a block, a form or a run's word that the card offers and does not open on is named in its row and its readings are a press away: they are not in this file. counts.at_rest.buttons_a_press_away says how many there are.";
+const SHAPE = "sections[].cells[] in the book's own order, one cell per entry of the book. A word: { w, k, rest }. A scribal mark: { w, mark }; it is not a word and has no card. A word written one way and read another: { w, halves: [{ role, w, k }], rest }. `rest` is the word's card read as read_off.states.rest describes: { l, forms, chain, chain_words, divisions, blocks, here, pool, on, over }: `l` is the line the page draws under the word, or null where it draws none; the next five are the card's rows of buttons a reader sees, where it has them, { of: [each button], on: the one pressed, or null }; `here` is the lines the card prints above its pills, [{ is: \"here\" or \"suggested\", r, s }]; `pool` is the index in pools[] of the card's pills, in the card's own order, or null where it prints none; `on` is the pill that stands pressed, the line's; `over`, where the word stands in a run one card joins, is the run's first and last word as the card's own head counts them, from 1 in the section with the marks not counted. A pill in a pool: { r, s, y, by, ym } — the reading, the source whose card a press of it shows, by that card's name, the year its title says (null where it says the source gives none), every source behind it, by the cards' names, where more than one, and any words the title sets beside the year. One list of pills is written once in pools[] and named by its index wherever a card prints it. Two pills of one card can print one text (two readings that point to one other entry print that entry's English alike); they are two links here, as they are two pills there, and the counts say how many repeat another.";
+const NOT_HERE = "Only the word is pressed, at rest. A form or a run's word that the card shows and does not open on is named in its row and its readings are a press away: they are not in this file. counts.at_rest.buttons_a_press_away says how many there are. A row the card holds and does not show is not read.";
 
 /** One book's chain file, from its cards as read in the two states. Throws,
  *  in words, where the reading does not fit the zone it is of. */
@@ -190,13 +212,14 @@ const chainOf = (readerDir, work, read, asked) => {
   const pools = [], poolAt = new Map();
   const counts = {
     sections: zs.length, words: 0, marks: 0, words_written_one_way_and_read_another: 0,
-    at_rest: { words_whose_card_prints_a_reading: 0, words_whose_card_prints_none: 0, words_in_a_run_one_card_joins: 0, links: 0, links_that_print_what_another_link_of_their_card_prints: 0, lines_above_the_pills: 0, buttons_a_press_away: 0, words_with_a_button_a_press_away: 0 },
-    lifted: { words_whose_card_prints_a_reading: 0, words_whose_card_prints_none: 0, words_in_a_run_one_card_joins: 0, links: 0, links_that_print_what_another_link_of_their_card_prints: 0, lines_above_the_pills: 0, buttons_a_press_away: 0, words_with_a_button_a_press_away: 0 },
+    at_rest: { words_whose_card_prints_a_reading: 0, words_whose_card_prints_none: 0, words_with_a_line: 0, words_in_a_run_one_card_joins: 0, links: 0, links_that_print_what_another_link_of_their_card_prints: 0, lines_above_the_pills: 0, buttons_a_press_away: 0, words_with_a_button_a_press_away: 0 },
   };
   const cardOf = (raw, tally, where) => {
     let said;
     try { said = saidOf(raw, labels); } catch (e) { throw new Error(`${where}: ${String((e && e.message) || e)}`); }
-    const card = {};
+    // the line under the word, first
+    const card = { l: said.line === null ? null : keep(said.line) };
+    if (said.line !== null) tally.words_with_a_line += 1;
     let away = 0;
     for (const [k, r] of Object.entries(said.rows)) {
       if (!r) continue;
@@ -225,14 +248,14 @@ const chainOf = (readerDir, work, read, asked) => {
     if (away) tally.words_with_a_button_a_press_away += 1;
     return card;
   };
-  for (const name of ["rest", "lifted"]) {
+  for (const name of ["rest"]) {
     const got = read[name];
     if (got.of !== zs.length || got.sections.length !== zs.length) throw new Error(`${name}: the page drew ${got.sections.length} of its ${got.of} sections and the zone has ${zs.length}`);
   }
   const sections = zs.map((sec, i) => {
     const words = sec.words || [];
-    const at = { rest: new Map(), lifted: new Map() };
-    for (const name of ["rest", "lifted"]) {
+    const at = { rest: new Map() };
+    for (const name of ["rest"]) {
       const s = read[name].sections[i];
       if (s.entries !== words.length) throw new Error(`${sec.label}, ${name}: the page drew ${s.entries} entries and the zone has ${words.length}`);
       if (s.label && String(sec.label ?? "") && s.label.trim() !== String(sec.label).trim() && !s.label.trim().endsWith(String(sec.label).trim())) throw new Error(`section ${i}: the page calls it "${s.label}" and the zone "${sec.label}"`);
@@ -245,15 +268,14 @@ const chainOf = (readerDir, work, read, asked) => {
       // the shape is still the book's shape entry for entry, and are counted
       // as marks. They have no card: the page opens none for them.
       if (w.mark) {
-        if (at.rest.has(e) || at.lifted.has(e)) throw new Error(`${sec.label}, entry ${e}: the page opened a card on a scribal mark`);
+        if (at.rest.has(e)) throw new Error(`${sec.label}, entry ${e}: the page opened a card on a scribal mark`);
         counts.marks += 1;
         return { w: wf, mark: keep(w.mark.kind) };
       }
       counts.words += 1;
       const where = `${sec.label}, word ${words.slice(0, e + 1).filter((x) => !x.mark).length}`;
-      if (!at.rest.has(e) || !at.lifted.has(e)) throw new Error(`${where}: no card was read for it`);
+      if (!at.rest.has(e)) throw new Error(`${where}: no card was read for it`);
       const rest = cardOf(at.rest.get(e), counts.at_rest, `${where}, at rest`);
-      const lifted = cardOf(at.lifted.get(e), counts.lifted, `${where}, lifted`);
       // WRITTEN ONE WAY AND READ ANOTHER. The zone holds such a word as its
       // halves, each with its own letters and its own key; the page opens one
       // card for the word, on the half it chooses, and the card's row of
@@ -261,10 +283,10 @@ const chainOf = (readerDir, work, read, asked) => {
       if (Array.isArray(w.w)) {
         counts.words_written_one_way_and_read_another += 1;
         const halves = w.w.map((r) => { const hk = String((r && r.k) ?? ""); return { role: keep(String((r && r.role) ?? "")), w: keep(String((r && r.s) ?? "")), k: hk ? keep(hk) : null }; });
-        return { w: wf, halves, rest, lifted };
+        return { w: wf, halves, rest };
       }
       const key = String(w.k ?? "");
-      return { w: wf, k: key ? keep(key) : null, rest, lifted };
+      return { w: wf, k: key ? keep(key) : null, rest };
     });
     return { label: String(sec.label ?? ""), lf: keep(String(sec.label ?? "")), cells };
   });
@@ -275,6 +297,8 @@ const chainOf = (readerDir, work, read, asked) => {
   counts.distinct_fingerprints = Object.keys(full).length;
   return {
     schema_version: CHAIN_SCHEMA, rule_id: CHAIN_RULE_ID, generated_by: "tools/build-chain-book-v2.mjs", work,
+    // the book's title as the catalog gives it, for the pages (Title Case: CLAUDE.md)
+    title: String(zone.work || work),
     shape: SHAPE,
     recipe: RECIPE,
     what_this_proves: "custody: that the bytes served are the bytes received, and that the line from a word to a reading goes where this site says it goes",
@@ -282,8 +306,8 @@ const chainOf = (readerDir, work, read, asked) => {
     what_is_not_here: NOT_HERE,
     read_off: {
       address: `zone.html?b=${work}`,
-      how: "every word pressed as a reader presses it, in the book's own order, and the card the page opens read when its readings have arrived; nothing else pressed, nothing scrolled, every section built by the page's own function",
-      states: { rest: { says: STATES.rest.says, page: read.rest.state }, lifted: { says: STATES.lifted.says, page: read.lifted.state } },
+      how: "every word pressed as a reader presses it, in the book's own order, and the card the page opens read when its readings have arrived; nothing else pressed, nothing scrolled, every section built by the page's own function; the card each pill's press shows asked of the page without pressing it",
+      states: { rest: { says: STATES.rest.says, page: read.rest.state } },
       files,
     },
     store: { store_version: store.store_version, schema: store.schema_version },
@@ -296,51 +320,58 @@ const chainOf = (readerDir, work, read, asked) => {
 
 /** The book's page: a window on the file, which says so. */
 const pageOf = (chain) => {
-  const c = chain.counts, slug = chain.work;
+  const c = chain.counts, slug = chain.work, title = chain.title || slug;
+  // each word and section links to its own place on the book's reading page (/<book>/#c:v:w), by its address
+  const book = `../../${slug}/`;
   const body = chain.sections.map((sec) => {
+    let n = 0;   // the word's number in its section, the marks not counted, as the reading page's address counts it
     const cells = sec.cells.map((cell) => {
       // THE PAGE IS A WINDOW ON THE FILE, and says so. A word can carry more
       // than a hundred readings; printing every one of them for every word
       // makes a page nobody opens on a phone. So the page shows the first
-      // few a first visit is shown and names how many it did not show, and
-      // the file beside it carries every link with no window at all.
+      // few under each word and names how many it did not show, and the file
+      // beside it carries every link with no window at all.
       if (cell.mark) return `<div class="w"><p class="k">${cell.w}</p><p class="none">a scribal mark, not a word</p></div>`;
+      n += 1;
+      const at = `${sec.label}:${n}`;
       const rest = cell.rest.pool === null ? [] : chain.pools[cell.rest.pool];
-      const lifted = cell.lifted.pool === null ? 0 : chain.pools[cell.lifted.pool].length;
       const shown = rest.slice(0, PAGE_SHOWS);
-      const reads = shown.map((r) => `<li><b>${r.r}</b><i>${r.s}</i></li>`).join("");
+      // the line under the word, and the pill pressed at rest, which is the line's, marked
+      const reads = shown.map((r, i) => `<li${i === cell.rest.on ? ' class="on"' : ""}><b>${r.r}</b><i>${r.s}</i></li>`).join("");
       const left = rest.length - shown.length;
-      const more = `<li class="more">${left > 0 ? `and ${num(left)} more at rest · ` : ""}${num(lifted)} with the switches lifted, in the file</li>`;
-      const list = reads ? `<ul>${reads}${more}</ul>` : `<p class="none">no reading at rest · ${num(lifted)} with the switches lifted, in the file</p>`;
-      const head = cell.halves ? `<p class="k">${cell.w}</p><p class="none">written one way and read another</p>` : `<p class="k">${cell.w}${cell.k ? `<span>${cell.k}</span>` : ""}</p>`;
-      return `<div class="w">${head}${list}</div>`;
+      const more = left > 0 ? `<li class="more">and ${num(left)} more, in the file</li>` : "";
+      const list = reads ? `<ul>${reads}${more}</ul>` : `<p class="none">no reading</p>`;
+      const line = cell.rest.l ? `<p class="ln">line <b>${cell.rest.l}</b></p>` : `<p class="ln">no line under this word</p>`;
+      const head = `<p class="k"><a href="${book}#${esc(at)}">${cell.w}</a>${cell.k ? `<span>${cell.k}</span>` : ""}</p>${cell.halves ? `<p class="none">written one way and read another</p>` : ""}`;
+      return `<div class="w" id="${esc(at)}">${head}${line}${list}</div>`;
     }).join("");
-    return `<section><h2>${sec.lf}<i>${esc(sec.label)}</i></h2><div class="ws">${cells}</div></section>`;
+    return `<section id="${esc(sec.label)}"><h2><a href="${book}#${esc(sec.label)}">${sec.lf}</a><i>${esc(sec.label)}</i></h2><div class="ws">${cells}</div></section>`;
   }).join("\n");
+  const away = c.at_rest.buttons_a_press_away ? ` At rest that is ${num(c.at_rest.buttons_a_press_away)} buttons on ${num(c.at_rest.words_with_a_button_a_press_away)} words.` : "";
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(slug)} · the same book with the meaning taken out</title>
+<title>${esc(title)} · the same book with the meaning taken out</title>
 ${canon(`/chain/${slug}/`)}
 <style>${CHAIN_CSS}</style></head><body><div class="wrap">
-<h1><a href="../">the chain</a> · ${esc(slug)}</h1>
-<p class="lede">This is the same book this site serves, with the meaning taken out. Every word is the fingerprint of its own bytes, every reading is the fingerprint of its own text, and the links under a word are what that word's card prints when a reader presses it, read off the reading page itself. <b>Nothing here is written by this project.</b> Strip the language away and only the joins are left, so you can walk the whole book without reading a sentence of our prose or believing any of it.</p>
-<p class="nums">${num(c.sections)} sections · ${num(c.words)} words · ${num(c.marks)} scribal marks, which are not words · at rest ${num(c.at_rest.links)} links on ${num(c.at_rest.words_whose_card_prints_a_reading)} cards, ${num(c.at_rest.words_whose_card_prints_none)} cards print none · with the switches lifted ${num(c.lifted.links)} links on ${num(c.lifted.words_whose_card_prints_a_reading)} cards, ${num(c.lifted.words_whose_card_prints_none)} print none · ${num(c.distinct_fingerprints)} distinct fingerprints · route store ${esc(chain.store.store_version)}</p>
-<p class="nums">This page prints the first ${PAGE_SHOWS} links a first visit is shown under each word and says how many it left out. <a href="${CHAIN_FILE}">${CHAIN_FILE}</a> beside it carries them all, in both states, with every fingerprint at its full 64 digits.</p>
+<h1><a href="../">the chain</a> · ${esc(title)}</h1>
+<p class="lede">This is ${esc(title)} as this site serves it, with the meaning taken out. Every word is the fingerprint of its own bytes and every reading the fingerprint of its own text. Under each word stand its line, the reading the page draws under it, and the readings its card offers when a reader presses the word, each with the source whose card a press of it shows; the one pressed is the line's.</p>
+<p class="nums">${num(c.sections)} sections · ${num(c.words)} words · ${num(c.marks)} scribal marks, which are not words · ${num(c.at_rest.links)} readings under ${num(c.at_rest.words_whose_card_prints_a_reading)} words · ${num(c.distinct_fingerprints)} distinct fingerprints</p>
+<p class="nums">This page prints the first ${PAGE_SHOWS} readings under each word and says how many it left out. <a href="${CHAIN_FILE}">${CHAIN_FILE}</a> beside it carries them all, with every fingerprint at its full 64 digits.</p>
 <details class="recipe"><summary>how to recompute any number on this page</summary>
 <dl>
 <dt>the function</dt><dd>sha256 over the UTF-8 bytes of the string, with no normalization, no trimming and no case folding. Printed as the first ${CHAIN_SHORT} hex digits; all 64 for every one of them are in <a href="${CHAIN_FILE}">${CHAIN_FILE}</a> beside this page.</dd>
-<dt>a word</dt><dd>the Hebrew as the page prints it: vowels, cantillation and all, the licensed text untouched. The pale number beside it is its consonantal key.</dd>
-<dt>a reading</dt><dd>a pill's text exactly as the card prints it. The pale number after it is the label of the source the pill's title names. Open the reading page, press the word, hash each pill: those are the links under the word here, in the card's own order.</dd>
-<dt>at rest, and lifted</dt><dd>the cards were read twice. At rest: as a first visit finds the page, nothing kept on the device. Lifted: with every switch that withholds a reading lifted, which is the pointing kept whatever a source points, a source's own signs printed, every source on and the word senses shown. The file holds both; this page prints the first.</dd>
-<dt>what is not here</dt><dd>only the word is pressed. A division or a block the card offers and does not open on is named in the file and its readings are a press away: they are not in it. At rest that is ${num(c.at_rest.buttons_a_press_away)} buttons on ${num(c.at_rest.words_with_a_button_a_press_away)} cards.</dd>
+<dt>a word</dt><dd>the Hebrew as the page prints it, with its maqaf where it has one: vowels, cantillation and all, the licensed text untouched. The pale number beside it is its consonantal key. Each word links to its place on the reading page, by its address (chapter, verse and word, the marks not counted).</dd>
+<dt>the line</dt><dd>the reading the page draws under the word, as it draws it: its pieces joined « + ».</dd>
+<dt>a reading</dt><dd>a pill's text exactly as the card prints it. The pale number after it is the name of the source whose card a press of the pill shows, as that card prints it. Open the word on the reading page, hash each pill: those are the readings under the word here, in the card's own order. Press a pill and hash the name its card prints: that is the pale number beside it.</dd>
+<dt>what is not here</dt><dd>only the word is pressed, as a first visit finds the page. A form or a run's word the card shows and does not open on is named in the file, and its readings are a press away.${away}</dd>
 <dt>a mark</dt><dd>the scribes' marks (the end of a verse, a section break, the bar between two words) keep their place and are not words. The number is the mark as the page prints it.</dd>
-<dt>a word written one way and read another</dt><dd>the number is the whole word as the page prints it; the links are those of the card the page opens for it, and the file names its halves.</dd>
+<dt>a word written one way and read another</dt><dd>the number is the whole word as the page prints it; the readings are those of the card the page opens for it, and the file names its halves.</dd>
 <dt>what it proves</dt><dd>custody: the bytes served are the bytes received, and the line from a word to a reading goes where this site says it goes.</dd>
 <dt>what it does not prove</dt><dd>that any dictionary is right. A fingerprint is a fact about a file, never about the truth of what the file says.</dd>
 </dl></details>
 ${body}
-<footer>Read off the reading page by <code>tools/build-chain-book-v2.mjs</code>: every word pressed, its card read, in the same round that built the page. If this book and that one ever disagree — a word missing, a link moved, a count off — one of them is wrong, and both are published.</footer>
+<footer>Read off the reading page by <a href="../../reader/tools/build-chain-book-v2.mjs">build-chain-book-v2.mjs</a>: every word pressed and its card read, in the same round that built the page.</footer>
 </div></body></html>`;
 };
 
@@ -357,7 +388,7 @@ ${body}
  *  check for themselves.
  *
  *  It also names what is NOT here. Chaining a book means pressing every word
- *  of it twice, so this carries a stated subset and says which books it left
+ *  of it, so this carries a stated subset and says which books it left
  *  out and why, in words, with the arithmetic. A silent subset is a claim of
  *  completeness.
  *
@@ -373,16 +404,17 @@ export function writeIndex(dir, readerDir, servedWords = null) {
     const s = JSON.parse(gunzipSync(carBytes).toString("utf8"));
     const why = whyNotOfThisTree(readerDir, s, seen, CHAIN_SCHEMA);
     if (why.length) throw new Error(`${slug}: the chain kept for it is not what this tree's cards print (${why.slice(0, 3).join("; ")}${why.length > 3 ? `; and ${why.length - 3} more` : ""}). Read it again with tools/build-chain-book-v2.mjs — refusing output`);
-    books.push({ slug, c: s.counts, store: (s.store || {}).store_version || "—",
+    books.push({ slug, title: s.title || slug, c: s.counts, store: (s.store || {}).store_version || "—",
       car: createHash("sha256").update(carBytes).digest("hex"),
       pgfp: createHash("sha256").update(pgBytes).digest("hex"),
       carKB: carBytes.length / 1024, pgKB: pgBytes.length / 1024 });
   }
-  const tot = books.reduce((a, b) => ({ words: a.words + b.c.words, rest: a.rest + b.c.at_rest.links, lifted: a.lifted + b.c.lifted.links, kb: a.kb + b.carKB + b.pgKB }), { words: 0, rest: 0, lifted: 0, kb: 0 });
+  const tot = books.reduce((a, b) => ({ words: a.words + b.c.words, rest: a.rest + b.c.at_rest.links, kb: a.kb + b.carKB + b.pgKB }), { words: 0, rest: 0, kb: 0 });
 
+  // each book by its title as the catalog gives it (Title Case: CLAUDE.md), and its counts as readings under words
   const rows = books.map((b) => `<li>
-   <a href="${esc(b.slug)}/">${esc(b.slug)}</a>
-   <span class="c"><b>${num(b.c.sections)}</b> sections · <b>${num(b.c.words)}</b> words · <b>${num(b.c.at_rest.links)}</b> links at rest · <b>${num(b.c.lifted.links)}</b> with the switches lifted · <b>${num(b.c.distinct_fingerprints)}</b> distinct fingerprints · ${(b.carKB + b.pgKB).toFixed(0)} KB</span>
+   <a href="${esc(b.slug)}/">${esc(b.title)}</a>
+   <span class="c"><b>${num(b.c.sections)}</b> sections · <b>${num(b.c.words)}</b> words · <b>${num(b.c.at_rest.links)}</b> readings under <b>${num(b.c.at_rest.words_whose_card_prints_a_reading)}</b> words · <b>${num(b.c.distinct_fingerprints)}</b> distinct fingerprints · ${(b.carKB + b.pgKB).toFixed(0)} KB</span>
    <span class="fp">${CHAIN_FILE} &nbsp;${b.car}</span>
    <span class="fp">index.html &nbsp;${b.pgfp}</span>
   </li>`).join("\n");
@@ -390,7 +422,7 @@ export function writeIndex(dir, readerDir, servedWords = null) {
   // said only while books are away: chained whole, the shelf has nothing to
   // name as left out, and the paragraph would have claimed a subset of itself
   const away = servedWords && servedWords.total && books.length < servedWords.books
-    ? `<p class="away">This is ${books.length} book${books.length === 1 ? "" : "s"} of the ${servedWords.books} the reading side serves — ${num(tot.words)} words of ${num(servedWords.total)}. The rest are not here and the reason is size and time, not doubt: every word of a chained book is pressed twice and its card read, and a word here costs about ${num(Math.round((tot.kb * 1024) / Math.max(1, tot.words)))} bytes once its links are written out, so chaining the whole shelf would be near ${num(Math.max(1, Math.round((servedWords.total * (tot.kb / Math.max(1, tot.words))) / 1024)))} MB of files. Every book that is here was read off the same reading page by the same command. Nothing was chosen for being clean.</p>`
+    ? `<p class="away">This is ${books.length} book${books.length === 1 ? "" : "s"} of the ${servedWords.books} this site serves — ${num(tot.words)} words of ${num(servedWords.total)}. The rest are not here for size and time: every word of a chained book is pressed and its card read, and a word here costs about ${num(Math.round((tot.kb * 1024) / Math.max(1, tot.words)))} bytes once its readings are written out, so chaining the whole shelf would be near ${num(Math.max(1, Math.round((servedWords.total * (tot.kb / Math.max(1, tot.words))) / 1024)))} MB of files. Every book here was read off the same reading page by the same command.</p>`
     : "";
 
   const page = `<!doctype html>
@@ -400,16 +432,16 @@ export function writeIndex(dir, readerDir, servedWords = null) {
 ${canon("/chain/")}
 <style>${CHAIN_CSS}</style></head><body><div class="wrap">
 <h1>the chain</h1>
-<p class="lede">These are books this site serves, with the meaning taken out. Every word is the fingerprint of its own bytes, every reading is the fingerprint of its own text, and the links under a word are what that word's card prints when a reader presses it, read off the reading page itself. <b>Nothing in them is written by this project.</b> Strip the language away and only the joins are left, so a stranger can walk a whole book without reading a sentence of our prose or believing any of it.</p>
+<p class="lede">These are books this site serves, with the meaning taken out. Every word is the fingerprint of its own bytes and every reading the fingerprint of its own text. Under each word stand its line, the reading the page draws under it, and the readings its card offers when a reader presses the word, each with the source whose card a press of it shows, read off the reading page itself.</p>
 <p class="lede">The two numbers under each book are the sha256 of the files themselves, as served. Download one, hash it, compare. If it matches, everything inside it is the copy this page stands behind — and every fingerprint inside it can be recomputed the same way, with a tool that is not ours.</p>
-<p class="nums">${books.length} book${books.length === 1 ? "" : "s"} · ${num(tot.words)} words · ${num(tot.rest)} links at rest · ${num(tot.lifted)} with the switches lifted · ${(tot.kb / 1024).toFixed(1)} MB</p>
+<p class="nums">${books.length} book${books.length === 1 ? "" : "s"} · ${num(tot.words)} words · ${num(tot.rest)} readings · ${(tot.kb / 1024).toFixed(1)} MB</p>
 <details class="recipe"><summary>how to recompute any number on this page</summary>
 <dl>
 <dt>the function</dt><dd>sha256 over the UTF-8 bytes of the string, with no normalization, no trimming and no case folding. A book's pages print the first ${CHAIN_SHORT} hex digits; all 64 for every one of them are in that book's ${CHAIN_FILE}. The two numbers on this page are sha256 over the FILES, byte for byte as served.</dd>
-<dt>a word</dt><dd>the Hebrew as the reading page prints it: vowels, cantillation and all, the licensed text untouched.</dd>
-<dt>a reading</dt><dd>a pill's text exactly as the word's card prints it. Open the reading page, press a word, hash each pill: those are the links under that word, credited to the source the pill's title names.</dd>
-<dt>at rest, and lifted</dt><dd>the cards were read twice: as a first visit finds the page, and with every switch that withholds a reading lifted. Each book's file holds both.</dd>
-<dt>what is not here</dt><dd>only the word is pressed. A division or a block the card offers and does not open on is named in the file and its readings are a press away.</dd>
+<dt>a word</dt><dd>the Hebrew as the reading page prints it, with its maqaf where it has one: vowels, cantillation and all, the licensed text untouched.</dd>
+<dt>the line</dt><dd>the reading the page draws under the word, as it draws it: its pieces joined « + ».</dd>
+<dt>a reading</dt><dd>a pill's text exactly as the word's card prints it. Open the reading page, press a word, hash each pill: those are the readings under that word. Press a pill and hash the name its card prints: that is the source beside it.</dd>
+<dt>what is not here</dt><dd>only the word is pressed, as a first visit finds the page. A form or a run's word the card shows and does not open on is named in the file, and its readings are a press away.</dd>
 <dt>what it proves</dt><dd>custody: the bytes served are the bytes received, and the line from a word to a reading goes where this site says it goes.</dd>
 <dt>what it does not prove</dt><dd>that any dictionary is right. A fingerprint is a fact about a file, never about the truth of what the file says.</dd>
 </dl></details>
@@ -417,12 +449,12 @@ ${canon("/chain/")}
 ${rows}
 </ul>
 ${away}
-<footer>Read off the reading pages by <code>tools/build-chain-book-v2.mjs</code>: every word pressed, its card read. If a book here and the book it mirrors ever disagree — a word missing, a link moved, a count off — one of them is wrong, and both are published.</footer>
+<footer>Read off the reading pages by <a href="../reader/tools/build-chain-book-v2.mjs">build-chain-book-v2.mjs</a>: every word pressed and its card read.</footer>
 </div></body></html>`;
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), page);
-  console.log(`${join(dir, "index.html")} · ${books.length} books · ${num(tot.words)} words · ${num(tot.rest)} links at rest · ${num(tot.lifted)} lifted · ${(tot.kb / 1024).toFixed(1)} MB on disk`);
-  return { books: books.length, words: tot.words, rest: tot.rest, lifted: tot.lifted };
+  console.log(`${join(dir, "index.html")} · ${books.length} books · ${num(tot.words)} words · ${num(tot.rest)} readings · ${(tot.kb / 1024).toFixed(1)} MB on disk`);
+  return { books: books.length, words: tot.words, rest: tot.rest };
 }
 
 /** What the reading side serves, asked of the shelf rather than typed here. */
@@ -464,7 +496,7 @@ if (startedAs(import.meta.url)) {
         tree.asked.clear();
         const read = {};
         let why = "";
-        for (const name of ["rest", "lifted"]) {
+        for (const name of ["rest"]) {
           for (let attempt = 0; attempt < 2 && !read[name] && !why; attempt += 1) {
             if (!browser) browser = await pw.chromium.launch(launchOptions());
             let timer = null;
@@ -495,17 +527,17 @@ if (startedAs(import.meta.url)) {
     } finally { if (browser) await browser.close().catch(() => {}); await tree.close(); }
   };
   await Promise.all(Array.from({ length: Math.min(JOBS, books.length) }, () => worker()));
-  const total = { words: 0, rest: 0, lifted: 0 };
+  const total = { words: 0, rest: 0 };
   const count = (how) => done.filter((d) => d && d.how === how).length;
   const failed = done.filter((d) => d && d.failed), moved = done.filter((d) => d && d.moved);
   for (const d of done) {
     if (d.failed) { console.log(`FAIL  ${d.work}  ·  ${d.failed}`); continue; }
     const c = d.chain.counts;
-    total.words += c.words; total.rest += c.at_rest.links; total.lifted += c.lifted.links;
-    console.log(`  ${d.how} ${d.work}  ·  ${num(c.sections)} sections · ${num(c.words)} words · at rest ${num(c.at_rest.links)} links (${num(c.at_rest.words_whose_card_prints_none)} cards print none, ${num(c.at_rest.links_that_print_what_another_link_of_their_card_prints)} links repeat another of their card) · lifted ${num(c.lifted.links)} (${num(c.lifted.words_whose_card_prints_none)} none, ${num(c.lifted.links_that_print_what_another_link_of_their_card_prints)} repeat) · ${num(c.pools)} lists of pills · ${num(c.at_rest.buttons_a_press_away)} buttons a press away · ${Object.keys(d.chain.read_off.files).length} files asked for`);
+    total.words += c.words; total.rest += c.at_rest.links;
+    console.log(`  ${d.how} ${d.work}  ·  ${num(c.sections)} sections · ${num(c.words)} words · ${num(c.at_rest.links)} readings under ${num(c.at_rest.words_whose_card_prints_a_reading)} words (${num(c.at_rest.words_whose_card_prints_none)} words with none, ${num(c.at_rest.links_that_print_what_another_link_of_their_card_prints)} readings repeat another of their card, ${num(c.at_rest.words_with_a_line)} words with a line) · ${num(c.pools)} lists of pills · ${num(c.at_rest.buttons_a_press_away)} buttons a press away · ${Object.keys(d.chain.read_off.files).length} files asked for`);
   }
   if (stalled.length) console.log(`the browser stopped answering and was opened again for: ${stalled.join(", ")}`);
-  console.log(`${books.length} books · ${num(total.words)} words · ${num(total.rest)} links at rest · ${num(total.lifted)} lifted · ${VERIFY ? `${count("same ")} files the same, ${moved.length} not` : `${count("wrote")} written, ${count("same ")} read again and the same, ${count("kept ")} kept as still of this tree`}${failed.length ? ` · ${failed.length} FAILED` : ""}`);
+  console.log(`${books.length} books · ${num(total.words)} words · ${num(total.rest)} readings · ${VERIFY ? `${count("same ")} files the same, ${moved.length} not` : `${count("wrote")} written, ${count("same ")} read again and the same, ${count("kept ")} kept as still of this tree`}${failed.length ? ` · ${failed.length} FAILED` : ""}`);
   for (const m of moved) console.log(`DIFF  ${m.work}: ${m.moved}`);
   if (failed.length || (VERIFY && moved.length)) process.exit(1);
   if (!VERIFY) writeIndex(DIR, READER, servedWordsOf(READER));

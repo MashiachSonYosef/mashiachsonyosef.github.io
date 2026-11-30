@@ -112,18 +112,21 @@ for (const [nth, kind] of [[1, "hebrew"], [2, "english"], [3, "both"]]) {
     .map((l) => `Hebrew text [H] · ${l.label}${l.url ? ` — ${l.url}` : ""}`)
     .filter((want) => !printedLinks.includes(want));
   const hasEntry = /^- \[H\] \S/m.test(text);
-  check(`${kind} export names the Hebrew's licence`, hasFamily, text.split("\n").find(l => /Hebrew text .*· license/.test(l)) || "absent");
+  // THE FILE NAMES WHAT IT CARRIES (30 November 2026): the English file holds no Hebrew, and names none of the
+  // Hebrew's license, links, entry or obligations; the two files that hold the Hebrew name all of them, as before
+  const holdsHebrew = kind !== "english";
+  check(`${kind} export names the Hebrew's licence${holdsHebrew ? "" : ", and the English file none"}`, holdsHebrew ? hasFamily : !hasFamily && !/\[H\]/u.test(text), text.split("\n").find(l => /Hebrew text .*· license/.test(l)) || "absent");
   check(`${kind} export carries the noncommercial obligation`, hasNC);
   // A link is carried when the zone records one. A work whose rights record
   // names no link cannot print one, and printing one anyway is the defect.
-  check(`${kind} export carries every licence link the record holds`,
-    missingLinks.length === 0 && printedLinks.length === licenceLinks.length,
+  check(`${kind} export carries every licence link the record holds${holdsHebrew ? "" : " (the English file: none, holding no Hebrew)"}`,
+    holdsHebrew ? missingLinks.length === 0 && printedLinks.length === licenceLinks.length : printedLinks.length === 0,
     licenceLinks.length === 0
       ? (printedLinks.length ? `the record holds none and the file prints ${printedLinks.length}` : "the record holds none, and none is printed")
       : missingLinks.length ? `dropped: ${missingLinks.join(" · ").slice(0, 160)}`
       : printedLinks.length !== licenceLinks.length ? `${printedLinks.length} printed for ${licenceLinks.length} recorded — one is not the record's`
       : `${licenceLinks.length} recorded, all printed whole`);
-  check(`${kind} export gives the Hebrew a citation entry of its own`, hasEntry,
+  check(`${kind} export gives the Hebrew a citation entry of its own${holdsHebrew ? "" : " (the English file: none)"}`, holdsHebrew ? hasEntry : !hasEntry,
     text.split("\n").find(l => /^- \[H\]/.test(l))?.slice(0, 60) || "absent");
   if (kind !== "hebrew") {
     // The law: an exported reading is the record's own bytes, never the
@@ -145,8 +148,10 @@ for (const [nth, kind] of [[1, "hebrew"], [2, "english"], [3, "both"]]) {
     }
   }
   // whose words the obligations are, said in the file rather than assumed
+  // (in words; the rule's id is not printed since 30 November 2026: a rule id is this site's bookkeeping, and the
+  // file says no rule id of ours, the owner's «lots of added words»)
   check(`${kind} export says the obligation lines are its own words`,
-    /plain English written in this reader/.test(text) && /licence-wording-rule-v1/.test(text),
+    /plain English written in this reader/.test(text) && !/licence-wording-rule-v1/.test(text),
     (text.split("\n").find((l) => /plain English written/.test(l)) || "absent").slice(0, 70));
   // What must never appear is an unlabelled obligation line, which would read
   // as the licence's own words. A work with nothing to oblige prints no line
@@ -169,17 +174,22 @@ for (const [nth, kind] of [[1, "hebrew"], [2, "english"], [3, "both"]]) {
     unitLine.slice(0, 70) || "the zone records no unit, and none is printed");
   check(`${kind} export carries a Custody section, and it stands last`,
     /^## Custody$/m.test(text) && text.lastIndexOf("\n## ") === text.indexOf("\n## Custody"));
-  check(`${kind} export carries the identity oracle's hash whole`,
-    custody.oracleSha
-      ? /^[0-9a-f]{64}$/.test(custody.oracleSha) && text.includes(`sha256 ${custody.oracleSha}`)
-      : !/identity oracle:/.test(text),
-    custody.oracleSha ? `${custody.oracleSha.slice(0, 16)}… carried entire` : "none recorded, none printed");
-  check(`${kind} export carries the serve pointer and walker hashes the zone records`,
-    (!custody.pointerSha || text.includes(`serve pointer: sha256 ${custody.pointerSha}`)) &&
-    (!custody.moduleSha || text.includes(`walker module: sha256 ${custody.moduleSha}`)));
+  // A HASH IS PRINTED ONLY FOR A FILE SOMEONE CAN FETCH (30 November 2026; the export audit of that day compared
+  // every custody hash with every file in the tree): the identity bridge is a file no lane keeps
+  // (the record of pins not kept names it), and the serve pointer (the restore's receipt) and the gloss table are files of the
+  // corpus lane, not served here, so their hashes checked nothing and are not printed. These laws asked for them
+  // whole; they now ask that none is printed, and that the walker is printed with its path on this site, beside its
+  // hash, so the one hash a reader can check names the file it is of
+  check(`${kind} export carries no hash of a file this site does not keep: the identity bridge`,
+    !/identity oracle:/.test(text) && (!custody.oracleSha || !text.includes(custody.oracleSha)),
+    custody.oracleSha ? `${custody.oracleSha.slice(0, 16)}… recorded by the zone, not printed` : "none recorded, none printed");
+  check(`${kind} export carries the walker's hash with its path, and no serve pointer`,
+    !/serve pointer:/.test(text) && (!custody.pointerSha || !text.includes(custody.pointerSha)) &&
+    (!custody.moduleSha || new RegExp(`walker module: /\\S+\\.mjs \u00b7 sha256 ${custody.moduleSha}`, "u").test(text)),
+    (text.split("\n").find((l) => /walker module:/.test(l)) || "no walker line").slice(0, 90));
   check(`${kind} export says the custody sentences are its own words`,
     /_These sentences are plain English written in this reader/.test(text) &&
-    /export-custody-rule-v1/.test(text));
+    !/export-custody-rule-v1/.test(text));
   check(`${kind} export names the page it left`,
     text.includes(`this file left: ${custody.left}`), custody.left);
   if (nth === 1) check("the confirm says the licence before anything is written",

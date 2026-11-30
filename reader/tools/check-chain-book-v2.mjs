@@ -33,16 +33,14 @@
 //       recomputed here, for every word of every chained book; a scribal
 //       mark carries its kind and no card; a word written one way and read
 //       another carries its halves, each with its role, its letters and its
-//       key; every other word carries its card in both states
+//       key; every other word carries its card at rest, and no other state
+//       (the state with every switch lifted is not read since 30 November
+//       2026: its switches are tabled, on the rail and not on the reader at
+//       rest, the owner's ruling of 29 November, so no first visit sees it)
 //   K3  each file is of this tree: the page and every file it names stand
 //       as it names them, so the cards it holds are the cards this tree
-//       prints; and the two states are the states it says: lifted is every
-//       withholding switch lifted, with the line read from STEP (the
-//       default sources, default-picks-rule-v1) and the dictionaries that
-//       rest shut opened where the record of what each dictionary is rests
-//       the book shut (dictionary-kinds-rule-v1; null on a book it does
-//       not, where they do not act), and at rest is the state the resting
-//       lines of the same book were read in
+//       prints; and its state is the state it says: at rest is the state
+//       the resting lines of the same book were read in
 //   K4  each file hangs together: every list of pills a card names is in
 //       the file and every list in the file is named; a pressed pill and a
 //       pressed button are ones the card has; every fingerprint is carried
@@ -65,7 +63,14 @@
 //       pills, every pill in order with its source, its year and the sources
 //       behind it, and the one pressed. No pill that is no link, no link
 //       that is no pill.
-//   C2  the same with every switch that withholds a reading lifted
+//   C2  and each link's source is the card a press of its pill shows: on
+//       the first verse of that chapter, each pill pressed, and the name the
+//       card that stands then prints, hashed here, is the source the chain
+//       holds beside that reading (THE CARD THAT STANDS IS THE SOURCE, 30
+//       November 2026: a link named the lead of its pill's records, and one
+//       in nine named a source whose card the press does not show). This
+//       law took the place of «the same with every switch lifted», a state
+//       the chain no longer reads
 //   C3  and by a second road at rest: the page's own account of the pool it
 //       offered (the list it exposes for a check to ask) is, pill for pill,
 //       what the chain holds, wherever a pill prints its reading alone
@@ -83,10 +88,10 @@ import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { CHAIN_RULE_ID, CHAIN_SCHEMA, CHAIN_FILE, CHAIN_SHORT, PAGE_SHOWS, chainedBooks } from "./build-chain-book-v2.mjs";
-import { STATES, readCards, labelsFor, saidOf } from "./card-readings-v1.mjs";
+import { readCards, labelsFor, saidOf } from "./card-readings-v1.mjs";
 import { readRecord, recordPath, whyNotOfThisTree } from "./resting-lines-v1.mjs";
 import { openRouteStore } from "./gloss-store-v1.mjs";
-import { readKinds, restsOffIn } from "./dictionary-kinds-v1.mjs";
+import { readKinds } from "./dictionary-kinds-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
 
@@ -102,7 +107,7 @@ const short = (s) => sha(s).slice(0, CHAIN_SHORT);
 
 const READER = ".";
 const DIR = arg("--dir", join("..", "chain"));
-// the record of what each dictionary is, for which books it rests shut (K3's lifted state)
+// the record of what each dictionary is (read so a record not holding is said here, as the builder says it)
 const KINDS = readKinds(join(READER, "data"));
 const STORE = arg("--store", "data/route-store");
 if (!existsSync(DIR)) { console.log(`SKIPPED — no chain on the shelf at ${DIR}`); process.exit(3); }
@@ -143,11 +148,11 @@ const isCard = (c) => !!c && typeof c === "object" && "pool" in c && "on" in c;
         if (cs[j].w !== short(surface)) { fpOff.push(`${b} ${zs[i].label} entry ${j}: the word`); break; }
         // a mark: its kind, no key, no card, and never a pair
         if (zw[j].mark) {
-          if (cs[j].mark !== short(zw[j].mark.kind) || "k" in cs[j] || "rest" in cs[j] || "lifted" in cs[j] || cs[j].halves) { fpOff.push(`${b} ${zs[i].label} entry ${j}: the mark`); break; }
+          if (cs[j].mark !== short(zw[j].mark.kind) || "k" in cs[j] || "rest" in cs[j] || cs[j].halves) { fpOff.push(`${b} ${zs[i].label} entry ${j}: the mark`); break; }
           continue;
         }
         if ((cs[j].mark ?? null) !== null) { fpOff.push(`${b} ${zs[i].label} entry ${j}: a word is printed as a mark`); break; }
-        if (!isCard(cs[j].rest) || !isCard(cs[j].lifted)) { fpOff.push(`${b} ${zs[i].label} entry ${j}: a word without its card in both states`); break; }
+        if (!isCard(cs[j].rest) || "lifted" in cs[j]) { fpOff.push(`${b} ${zs[i].label} entry ${j}: a word without its card at rest, or with a state the chain does not read`); break; }
         // a pair: its halves, each by its own role, letters and key
         if (Array.isArray(zw[j].w)) {
           const hs = cs[j].halves;
@@ -165,7 +170,7 @@ const isCard = (c) => !!c && typeof c === "object" && "pool" in c && "on" in c;
   check("K1  the chain's shape is the book's shape — same sections, same labels, same entries, same order",
     shapeOff.length === 0 && noZone.length === 0,
     shapeOff.length ? few(shapeOff) : noZone.length ? `no zone on disk for ${few(noZone)} — a chain of a book this site does not build is a chain of nothing` : `${books.length} book(s) against their own zones`);
-  check("K2  every word and key fingerprint is sha256 of the zone's own string, recomputed here, and every word carries its card in both states",
+  check("K2  every word and key fingerprint is sha256 of the zone's own string, recomputed here, and every word carries its card at rest",
     fpOff.length === 0, fpOff.length ? few(fpOff) : `${n(walked)} entries walked, each hashed again from the corpus`);
 }
 
@@ -179,16 +184,15 @@ const isCard = (c) => !!c && typeof c === "object" && "pool" in c && "on" in c;
     if (why.length) off.push(`${b}: ${few(why, 2)}`);
     files += Object.keys((s.read_off && s.read_off.files) || {}).length;
     const st = (s.read_off && s.read_off.states) || {};
-    const lifted = st.lifted && st.lifted.page, rest = st.rest && st.rest.page;
-    // lifted opens the dictionaries that rest shut where the record rests the book shut; elsewhere they do not act
-    const want = { ...STATES.lifted.holds, kinds: haveZone(b) && restsOffIn(KINDS.rec, zoneOf(b)) ? STATES.lifted.holds.kinds : null };
-    if (!lifted || lifted.pointing !== want.pointing || lifted.signs !== want.signs || lifted.senses !== want.senses || JSON.stringify(lifted.sources_off) !== JSON.stringify(want.sources_off) || lifted.defaults !== want.defaults || lifted.kinds !== want.kinds) stateOff.push(`${b}: lifted is said as ${JSON.stringify(lifted)}`);
+    const rest = st.rest && st.rest.page;
+    // at rest alone (K2): a state the file says it read besides is a state the chain does not read
+    if (Object.keys(st).some((k) => k !== "rest")) stateOff.push(`${b}: the file says it read ${Object.keys(st).join(", ")}`);
     const lines = readRecord(recordPath(READER, b));
     if (!rest || !lines || JSON.stringify(rest) !== JSON.stringify(lines.read_off.state)) stateOff.push(`${b}: at rest is said as ${JSON.stringify(rest)} and the resting lines were read as ${lines ? JSON.stringify(lines.read_off.state) : "(no record)"}`);
   }
   check("K3  each file is of this tree: the page and every file it names stand as it names them",
     off.length === 0, off.length ? few(off) : `${books.length} file(s) · ${n(files)} file fingerprints taken again`);
-  check("  and its two states are the states it says: lifted withholds nothing (the dictionaries that rest shut opened on a book the record rests shut), and at rest is the state the book's resting lines were read in",
+  check("  and its state is the state it says: at rest, the state the book's resting lines were read in, and no other",
     stateOff.length === 0, stateOff.length ? few(stateOff) : `${books.length} book(s)`);
 }
 
@@ -203,8 +207,9 @@ const shortsOf = (s) => {
       if (c.k) out.push(c.k);
       if (c.mark) out.push(c.mark);
       for (const h of c.halves || []) { out.push(h.role, h.w); if (h.k) out.push(h.k); }
-      for (const card of [c.rest, c.lifted]) {
+      for (const card of [c.rest]) {
         if (!card) continue;
+        if (card.l) out.push(card.l);
         for (const k of ["forms", "chain", "chain_words", "divisions", "blocks"]) if (card[k]) out.push(...card[k].of);
         for (const h of card.here || []) { out.push(h.r); if (h.s) out.push(h.s); }
       }
@@ -219,7 +224,7 @@ const shortsOf = (s) => {
     const s = car(b);
     const named = new Set();
     let odd = "";
-    for (const sec of s.sections) for (const c of sec.cells) for (const card of [c.rest, c.lifted]) {
+    for (const sec of s.sections) for (const c of sec.cells) for (const card of [c.rest]) {
       if (!card) continue;
       if (card.pool !== null) {
         if (!Number.isInteger(card.pool) || !s.pools[card.pool]) { odd = odd || `${sec.label}: a card names list ${card.pool}, which the file does not hold`; continue; }
@@ -257,21 +262,25 @@ const shortsOf = (s) => {
     // THE FINGERPRINTS THE PAGE DRAWS, and only those: a bare scan for twelve
     // hex characters also catches the route store's version in the header
     // line, which is a store id and not a fingerprint of anything. So the
-    // scan is scoped to the elements the builder puts fingerprints in.
-    const drawn = [...page.matchAll(/<h2>([0-9a-f]+)<i>|<p class="k">([0-9a-f]+)(?:<span>([0-9a-f]+)<\/span>)?|<li><b>([0-9a-f]+)<\/b><i>([0-9a-f]+)<\/i>/gu)].flatMap((m) => m.slice(1)).filter(Boolean);
+    // scan is scoped to the elements the builder puts fingerprints in (since
+    // 30 November 2026 a section's and a word's own fingerprint is the link
+    // to its place on the reading page, the line stands under each word, and
+    // the pressed reading is marked)
+    const drawn = [...page.matchAll(/<h2><a href="[^"]*">([0-9a-f]+)<\/a><i>|<p class="k"><a href="[^"]*">([0-9a-f]+)<\/a>(?:<span>([0-9a-f]+)<\/span>)?|<p class="ln">line <b>([0-9a-f]+)<\/b>|<li(?: class="on")?><b>([0-9a-f]+)<\/b><i>([0-9a-f]+)<\/i>/gu)].flatMap((m) => m.slice(1)).filter(Boolean);
     const lost = [...new Set(drawn)].filter((h) => !s.full_by_short[h]);
     if (lost.length) off.push(`${b}: ${lost.length} printed that the file does not carry`);
     // the counts, walked
-    const walk = () => ({ words_whose_card_prints_a_reading: 0, words_whose_card_prints_none: 0, words_in_a_run_one_card_joins: 0, links: 0, links_that_print_what_another_link_of_their_card_prints: 0, lines_above_the_pills: 0, buttons_a_press_away: 0, words_with_a_button_a_press_away: 0 });
-    const got = { sections: s.sections.length, words: 0, marks: 0, words_written_one_way_and_read_another: 0, at_rest: walk(), lifted: walk() };
+    const walk = () => ({ words_whose_card_prints_a_reading: 0, words_whose_card_prints_none: 0, words_with_a_line: 0, words_in_a_run_one_card_joins: 0, links: 0, links_that_print_what_another_link_of_their_card_prints: 0, lines_above_the_pills: 0, buttons_a_press_away: 0, words_with_a_button_a_press_away: 0 });
+    const got = { sections: s.sections.length, words: 0, marks: 0, words_written_one_way_and_read_another: 0, at_rest: walk() };
     const want = [];   // what the page should print under the words, in order: [reading, source]
     for (const sec of s.sections) for (const c of sec.cells) {
       if (c.mark) { got.marks += 1; continue; }
       got.words += 1;
       if (c.halves) got.words_written_one_way_and_read_another += 1;
-      for (const [name, card] of [["at_rest", c.rest], ["lifted", c.lifted]]) {
+      for (const [name, card] of [["at_rest", c.rest]]) {
         const t = got[name], list = card.pool === null ? [] : s.pools[card.pool];
         if (list.length) t.words_whose_card_prints_a_reading += 1; else t.words_whose_card_prints_none += 1;
+        if (card.l) t.words_with_a_line += 1;
         t.links += list.length;
         t.links_that_print_what_another_link_of_their_card_prints += list.length - new Set(list.map((l) => l.r)).size;
         t.lines_above_the_pills += (card.here || []).length;
@@ -286,9 +295,10 @@ const shortsOf = (s) => {
     got.pools = s.pools.length; got.distinct_fingerprints = Object.keys(s.full_by_short).length;
     if (JSON.stringify(got) !== JSON.stringify(s.counts)) countOff.push(`${b}: the file says ${JSON.stringify(s.counts).slice(0, 160)}… and a walk finds ${JSON.stringify(got).slice(0, 160)}…`);
     const c = s.counts;
-    for (const v of [c.sections, c.words, c.marks, c.at_rest.links, c.at_rest.words_whose_card_prints_a_reading, c.at_rest.words_whose_card_prints_none, c.lifted.links, c.lifted.words_whose_card_prints_a_reading, c.lifted.words_whose_card_prints_none, c.distinct_fingerprints, c.at_rest.buttons_a_press_away, c.at_rest.words_with_a_button_a_press_away]) if (!page.includes(n(v))) countOff.push(`${b}: the page does not print ${n(v)}`);
+    // (the readings under the words, as the page counts them since 30 November 2026: readings under words)
+    for (const v of [c.sections, c.words, c.marks, c.at_rest.links, c.at_rest.words_whose_card_prints_a_reading, c.distinct_fingerprints, ...(c.at_rest.buttons_a_press_away ? [c.at_rest.buttons_a_press_away, c.at_rest.words_with_a_button_a_press_away] : [])]) if (!page.includes(n(v))) countOff.push(`${b}: the page does not print ${n(v)}`);
     // the links the page prints, in the file's order
-    const printed = [...page.matchAll(/<li><b>([0-9a-f]+)<\/b><i>([0-9a-f]+)<\/i><\/li>/gu)].map((m) => `${m[1]} ${m[2]}`);
+    const printed = [...page.matchAll(/<li(?: class="on")?><b>([0-9a-f]+)<\/b><i>([0-9a-f]+)<\/i><\/li>/gu)].map((m) => `${m[1]} ${m[2]}`);
     if (printed.length !== want.length || printed.some((x, i) => x !== want[i])) listOff.push(`${b}: the page prints ${n(printed.length)} links and the file's first ${PAGE_SHOWS} at rest under each word are ${n(want.length)}${printed.length === want.length ? `, and link ${printed.findIndex((x, i) => x !== want[i]) + 1} differs` : ""}`);
     // the book's own counts, off the zone's receipt
     if (haveZone(b)) {
@@ -329,7 +339,7 @@ const shortsOf = (s) => {
       if (pf !== r.page) off.push(`${r.b}: the page is not the page the index names`);
       const c = car(r.b).counts;
       const row = page.slice(page.indexOf(`<a href="${r.b}/">`), page.indexOf(r.car));
-      for (const v of [c.sections, c.words, c.at_rest.links, c.lifted.links, c.distinct_fingerprints]) if (!row.includes(`<b>${n(v)}</b>`)) off.push(`${r.b}: the index does not print ${n(v)} in its row`);
+      for (const v of [c.sections, c.words, c.at_rest.links, c.at_rest.words_whose_card_prints_a_reading, c.distinct_fingerprints]) if (!row.includes(`<b>${n(v)}</b>`)) off.push(`${r.b}: the index does not print ${n(v)} in its row`);
     }
     check("K6  the index's sha256 of each file is the sha256 of that file on disk, byte for byte as served, and its row prints the book's counts",
       rows.length === books.length && off.length === 0,
@@ -356,8 +366,13 @@ const shortsOf = (s) => {
   const hebrew = [], leaked = [];
   const store = existsSync(join(STORE, "index.json")) ? openRouteStore(STORE) : null;
   for (const b of books) {
-    const page = readFileSync(join(DIR, b, "index.html"), "utf8");
-    if (HEBREW.test(page)) hebrew.push(b);
+    // (the page is titled by the book's own name, as the catalog gives it, in Title Case since 30 November 2026:
+    // «Obadiah» is also a dictionary's reading of the name, and the title is the page's name and not a reading of a
+    // word, so the readings are looked for in the page with its title taken out)
+    const whole = readFileSync(join(DIR, b, "index.html"), "utf8");
+    const title = String(car(b).title || "");
+    const page = title ? whole.split(title).join("") : whole;
+    if (HEBREW.test(whole)) hebrew.push(b);
     if (store && haveZone(b)) {
       // a sample of this book's own readings — the ones that WOULD be on the
       // page if the meaning had not been taken out
@@ -397,7 +412,7 @@ const middleChapter = (z) => {
 };
 /** A card as the chain should hold it, from what a card says, hashed HERE. */
 const cardHere = (said) => {
-  const card = {};
+  const card = { l: said.line === null ? null : short(said.line) };
   for (const [k, r] of Object.entries(said.rows)) if (r) card[k] = { of: r.of.map(short), on: r.on };
   if (said.here.length) card.here = said.here.map((h) => ({ is: h.is, r: short(h.text), s: h.label === null ? null : short(h.label) }));
   const list = said.pills.map((x) => ({ r: short(x.text), s: short(x.label), y: x.year, ...(x.by.length > 1 ? { by: x.by.map(short) } : {}), ...(x.mark ? { ym: short(x.mark) } : {}) }));
@@ -407,8 +422,8 @@ const cardHere = (said) => {
 const partsAt = (here, kept, pools) => {
   const { pool, on, over = null, ...rest } = kept;
   if (JSON.stringify(here.card) !== JSON.stringify(rest)) {
-    const k = ["forms", "chain", "chain_words", "divisions", "blocks", "here"].find((x) => JSON.stringify(here.card[x] ?? null) !== JSON.stringify(rest[x] ?? null));
-    return `its ${k === "here" ? "lines above the pills" : `row of ${String(k).replace("_", " ")}`} read ${JSON.stringify(here.card[k] ?? null).slice(0, 110)} on the card and ${JSON.stringify(rest[k] ?? null).slice(0, 110)} in the chain`;
+    const k = ["l", "forms", "chain", "chain_words", "divisions", "blocks", "here"].find((x) => JSON.stringify(here.card[x] ?? null) !== JSON.stringify(rest[x] ?? null));
+    return `its ${k === "here" ? "lines above the pills" : k === "l" ? "line under the word" : `row of ${String(k).replace("_", " ")}`} read ${JSON.stringify(here.card[k] ?? null).slice(0, 110)} on the card and ${JSON.stringify(rest[k] ?? null).slice(0, 110)} in the chain`;
   }
   const list = pool === null ? [] : pools[pool];
   if (here.list.length !== list.length) {
@@ -456,6 +471,50 @@ const offeredInPage = async ([from, to]) => {
   return out;
 };
 
+/** IN THE PAGE, C2's own walk: each word of sections [from, to) pressed, then each of its card's pills pressed in
+ *  turn, and the name the card that stands then prints read off the card (the row the page shows, by the source
+ *  window.__placeCard.card says), at most `most` pills a book. A press rules the line at every place the form
+ *  stands; the page is this check's own and is shut after. */
+const pressedInPage = async ([from, to, most]) => {
+  const hud = document.getElementById("hud");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const secs = [...document.querySelectorAll("section.seg")];
+  const out = []; let presses = 0;
+  const shownName = () => {
+    const c = window.__placeCard && window.__placeCard.card;
+    if (!c) return null;
+    const row = [...hud.querySelectorAll(":scope > .place-card .row")].find((r) => !r.hidden && r.querySelector(":scope > .src") && r.querySelector(":scope > .src").dataset.src === c.src);
+    return row ? row.querySelector(":scope > .src > b").textContent : null;
+  };
+  for (let i = from; i < Math.min(to, secs.length) && presses < most; i += 1) {
+    const wbs = [...secs[i].querySelectorAll(".he-text .wb")];
+    for (let e = 0; e < wbs.length && presses < most; e += 1) {
+      if (wbs[e].classList.contains("mark")) continue;
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      (wbs[e].querySelector(".w span") || wbs[e].querySelector(".w") || wbs[e]).click();
+      const t0 = performance.now();
+      while (!hud.querySelector(":scope > .rows > .b-read > .r-pills > button") && performance.now() - t0 < 15000) await wait(10);
+      const texts = [...hud.querySelectorAll(":scope > .rows > .b-read > .r-pills > button")].map((x) => x.textContent);
+      const pills = [];
+      for (let x = 0; x < texts.length && presses < most; x += 1) {
+        // the pill of that text, the first of its text not pressed yet (a press can draw the pills again)
+        const same = [...hud.querySelectorAll(":scope > .rows > .b-read > .r-pills > button")].filter((b) => b.textContent === texts[x]);
+        const btn = same[texts.slice(0, x).filter((y) => y === texts[x]).length] || same[0];
+        if (!btn) { pills.push({ text: texts[x], name: null }); continue; }
+        window.__placeCard.card = null;
+        btn.click(); presses += 1;
+        const t1 = performance.now();
+        let name = null;
+        while (performance.now() - t1 < 8000) { name = shownName(); if (name) break; await wait(20); }
+        pills.push({ text: texts[x], name });
+      }
+      out.push({ i, e, pills });
+    }
+  }
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  return out;
+};
+
 const CARD_MS = Number(process.env.CARD_STALL_MS) || 240000;
 const labels = labelsFor(READER);
 const pw = await loadPlaywright();
@@ -464,7 +523,10 @@ const pw = await loadPlaywright();
 // is found is gathered book by book and said in the books' own order,
 // whichever browser finished first.
 const JOBS = Math.max(1, Number(process.env.CARD_JOBS) || 2);
-const T = { rest: { off: [], unread: [], words: 0, pills: 0, buttons: 0, lines: 0 }, lifted: { off: [], unread: [], words: 0, pills: 0, buttons: 0, lines: 0 } };
+const T = { rest: { off: [], unread: [], words: 0, pills: 0, buttons: 0, lines: 0 } };
+// C2: the pills pressed (at most PRESS_MOST a book, from the chapter's first verse) and the name each card printed
+const PRESS_MOST = Number(process.env.CHAIN_PRESS_MOST) || 40;
+const pressed = { off: [], unread: [], words: 0, pills: 0 };
 const road = { off: [], unread: [], words: 0, pills: 0, more: 0 };
 const mid = books.filter(haveZone).map((b) => ({ b, ...middleChapter(zoneOf(b)) }));
 const read = mid.map((m) => `${m.b} ${m.ch}`);
@@ -491,9 +553,9 @@ const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const { b, ch, from, to } = job;
       const s = car(b);
-      const found = { rest: { off: [], unread: [] }, lifted: { off: [], unread: [] }, road: { off: [], unread: [] } };
+      const found = { rest: { off: [], unread: [] }, pressed: { off: [], unread: [], words: 0, pills: 0 }, road: { off: [], unread: [] } };
       foundAt.set(b, found);
-      for (const name of ["rest", "lifted"]) {
+      for (const name of ["rest"]) {
         const t = T[name], mine = found[name];
         const r = await within(() => readCards(browser, tree.base, b, name, { from, to }));
         if (!r.got) { mine.unread.push(`${b} ${ch}: ${r.why}`); continue; }
@@ -527,6 +589,34 @@ const worker = async () => {
           return await p.evaluate(offeredInPage, [from, to]);
         } finally { await ctx.close(); }
       });
+      // C2, the pills pressed: the name the card that stands prints is the source the chain holds beside the reading
+      const r3 = await within(async () => {
+        const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+        try {
+          const p = await ctx.newPage();
+          await p.goto(`${tree.base}/zone.html?b=${b}`, { waitUntil: "networkidle" });
+          await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+          await p.evaluate(([a, c]) => window.__materialise(a, c), [from, Math.min(from + 1, to)]);
+          await p.waitForTimeout(700);
+          return await p.evaluate(pressedInPage, [from, Math.min(from + 1, to), PRESS_MOST]);
+        } finally { await ctx.close(); }
+      });
+      if (!r3.got) found.pressed.unread.push(`${b} ${ch}: ${r3.why}`);
+      else for (const w of r3.got) {
+        found.pressed.words += 1;
+        const kept = s.sections[w.i].cells[w.e].rest;
+        const list = kept.pool === null ? [] : s.pools[kept.pool];
+        const used = new Set();
+        const where = `${b} ${s.sections[w.i].label}, entry ${w.e}`;
+        for (const x of w.pills) {
+          found.pressed.pills += 1;
+          const at = list.findIndex((l, j) => !used.has(j) && l.r === short(x.text));
+          if (at < 0) { found.pressed.off.push(`${where}: «${x.text}» is no link`); continue; }
+          used.add(at);
+          if (x.name === null) found.pressed.off.push(`${where}: «${x.text}» pressed showed no card`);
+          else if (short(x.name) !== list[at].s) found.pressed.off.push(`${where}: «${x.text}» pressed shows ${x.name}'s card, and the chain names ${list[at].s}`);
+        }
+      }
       if (!r2.got) found.road.unread.push(`${b} ${ch}: ${r2.why}`);
       else for (const sec of r2.got) for (const c of sec.cards) {
         road.words += 1;
@@ -549,14 +639,14 @@ for (const { b } of mid) {
   const f = foundAt.get(b);
   if (!f) continue;
   T.rest.off.push(...f.rest.off); T.rest.unread.push(...f.rest.unread);
-  T.lifted.off.push(...f.lifted.off); T.lifted.unread.push(...f.lifted.unread);
+  pressed.off.push(...f.pressed.off); pressed.unread.push(...f.pressed.unread); pressed.words += f.pressed.words; pressed.pills += f.pressed.pills;
   road.off.push(...f.road.off); road.unread.push(...f.road.unread);
 }
 const said = (t) => `${read.length} chapter(s) (${few(read, 4)}) · ${n(t.words)} words pressed · ${n(t.pills)} pills, each a link under its word, and no link without its pill · ${n(t.buttons)} buttons · ${n(t.lines)} lines above the pills`;
 check("C1  at rest, every word's card, opened here and hashed here, is the card the chain holds under that word",
   T.rest.off.length === 0 && T.rest.unread.length === 0 && T.rest.words > 0, T.rest.unread.length ? `not read: ${few(T.rest.unread)}` : T.rest.off.length ? `${n(T.rest.off.length)} of ${n(T.rest.words)}: ${few(T.rest.off)}` : said(T.rest));
-check("C2  and with every switch that withholds a reading lifted",
-  T.lifted.off.length === 0 && T.lifted.unread.length === 0 && T.lifted.words > 0, T.lifted.unread.length ? `not read: ${few(T.lifted.unread)}` : T.lifted.off.length ? `${n(T.lifted.off.length)} of ${n(T.lifted.words)}: ${few(T.lifted.off)}` : said(T.lifted));
+check("C2  and each link's source is the card a press of its pill shows, by the name that card prints",
+  pressed.off.length === 0 && pressed.unread.length === 0 && pressed.pills > 0, pressed.unread.length ? `not read: ${few(pressed.unread)}` : pressed.off.length ? `${n(pressed.off.length)} of ${n(pressed.pills)}: ${few(pressed.off)}` : `${n(pressed.words)} words of ${read.length} first verses · ${n(pressed.pills)} pills pressed, each card's name its link's source`);
 check("C3  and by a second road at rest: the pool the page itself says it offered is, pill for pill, what the chain holds",
   road.off.length === 0 && road.unread.length === 0 && road.pills > 0, road.unread.length ? `not read: ${few(road.unread)}` : road.off.length ? `${n(road.off.length)}: ${few(road.off)}` : `${n(road.words)} words · ${n(road.pills)} readings of the page's own account against their links · ${n(road.more)} pills that print more than their reading (a pointer, a read word named) are left to C1`);
 

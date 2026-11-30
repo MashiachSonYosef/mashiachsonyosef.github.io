@@ -1524,8 +1524,12 @@
     // citation's runs come with their kinds in the chapter file (h.b: its seventh place, [words, kind] each), so the card
     // fetches no record to say them.
     const SAID_AS_MEANING = ["main_gloss", "opening"];
+    // A CARD'S LINE SAYS A READING ONCE (30 November 2026; the owner: «checking all cards have the right buttons»): where
+    // a source's line gives the same reading twice, letter for letter («be created», «be created»; «take» four times),
+    // it prints once, in its first place; the whole entry, a press away, keeps every one where the source puts it
+    const once = (xs) => [...new Set(xs)];
     const italicsSaid = (runs, most = Infinity) => {
-      const meant = runs.filter((x) => SAID_AS_MEANING.includes(x.kind)).map((x) => tidy(x.t)).filter(Boolean);
+      const meant = once(runs.filter((x) => SAID_AS_MEANING.includes(x.kind)).map((x) => tidy(x.t)).filter(Boolean));
       const plain = [...new Set(runs.filter((x) => !SAID_AS_MEANING.includes(x.kind)).map((x) => tidy(x.t)).filter(Boolean))];
       const out = [];
       if (meant.length) out.push(rd(meant.map((x) => `«${x}»`).join(", ")));
@@ -1542,21 +1546,23 @@
     // label for it stays as the store gives it (the corpus lane's lattice grades its rows by the label). The page names
     // the work by the same map where it prints a record's source (credits("titles"))
     const TITLES = { unfoldingword_uhal: "Unlocked Hebrew and Aramaic Lexicon" };
-    // what each source is called on the card, and its license (plain names; the credits in full say the rest)
+    // what each source is called on the card, and its license (plain names; the credits in full say the rest). ONE NAME ON
+    // EVERY SURFACE (30 November 2026; CLAUDE.md: a name in more than one place matches exactly): the name is the source's
+    // everywhere the site names it (the export, the chain, the rail's chips and their record of short names), and the
+    // chip is its license alone, named as the license declarations name it, so a license reads
+    // one way on the card and in the file it leaves in
     const SRC = {
       step: ["STEP Bible", "CC BY 4.0"],
       macula: ["MACULA Hebrew", "CC BY 4.0"],
       stepbible_tbesh_gloss: ["STEP Bible's brief lexicon", "CC BY 4.0"],
-      openscriptures_strongs: ["Strong's dictionary", "Open Scriptures file, CC BY 4.0"],
+      openscriptures_strongs: ["Strong's dictionary", "CC BY 4.0"],
       openscriptures_bdb_1906: ["Brown-Driver-Briggs, the Open Scriptures file", "CC BY 4.0"],
-      unabridged_bdb_1906: ["Brown-Driver-Briggs, unabridged", "public domain"],
+      unabridged_bdb_1906: ["Brown-Driver-Briggs, unabridged", "Public Domain"],
       ubs_sdbh_hebrew_v0_9_2: ["UBS Dictionary of Biblical Hebrew", "CC BY-SA 4.0"],
-      openscriptures_lexical_index: ["Lexical Index", "Open Scriptures, CC BY 4.0"],
+      openscriptures_lexical_index: ["Lexical Index", "CC BY 4.0"],
       unfoldingword_uhal: [TITLES.unfoldingword_uhal, "CC BY-SA 4.0"],
     };
     const srcHead = (key, extra) => { const d = el("div", "src", el("b", "", SRC[key][0]), lic(SRC[key][1])); d.dataset.src = key; if (extra) d.append(el("span", "", extra)); return d; };
-    // how a number reaches an entry, in plain words, by the letter the data gives
-    const REACHED = { N: "found by the number alone", L: "found by the number and its letter", T: "filed under STEP's own number", E: "found by the number and the letter that STEP's list and the Lexical Index both give", S: "several lines of the index name this one entry" };
     const ABSENT = { 0: "This dictionary has no entry under this number.", B: "The index names no entry of Brown-Driver-Briggs for this number.", P: "This is STEP's own number; no dictionary is filed under it.", W: "This dictionary files one entry under this number, and by its own reference to Brown-Driver-Briggs that entry is another word of the number than the one STEP's letter names." };
     const KIND_WORDS = ["", "written and read", "written, not read", "read, not written"];
     const kindWords = (k) => KIND_WORDS[k] || "";
@@ -1619,11 +1625,10 @@
       if (t && t.p) {
         const row = el("div", "row", srcHead("step"));
         row.append(partsLine(t.p.map((p) => el("span", "", he(p[3]), " ", p[0] === null ? el("span", "gap", "(no English given)") : rd(p[0].trim())))));
-        row.append(el("p", "sub", `STEP's own address: ${t.rows.join(" + ")}`));
         body.append(row);
       } else if (t && t.other) {
         const row = el("div", "row", srcHead("step", "another word stands here in its text"));
-        row.append(partsLine(t.other.map((p) => el("span", "", he(p[0]), " ", p[1] === null ? "" : rd(p[1].trim())))), el("p", "sub", `STEP's own address: ${t.rows.join(" + ")}. Its reading is not laid on this word.`));
+        row.append(partsLine(t.other.map((p) => el("span", "", he(p[0]), " ", p[1] === null ? "" : rd(p[1].trim())))), el("p", "sub", "Its reading is not laid on this word."));
         body.append(row);
       }
       const m = f.m || f.mo;
@@ -1638,7 +1643,7 @@
       const h = f.h || {};
       if (h.u) {
         const very = h.u.filter((u) => u[1] < 2), verse = h.u.filter((u) => u[1] >= 2);
-        const glosses = (u) => (u[2].length ? u[2].map((g) => `«${tidy(g)}»`).join(", ") : "(a sense with no gloss)");
+        const glosses = (u) => (u[2].length ? once(u[2].map((g) => `«${tidy(g)}»`)).join(", ") : "(a sense with no gloss)");
         if (very.length) {
           const row = el("div", "row", srcHead("ubs_sdbh_hebrew_v0_9_2", "cites this very word"));
           // a sense under the entry STEP's number reaches is the word's own; one found by MACULA's dictionary form names the part it stands on
@@ -1655,7 +1660,7 @@
       }
       if (h.o) {
         const row = el("div", "row", srcHead("openscriptures_bdb_1906", "cites this verse"));
-        for (const o of h.o) row.append(el("p", "line", o[2] ? el("span", "gap", `${o[2]} `) : "", rd(o[3].length ? o[3].map((d) => `«${tidy(d)}»`).join(", ") : "(no meaning is marked in this sense)")));
+        for (const o of h.o) row.append(el("p", "line", o[2] ? el("span", "gap", `${o[2]} `) : "", rd(o[3].length ? once(o[3].map((d) => `«${tidy(d)}»`)).join(", ") : "(no meaning is marked in this sense)")));
         body.append(row);
       }
       drawUnabridgedHere(h, body);
@@ -1717,7 +1722,7 @@
           const seen = new Set(); const groups = [];
           for (const df of e.defs || []) { if (df.phrase) { if (seen.has(df.phrase.at)) continue; seen.add(df.phrase.at); } const key = df.sense ? df.sense.join(".") : ""; let g = groups[groups.length - 1]; if (!g || g.key !== key) { g = { key, d: [] }; groups.push(g); } g.d.push(tidy(df.phrase ? df.phrase.t : df.joined ? df.joined.whole : df.t)); }
           const w = (e.w || [])[0]; const more = groups.slice(1).reduce((a, g) => a + g.d.length, 0);
-          return [w ? he(w.t) : "", " ", groups.length ? rd(groups[0].d.map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no meaning is marked in this entry)"), more ? el("span", "gap", ` … and ${more} more in its senses`) : ""];
+          return [w ? he(w.t) : "", " ", groups.length ? rd(once(groups[0].d).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no meaning is marked in this entry)"), more ? el("span", "gap", ` … and ${more} more in its senses`) : ""];
         },
         whole: (e, cited) => {
           // the entry's running text, its senses in their own nesting; the meanings the file marks are drawn as glosses
@@ -1743,7 +1748,7 @@
         // The base form that holds a sense cited at this very word stands first; where none is, the base forms in the file's
         // order, said as such. `cited` is { very, verse }: the senses cited at this very word, and at the verse only.
         first: (e, cited) => {
-          const forms = e.BaseForms || []; const gl = (m) => (((m.LEXSenses || [])[0] || {}).Glosses || []).map((g) => `«${tidy(g)}»`).join(", ") || "(no gloss)";
+          const forms = e.BaseForms || []; const gl = (m) => once((((m.LEXSenses || [])[0] || {}).Glosses || []).map((g) => `«${tidy(g)}»`)).join(", ") || "(no gloss)";
           const lead = forms.filter((b) => (b.LEXMeanings || []).some((m) => cited.very.has(m.LEXID)));
           const out = [he(e.Lemma), " "];
           if (lead.length) { lead.forEach((b, i) => { const ms = b.LEXMeanings || []; const hit = ms.filter((m) => cited.very.has(m.LEXID)); if (i) out.push(el("span", "gap", " | ")); out.push(rd(hit.map(gl).join(" | ")), ms.length > hit.length ? el("span", "gap", ` … (${ms.length} senses of this word)`) : ""); }); return out; }
@@ -1755,7 +1760,8 @@
           const forms = e.BaseForms || []; const lead = forms.filter((b) => (b.LEXMeanings || []).some((m) => cited.very.has(m.LEXID)));
           const out = [el("p", "", he(e.Lemma), (e.StrongCodes || []).length ? ` · its numbers: ${e.StrongCodes.join(", ")}` : "")];
           const draw = (b) => {
-            const nodes = [el("p", "", el("span", "k", forms.length > 1 ? `word ${forms.indexOf(b) + 1} of ${forms.length} under this entry` : "the word"), (b.PartsOfSpeech || []).join(", "))];
+            // (the word's parts of speech, as the file gives them, and no count of ours over them)
+            const nodes = [el("p", "", (b.PartsOfSpeech || []).join(", "))];
             for (const m of b.LEXMeanings || []) {
               const s = (m.LEXSenses || [])[0] || {}; const d = el("div", "sense", rd((s.Glosses || []).map((g) => `«${tidy(g)}»`).join(", ") || "(no gloss)"));
               if (cited.very.has(m.LEXID) || cited.verse.has(m.LEXID)) { d.classList.add("cited"); d.append(el("span", "cited-note", cited.very.has(m.LEXID) ? "cites this very word" : "cites this verse")); }
@@ -1780,7 +1786,7 @@
         },
       },
       unfoldingword_uhal: {
-        first: (e) => { const g = []; for (const s of e.senses || []) for (const x of s.glosses || []) g.push(tidy(x.t)); return [he(e.headword.t), " ", g.length ? rd(g.slice(0, 6).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no gloss)"), g.length > 6 ? el("span", "gap", ` … (${g.length})`) : ""]; },
+        first: (e) => { const g0 = []; for (const s of e.senses || []) for (const x of s.glosses || []) g0.push(tidy(x.t)); const g = once(g0); return [he(e.headword.t), " ", g.length ? rd(g.slice(0, 6).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no gloss)"), g.length > 6 ? el("span", "gap", ` … (${g.length})`) : ""]; },
         whole: (e) => [el("p", "", he(e.headword.t), ` ${e.part_of_speech ? tidy(e.part_of_speech.t) : ""}`), ...(e.senses || []).map((s) => el("div", "sense", el("span", "lab", `sense ${s.label}`), s.title ? `${tidy(s.title.t)} ` : "", rd((s.glosses || []).map((x) => `«${tidy(x.t)}»`).join(", ")), (s.citations || []).length ? el("p", "how", `cites ${s.citations.map((c) => tidy(c.t)).join("; ")}`) : ""))],
       },
     };
@@ -1909,19 +1915,16 @@
               try {
                 if (isB) { whole.append(el("p", "how", "Opening the record…")); const U = await getFile(unFile(id)); whole.replaceChildren(...unabridgedWhole(U.entries[id], cited, (line.own || {})[id] || null)); }
                 else whole.append(...DRAW[key].whole(F.entries[key][id], cited).filter(Boolean));
-                if (REACHED[how]) whole.append(el("p", "how", `This entry is ${REACHED[how]} (${id}).`));
                 whole.dataset.ready = "1";
               } catch (err) { whole.replaceChildren(el("p", "how", "The entry could not be fetched.")); delete whole.dataset.drawn; fault(err.message); }
             });
           }
         };
         if (ids.length) { const list = several ? el("ul", "records") : row; if (several) row.append(list); drawRecords(ids, list); }
-        if (behind.length) {
-          const btn = el("button", "more-btn", `Other records this number also stands on: ${behind.length}`); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
-          const ul = el("ul", "records"); ul.hidden = true; drawRecords(behind, ul);
-          btn.addEventListener("click", () => { ul.hidden = !ul.hidden; btn.setAttribute("aria-expanded", String(!ul.hidden)); });
-          row.append(btn, ul);
-        }
+        // NO MACHINE ID AND NO SENTENCE OF OURS INSIDE THE CARD (30 November 2026; the owner: «lots of added words do we
+        // even need any commentary at the top of cards?»): how a number reached an entry («found by the number alone»,
+        // with the entry's id), which word of an entry a sense is under, STEP's own address, and the records a number
+        // also stands on that are another word's are not drawn; the card holds this word's records in the source's words
       }
       box.dataset.ready = "1";
     };
@@ -2103,18 +2106,40 @@
     // card and in its export
     // (name: the data's own name, for the link where a line has little room: the older card's record line)
     const STEP_CREDIT = { words: "data created by STEPBible.org based on work at Tyndale House, Cambridge", href: "https://STEPBible.github.io/STEPBible-Data", text: "STEPBible.github.io/STEPBible-Data", name: "STEPBible-Data" };
+    // EACH SOURCE CREDITED BY ITS KEY, IN ONE PLACE (30 November 2026; the owner: «exports are actually pushing out what
+    // the cards say»). short: the source's line of the card's short credits, which name the source of the card shown
+    // (a page that shows one card shows that line alone: c-credit's spans carry data-src); asks: the credit the
+    // source's license or its own file asks, in the source's words, where it asks one, printed wherever the source is
+    // cited (the export's records and sources); href: the source's public record, which the export links in place of
+    // a path of ours
+    const CREDIT = {
+      step: { short: "STEP Bible: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
+      macula: { short: "MACULA Hebrew, CC BY 4.0; its English is Cherith's.", asks: "MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/. Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics.", href: "https://github.com/Clear-Bible/macula-hebrew/" },
+      stepbible_tbesh_gloss: { short: "STEP Bible's brief lexicon: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
+      openscriptures_strongs: { short: "Strong's dictionary: the Open Scriptures file, CC BY 4.0.", asks: "", href: "https://github.com/openscriptures/HebrewLexicon" },
+      openscriptures_bdb_1906: { short: "Brown-Driver-Briggs, the Open Scriptures file, CC BY 4.0.", asks: "", href: "https://github.com/openscriptures/HebrewLexicon" },
+      openscriptures_lexical_index: { short: "Lexical Index: the Open Scriptures file, CC BY 4.0.", asks: "", href: "https://github.com/openscriptures/HebrewLexicon" },
+      unabridged_bdb_1906: { short: "Brown-Driver-Briggs, unabridged, as formatted by Eliran Wong, public domain.", asks: "", href: "https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon" },
+      ubs_sdbh_hebrew_v0_9_2: { short: "UBS Dictionary of Biblical Hebrew © United Bible Societies, CC BY-SA 4.0.", asks: "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under CC BY-SA 4.0.", href: "https://github.com/ubsicap/ubs-open-license" },
+      // (the credit its license asks, in its own words: «Original work available at https://door43.org/.», relay v225)
+      unfoldingword_uhal: { short: `${TITLES.unfoldingword_uhal} © unfoldingWord, CC BY-SA 4.0. Original work available at https://door43.org/.`, asks: "Original work available at https://door43.org/.", href: "https://door43.org/" },
+    };
     /** The credits in full: one paragraph a source, as each source asks to be credited; the revisions are the data's own.
      *  credits("step"): STEP's own credit, its words and its link, for a page that names a STEP record elsewhere.
-     *  credits("titles"): each work's own title by its key (TITLES), for a page that names the work elsewhere. */
+     *  credits("titles"): each source's name as the card prints it, by its key (SRC's names, TITLES), for a page that
+     *  names the source elsewhere: the export, the chips (ONE NAME ON EVERY SURFACE, 30 November 2026).
+     *  credits("asks"): each source's credit by its key (CREDIT: its short line, the credit it asks, its public record),
+     *  for a page that cites the source elsewhere: the export. */
     const credits = (only) => {
       if (only === "step") return { ...STEP_CREDIT };
-      if (only === "titles") return { ...TITLES };
+      if (only === "asks") return Object.fromEntries(Object.entries(CREDIT).map(([k, v]) => [k, { ...v }]));
+      if (only === "titles") return { ...Object.fromEntries(Object.entries(SRC).map(([k, v]) => [k, v[0]])), ...TITLES };
       const S = (INDEX && INDEX.sources) || {}; const rev = (k) => ((S[k] || {}).revision || (((S[k] || {}).files || [])[0] || {}).revision || "");
       const link = (href, text) => { const a = el("a", "", text || href.replace(/^https?:\/\//, "")); a.href = href; a.rel = "noopener"; return a; };
       const p = (...kids) => el("p", "", ...kids);
       return [
         p(el("b", "", "STEP Bible. "), `The English under each word, the division of a word into its parts, the number on each part and the brief lexicon are ${STEP_CREDIT.words} (CC BY 4.0). Source: `, link(STEP_CREDIT.href, STEP_CREDIT.text), `. Revision ${rev("step_tahot")}.`),
-        p(el("b", "", "MACULA. "), "MACULA Hebrew Linguistic Datasets, available at ", link("https://github.com/Clear-Bible/macula-hebrew/"), ` (CC BY 4.0). Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics (CC BY 4.0). Revision ${rev("macula_hebrew")}.`),
+        p(el("b", "", `${SRC.macula[0]}. `), "MACULA Hebrew Linguistic Datasets, available at ", link("https://github.com/Clear-Bible/macula-hebrew/"), ` (CC BY 4.0). Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics (CC BY 4.0). Revision ${rev("macula_hebrew")}.`),
         p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
         p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
         p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
@@ -2159,7 +2184,8 @@
       const full = el("div", "credits-full"); full.hidden = true;
       const btn = el("button", "more-btn", "Whose words these are: the credits in full"); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
       btn.addEventListener("click", () => { if (!full.childElementCount) full.append(...credits()); full.hidden = !full.hidden; btn.setAttribute("aria-expanded", String(!full.hidden)); });
-      tail.append(el("p", "c-credit", "STEP Bible: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0. MACULA Hebrew Linguistic Datasets, CC BY 4.0; its English is Cherith's. UBS Dictionary of Biblical Hebrew © United Bible Societies, CC BY-SA 4.0. Strong's and Brown-Driver-Briggs: the Open Scriptures files, CC BY 4.0; the unabridged Brown-Driver-Briggs as formatted by Eliran Wong, public domain."), btn, full);
+      // (one line a source, each by its key, so a page that shows one card names that card's source: CREDIT)
+      tail.append(el("p", "c-credit", ...Object.entries(CREDIT).map(([k, c]) => { const s = el("span", "", `${c.short} `); s.dataset.src = k; return s; })), btn, full);
     };
 
     // the card body's own look, each rule under the element `draw` draws into; the colors and the faces are the page's own
@@ -2256,7 +2282,17 @@
   // Lexicon» for unfoldingword_uhal) is named by that title; every other source by its label. The label itself stays
   // the store's, byte for byte: the lattice finds a row by its text and its label (fnv1a), and the corpus lane grades by it
   const SOURCE_TITLES = PLACE.credits("titles");
-  const titleOfM = (m) => (m && SOURCE_TITLES[m.key]) || (m && m.label) || "";
+  // ONE NAME ON EVERY SURFACE (30 November 2026; CLAUDE.md: a name in more than one place matches exactly): a record's
+  // source is named as the card names it, its store key looked up in the card's names; STEP's and MACULA's records,
+  // whose store keys are their files', by the card's own "step" and "macula". The store's label stays the citation's
+  // key, byte for byte, and is said once beside the name where the file says what the record is
+  const titleOfM = (m) => {
+    if (!m) return "";
+    if (SOURCE_TITLES[m.key]) return SOURCE_TITLES[m.key];
+    const t = readingOfPiece("tahot"), mc = readingOfPiece("macula"), ms = (index && index.m_sources) || {};
+    const k = t && ms[t.mId] === m ? "step" : mc && ms[mc.mId] === m ? "macula" : null;
+    return (k && SOURCE_TITLES[k]) || m.label || "";
+  };
   let PLACE_BOOK = null;                  // this book's line of the place answers' index, where it has one
   let placeMissed = false;                // the index did not arrive (a fault, not an absence): the next card asks again
   let paintCardSwitch = () => {};         // the row's pill and what it hides (set where the row is wired)
@@ -3742,7 +3778,11 @@
         if (bl.childNodes.length) bl.append(" \u00b7 ");
         bl.append(part);
       }
-      BYLINE_RECEIPT = [...kept, cut >= 0 ? raw.slice(cut + 3) : ""].filter(Boolean).join(" \u00b7 ");
+      // (the provider's fields this row does not name; the build's own note after the credit, «served from the corpus
+      // lane's restore …», is said by the receipts below in the page's own words, and is not said twice: the receipts
+      // fold read «rights per the edition's own licence» beside «rights ride per occurrence from the edition's own
+      // license record», 30 November 2026)
+      BYLINE_RECEIPT = kept.join(" \u00b7 ");
     } else bl.textContent = raw;
     if (zone.byline) {
       const ro = ((zone.emitted_from || {}).walk || {}).restore_oracle || null;
@@ -3759,8 +3799,10 @@
         const a = document.createElement("a"); a.className = "lic"; a.href = base.deed; a.target = "_blank"; a.rel = "license noreferrer";
         // the provider's own token, as it writes it, with the version the
         // record pins beside it: what a reader copies is what the source says
-        const ver = (String(base.name).match(/\d+(?:\.\d+)+/u) || [])[0] || "";
-        a.textContent = lic ? `${lic}${ver ? ` ${ver}` : ""}` : base.name;
+        // A LICENSE IS NAMED AS A HUMAN READS IT (30 November 2026; the owner's ruling 9: «CC BY 4.0», never a token):
+        // the version pinned, by the declarations' own name for it («CC BY-SA 4.0»); the provider's own token stays
+        // in the title, as it writes it
+        a.textContent = base.name;
         a.title = `${base.name}: the provider's metadata says ${base.says || lic}. ${base.basis}`;
         sVal.append(ro && ro.edition ? " \u00b7 " : "", a);
       } else if (lic) { const c = document.createElement("span"); c.className = "lic"; c.textContent = lic; sVal.append(ro && ro.edition ? " \u00b7 " : "", c); }
@@ -3919,7 +3961,8 @@
       : `walked word-by-word through the installed sealed terminal reader (${(wk.found_exact ?? wk.ids_walked).toLocaleString()} of ${wk.ids_walked.toLocaleString()} ids FOUND_EXACT) · rights ride per occurrence from the chain · `) : `Hebrew text: ${ac.hebrew_version}${ac.hebrew_source ? ` via ${ac.hebrew_source}` : ""}, license ${ac.hebrew_license_seen} (seen live on every payload) · `) +
     `${zone.counts.verified_units} of ${zone.counts.sections} sections verified word-for-word in count against the sealed corpus allocation` +
     `${zone.counts.drifted_units ? `; ${zone.counts.drifted_units} drift from it and are marked` : ""} · ` +
-    `${zone.counts.glossed_words ? zone.counts.glossed_words.toLocaleString() + " words carry their oldest-sourced catalog route as an English gloss (exact spellings only — unmatched forms stay bare) · " : ""}` +
+    // (the line under each word is STEP's own reading at its place, the owner's ruling of ship 24; the sentence that
+    // stood here said it was the oldest record's reading of the spelling, and is not said, 30 November 2026)
     // The bracket convention is the source's own notation, taught once per
     // book rather than decorated per occurrence: apparatus at the grain
     // where it varies, instruction once per witness.
@@ -3933,7 +3976,7 @@
           : ""}` +
         `${zone.counts.w_regions_with_a_component_system.toLocaleString()} words carry a component system, so every complete division of a word and every block inside one opens on its own · `
       : ""}` +
-    `tap any word for all routes, sources, and licenses`;
+    `press any word to see its readings`;
   {
     const meta = document.getElementById("meta");
     meta.replaceChildren();
@@ -4239,7 +4282,7 @@
     // a hidden card that keeps its pop replays it the moment it is shown
     // again, before anything has measured it; the tether starts the pop
     hud.classList.remove("pop");
-    activeEl = null; hudAnchor = null; openNav = null;
+    activeEl = null; hudAnchor = null; openNav = null; hudPressHeld = null;
     // a closed card stands on no run: its words are asked as a run's words no longer (runWordAsked)
     openRunWords = null;
     if (release) { hudMoved = false; hud.classList.remove("moved"); }
@@ -5295,8 +5338,16 @@
   const EARLIEST_FIRST = (a, c) => {
     const pa = OVERLAY_ROWS.get(a) === "piece-store" ? 1 : 0, pc = OVERLAY_ROWS.get(c) === "piece-store" ? 1 : 0;
     if (pa !== pc) return pa - pc;
-    // a pill of the place answers keeps their order among its sources (STEP, MACULA, UBS, the two BDB files, then the
-    // others: THE PLACE ANSWERS' PILLS): the year its source states is said on its record (placeYear) and ranks nothing
+    // a pill of the place answers orders its sources as the card does (THE CARD'S SOURCE IS THE CREDITED SOURCE, 30
+    // November 2026; the owner: «just default to the one with the best % fillout so usually STEP for now», and of the
+    // export: «yes please fix exports»): by their fill-out (placeRankOf, data/card-source-fillout-v1.json), so the
+    // record the pill's title, the line's chip and the export credit is the source whose card the pressed pill shows.
+    // Sources the record does not rank keep the place answers' order (STEP, MACULA, UBS, the two BDB files, then the
+    // others), after every ranked one. The year a source states is said on its record (placeYear) and ranks nothing
+    if (PLACE_PILLS.has(a) && PLACE_PILLS.has(c)) {
+      const ra = placeRankOf(PLACE_PILLS.get(a).src), rc = placeRankOf(PLACE_PILLS.get(c).src);
+      if (ra !== rc) return (Number.isFinite(ra) ? ra : 9e9) - (Number.isFinite(rc) ? rc : 9e9);
+    }
     const ya = PLACE_PILLS.has(a) ? Infinity : orderYearOf(a), yc = PLACE_PILLS.has(c) ? Infinity : orderYearOf(c);
     return (Number.isFinite(ya) ? ya : 9e9) - (Number.isFinite(yc) ? yc : 9e9);
   };
@@ -5327,6 +5378,9 @@
   // be asked.
   // placedList: a cell's pills as the place answers give them at the word's own address (placeCite), asked of no store
   const attributionFor = async (surface, shownText, at = null, named = null, everySource = false, word = null, everyKind = false, placedList = null) => {
+    // (the ranking that names a pill's lead record, before any record is named: an export made before any card opened
+    // credits what the card would show)
+    if (!FILLOUT) await filloutReady();
     let pool = null;
     if (!placedList) {
       try { pool = await poolFor(surface, { ...(at && spanJoin(at.text) === shownText ? { place: at } : {}), everySource, ...(word ? { word } : {}), ...(everyKind ? { everyKind } : {}) }); }
@@ -5391,7 +5445,9 @@
           // the word "wording", so a Strong's row of 1890 read "wording year
           // not supplied" beside a chip on the page that said 1890.
           pointer: m.licensePointer, year: hasYear(m.sourceYear) ? m.sourceYear : "", wy: hasYear(lead[4]) ? lead[4] : "", obligations: post.obligations,
-          also: also.map((x) => `${titleOfM(x)} · ${hasYear(x.sourceYear) ? `edition ${adYear(x.sourceYear)}` : "edition year not supplied"} · ${x.licensePosture}`) }
+          // (the reading's other carriers, each as the card names it with its license as a human reads it: ONE NAME
+          // ON EVERY SURFACE; a carrier named twice is said once)
+          also: [...new Set(also.map((x) => `${titleOfM(x)} (${licenseName(x.licensePosture)})`))], key: placeSrcOfM(mId) }
       : { ok: false, why: post.why, label: m.label };
   };
 
@@ -5402,34 +5458,57 @@
   // the reader made of pieces (a pill pressed on a cell of a divided word) is cited piece by piece, each piece from
   // the record its own cell's pill stands on, the cells read off the line's own pieces (their letters' counts); a
   // piece that is a hidden sign's gap cites nothing. A line it cannot place is asked of the store as before.
-  const placeCite = async (sec, w, n, wb, asked, at, named) => {
+  // A WORD WRITTEN ONE WAY AND READ ANOTHER IS CITED FROM THE FORM THE PAGE READS (30 November 2026; the owner: «exports
+  // are actually pushing out what the cards say»): the card at such a word shows the record of the form its pill
+  // stands on (the pill's fi), and the file asks the same cell, the read form's first and then the written form's,
+  // each a form of one word (form: { k, reading }). A pair whose half is written as several words is not asked, and
+  // the file says why. Until now the file withheld every pair, «this file does not carry that reading yet»
+  // WHY NOTHING IS CITED, SAID AS THE CARD SAYS IT (the same day): under the place card a line the place answers give
+  // no pill of is a line no source gives at this place, and the file says so and cites no record. It asked the store
+  // for the same words then and cited a record of a source the card does not show (Psalms 68:27 word 4, «Yahweh»,
+  // credited to STEP where STEP's text has another word; II Samuel 7:22 word 5, «judges», credited to Strong's)
+  const placeWhy = (asked) => `the line here, \u00ab${asked}\u00bb, is a reading no source gives at this place`;
+  const placeCite = async (sec, w, n, wb, asked, at, named, form = null) => {
     const node = Array.isArray(zone.nodes) ? zone.nodes[sec.node] : null;
     const ch = node && Number.isInteger(node.num) ? node.num : Number(String(sec.label).split(":")[0]);
     let doc = null;
-    try { doc = await PLACE.chapter(BOOK, ch); } catch { return null; }
-    const t = lettersIn(w.k).length;
-    if (!doc || !t || !n) return null;
-    const word = { s: w.s, k: w.k, v: sec.label ?? null, tg: placeTags(w), name: isNamePlace(w) };
-    const cell = (a, b, place) => placePool(`${w.k}\u0001${a}`, { piecePlace: { ref: sec.label, n, reading: "form", a, b, t }, doc, quiet: true, ...(place ? { place } : {}) });
-    const whole = await attributionFor(w.k, asked, at, named, false, word, false, await cell(0, t - 1, at));
+    try { doc = await PLACE.chapter(BOOK, ch); } catch { return { ok: false, unreachable: true, why: "the card's own file for this chapter could not be reached; export again" }; }
+    const k = form ? form.k : w.k, reading = form ? form.reading : "form";
+    const t = lettersIn(k).length;
+    if (!doc || !t || !n) return { ok: false, miss: true, why: placeWhy(asked) };
+    const word = { s: w.s, k, v: sec.label ?? null, tg: placeTags(w), name: isNamePlace(w) };
+    // A DIVIDED WORD'S DICTIONARIES ARE ASKED AS ITS CARD ASKS THEM (30 November 2026; the owner: «yes please fix
+    // exports»): the whole word's cell with its core pieces' cells (setAsk's dicts, the pieces the zone gives the word,
+    // w.pg), so a dictionary's pill the reader pressed on the line (at Genesis 1:1 word 1, «beginning») is cited from the
+    // record its card shows. Before, the file asked the whole cell alone, found no record of the pressed reading, and
+    // withheld the word («the reading on the page does not match any record in the store»)
+    const pg = Array.isArray(w.pg) && w.pg.length > 1 && w.pg.every((x) => x && x.k) && lettersIn(w.pg.map((x) => x.k).join("")) === lettersIn(k) ? w.pg : null;
+    let a1 = 0;
+    const dicts = pg ? pg.map((x) => { const r = [a1, a1 + lettersIn(x.k).length - 1]; a1 = r[1] + 1; return { r, core: x.r === "core" }; }).filter((x) => x.core).map((x) => x.r) : [];
+    const cell = (a, b, place, ds = null) => placePool(`${k}\u0001${reading}\u0001${a}${ds ? "\u0001d" : ""}`, { piecePlace: { ref: sec.label, n, reading, a, b, t, ...(ds ? { dicts: ds } : {}) }, doc, quiet: true, ...(place ? { place } : {}) });
+    const whole = await attributionFor(k, asked, at, named, false, word, false, await cell(0, t - 1, at, dicts.length ? dicts : null));
     if (whole.ok) return whole;
-    const pcs = wb ? [...wb.querySelectorAll(":scope > .g > .g-pcs > .g-pc")] : [];
+    const missed = { ok: false, miss: true, why: placeWhy(asked) };
+    const pcs = wb && !form ? [...wb.querySelectorAll(":scope > .g > .g-pcs > .g-pc")] : [];
     const counts = pcs.length ? String(pcs[0].parentElement.dataset.counts || "").split(",").map(Number) : [];
-    if (pcs.length < 2 || counts.length !== pcs.length || counts.reduce((x, y) => x + y, 0) !== t) return null;
+    if (pcs.length < 2 || counts.length !== pcs.length || counts.reduce((x, y) => x + y, 0) !== t) return missed;
     const parts = [];
     let a0 = 0;
     for (const [i, pc] of pcs.entries()) {
       const c = pc.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove());
       const text = spanJoin(c.textContent.replace(/\u200b/gu, "").trim()), b0 = a0 + counts[i] - 1;
       if (text) {
-        const r = await attributionFor(w.k, text, null, null, false, word, false, await cell(a0, b0, null));
-        if (!r.ok) return null;
-        parts.push({ ...r, of: `piece ${i + 1} of ${pcs.length}` });
+        const r = await attributionFor(k, text, null, null, false, word, false, await cell(a0, b0, null));
+        if (!r.ok) return missed;
+        parts.push({ ...r, page: text, of: `piece ${i + 1} of ${pcs.length}` });
       }
       a0 = b0 + 1;
     }
-    return parts.length ? { ...parts[0], text: asked, parts } : null;
+    return parts.length ? { ...parts[0], text: asked, parts } : missed;
   };
+  // the forms of a pair the file asks, the read form's first: each half written as one word, by its own reading
+  const kqFormsOf = (w) => ["QERE", "KETIV"].map((role) => (w.w || []).filter((r) => r && r.role === role && r.k))
+    .filter((rs) => rs.length === 1).map(([r]) => ({ k: r.k, reading: r.role.toLowerCase() }));
 
   const EXPORT_RULE = "export-rule-v2-numbered-citation-per-reading-hebrew-on-the-work";
   // The border is where a hash does its work. On the page a word carries its
@@ -5495,6 +5574,7 @@
         return (c.textContent || "").trim();
       })() : "";
       const rec = { he: carrierWithStroke(w), joinNext: !!(w.presentation_join && w.presentation_join.join_next_without_separator), en: null, held: null, source: null, at: w.mark ? null : `${sec.label || ""}:${wordN}` };
+      const kqForms = w.kq && w.s && placeCardOn() ? kqFormsOf(w) : null;
       if (w.k && shown && shown !== "—") {
         // the default source's line, or the place's own reading (a source's
         // words are printed whole, so the signs switch does not reach them)
@@ -5526,8 +5606,11 @@
         const named = ruled ? lineNamed(wb.querySelector(".g")) : at && at.why === "default" && spanJoin(at.text) === asked ? { mId: at.mId } : null;
         const tries = keys.map((k) => [k, false]).concat(named && sourcesOff.size ? keys.map((k) => [k, true]) : []);
         let a = null, missed = null;
-        // under the place card, the record the card shows, by the word's own address (placeCite)
-        if (placeCardOn() && w.s && !w.kq) { const pa = await placeCite(sec, w, wordN, wb, asked, at, named); if (pa && pa.ok) a = pa; }
+        // under the place card, the record the card shows, by the word's own address (placeCite), or the card's own
+        // reason why there is none: the store's pool is not asked, so the file cites no source the card does not show
+        // (WHY NOTHING IS CITED, SAID AS THE CARD SAYS IT, above)
+        const underCard = placeCardOn() && !!w.s && !w.kq;
+        if (underCard) a = await placeCite(sec, w, wordN, wb, asked, at, named);
         // AN UNRULED LINE IS ASKED FIRST OF THE POOL ITS WORD'S OWN CARD STANDS
         // ON: the word is named, so its pointing gates the pool as it gates
         // the card, and the record cited is the one the card's foot shows.
@@ -5537,11 +5620,11 @@
         // hold is asked of the whole pool next, as before, so what the file
         // found until now it still finds; a ruled line goes straight there,
         // as a ruling outranks the pointing as it outranks a switch.
-        if (!a && !ruled && w.s) for (const k of keys) {
+        if (!underCard && !a && !ruled && w.s) for (const k of keys) {
           const r = await attributionFor(k, asked, at, named, false, { s: w.s, k: w.k, v: sec.label ?? null, tg: placeTags(w), name: isNamePlace(w) });
           if (!r.miss) { a = r; break; }
         }
-        if (!a) for (const [k, every] of tries) {
+        if (!underCard && !a) for (const [k, every] of tries) {
           // a ruled line that is a default source's own made reading is asked of
           // a pool that makes its row again (ruledMadeAt), wherever it stands
           // THE WHOLE POOL IS ASKED FOR NO WORD (21 November 2026). This ask
@@ -5561,7 +5644,16 @@
           if (!missed || (r.unnamed && !missed.unnamed)) missed = r;
         }
         a = a || missed;
-        if (a.ok) { rec.en = a.text; rec.source = a; }
+        if (a.ok) { rec.en = a.text; rec.source = { ...a, page: shown }; }
+        else { rec.held = a.why; if (a.unreachable) rec.unreachable = true; }
+      }
+      // a pair, under the place card: the form the page reads, as its card cites it (A WORD WRITTEN ONE WAY AND READ
+      // ANOTHER IS CITED FROM THE FORM THE PAGE READS, above)
+      else if (kqForms && shown && shown !== "\u2014") {
+        let a = null;
+        for (const f of kqForms) { const pa = await placeCite(sec, w, wordN, null, shown, null, null, f); if (pa.ok || pa.unreachable) { a = pa; break; } a = a || pa; }
+        a = a || { ok: false, miss: true, why: "written one way and read another, and its read form is written as several words: no one record stands for it, so none is cited" };
+        if (a.ok) { rec.en = a.text; rec.source = { ...a, page: shown }; }
         else { rec.held = a.why; if (a.unreachable) rec.unreachable = true; }
       }
       // A SCRIBAL MARK IS TEXT, NOT A READING, AND A PAIR IS NOT A HOLD. Neither
@@ -5572,7 +5664,7 @@
       // 2026). A mark stands in the Hebrew and is counted nowhere; a pair
       // says what is true of it, that this file does not carry its reading.
       else if (w.mark) rec.mark = true;
-      else if (w.kq) rec.held = "written one way and read another: the page reads this word from one of its two forms, and this file does not carry that reading yet";
+      else if (w.kq) rec.held = "written one way and read another: the page reads this word from one of its two forms, and this file carries no record of that reading";
       else if (!w.k) rec.held = "held by the ledger; no reading is offered";
       // A word that carries a key and shows no reading is the ordinary case —
       // 677 of Targum Ruth's 2,139 — and it had no branch here. It fell
@@ -5643,8 +5735,46 @@
    * [1] [2] … are the readings, numbered by where they first appear, so the
    * numbers climb as the reader reads. A source used by four words carries the
    * same number in all four, because it is one source, cited four times. */
+  // WHAT THE FILE SAYS OF ITS OWN, AND HOW (30 November 2026; the owner: «exports are actually pushing out what the
+  // cards say», «lots of added words»). One rule for every line the file adds:
+  //   a license is named as a human reads it, the name the declarations give it (licenseName; the Hebrew's, the
+  //     version the declarations pin, baseTextLicense), never a token of a record (cc_by_4_0, ALLOW_WITH_ATTRIBUTION,
+  //     CC-BY-SA); a source is named as its card names it (titleOfM, ONE NAME ON EVERY SURFACE)
+  //   a source's own credit is printed where it is cited, in its own words (the card's credits("asks")): STEP's, the
+  //     Unlocked Hebrew and Aramaic Lexicon's «Original work available at https://door43.org/.», MACULA's, UBS's; and
+  //     its record is a public link, the source's own where the store keeps a path of ours
+  //   the file names what it carries and nothing it does not (by kind): the Hebrew [H], its license, its credit and
+  //     its obligations only where it holds the Hebrew; the readings' sources only where it holds the readings
+  //   each thing is said once: the provider's credit, each license's terms, whose words the obligation lines are; and
+  //     no rule id, store id or work receipt is printed: they are this site's bookkeeping, not the file's
+  //   custody is what can be checked from the site: the zone's own file and the module that walked it, by path and
+  //     sha256; a hash of a file this site does not keep (the identity bridge: data/pins-not-kept-v1.json; the
+  //     restore's receipt; the gloss table) is not printed, since nothing it names can be fetched to check it
+  //   each record keeps the source's own text, and says «on the page:» with the line as the page draws it where the
+  //     two differ (the pieces joined « + », a sign or a bracket the page leaves undrawn)
+  const ASKS = PLACE.credits("asks");
+  const asksOf = (s) => (s && s.key && ASKS[s.key]) || null;
+  // the Hebrew's license, as a human reads it: the version pinned, else the family the record names
+  const hebrewLicense = (wr) => { const bl = baseTextLicense(editionOf()); return bl ? bl : { name: wr.family ? String(wr.family).replace(/^CC-/u, "CC ") : "", deed: "", basis: "" }; };
+  // the provider's own credit for the Hebrew, as its rights record says it is discharged, once
+  const providerCredit = (wr) => {
+    const rec = (zone.emitted_from && zone.emitted_from.license_receipts) || {};
+    return String(((rec.credit_discharged_in_display || {}).line) || wr.attribution || "").split(/ · served from /u)[0];
+  };
+  // the terms of a license in a few words of ours, for the note before saving: credit, share alike, noncommercial
+  const termsOf = (name) => {
+    const n = String(name || "");
+    if (/public domain|^CC0/iu.test(n) && !/\+/u.test(n)) return "no conditions";
+    const out = [];
+    if (/\bBY\b|Attribution|WordNet/u.test(n)) out.push("credit");
+    if (/\bNC\b/u.test(n)) out.push("noncommercial only");
+    if (/\bSA\b/u.test(n)) out.push("share alike");
+    if (/\bND\b/u.test(n)) out.push("no derivatives");
+    return out.join(", ") || "as its license says";
+  };
   const renderExport = (bundles, kind, title) => {
     const L = [];
+    const withHe = kind !== "en", withEn = kind !== "he";
     // label -> { n, source }. Order of first appearance, not alphabetical: the
     // point of the number is that the reader can walk it back from the word.
     const cited = new Map();
@@ -5653,49 +5783,41 @@
       if (!e) { e = { n: cited.size + 1, s }; cited.set(s.label, e); }
       return e.n;
     };
+    const wr = workRights(), heLic = hebrewLicense(wr);
     L.push(`# ${title}`);
     L.push("");
-    const wr = workRights();
-    L.push(`${zone.work}${zone.work_he ? ` · ${zone.work_he}` : ""}`);
-    if (zone.byline) L.push(zone.byline);
-    L.push("");
-    L.push(`Hebrew text [H] · license: ${wr.family || "NOT ESTABLISHED"}${wr.posture ? ` · ${wr.posture}` : ""}`);
-    if (wr.attribution) L.push(`Hebrew text [H] · attribution: ${wr.attribution}`);
-    { const bl = baseTextLicense(editionOf());
-      if (bl && bl.deed) L.push(`Hebrew text [H] · license: ${bl.name} \u2014 ${bl.deed} (the version pinned; the provider writes ${bl.says || "the family only"})`);
-      wr.links.forEach((l) => L.push(`Hebrew text [H] · ${l.label}${l.url ? ` — ${l.url}` : ""}`)); }
-    L.push(`Work receipt: ${wr.receipt}`);
-    L.push(`Store: ${index.rule_id} · ${index.store_version}`);
-    if (index.reading_rule) L.push(`Reading: ${index.reading_rule}`);
-    L.push(`Export: ${EXPORT_RULE}`);
-    L.push(`Custody: ${CUSTODY_RULE}`);
-    L.push("");
-    L.push(kind === "he"
-      ? "Citations: [H] marks the Hebrew. Its entry under Sources names the license it is released under."
-      : "Citations: [H] marks the Hebrew; [1] [2] … mark each reading. Every mark has an entry under Sources naming the license that reading is released under, and the entry is the record the reading is cited from — the earliest attestation the store carries, the same one the reader sees on the card. The same source keeps the same number wherever it appears. Where a reading is attested by further records, they are named under the entry; they are not what it was cited from.");
-    if (kind !== "he") {
+    L.push(`${zone.work}${zone.work_he && withHe ? ` · ${zone.work_he}` : ""}`);
+    if (withHe) {
+      const credit = providerCredit(wr);
+      if (credit) L.push(credit);
       L.push("");
-      L.push("AS RECEIVED. This file holds two things, never meshed: the Hebrew text, and then the dictionary records behind the readings on the page, listed one after another, each exactly as this site received it \u2014 the source's own headword, reading and definition, byte for byte, never cut, joined, reworded or reordered. No reading is placed under a Hebrew word here; the page does that for reading, and this file does not. Each record names, in this site's own words, the word it was cited for (book, chapter, verse and word, the marks not counted), so it can be walked back to the page. Each record carries its own source, license and addresses. What this file adds of its own \u2014 headings, numbering and these notes \u2014 is CC0 1.0.");
+      L.push(`Hebrew text [H] · license: ${heLic.name || "NOT ESTABLISHED"}${heLic.deed ? ` — ${heLic.deed}` : ""}`);
+      wr.links.forEach((l) => L.push(`Hebrew text [H] · ${l.label}${l.url ? ` — ${l.url}` : ""}`));
     }
     L.push("");
-    const allObl = new Set(); let held = 0, notReached = 0;
+    L.push(kind === "he" ? "Citations: [H] marks the Hebrew. Its entry under Sources names its license."
+      : `Citations: ${withHe ? "[H] marks the Hebrew; " : ""}[1] [2] … mark each reading. Every mark has an entry under Sources naming its license, and a reading's entry is the source whose card shows that reading. The same source keeps the same number wherever it appears.`);
+    if (withEn) {
+      L.push("");
+      L.push(`AS RECEIVED. This file holds ${withHe ? "two things, never meshed: the Hebrew text, and then " : ""}the dictionary records behind the readings on the page, listed one after another, each exactly as this site received it — the source's own headword, reading and definition, byte for byte. Where the page draws a reading otherwise (its pieces joined with « + », a sign left undrawn), the record says so after «on the page:». No reading is placed under a Hebrew word here. Each record names the word it was cited for (book, chapter, verse and word, the marks not counted), so it can be walked back to the page.`);
+    }
+    L.push("");
+    let held = 0, notReached = 0;
     // TWO BLOCKS, NEVER MESHED: the Hebrew text first, section by section,
     // and then the records, one after another down the file. Nothing in the
     // file connects a Hebrew word to an English reading (the owner,
     // 2026-10-03): the page arranges them for reading; a file that has left
     // the page carries what was received, as it was received.
     const recs = [];
-    if (kind !== "en") { L.push("# The Hebrew text [H]"); L.push(""); }
+    const unitOf = (sec) => (sec.unit ? `unit: ${sec.unit}${sec.c0_first != null && sec.c0_last != null ? ` · c0 rows ${sec.c0_first}–${sec.c0_last}` : ""}` : "");
+    if (withHe) { L.push("# The Hebrew text [H]"); L.push(""); }
     for (const b of bundles) {
-      if (kind !== "en") {
+      if (withHe) {
         L.push(`## ${b.sec.label || ""}`);
         L.push("");
         // the section's own address in the chain — the unit it was served from
         // and the c0 rows it stands on, which is what a checker walks back along
-        if (b.sec.unit) {
-          L.push(`unit: ${b.sec.unit}${b.sec.c0_first != null && b.sec.c0_last != null ? ` · c0 rows ${b.sec.c0_first}–${b.sec.c0_last}` : ""}`);
-          L.push("");
-        }
+        if (b.sec.unit) { L.push(unitOf(b.sec)); L.push(""); }
         // joined as the zone's presentation_join says the ink joins: a maqaf
         // word meets the next with no space, exactly as the page draws it
         L.push(b.words.map((w, i) => w.he + (i < b.words.length - 1 && !w.joinNext ? " " : "")).join(""));
@@ -5705,20 +5827,19 @@
         if (w.mark) continue;
         if (w.unreachable) notReached += 1; else if (w.held) held += 1;
         // a line cited piece by piece (placeCite) is one record a piece, each saying which piece of the word it is
-        else if (w.source && w.source.received) for (const x of w.source.parts || [w.source]) recs.push({ ...x, at: w.at ? `${w.at}${x.of ? ` (${x.of})` : ""}` : null });
+        else if (w.source && w.source.received) for (const x of w.source.parts || [w.source]) recs.push({ ...x, page: x.page || w.source.page || null, at: w.at ? `${w.at}${x.of ? ` (${x.of})` : ""}` : null });
       }
-      b.obligations.forEach((o) => allObl.add(o));
     }
-    if (kind !== "he") {
+    if (withEn) {
       // ONE ITEM PER READING ON THE PAGE, IN PAGE ORDER, each a record as
       // received and carrying its own credit and addresses: whoever takes one
       // item out of this file takes its source and license with it
       // an English-only file still names the sections it was cut from, by
       // their chain addresses, so it can be walked back like the others
-      if (kind === "en") {
+      if (!withHe) {
         L.push("# The sections this file covers");
         L.push("");
-        for (const b of bundles) if (b.sec.unit) L.push(`unit: ${b.sec.unit}${b.sec.c0_first != null && b.sec.c0_last != null ? ` · c0 rows ${b.sec.c0_first}–${b.sec.c0_last}` : ""} (${b.sec.label || ""})`);
+        for (const b of bundles) if (b.sec.unit) L.push(`${unitOf(b.sec)} (${b.sec.label || ""})`);
         L.push("");
       }
       L.push("# Records, as received");
@@ -5734,6 +5855,8 @@
         if (r.definition && r.definition !== r.route) head.push(`definition: ${r.definition}`);
         if (r.note) head.push(`note: ${r.note.words} (${r.note.by}, in a note on its own file, set apart from the text above)`);
         if (r.own && r.own.adds) head.push(`the page adds, in its own words: ${r.own.adds}`);
+        // the line as the page draws it, where it is not the source's own text as printed above
+        { const pg = String(src.page || "").replace(/\u200b/gu, "").replace(/\s+/gu, " ").trim(); if (pg && pg !== r.route && !(r.own && r.own.parts.includes(pg))) head.push(`on the page: ${pg}`); }
         L.push(`${i + 1}. ${head[0]}`);
         head.slice(1).forEach((h) => L.push(`    ${h}`));
         // the word this record was cited for, in this site's own words (the
@@ -5741,11 +5864,13 @@
         // (the value's own spaces are settled, not the line's: settling the
         // whole line took its indent with them and the line hung out of its record)
         if (src.at) L.push(`    for: ${`${zone.work || ""} ${src.at}`.replace(/\s+/gu, " ").trim()}`);
-        L.push(`    source: [${cite(src)}] ${src.title || src.label}${hasYear(src.wy) ? ` \u00b7 wording ${adYear(src.wy)}${yearMarkOf(src.received.mId, src.wy) ? ` (${yearMarkOf(src.received.mId, src.wy)})` : ""}` : ""}`);
+        L.push(`    source: [${cite(src)}] ${src.title || src.label}${hasYear(src.wy) ? ` · wording ${adYear(src.wy)}${yearMarkOf(src.received.mId, src.wy) ? ` (${yearMarkOf(src.received.mId, src.wy)})` : ""}` : ""}`);
         const deed = licenseDeed(src.posture);
-        L.push(`    license: ${licenseName(src.posture)}${deed ? ` \u2014 ${deed}` : ""}`);
-        { const sc = stepCreditOf(src.received.mId); if (sc) L.push(`    credit: ${sc.words.charAt(0).toUpperCase()}${sc.words.slice(1)}. Source: ${sc.href}`); }
-        if (/^https?:\/\//u.test(src.pointer || "")) L.push(`    from: ${src.pointer}`);
+        L.push(`    license: ${licenseName(src.posture)}${deed ? ` — ${deed}` : ""}`);
+        // the credit its source asks, in its own words (STEP's by the store's key where the card names no source)
+        { const ask = asksOf(src), sc = ask ? null : stepCreditOf(src.received.mId); if (ask && ask.asks) L.push(`    credit: ${ask.asks}`); else if (sc) L.push(`    credit: ${sc.words.charAt(0).toUpperCase()}${sc.words.slice(1)}. Source: ${sc.href}`); }
+        { const from = /^https?:\/\//u.test(src.pointer || "") ? src.pointer : (asksOf(src) || {}).href || ""; if (from) L.push(`    from: ${from}`); }
+        if ((src.also || []).length) L.push(`    also attested by: ${src.also.join(" · ")}`);
         L.push("");
       });
     }
@@ -5753,24 +5878,25 @@
     L.push("");
     L.push("## Sources");
     L.push("");
-    L.push("_This file does not relicense anything in it. The Hebrew [H] and every cited reading stay under the license named for them below: share-alike material, and anything adapted from it, is shared under that material's license; noncommercial material may not be used commercially. What this file adds of its own \u2014 its headings, numbering and notes \u2014 is CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)._");
+    L.push(`_This file does not relicense anything in it. ${withHe && withEn ? "The Hebrew [H] and every cited reading stay" : withHe ? "The Hebrew [H] stays" : "Every cited reading stays"} under the license named for ${withHe && !withEn ? "it" : "them"} below: share-alike material, and anything adapted from it, is shared under that material's license; noncommercial material may not be used commercially. What this file adds of its own — its headings, numbering and notes — is CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)._`);
     L.push("");
-    // Whose words the obligation lines are, said before any of them is read.
+    // Whose words the obligation lines are, said once, before any of them is read.
     L.push(`_${LICENCE_RULES.whose}_`);
-    L.push(`_(${LICENCE_RULES.rule})_`);
     L.push("");
+    // the obligations this file carries, one line a license, with what it covers (the Hebrew, each source by name)
+    const byLicense = new Map();
+    const carry = (name, who, obligations) => { const e = byLicense.get(name) || byLicense.set(name, { who: [], obligations: new Set() }).get(name); if (!e.who.includes(who)) e.who.push(who); obligations.forEach((o) => e.obligations.add(o)); };
     // [H] first, because it stands under every Hebrew word in the file.
-    L.push(`- [H] ${wr.family || "LICENSE NOT ESTABLISHED"}${wr.posture ? ` · ${wr.posture}` : ""} — the Hebrew of ${
-      kind === "he" ? "this file" : "every section here"}: the sealed text of ${zone.work}${
-      wr.attribution ? `, ${wr.attribution}` : ""}`);
-    const baseLic = baseTextLicense(editionOf());
-    if (baseLic) L.push(`    license: ${baseLic.name}${baseLic.deed ? ` \u2014 ${baseLic.deed}` : ""} (${baseLic.basis})`);
-    wr.obligations.forEach((o) => L.push(`    obligation, in our words: ${o}`));
-    // every link the rights record holds travels too, the generic index of
-    // deeds among them: the pinned deed above is added, nothing is dropped
-    wr.links.forEach((l) => L.push(`    record: ${l.label}${l.url ? ` — ${l.url}` : ""}`));
-    L.push(`    receipt: ${wr.receipt}`);
-    if (kind !== "he") {
+    if (withHe) {
+      L.push(`- [H] ${heLic.name || "LICENSE NOT ESTABLISHED"} — the Hebrew of ${kind === "he" ? "this file" : "every section here"}: the text of ${zone.work}, credited above`);
+      if (heLic.deed) L.push(`    license: ${heLic.name} — ${heLic.deed}${heLic.basis ? ` (${heLic.basis})` : ""}`);
+      wr.obligations.forEach((o) => L.push(`    obligation, in our words: ${o}`));
+      // every link the rights record holds travels too, the generic index of
+      // deeds among them: the pinned deed above is added, nothing is dropped
+      wr.links.forEach((l) => L.push(`    record: ${l.label}${l.url ? ` — ${l.url}` : ""}`));
+      if (heLic.name) carry(heLic.name, "the Hebrew text", wr.obligations);
+    }
+    if (withEn) {
       if (!cited.size) {
         L.push("");
         L.push("No reading in this export could be traced to a record.");
@@ -5780,10 +5906,10 @@
         // reading in the file finds them together, under what they oblige
         const bind = (p) => { const n = licenseName(p); return /NC/u.test(n) ? 0 : /SA/u.test(n) ? 1 : /ND/u.test(n) ? 0 : /^CC BY|WordNet/u.test(n) ? 2 : 3; };
         const SAY_GROUP = [
-          "Noncommercial \u2014 not for commercial use; share-alike where its license says so",
-          "Share-alike \u2014 anything adapted from these is shared under the same license",
-          "Attribution \u2014 credit the source, link the license, say what was changed",
-          "Public domain and CC0 \u2014 no conditions; credited here all the same",
+          "Noncommercial — not for commercial use; share-alike where its license says so",
+          "Share-alike — anything adapted from these is shared under the same license",
+          "Attribution — credit the source, link the license, say what was changed",
+          "Public domain and CC0 — no conditions; credited here all the same",
         ];
         const ordered = [...cited.values()].sort((a, b) => bind(a.s.posture) - bind(b.s.posture)
           || licenseName(a.s.posture).localeCompare(licenseName(b.s.posture)) || a.n - b.n);
@@ -5791,37 +5917,33 @@
         for (const { n, s } of ordered) {
           const g = bind(s.posture), nm = licenseName(s.posture);
           if (g !== lastGroup) { L.push(""); L.push(`### ${SAY_GROUP[g]}`); lastGroup = g; lastName = ""; }
-          if (nm !== lastName) { L.push(""); L.push(`${nm}${licenseDeed(s.posture) ? ` \u2014 ${licenseDeed(s.posture)}` : ""}`); lastName = nm; }
+          if (nm !== lastName) { L.push(""); L.push(`${nm}${licenseDeed(s.posture) ? ` — ${licenseDeed(s.posture)}` : ""}`); lastName = nm; }
           L.push("");
-          L.push(`- [${n}] ${s.posture} — ${s.title || s.label}${yearTag(s.year, "edition")}`);
-          L.push(`    license: ${licenseName(s.posture)}${licenseDeed(s.posture) ? ` \u2014 ${licenseDeed(s.posture)}` : ""}`);
+          // the entry names its license before anything else, as a human reads it, and its source as the card does
+          L.push(`- [${n}] ${nm} — ${s.title || s.label}${yearTag(s.year, "edition")}`);
           (s.obligations || []).forEach((o) => L.push(`    obligation, in our words: ${o}`));
-          // a STEP record's citation carries STEP's credit and its link (stepCreditOf), as its line on the card does
-          { const sc = s.received ? stepCreditOf(s.received.mId) : null; if (sc) L.push(`    credit: ${sc.words.charAt(0).toUpperCase()}${sc.words.slice(1)}. Source: ${sc.href}`); }
-          if (s.pointer) L.push(`    record: ${s.pointer}`);
-          (s.also || []).forEach((x) => L.push(`    also attested by: ${x}`));
+          { const ask = asksOf(s), sc = ask ? null : s.received ? stepCreditOf(s.received.mId) : null; if (ask && ask.asks) L.push(`    credit: ${ask.asks}`); else if (sc) L.push(`    credit: ${sc.words.charAt(0).toUpperCase()}${sc.words.slice(1)}. Source: ${sc.href}`); }
+          { const rec = /^https?:\/\//u.test(s.pointer || "") ? s.pointer : (asksOf(s) || {}).href || ""; if (rec) L.push(`    record: ${rec}`); }
+          carry(nm, s.title || s.label, s.obligations || []);
         }
       }
     }
-    wr.obligations.forEach((o) => allObl.add(`The Hebrew text: ${o}`));
-    if (allObl.size) {
+    if (byLicense.size) {
       L.push("");
       L.push("## Obligations carried by this file");
       L.push("");
-      L.push(`_${LICENCE_RULES.whose}_`);
-      L.push("");
-      [...allObl].forEach((o) => L.push(`- ${o}`));
+      for (const [name, e] of byLicense) L.push(`- ${name} (${e.who.join(" \u00b7 ")}): ${[...e.obligations].join(" ") || termsOf(name)}`);
     }
-    if (held && kind !== "he") {
+    if (held && withEn) {
       L.push("");
       L.push("## Withheld");
       L.push("");
-      L.push(`${held} reading${held === 1 ? " was" : "s were"} not exported. Each is named below with its reason and carries no citation number, because there is no source to cite. A reading is withheld when its record carries a license that does not permit redistribution, when it carries no license at all, when the reading on the page could not be matched to a record, or when the word is written one way and read another. The Hebrew is never withheld: it rides on the work's own license, not on any reading's.`);
+      L.push(`${held} reading${held === 1 ? " was" : "s were"} not exported. Each is named below with its reason and carries no citation number, because there is no record to cite: no source gives the reading on the page at that place, its record carries a license that does not permit redistribution or none at all, or its record could not be found. The Hebrew is never withheld: it rides on the work's own license, not on any reading's.`);
       // each one by name, with its own reason (declarations-v1.json withholding.rule)
       L.push("");
       for (const b of bundles) for (const w of b.words) if (w.held && !w.unreachable) L.push(`- ${b.sec.label || ""} ${w.he}: ${w.held}`);
     }
-    if (notReached && kind !== "he") {
+    if (notReached && withEn) {
       L.push("");
       L.push("## Not reached");
       L.push("");
@@ -5831,28 +5953,19 @@
     // Last, the way the colophon is last: everything above it is the text,
     // and this is where the text says it can be checked.
     {
-      const ef = zone.emitted_from || {};
-      const oc2 = ef.identity_oracle, wk2 = ef.walk, ac2 = ef.acquisition;
+      const wk2 = (zone.emitted_from || {}).walk;
       L.push("");
       L.push("## Custody");
       L.push("");
-      L.push("_These sentences are plain English written in this reader; the identifiers are the chain's own. Each section above names the unit it was served from and the c0 rows it stands on — the sealed chain's row identifiers for exactly those words. Against these, and against the artifacts below, this file can be checked by someone holding neither this page nor its reader._");
-      L.push(`_(${CUSTODY_RULE})_`);
+      L.push(`_These sentences are plain English written in this reader. ${bundles.some((b) => b.sec.unit) ? "Each section above names the unit it was served from and the c0 rows it stands on, the sealed text's own identifiers for exactly those words. " : ""}The book's file and the module that walked the sealed text into it are named below by their path on this site and their sha256, so this file can be checked against them._`);
       L.push("");
-      if (oc2 && oc2.bridge_sha256) {
-        L.push(`- identity oracle: ${oc2.bridge} · sha256 ${oc2.bridge_sha256}`);
-        if (oc2.first_c0_numeric_id != null)
-          L.push(`    the work stands on ${Number(oc2.sealed_c0_rows || 0).toLocaleString("en")} c0 rows in ${Number(oc2.sealed_units || 0).toLocaleString("en")} units · c0 ${oc2.first_c0_numeric_id}–${oc2.last_c0_numeric_id}`);
-      }
-      if (wk2 && wk2.pointer && wk2.pointer.sha256) L.push(`- serve pointer: sha256 ${wk2.pointer.sha256}`);
-      if (wk2 && wk2.module && wk2.module.sha256) L.push(`- walker module: sha256 ${wk2.module.sha256}`);
-      if (!wk2 && ac2 && ac2.payload_sha256_transferred) L.push(`- payload transferred: sha256 ${ac2.payload_sha256_transferred}`);
-      if (ef.gloss_layer && ef.gloss_layer.gloss_table_sha256) L.push(`- gloss table: sha256 ${ef.gloss_layer.gloss_table_sha256}`);
-      L.push(`- work receipt: ${wr.receipt}`);
       // where the page itself verified the zone's bin against its pin at
       // load, the export carries that hash too — the same seal, both borders
       const zbSha = (window.__binShas || {})[`${BOOK}.bin`];
-      if (zbSha) L.push(`- this zone's bin, verified against its pin at load: sha256 ${zbSha}`);
+      if (zbSha) L.push(`- this book's file: ${new URL(`${ROOT}data/zones/${BOOK}.bin`, location.href).pathname} · sha256 ${zbSha}, verified against its pin when the page loaded`);
+      // the walker by the path its own record gives it (tools/…), as this site serves it
+      const wPath = wk2 && wk2.module ? (/^\S+\.mjs\b/u.exec(String(wk2.module.path || "")) || [])[0] : null;
+      if (wk2 && wk2.module && wk2.module.sha256) L.push(`- walker module: ${wPath ? new URL(`${ROOT}${wPath}`, location.href).pathname : "(its path is not recorded)"} · sha256 ${wk2.module.sha256}`);
       L.push(`- this file left: ${location.origin}${location.pathname}${location.search}`);
       // THE WAY BACK IS THE SITE ITSELF (the owner, 31 October 2026). The
       // export named the source repository; every seal, receipt and check it
@@ -5910,23 +6023,28 @@
       b.classList.remove("busy");
       // the words, the scribal marks among them not counted (the address's own count)
       const words = g.bundles.reduce((a, x) => a + x.words.filter((w) => !w.mark).length, 0);
-      const srcs = new Set(); const obl = new Set(); let held = 0, notReached = 0;
-      g.bundles.forEach((x) => { x.sources.forEach((s) => srcs.add(s.label)); x.obligations.forEach((o) => obl.add(o)); held += x.held; notReached += x.unreachable || 0; });
+      const srcs = new Map(); let held = 0, notReached = 0;
+      g.bundles.forEach((x) => { x.sources.forEach((s) => srcs.set(s.label, s)); held += x.held; notReached += x.unreachable || 0; });
       note.replaceChildren();
       const say = (t, cls) => { const sp = document.createElement("span"); if (cls) sp.className = cls; sp.textContent = t; note.append(sp); };
-      const wr = workRights();
-      wr.obligations.forEach((o) => obl.add(`The Hebrew text: ${o}`));
+      const wr = workRights(), heLic = hebrewLicense(wr);
+      // ONE CLAUSE A LICENSE (30 November 2026; the owner, of the note before saving: it said «Attribution required»
+      // three times over and ended in two periods): each license the file carries, once, as a human reads it, with
+      // what it covers and its terms in a few words of ours (termsOf); the Hebrew's only where the file holds the Hebrew
+      const clauses = new Map();
+      const put = (name, who) => { if (!name) return; const c = clauses.get(name) || clauses.set(name, []).get(name); if (!c.includes(who)) c.push(who); };
+      if (kind !== "en") put(heLic.name, "the Hebrew text");
+      if (kind !== "he") for (const s of srcs.values()) put(licenseName(s.posture), s.title || s.label);
       if (kind === "he") {
-        say(`${words} words of Hebrew · ${wr.family || "license NOT ESTABLISHED"}`);
-        if (wr.obligations.length) { say(" · in our words: "); say(wr.obligations.join(" ")); }
-        say(". ");
+        say(`${words} words of Hebrew \u00b7 ${heLic.name || "license NOT ESTABLISHED"}`);
+        if (heLic.name && termsOf(heLic.name) !== "no conditions") say(` \u00b7 in our words: ${termsOf(heLic.name)}`);
       } else {
-        say(`${words} words · ${srcs.size} source${srcs.size === 1 ? "" : "s"}`);
-        if (obl.size) { say(" · in our words: "); say([...obl].join(" ").replace(/\.$/, "")); }
-        if (held) { say(" · "); say(`${held} reading${held === 1 ? "" : "s"} withheld, each with its reason in the file`, "held"); }
-        if (notReached) { say(" · "); say(`${notReached} reading${notReached === 1 ? "" : "s"} not checked: the catalog could not be reached, export again`, "held"); }
-        say(". ");
+        say(`${words} words \u00b7 ${srcs.size} source${srcs.size === 1 ? "" : "s"}`);
+        if (clauses.size) say(` \u00b7 in our words: ${[...clauses].map(([name, who]) => `${name} (${who.join(" \u00b7 ")}): ${termsOf(name)}`).join("; ")}`);
+        if (held) { say(" \u00b7 "); say(`${held} reading${held === 1 ? "" : "s"} withheld, each with its reason in the file`, "held"); }
+        if (notReached) { say(" \u00b7 "); say(`${notReached} reading${notReached === 1 ? "" : "s"} not checked: the catalog could not be reached, export again`, "held"); }
       }
+      say(". ");
       const strong = document.createElement("b"); strong.textContent = "Press again to save.";
       note.append(strong);
       b.classList.add("armed"); b.textContent = "save";
@@ -5938,6 +6056,9 @@
 
   const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   let hudMoved = false;
+  // the open card a pill was pressed on (its word's anchor): it stands where it stood, at its cap (A PILL PRESSED HOLDS
+  // THE CARD WHERE IT STANDS); the clamp keeps it on the screen and does not place it again
+  let hudPressHeld = null;
   // Two rules, and which one applies depends on who moved the card.
   //
   // A card the page placed is kept whole on screen: the reader did not ask for
@@ -6009,6 +6130,7 @@
     if (hud.hidden) return;
     const rowsEl = hud.querySelector(".rows");
     if (!rowsEl) return;
+    rowsEl.style.flexGrow = "";
     const read = hud.querySelector(".b-read .r-pills");
     // a readings band holding prose instead of pills — "withheld by your
     // switches", "could not be reached", "no dictionary gives…" — is fitted
@@ -6419,6 +6541,15 @@
     const a = document.activeElement;
     const had = !!(a && a.classList && a.classList.contains("kinds-switch") && hud.contains(a));
     const fit = fitBandsNow();
+    // THE ROOM THE BANDS DO NOT USE IS THE ONE CARD'S (30 November 2026; the owner, of the card at Leviticus 1:1 word
+    // 5: «too squished»). The fit sums each band's margins apart where the layout lets them meet, so it asks a few
+    // pixels more than the bands take, and the rows only fit where they may grow: the listing yields its floor
+    // (fitsHere) and the rows take every pixel the card leaves, standing tall over empty room while the one card
+    // under them is cut short (at 1280 by 900, 101px of nothing over a card shown 117 of its 256px). The fit is
+    // measured as it always was; once it has decided, a place card of one card keeps its rows at their own height
+    // and the room they do not use is the card's. The next fit measures with the rows free again (fitBandsNow)
+    const rowsNow = hud.querySelector(":scope > .rows");
+    if (rowsNow && hud.classList.contains("yield") && hud.querySelector(":scope > .place-card.one-card")) rowsNow.style.flexGrow = "0";
     const now = document.activeElement;
     if (had && !(now && now.classList && now.classList.contains("kinds-switch") && now.getClientRects().length)) {
       const seen = [...hud.querySelectorAll(".kinds-switch")].find((x) => x.getClientRects().length);
@@ -6477,6 +6608,7 @@
   const AT_WORD = 12;
   const holdCard = (c) => { if (c && c.gap !== null && c.gap <= AT_WORD) hudHeld = { y: window.scrollY, word: c.word, foot: c.foot }; };
   const placeInBounds = (...a) => {
+    if (hudPressHeld && hudPressHeld === hudAnchor && !hud.hidden) { placeInBoundsOnly(...a); snapBandsNow(); return; }
     const was = cardAtWord();
     holdCard(was);
     const held = was && hudHeld && (hudHeld.y === window.scrollY || Math.abs(hudHeld.word - was.word) <= 1) ? hudHeld : null;
@@ -6504,7 +6636,8 @@
     // ...and only when they overrun: a card capped to the room beside its
     // word, its labels given up, is what the owner asked for over a page
     // that moves (2026-10-08); released here it grew over the word
-    if (fitBands() === false && !hudMoved && hud.style.maxHeight && rowsOverrun() > 1) {
+    const pressHeld = !!hudPressHeld && hudPressHeld === hudAnchor;
+    if (fitBands() === false && !hudMoved && !pressHeld && hud.style.maxHeight && rowsOverrun() > 1) {
       hud.style.maxHeight = "";
       fitBands();
     }
@@ -6524,7 +6657,7 @@
     // stand it on its own word, it is placed again under the whole law —
     // the word scrolls up, the card shrinks, and only past usefulness does
     // it stand anywhere else.
-    if (hudAnchor && hudAnchor.isConnected) {
+    if (hudAnchor && hudAnchor.isConnected && !pressHeld) {
       const newTop = Math.max(pad, Math.min(top, window.innerHeight - h - pad));
       // the word's whole block and the gold box it wears while its card is
       // open (4.5px): a ruling lays the block as the page draws it (one paint
@@ -7049,7 +7182,8 @@
   // the form this way, "declared_v1 | every place: tahot:main, macula:main |
   // some places: tahot:variant:P". The card says it in words: which sources,
   // and where in this book. The roles are the ledger's own names.
-  const SOURCE_SAYS = { tahot: "STEP TAHOT", macula: "MACULA" };
+  // (each by the card's own name: ONE NAME ON EVERY SURFACE)
+  const SOURCE_SAYS = { tahot: SOURCE_TITLES.step, macula: SOURCE_TITLES.macula };
   const sourceSays = (tok) => {
     const [src, kind, which] = String(tok).trim().split(":");
     const name = SOURCE_SAYS[src] || src;
@@ -7246,6 +7380,37 @@
     if (boxes.some((b) => b.dataset.ready !== "1" && b.dataset.fault !== "1")) return "wait";
     return here;
   };
+  // the pressed pill's card in a listing, from its sources (asks): the one ranked first by its fill-out whose row
+  // stands, and waiting while a better-ranked source's row waits for its file. { pick: the row or null, waiting }
+  const placeCardPick = (listing, asked) => {
+    const drawn = [...listing.querySelectorAll(".row > .src")].map((h) => h.dataset.src);
+    const at = (src) => (drawn.includes(src) ? drawn.indexOf(src) : drawn.length);
+    const ranked = asked.map((a, i) => [a, i]).sort((x, y) => placeRankOf(x[0].src) - placeRankOf(y[0].src) || at(x[0].src) - at(y[0].src) || x[1] - y[1]).map((x) => x[0]);
+    for (const a of ranked) { const r = placeCardRow(listing, a); if (r === "wait") return { pick: null, waiting: true }; if (r) return { pick: r, waiting: false }; }
+    return { pick: null, waiting: false };
+  };
+  // a pill's sources, as its press asks for their cards: each record's place answers' pill (its source, the number
+  // its dictionary's pill was found under, its form), or the record's own source
+  const placeAsksOf = (records) => records.map((r) => { const x = PLACE_PILLS.get(r); return x ? { src: x.src, tag: x.tag || null, fi: x.fi } : { src: placeSrcOfM(r[3]) }; }).filter((a) => a.src);
+  // A SOURCE IS NAMED AS ITS CARD NAMES IT (30 November 2026; ONE NAME ON EVERY SURFACE): a record's source by the
+  // place card's name for it (the place answers' pill's source, or the record's own), else by the store's label
+  const placeNameOfM = (mId) => { const src = placeSrcOfM(mId); return (src && SOURCE_TITLES[src]) || titleOfM((index && index.m_sources && index.m_sources[mId]) || null) || null; };
+  const PILL_ROUTES = new WeakMap();   // a pill of the open card -> the reading it stands for
+  // WHICH CARD A PILL'S PRESS SHOWS, asked of the page without pressing (for the chain, which records each pill with
+  // the source whose card its press shows, by the card's own name, and for a check): the press's own pick
+  // (placeCardPick) over the open listing; "wait" while a row it may show waits for its file. by: every source behind
+  // the pill, by the card's names, in its records' order. A pill whose press shows no card names its lead record's
+  // source, by the card's name
+  window.__placeCard.cardOf = (btn) => {
+    const route = PILL_ROUTES.get(btn), listing = hud.querySelector(":scope > .place-card");
+    if (!route) return null;
+    const by = [...new Set(route.records.map((r) => placeNameOfM(r[3])).filter(Boolean))];
+    const got = listing ? placeCardPick(listing, placeAsksOf(route.records)) : { pick: null, waiting: false };
+    if (got.waiting) return "wait";
+    const head = got.pick ? got.pick.querySelector(":scope > .src") : null;
+    return { src: head ? head.dataset.src : placeSrcOfM(leadRecord(route)[3]), name: head ? head.querySelector(":scope > b").textContent : placeNameOfM(leadRecord(route)[3]), by };
+  };
+  window.__placeCard.nameOfM = placeNameOfM;
   const showPlaceCards = (listing, asks) => {
     if (!listing) return;
     const watched = PLACE_SHOWS.has(listing);
@@ -7257,19 +7422,19 @@
     const apply = () => {
       const asked = PLACE_SHOWS.get(listing);
       const every = asked === null;
-      let pick = null;
-      if (!every) {
-        const drawn = [...listing.querySelectorAll(".row > .src")].map((h) => h.dataset.src);
-        const at = (src) => (drawn.includes(src) ? drawn.indexOf(src) : drawn.length);
-        const ranked = asked.map((a, i) => [a, i]).sort((x, y) => placeRankOf(x[0].src) - placeRankOf(y[0].src) || at(x[0].src) - at(y[0].src) || x[1] - y[1]).map((x) => x[0]);
-        for (const a of ranked) { const r = placeCardRow(listing, a); if (r === "wait") break; if (r) { pick = r; break; } }
-      }
+      const pick = every ? null : placeCardPick(listing, asked).pick;
       for (const row of listing.querySelectorAll(".row")) if (row.querySelector(":scope > .src")) row.hidden = !every && row !== pick;
       for (const x of listing.querySelectorAll("h3, .form-h, .say")) x.hidden = !every;
       // nor a sentence of ours on the card that stands (the owner, of the card at Leviticus 1:1 word 3: «lots of added
       // words do we even need any commentary at the top of cards?»): what a row says of itself («This number reaches 2
       // records …», «In small letters: …») rests with the pieces switch; the source's own address stays, its words
-      for (const x of listing.querySelectorAll(".row p.sub")) x.hidden = !every && !x.textContent.startsWith("STEP's own address");
+      for (const x of listing.querySelectorAll(".row p.sub")) x.hidden = !every;
+      // THE SHORT CREDITS NAME THE CARD SHOWN (30 November 2026; the owner: «exports are actually pushing out what the
+      // cards say»): under one card, its source's line of the short credits alone (the place card's c-credit, a line a
+      // source by its key), so the card of the Unlocked Hebrew and Aramaic Lexicon carries its own asked credit
+      const pickSrc = pick ? (pick.querySelector(":scope > .src") || {}).dataset?.src || null : null;
+      for (const x of listing.querySelectorAll(".c-credit > span[data-src]")) x.hidden = !every && x.dataset.src !== pickSrc;
+      for (const x of listing.querySelectorAll(".c-credit")) x.hidden = !every && !pickSrc;
       // (what the listing shows, for a check to read: the source whose card stands and where, or null for every card;
       // and the record that source's card stands for: the store's label of its M, the name the export prints for it,
       // and the year its source states of itself, where the store says it does)
@@ -7287,6 +7452,8 @@
     if (!watched) new MutationObserver(apply).observe(listing, { childList: true, subtree: true });
   };
   const placePool = async (surface, opts) => {
+    // (the ranking that orders a pill's records lands before they are ordered: THE CARD'S SOURCE IS THE CREDITED SOURCE)
+    if (!FILLOUT) await filloutReady();
     const pp = opts.piecePlace || null;
     const doc = opts.doc || (placeOpen && placeOpen.doc) || null;
     let got = null;
@@ -11086,7 +11253,7 @@
         // (NO DEFAULT TO EVERY CARD: a record with no place answers' pill is its own M's source's; the line no source
         // gives, the card of the source its sentence names, STEP's or MACULA's own reading here, or no card)
         showPlaceCards(placeListing, unoffered ? (unoffered.whose ? [{ src: unoffered.whose === "STEP" ? "step" : "macula" }] : [])
-          : selected.records.map((r) => { const x = PLACE_PILLS.get(r); return x ? { src: x.src, tag: x.tag || null, fi: x.fi } : { src: placeSrcOfM(r[3]) }; }).filter((a) => a.src));
+          : placeAsksOf(selected.records));
         // (under one card the record box rests hidden, so the sentence on the line no source gives, below, stands in
         // the readings band under the pills, until a pill is pressed: ONE CARD PER READING)
         { const was = readRow.querySelector(":scope > .line-unoffered"); if (was) was.remove(); }
@@ -11513,11 +11680,20 @@
         // any other reading chosen: the set stands whole no longer
         if (surface !== SET_KEY) mem.cells.delete(SET_KEY);
       };
+      // A PILL PRESSED HOLDS THE CARD WHERE IT STANDS (30 November 2026; the owner: «checking all cards have the right
+      // buttons in general as a layout logic»). The press rules the line at every place the form stands (the owner's
+      // earlier ruling, kept), and the cells it repaints re-wrap their verses: the card was placed again under the
+      // word's new block and moved (Exodus 4:9 word 20, «take and carry along»: from x 198 to 774, its one card left
+      // 35px tall). The card a press shows stands where the card stood, at the height it had: its place and its cap
+      // are kept, and the clamp keeps it on the screen and places it no more until it is shut (hudPressHeld)
       const choose = (route) => {
+        const held = { top: hud.style.top, left: hud.style.left, cap: hud.style.maxHeight };
         remember(route);
         rungRuled(); markRuled();
         selectedRecordRef.m = index.m_sources[route.records[0][3]] || null;
-        renderDCard(); paintGloss(); clampHud();
+        renderDCard(); paintGloss();
+        if (!hudMoved && hudAnchor) { hudPressHeld = hudAnchor; hud.style.top = held.top; hud.style.left = held.left; hud.style.maxHeight = held.cap; }
+        clampHud();
       };
       const makePill = (route) => {
         const btn = document.createElement("button"); btn.type = "button";
@@ -11578,6 +11754,7 @@
           }
           for (const [say, xs] of said) btn.title += ` · a reading ${say}: ${[...xs].join(" · ")}`; }
         btn.setAttribute("aria-pressed", String(route === selected && !unoffered));
+        PILL_ROUTES.set(btn, route);
         btn.addEventListener("click", () => {
           pills.querySelectorAll("button").forEach((q) => q.setAttribute("aria-pressed", "false"));
           btn.setAttribute("aria-pressed", "true"); choose(route);
@@ -11620,7 +11797,8 @@
         sorted.forEach((r) => pills.append(makePill(r)));
         { let sn = readRow.querySelector(".signs-off");
           const offN = every.length - sorted.length;
-          if (signsPref === "off" && (offN || !unsigned.length)) {
+          // (the sentence rests with its switch, which is tabled: it is said only under ?rail=all, where the switch is)
+          if (signsPref === "off" && (offN || !unsigned.length) && QUERY.get("rail") === "all") {
             if (!sn) { sn = document.createElement("p"); sn.className = "kq-role signs-off"; readRow.insertBefore(sn, pills.parentNode === readRow ? pills : null); }
             sn.textContent = offN ? `${offN} reading${offN === 1 ? "" : "s"} carrying a source's own sign switched off` : "every reading here carries a source's own sign, so all stand";
           } else if (sn) sn.remove(); }
@@ -11757,7 +11935,12 @@
     };
 
     // --- row 4 · where the boundaries came from ------------------------
-    if (runSpan) {
+    // THE SENTENCE ON A FORM'S DIVISIONS RESTS WITH THE DIVISIONS (30 November 2026; the owner: «lots of added words»,
+    // and the ruling of 29 November that a switch not asked for at rest lives on /toggles/ and the rail): the
+    // divisions are tabled (?pieces=on), so at rest the card says nothing of who divides a form («No source on this
+    // shelf divides this form into parts», «2 components · divided this way by the sources themselves …»)
+    if (!piecesOn()) prov.remove();
+    else if (runSpan) {
       prov.textContent = runSpan && runSpan.rule === "named_run_v1" && !(opts.run && opts.run.chain)
         ? `One card for the run: ${comps.length} words a dictionary names as one · the whole as named, every split into runs it names, and word by word are its divisions`
         : `One card for the run: ${comps.length} words, joined by a maqaf · as written, joined into one, and word by word are its divisions; a joined spelling is offered, never chosen: it can be another word`;
@@ -11867,6 +12050,10 @@
   const COUNT = (k, noun) => `${k.toLocaleString()} ${noun}${k === 1 ? "" : "s"}`;
   const renderVolume = (slot, unitId) => {
     slot.replaceChildren();
+    // THE COMMENTARY'S COUNT RESTS WITH THE COMMENTARY (30 November 2026; the owner: «do we even need any commentary at
+    // the top of cards?»): the commentary is tabled (COMMENTARY_ON: ?commentary=on, ?c=open, ?rail=all), and so is the
+    // count of it the card said at rest («35 comments on this verse, among the works indexed so far …»)
+    if (!COMMENTARY_ON) return;
     // No sidecar, or a card that is not a word of this book's own text — a
     // commentary's word, a dictionary's word — has no verse to count over.
     if (!volStore || !unitId) return;
@@ -15305,6 +15492,9 @@
     // phone's top more (check-contents-shut-v1)
     const shutN = kindsHere && kindsPref === "shut" ? kindsOnBook().reduce((n, x) => n + x.groups.length, 0) : 0;
     s.title = `the dictionaries this book's readings stand on; press to switch any off${shutN ? `; ${shutN} more are off by default, a press away on the cards (Off by default, inside)` : ""}`;
+    // (the sources' switch rests with the rail, THE SOURCES ROW IS A SWITCH, AND RESTS WITH THE RAIL: its indicator,
+    // «13 dictionaries ▾», which opens it, is drawn only under ?rail=all)
+    s.hidden = QUERY.get("rail") !== "all";
     const g = document.createElement("b"); g.dataset.toggle = "suggested"; g.classList.add("still");
     g.textContent = "source suggested: the BSB";
     g.title = "the Berean Standard Bible's own cell stands on every card, for now";
@@ -16054,6 +16244,11 @@
       why.textContent = t.live() ? t.why : `${t.why} — waiting on ${t.waits}`;
       row.append(lab, host, why);
       if (cardOnly(t)) row.hidden = true;
+      // THE SOURCES ROW IS A SWITCH, AND RESTS WITH THE RAIL (30 November 2026; the owner's ruling of 29 November:
+      // switches not asked for at rest live on /toggles/ and the rail, «checking all cards have the right buttons in
+      // general as a layout logic»): «13 dictionaries ▾» and its shelf of sources, each on or off, stand only under
+      // ?rail=all; at rest the card's own sources are the card's, and nothing on the page turns one off
+      if (t.id === "sources" && QUERY.get("rail") !== "all") row.hidden = true;
       (LEAD.has(t.id) ? rows : more).append(row);
     }
     // the scribes' marks wait under the fold with the rest (the owner,
@@ -17016,7 +17211,12 @@
     // fell to the catalog's own entry in lower case, saying that no source on
     // record uses a proper name, which is not so, and on a phone the longer
     // row put its first word under the fold (check-contents-shut-v1).
-    if (key) { try { a = await attributionFor(key, zone.work, null, null, false, null, true); } catch { a = null; } }
+    // THE BOOK'S NAME IS ASKED FOR NO WORD (30 November 2026; the owner, of the page opened on a word: «LISTED IN THE
+    // CATALOG AS genesis»). Asked with no word named, the pool reads the open card's word from the page's memory
+    // (askedWord), and a page opened on a word's address has that card open before the masthead asks: the title's
+    // letters were gated by that word's pointing and entry, nothing was found, and the masthead fell to the catalog's
+    // entry in lower case. Named as for no word (NO_WORD), as the export asks, no card gates it
+    if (key) { try { a = await attributionFor(key, zone.work, null, null, false, NO_WORD, true); } catch { a = null; } }
     if (a && a.ok) {
       lab.textContent = "commonly read as";
       enT.textContent = zone.work;

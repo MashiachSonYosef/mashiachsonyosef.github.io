@@ -37,19 +37,31 @@
 //                above it, or the run's where the run reads as one); a word
 //                written one way and read another opens on the half the
 //                page chooses.
-//   the rows     the card's rows of buttons, each button's text as it
-//                prints and which one stands pressed: the forms (what the
-//                source transmits, or the written and the read), the run's
-//                divisions and the run's words, the word's divisions, and
-//                the blocks of the division that is open. A division or a
-//                block the card offers and does not open on is named here
-//                and its readings are a press away: they are not read.
+//   the rows     the card's rows of buttons a reader sees, each button's
+//                text as it prints and which one stands pressed: the forms
+//                (what the source transmits, or the written and the read),
+//                the run's divisions and the run's words, the word's
+//                divisions, and the blocks of the division that is open. A
+//                row the card holds and does not show (the divisions and
+//                blocks are tabled, ?pieces=on) is not a row of the card a
+//                reader sees, and is not read (30 November 2026). A button
+//                the card shows and does not open on is named here and its
+//                readings are a press away: they are not read.
 //   the lines    what the card prints above its pills as a source's reading
 //                of this place: "here the source reads", and the suggested
 //                source's rendering of the whole word where it has one.
-//   the pills    every pill in the card's own order: its text, the year and
-//                the source its title says, the sources that stand behind
-//                it, and whether it is the one pressed.
+//   the pills    every pill in the card's own order: its text, the year its
+//                title says, the source whose card a press of it shows, by
+//                the card's own name (the page's own pick, asked without
+//                pressing: window.__placeCard.cardOf), the sources that stand
+//                behind it by the card's names, and whether it is the one
+//                pressed. THE CARD THAT STANDS IS THE SOURCE (30 November
+//                2026; the owner: «just default to the one with the best %
+//                fillout»): the source a pill's title names is the lead of
+//                its records, and one link in nine was credited to a source
+//                whose card a press of the pill does not show.
+//   the line     the reading under the word, as the page draws it (its
+//                pieces joined « + »): the line the card's pressed pill is.
 //   the place    the words the card's own head says it stands on, which
 //                must hold the word that was pressed.
 //
@@ -58,7 +70,10 @@
 // withholds a reading lifted (LIFTED below). A pill at rest is not always a
 // pill lifted, letter for letter: one reading prints in the spelling of the
 // first row the switches keep, and that row can differ. So neither state is
-// derived from the other. Both are read.
+// derived from the other. The chain reads the first alone since 30 November
+// 2026: the switches that lift the second are tabled, on the rail and not on
+// the reader at rest, so no first visit sees its links; the checks that ask
+// the page lifted still ask it here.
 //
 // THE DICTIONARIES THAT REST SHUT ARE A SWITCH THAT WITHHOLDS READINGS
 // (dictionary-kinds-rule-v1, 15 November 2026). On a book the record of
@@ -129,24 +144,38 @@ export const cardsInPage = async ([from, to, perCardMs = 15000]) => {
   const settled = () => { const read = readBand(); return !!(read && read.children.length && !read.querySelector(":scope > .r-wait")); };
   // a card is shut as a reader shuts it; the page empties the card when it does
   const shut = () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); return hud.hidden && !hud.children.length; };
+  // (a row's buttons a reader sees: a band the card rests hidden draws none)
   const row = (q) => {
-    const bs = [...hud.querySelectorAll(`:scope > .rows > ${q} .s-pills button`)];
+    const bs = [...hud.querySelectorAll(`:scope > .rows > ${q} .s-pills button`)].filter((x) => x.getClientRects().length > 0);
     return bs.length ? { of: bs.map((x) => x.textContent), on: bs.map((x, i) => (x.getAttribute("aria-pressed") === "true" ? i : -1)).filter((i) => i >= 0) } : null;
   };
-  const readCard = () => {
+  // the line under the word as the page draws it, its chip and the marks it draws for an undrawn sign apart
+  const lineOf = (wb) => {
+    const g = wb.querySelector(":scope > .g");
+    if (!g) return null;
+    const c = g.cloneNode(true); for (const x of c.querySelectorAll(".g-lic")) x.remove();
+    const s = c.textContent.replace(/\u200b/gu, "").replace(/\s+/gu, " ").trim();
+    return s && s !== "\u2014" ? s : null;
+  };
+  const cardOf = (x) => (window.__placeCard && typeof window.__placeCard.cardOf === "function" ? window.__placeCard.cardOf(x) : null);
+  const nameOf = (id) => (window.__placeCard && typeof window.__placeCard.nameOfM === "function" ? window.__placeCard.nameOfM(id) : null);
+  const readCard = (wb) => {
     const read = readBand();
     const pills = read.querySelector(":scope > .r-pills");
     return {
+      line: lineOf(wb),
       forms: row(".b-q"), chain: row(".b-chain"), chain_words: row(".b-chain-cell"), divisions: row(".b-cut"), blocks: row(".b-cell"),
       // [which line, the reading it prints with any note of the page's own taken off, the name its chip carries, the chip's title, the reading's own title]
       here: [...read.querySelectorAll(":scope > .r-piece")].map((x) => {
         const b = x.querySelector(":scope > b"), chip = x.querySelector(".g-lic");
         const c = b ? b.cloneNode(true) : null;
         if (c) for (const n of c.querySelectorAll(".n")) n.remove();
-        return [x.classList.contains("r-sug") ? "suggested" : "here", c ? c.textContent : "", chip ? (chip.dataset.line || "") : "", chip ? (chip.title || "") : "", b ? (b.title || "") : ""];
+        // (and the sources its chip names, by the card's names)
+        const names = chip && chip.dataset.line ? chip.dataset.line.split(" ").filter(Boolean).map(nameOf) : [];
+        return [x.classList.contains("r-sug") ? "suggested" : "here", c ? c.textContent : "", chip ? (chip.dataset.line || "") : "", chip ? (chip.title || "") : "", b ? (b.title || "") : "", names];
       }),
-      // [the pill's text, its title, the sources behind it, pressed]
-      pills: pills ? [...pills.querySelectorAll(":scope > button")].map((x) => [x.textContent, x.title || "", x.dataset.by || "", x.getAttribute("aria-pressed") === "true" ? 1 : 0]) : [],
+      // [the pill's text, its title, the sources behind it, pressed, the card its press shows { src, name, by }]
+      pills: pills ? [...pills.querySelectorAll(":scope > button")].map((x) => [x.textContent, x.title || "", x.dataset.by || "", x.getAttribute("aria-pressed") === "true" ? 1 : 0, cardOf(x)]) : [],
       unreached: !!read.querySelector(":scope > .r-unreachable"),
     };
   };
@@ -172,7 +201,11 @@ export const cardsInPage = async ([from, to, perCardMs = 15000]) => {
       const t0 = performance.now();
       while (!settled() && performance.now() - t0 < perCardMs) await turn();
       if (!settled()) { rec.cards.push({ e, fault: `its readings did not arrive in ${perCardMs / 1000} s` }); halted = true; continue; }
-      const card = readCard();
+      // the card a pill's press shows waits for a dictionary's file as the press waits for it
+      const waiting = () => [...readBand().querySelectorAll(":scope > .r-pills > button")].some((x) => cardOf(x) === "wait");
+      while (waiting() && performance.now() - t0 < perCardMs) await turn();
+      if (waiting()) { rec.cards.push({ e, fault: `the cards its pills show did not arrive in ${perCardMs / 1000} s` }); halted = true; continue; }
+      const card = readCard(wb);
       if (card.unreached) { rec.cards.push({ e, fault: "the card says the catalog could not be reached" }); halted = true; continue; }
       delete card.unreached;
       // THE CARD SAYS WHICH WORD IT STANDS ON, and it is asked: its head
@@ -386,6 +419,7 @@ export const labelsFor = (readerDir) => {
  *            empty), and its text is then the cell as the page trims it
  *    pills   [{ text, label, year, mark, by: [every label behind it] }]
  *    on      the pill that stands pressed, or null
+ *    line    the line under the word as the page draws it, or null
  *    over    [first, last]: the words of the section the card's head says
  *            it stands on, counted from 1, the marks not counted
  *    twice   how many of its pills print a text another of its pills prints
@@ -399,7 +433,7 @@ export const saidOf = (card, labels) => {
     rows[k] = { of: r.of, on: r.on.length ? r.on[0] : null };
   }
   const here = [];
-  for (const [is, text, , chipTitle, readingTitle] of card.here) {
+  for (const [is, text, , chipTitle, readingTitle, names = []] of card.here) {
     if (is === "suggested") {
       const cell = suggestedCellOf(readingTitle);
       if (cell === null || !cell.trim()) continue;
@@ -407,10 +441,12 @@ export const saidOf = (card, labels) => {
     }
     const label = chipTitle ? chipLabelOf(chipTitle, labels.known) : null;
     if (chipTitle && label === null) throw new Error(`a line's chip opens with no label an index holds: "${chipTitle.slice(0, 90)}"`);
-    here.push({ is, text, label });
+    // the source as the card names it, where the chip names one source the card names
+    const named = names.length === 1 && names[0] ? names[0] : null;
+    here.push({ is, text, label: named || label });
   }
   const pressed = [];
-  const pills = card.pills.map(([text, title, by, on], x) => {
+  const pills = card.pills.map(([text, title, by, on, shows = null], x) => {
     const t = titleOf(title, labels.known);
     if (!t) throw new Error(`a pill's title is not a year and a label an index holds: "${title.slice(0, 120)}"`);
     if (on) pressed.push(x);
@@ -420,7 +456,11 @@ export const saidOf = (card, labels) => {
       const l = labels.byId.get(id);
       if (!behind.includes(l)) behind.push(l);
     }
-    return { text, label: t.label, year: t.year, mark: t.mark, by: behind };
+    // THE CARD THAT STANDS IS THE SOURCE (above): the card a press of the pill shows, by its own name, and the
+    // sources behind it by the card's names; a page that cannot say (a book with no place answers) is read as before
+    if (shows === "wait") throw new Error(`the card a press of «${text}» shows was still waiting for its file`);
+    const named = shows && shows.name ? shows : null;
+    return { text, label: named ? named.name : t.label, year: t.year, mark: t.mark, by: named && named.by.length ? named.by : behind };
   });
   if (pressed.length > 1) throw new Error(`${pressed.length} pills stand pressed on one card`);
   // TWO PILLS OF ONE CARD CAN PRINT ONE TEXT, and are read as two: a pill
@@ -430,5 +470,5 @@ export const saidOf = (card, labels) => {
   // Wiktionary entry, each "defective spelling of" the same word). The card
   // is recorded as it prints; how many pills repeat another is counted.
   const twice = pills.length - new Set(pills.map((x) => x.text)).size;
-  return { rows, here, pills, on: pressed.length ? pressed[0] : null, over: card.over, twice };
+  return { rows, here, pills, on: pressed.length ? pressed[0] : null, over: card.over, twice, line: card.line ?? null };
 };

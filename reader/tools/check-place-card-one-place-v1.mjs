@@ -240,13 +240,15 @@ if (!existsSync(join(PAGE_FILES, "index.json"))) {
 const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", emsp: "\u2003", nbsp: "\u00a0" };
 const resolved = (s) => String(s).replace(/\\?&(#x[0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos|emsp|nbsp);/gu, (all, r) => (r[0] === "#" ? String.fromCodePoint(r[1] === "x" ? parseInt(r.slice(2), 16) : parseInt(r.slice(1), 10)) : NAMED[r]));
 const oneLine = (s) => resolved(s).replace(/\s+/gu, " ").trim();
-const quoted = (list, none) => (list.length ? list.map((g) => `«${oneLine(g)}»`).join(", ") : none);
+// A CARD'S LINE SAYS A READING ONCE (30 November 2026, the block's «once»): a reading a source's line gives twice,
+// letter for letter, is printed once, in its first place, so what must stand is said once here too
+const quoted = (list, none) => (list.length ? [...new Set(list.map((g) => `«${oneLine(g)}»`))].join(", ") : none);
 // THE RECORD'S ITALICS AT A CITATION: a run the chapter file classes as the entry's meaning or as the words its unit
 // opens with is printed inside «», the rest plain (each once), as the record's italics. Each run of a citation comes
 // with its kind in the file ([words, kind]); tools/check-place-answers-page-v1.mjs G6 holds the kinds to the record.
 const citedWords = (b) => {
   const runs = b[6];
-  const meant = runs.filter(([, kind]) => kind === "main_gloss" || kind === "opening").map(([t]) => oneLine(t)).filter(Boolean);
+  const meant = [...new Set(runs.filter(([, kind]) => kind === "main_gloss" || kind === "opening").map(([t]) => oneLine(t)).filter(Boolean))];
   const plain = [...new Set(runs.filter(([, kind]) => kind !== "main_gloss" && kind !== "opening").map(([t]) => oneLine(t)).filter(Boolean))];
   return [...(meant.length ? [meant.map((x) => `«${x}»`).join(", ")] : []), ...plain];
 };
@@ -396,8 +398,12 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
 // (or classes as a meaning or as the English of the Hebrew); where it holds such runs and no meaning or opening, the
 // first two print as they stand, said as «in italics in the record», and how many there are where there are more.
 // Every record's line is read off the block itself: each number of every tag file drawn as a word of its own, so
-// every record the number stands on is drawn, those behind the button too. What the line must say is worked out
-// here again from the head, by code the block does not share.
+// every record the number stands on as a word's own is drawn. What the line must say is worked out here again from
+// the head, by code the block does not share. THE RECORDS BEHIND ARE NOT DRAWN (30 November 2026; the owner: «lots of
+// added words»): the records a number also stands on that are another word's (another language, another word of the
+// same letters by BDB's own numeral, a headword spelled otherwise) stood behind a button of ours, «Other records this
+// number also stands on», and the card no longer draws them; a record no number draws as a word's own is on no
+// card, and its line is not asked here. The law holds over every record a card draws, and the count is said.
 {
   const { readdirSync } = await import("node:fs");
   const SAID_AS_ITALICS = (k) => !["main_gloss", "opening", "grammar_word", "other_language", "verse_wording", "abbreviation", "outline_letter"].includes(k);
@@ -431,10 +437,10 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
       got.set(btn.dataset.id, j >= 0 ? kids[j].textContent : "");
     }
   }
-  const wrong = []; let italics = 0, more = 0;
+  const wrong = []; let italics = 0, more = 0, onNoCard = 0;
   for (const [id, plain] of want) {
     const line = got.get(id);
-    if (line === undefined) { wrong.push(`${id}: no number draws it`); continue; }
+    if (line === undefined) { onNoCard += 1; continue; }
     if (plain) {
       italics += 1; if (plain.length > 2) more += 1;
       const must = `in italics in the record: ${plain.slice(0, 2).join(" · ")}${plain.length > 2 ? ` … (${plain.length})` : ""}`;
@@ -451,7 +457,7 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
     ruthLine = rowB ? (rowB.all((x) => x.is("line"))[0] || { textContent: "" }).textContent : "";
   }
   check("P9  the unabridged record's one line prints the record's own italics where the file classes none as its meaning, the first two and how many, and never says «no meaning in italics» over them", wrong.length === 0 && got.size > 0,
-    wrong.length ? first(wrong) : `${want.size.toLocaleString("en-US")} records drawn under ${tags.length.toLocaleString("en-US")} numbers; ${italics} say «in italics in the record», ${more} of them with more than two runs; Ruth 3:12 word 5: «${ruthLine}»`);
+    wrong.length ? first(wrong) : `${got.size.toLocaleString("en-US")} records drawn under ${tags.length.toLocaleString("en-US")} numbers (${onNoCard.toLocaleString("en-US")} another word's, on no card); ${italics} say «in italics in the record», ${more} of them with more than two runs; Ruth 3:12 word 5: «${ruthLine}»`);
 }
 
 // ---- P10 to P15: the marks, where a line stands, and the sentences they call for ------------------------------------
