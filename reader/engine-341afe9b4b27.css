@@ -1878,6 +1878,14 @@
   #hud .r-sug b .n { font-weight: normal; color: var(--muted); }
   /* its chip rides the same line: a line of its own took a readings row */
   #hud .r-piece .g-lic { display: inline; margin: 0 0 0 0.35em; padding: 0 0.3em; font-size: 0.62rem; line-height: 1; vertical-align: baseline; }
+  /* A CHIP IS ONE PIECE (30 November 2026): a license chip broke across lines («CC BY / 4.0») where its band ran out of
+     room; a chip moves to the next line whole */
+  #hud .g-lic { white-space: nowrap; }
+  /* THE LINE IS SAID ONCE (the same day; the owner: «lots of added words»): where the readings already say what
+     stands on the line (a band's «here STEP reads … · on the line», the pill pressed, which is the line's, or the
+     sentence on the line no source gives), the reading row over them, which said it again («reading · STEP at this
+     place»), is not drawn. So a pill pressed draws no row the card did not have, and the card keeps its height */
+  #hud:has(> .rows .r-on, > .rows .r-pills > button[aria-pressed="true"], > .rows .line-unoffered) > .r-now { display: none; }
   #hud .r-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; direction: ltr; }
   #hud .head .wn { font-size: 0.82rem; font-weight: 600; color: var(--silver); letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
     margin-inline-end: 0.55em; align-self: center; white-space: nowrap; }

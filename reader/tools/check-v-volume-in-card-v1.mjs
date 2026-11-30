@@ -28,6 +28,11 @@
 //   V8  and it is sized like the footnote it is, because fixed prose on this
 //       card is bought from the controls and paid for by the card's place
 //       under the word
+//   V0  AND AT REST THERE IS NO COUNT (30 November 2026; the owner: «do we
+//       even need any commentary at the top of cards?»): the commentary is
+//       tabled, and its count rests with it. The page is asked with the
+//       commentary on (?commentary=on) for V1 to V8, and at rest it must draw
+//       no panel at all
 //
 // Every case is found by reading the sidecars, never by naming a book: the
 // verse pressed is whatever verse on this shelf exhibits that case today.
@@ -85,8 +90,8 @@ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
 console.log(`— ${books.length} served book(s) carry a volume sidecar · ${books.filter((x) => (vol.get(x).book || {}).pairs).length} of them carry a count —`);
 
 // Press the first pressable word of a verse and read the panel back.
-const readPanel = async (book, ref) => {
-  await p.goto(`${BASE}?b=${book}`, { waitUntil: "networkidle" });
+const readPanel = async (book, ref, atRest = false) => {
+  await p.goto(`${BASE}?b=${book}${atRest ? "" : "&commentary=on"}`, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   const open = () => p.evaluate((lab) => {
     const s = [...document.querySelectorAll("section.seg")].find((x) => x.textContent.trimStart().startsWith(lab));
@@ -118,6 +123,12 @@ const readPanel = async (book, ref) => {
 };
 
 let pressable = 0, panels = 0;
+{
+  const site = siteFor(({ N }) => N > 1);
+  const got = site ? await readPanel(site.book, site.ref, true) : null;
+  check("V0  at rest, with the commentary tabled, the card draws no count", !!site && !!got && !got.err && !got.drawn,
+    !site ? "no verse on this shelf is counted" : got.err ? `${site.book} ${site.ref} · ${got.err}` : `${site.book} ${site.ref} · ${got.drawn ? `a panel drew: «${String(got.say).slice(0, 60)}»` : "no panel"}`);
+}
 for (const [name, want] of CASES) {
   const site = siteFor(want);
   if (!site) { check(name, false, "no verse on this shelf exhibits that case — the check cannot stand on nothing"); continue; }

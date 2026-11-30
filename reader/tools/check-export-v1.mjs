@@ -107,15 +107,22 @@ const [dl] = await Promise.all([
 const path = await dl.path();
 const text = (await import("node:fs")).readFileSync(path, "utf8");
 check("a file is written", text.length > 0, `${dl.suggestedFilename()} · ${text.length} bytes`);
-check("it carries the work receipt", /Work receipt:/.test(text));
-check("it carries the store version", /Store: .*route-store-rule/.test(text));
-check("it names the reading rule it was built under", /Reading: provider-declaration-rule/.test(text));
+// THE FILE CARRIES NO BOOKKEEPING OF OURS (30 November 2026; the owner: «lots of added words», and the export
+// audit of that day: «Work receipt: B-MAM-RESTORE-V5 / N-POSITIONAL-PROTOTYPE», «Store: route-store-rule-v3-…»,
+// «Reading: provider-declaration-rule-v1-…», each printed twice or three times). These three laws asked for the work
+// receipt, the store's version and the reading rule in the file; they are this site's bookkeeping, held in its own
+// records and receipts, and a reader of the file has no use for them. The laws now ask that none is printed.
+check("it carries no work receipt: a receipt is this site's bookkeeping, not the file's", !/Work receipt:|^\s*receipt: /mu.test(text));
+check("it carries no store id", !/Store: |route-store-rule/u.test(text));
+check("it names no rule id", !/[a-z]-rule-v\d+-[a-z]/u.test(text), (text.match(/\S*-rule-v\d+-\S*/u) || ["none"])[0].slice(0, 80));
 check("it carries a Sources block", /## Sources/.test(text));
-check("every source entry is numbered and names its licence", (() => {
+// (since 30 November 2026 a license is named as a human reads it, «CC BY 4.0», never as the record's token,
+// «cc_by_4_0»: the owner's ruling 9; an entry still names its license before anything else)
+check("every source entry is numbered and names its licence, as a human reads it", (() => {
   const lines = text.split("\n").filter((l) => /^- \[(H|\d+)\] /.test(l));
   return lines.length > 0 && lines.every((l) =>
-    /^- \[H\] (CC-|LIC|PUBLIC|NOT|[A-Z])/.test(l) ||
-    /^- \[\d+\] (public_domain|cc_by|cc0|wordnet|no_licence|[a-z0-9_]+) —/.test(l));
+    (/^- \[H\] (CC|LIC|Public|PUBLIC|NOT|[A-Z])/.test(l) || /^- \[\d+\] [A-Z][^—]* — /.test(l)) &&
+    !/^- \[(H|\d+)\] [a-z0-9_]+ —/.test(l) && !/ALLOW_WITH_|\bcc_by/u.test(l));
 })(), text.split("\n").filter((l) => /^- \[/.test(l)).slice(0, 1).join(""));
 
 // ---- the licence gate itself ----
@@ -160,8 +167,11 @@ const zoneFamily = await p.evaluate(() => {
 });
 check("  the zone records a licence family at all", !!zoneFamily && !/NOT[_ ]ESTABLISHED/iu.test(zoneFamily),
   zoneFamily || "the zone's receipts name no family — nothing may be exported off a licence nobody recorded");
+// (as a human reads it since 30 November 2026: the family the zone records, «CC-BY-SA», is named «CC BY-SA …»,
+// the version the declarations pin beside it)
+const familyRead = zoneFamily.replace(/^CC-/u, "CC ");
 check("the Hebrew export names the work's own licence before anything is written",
-  !!zoneFamily && heNote.includes(zoneFamily), `${zoneFamily || "no family"} · ${heNote.slice(0, 90)}`);
+  !!zoneFamily && heNote.includes(familyRead), `${familyRead || "no family"} · ${heNote.slice(0, 90)}`);
 
 // ---- the commentary lands where it opens ----
 await p.evaluate(() => { document.querySelectorAll(".xp.armed").forEach((x) => x.click()); });

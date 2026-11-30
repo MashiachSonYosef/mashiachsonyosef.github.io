@@ -359,13 +359,18 @@ for (const [mode, wantEn, agree] of [["the Hebrew reader", false, false], ["the 
   // under any other licence could only pass by the page happening to contain
   // the word "licence", and the detail line could only ever quote a CC-BY.
   // What matters is that this work's own family is on the page a reader
-  // copied from, and the page says which family that is.
+  // copied from, and the page says which family that is. AS A HUMAN READS IT
+  // (30 November 2026; the owner's ruling 9: «CC BY 4.0», never a token): the
+  // page names the family as the declarations name its version, «CC BY-SA
+  // 4.0» for the record's «CC-BY-SA», so the family is looked for in that form
+  // (the record's own token still counts where the page prints it)
   const lic = await p.evaluate(() => {
     const per = ((window.__zone || {}).emitted_from || {}).license_receipts || {};
     const m = String(per.per_occurrence || "").match(/rows:\s*([^·]+)·/u);
     const family = m ? m[1].trim() : "";
     const txt = document.body.innerText;
-    const at = family ? txt.indexOf(family) : -1;
+    const read = family.replace(/^CC-/u, "CC ");
+    const at = family ? (txt.indexOf(read) >= 0 ? txt.indexOf(read) : txt.indexOf(family)) : -1;
     return { family, has: at >= 0, where: at >= 0 ? txt.slice(at, at + 60).split("\n")[0] : "" };
   });
   check("  the zone records a licence family at all", !!lic.family && !/NOT[_ ]ESTABLISHED/iu.test(lic.family),

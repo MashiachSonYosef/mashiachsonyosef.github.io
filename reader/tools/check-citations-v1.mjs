@@ -120,10 +120,12 @@ check("C4  one source never carries two numbers", (() => {
   const heads = [...B.entries.entries()].filter(([k]) => k !== "H").map(([, v]) => v.head.split(" — ")[1]);
   return new Set(heads).size === heads.length;
 })(), `${B.entries.size - 1} numbered sources`);
-check("C5  every numbered entry names a license before it names anything else",
-  [...B.entries.entries()].filter(([k]) => k !== "H").every(([, v]) => /^[a-z0-9_]+ — /.test(v.head)),
+// (named as a human reads it since 30 November 2026, «CC BY 4.0 — STEP Bible», and never as the record's token,
+// «cc_by_4_0»: the owner's ruling 9)
+check("C5  every numbered entry names a license before it names anything else, as a human reads it",
+  [...B.entries.entries()].filter(([k]) => k !== "H").every(([, v]) => /^[A-Z][^—]* — /.test(v.head) && !/^[a-z0-9_]+ — /.test(v.head)),
   [...B.entries.values()].filter((v) => v.key !== "H")[0]?.head.slice(0, 46) || "");
-check("C6  the Hebrew has an entry of its own", B.entries.has("H") && /CC-|PUBLIC|LIC/i.test(B.entries.get("H").head),
+check("C6  the Hebrew has an entry of its own", B.entries.has("H") && /CC[- ]|PUBLIC|LIC/i.test(B.entries.get("H").head),
   (B.entries.get("H")?.head || "absent").slice(0, 46));
 // The obligations a work carries are the work's, not this file's to name. An
 // earlier version tested for /Noncommercial/, which is I Kings' license and
@@ -138,7 +140,7 @@ check("C6  the Hebrew has an entry of its own", B.entries.has("H") && /CC-|PUBLI
   // any gated posture counts, not one typed token — the rights vocabulary is
   // the record's own (ALLOW_WITH_PROVENANCE_GATE joined it with the canonical
   // resolution) and a gate of any name must show what the page says about it
-  const freely = /PUBLIC_DOMAIN|\bCC0\b/i.test(head) && !/ALLOW_WITH_[A-Z_]+/i.test(head);
+  const freely = /PUBLIC[_ ]DOMAIN|\bCC0\b/i.test(head) && !/ALLOW_WITH_[A-Z_]+/i.test(head);
   check("C7  the Hebrew entry's obligations agree with its license",
     freely ? obl.length === 0 : obl.length > 0,
     freely ? `${head.slice(0, 34)} · ${obl.length} obligation(s), expected none`
@@ -224,10 +226,16 @@ check("C11 and its wording year is the year the card shows", checked > 0 && year
 // ---- the English-only file carries the same apparatus -----------------
 const { text: en } = await grab(2);
 const E = parse(en);
-check("C14 the English file numbers its records too", E.marks.length > 0 && E.entries.size > 1,
+// (every mark with its entry: the English file holds no [H] since 30 November 2026, C15, so its entries are its
+// sources' alone, and one source is an entry of one)
+check("C14 the English file numbers its records too", E.marks.length > 0 && [...new Set(E.marks)].every((x) => E.entries.has(String(x))),
   `${new Set(E.marks).size} sources cited in ${E.records.length} records`);
-check("C15 and still names the Hebrew's license, which it did not carry a word of",
-  E.entries.has("H"), (E.entries.get("H")?.head || "absent").slice(0, 40));
+// THE FILE NAMES WHAT IT CARRIES (30 November 2026; the export audit of that day: the English file «holds no Hebrew,
+// yet it says … [H] marks the Hebrew», listed [H] under its sources and the Hebrew's obligations). This law asked the
+// English file to name the Hebrew's license, «which it did not carry a word of»; a license is named for what a file
+// holds, and the English file holds the records alone, so the law now asks that it names none
+check("C15 and names no license of the Hebrew, which it does not carry a word of",
+  !E.entries.has("H") && !/\[H\]/u.test(en), (E.entries.get("H")?.head || "no [H] entry").slice(0, 40));
 
 // ---- the Hebrew-only file -------------------------------------------
 const { text: he } = await grab(1);

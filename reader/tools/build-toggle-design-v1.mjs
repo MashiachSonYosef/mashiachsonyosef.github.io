@@ -212,9 +212,10 @@ if (startedAs(import.meta.url)) {
   // one pill per default source on a work the default picks reach, and the second source, chosen in the note under
   // that row. Every other switch is drawn only with the switches
   // (the default sources and the second stood here until the tabling of 29 November 2026; they are said below)
-  const SERVED = new Map([
-    ["sources", "on every book page"],
-  ]);
+  // (empty since 30 November 2026: the sources' switch, «13 dictionaries ▾» and its row, rests with the rail, ?rail=all,
+  // the owner's ruling of 29 November that a switch not asked for at rest is not on the reader at rest; it is said
+  // drawn only with the switches, and the page is refused if a book page draws it at rest)
+  const SERVED = new Map([]);
   // THE OLDER CARD'S SWITCHES (28 November 2026). Since the place card stands at rest, the word senses pill and the
   // row of suggested sources belong to the card of readings matched by spelling (zone.html CARD_ONLY): a book page
   // draws them only with that switch on. They are said so, and the page is refused if either is drawn at rest.
