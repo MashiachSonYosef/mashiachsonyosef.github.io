@@ -71,7 +71,9 @@ else {
   const pw = await loadPlaywright();
   const browser = await pw.chromium.launch(launchOptions());
   const faults = [], judged = [];
-  let passed = 0, withheld = 0;
+  // the BSB reads a whole word, and so can give the whole form a reading of its own (ship 31: the BSB is one more
+  // source of the card); a form the BSB reads whole is given whole, is not this law's, and is passed over and counted
+  let passed = 0, withheld = 0, bsbWhole = 0;
   try {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
     const p = await ctx.newPage();
@@ -104,7 +106,8 @@ else {
         const band = hud.querySelector(":scope > .rows > .b-read");
         const none = band.querySelector(":scope > p.sources-withheld");
         const said = [...band.querySelectorAll(":scope > p")].find((x) => !x.className) || null;
-        const out = { withheld: none ? none.textContent : "", said: said ? said.textContent : "", inParts: said ? said.dataset.inParts || "" : "", pills: band.querySelectorAll(".r-pills button").length, text: band.textContent };
+        const pills = [...band.querySelectorAll(".r-pills button")], bsb = pills.filter((x) => (x.dataset.by || "") === "BSB").length;
+        const out = { withheld: none ? none.textContent : "", said: said ? said.textContent : "", inParts: said ? said.dataset.inParts || "" : "", pills: pills.length - bsb, bsb, text: band.textContent };
         // the division the card opened on, pressed again: its readings
         const back = divisions().find((x) => x.textContent === openedOn.textContent);
         if (back) { back.click(); await wait(); }
@@ -117,6 +120,11 @@ else {
       if (got.skip) continue;
       if (got.fault) { faults.push(`${where}: ${got.fault}`); judged.push(where); continue; }
       if (got.withheld) { withheld += 1; continue; }   // a switch at rest withheld a record: the card says so, and is not this law's
+      if (got.bsb && !got.pills) {
+        bsbWhole += 1;
+        if (got.said === SAYS) { faults.push(`${where}: the BSB reads the form whole, and the card still says «${SAYS}»`); judged.push(where); }
+        continue;
+      }
       if (got.pills) { faults.push(`${where}: the whole form shows ${got.pills} reading(s), though every reading of it is divided`); judged.push(where); continue; }
       judged.push(where);
       if (got.said !== SAYS || !(Number(got.inParts) >= 1) || got.text.includes(OLD)) faults.push(`${where}: the whole form says «${got.said}»${got.inParts ? ` (in parts: ${got.inParts})` : " (it names no reading set aside)"}`);
@@ -127,7 +135,7 @@ else {
     await ctx.close();
   } finally { await browser.close().catch(() => {}); await tree.close(); }
   check("P1  at rest, the whole form of a divided word whose every reading reads it in its parts, where nothing is withheld, says «No dictionary on this shelf gives this form whole. The readings of its parts are a press away.», counts what it set aside, and the division it opened on holds readings", judged.length > 0 && faults.length === 0,
-    faults.length ? `${faults.length} · ${faults.slice(0, 2).join(" · ")}` : !judged.length ? `no card of the ${picks.length} words found could be judged (${withheld} withheld by a switch at rest)` : `${passed} of ${judged.length} words judged (${judged[0]}) · ${withheld} passed over, a switch at rest withholding from the whole form`);
+    faults.length ? `${faults.length} · ${faults.slice(0, 2).join(" · ")}` : !judged.length ? `no card of the ${picks.length} words found could be judged (${withheld} withheld by a switch at rest)` : `${passed} of ${judged.length} words judged (${judged[0]}) · ${withheld} passed over, a switch at rest withholding from the whole form · ${bsbWhole} passed over, the BSB reading the form whole`);
 }
 
 console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");

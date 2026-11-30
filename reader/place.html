@@ -243,7 +243,13 @@ const placeCardOf = (host) => {
     ubs_sdbh_hebrew_v0_9_2: ["UBS Dictionary of Biblical Hebrew", "CC BY-SA 4.0"],
     openscriptures_lexical_index: ["Lexical Index", "CC BY 4.0"],
     unfoldingword_uhal: [TITLES.unfoldingword_uhal, "CC BY-SA 4.0"],
+    bsb: ["Berean Standard Bible (BSB)", "Public Domain"],
   };
+  // THE BEREAN STANDARD BIBLE, ONE MORE SOURCE (30 November 2026; the owner: «is it not just adding it as a 13th
+  // dictionary?»): its own words for the whole word, where the page hands the block its cell (host.suggested) and the
+  // cell is words, or exactly a dash, «-», as UBS's «-» is a reading (the owner: «if - means N/A basically that is kind
+  // of how most people read that word»); three dots, vvv, an empty cell, or several kinds at once are no reading
+  const bsbAt = (doc, v, e) => { const c = typeof host.suggested === "function" && doc && v && e ? host.suggested(doc.book, v.l, e.i) : null; const t = Array.isArray(c) ? String(c[0]).trim() : ""; return t && (c[1] === "WORDS" || (c[1] === "DASH" && t === "-")) ? t : null; };
   const srcHead = (key, extra) => { const d = el("div", "src", el("b", "", SRC[key][0]), lic(SRC[key][1])); d.dataset.src = key; if (extra) d.append(el("span", "", extra)); return d; };
   const ABSENT = { 0: "This dictionary has no entry under this number.", B: "The index names no entry of Brown-Driver-Briggs for this number.", P: "This is STEP's own number; no dictionary is filed under it.", W: "This dictionary files one entry under this number, and by its own reference to Brown-Driver-Briggs that entry is another word of the number than the one STEP's letter names." };
   const KIND_WORDS = ["", "written and read", "written, not read", "read, not written"];
@@ -602,7 +608,7 @@ const placeCardOf = (host) => {
           });
         }
       };
-      if (ids.length) { const list = several ? el("ul", "records") : row; if (several) row.append(list); drawRecords(thisWords(key, line, forms, F, ids), list); }
+      if (ids.length) { const list = several ? el("ul", "records") : row; if (several) row.append(list); drawRecords(thisWords(key, line, forms, F, ids, tag), list); }
       // NO MACHINE ID AND NO SENTENCE OF OURS INSIDE THE CARD (30 November 2026; the owner: «lots of added words do we
       // even need any commentary at the top of cards?»): how a number reached an entry («found by the number alone»,
       // with the entry's id), which word of an entry a sense is under, STEP's own address, and the records a number
@@ -629,7 +635,8 @@ const placeCardOf = (host) => {
   //                 records of the unabridged BDB, those the card shows as this word's alone
   //   first         in a dictionary's pills, a UBS sense that cites this very word, and a BDB line or sense that
   //                 cites this verse
-  //   order         STEP, MACULA, UBS, the two BDB files, then the others as «In the dictionaries» lists them
+  //   order         STEP, MACULA, UBS, the two BDB files, then the others as «In the dictionaries» lists them, and
+  //                 last the Berean Standard Bible (BSB), its words for the whole word (bsbAt)
   // Each pill names its source (src: the place's "step" and "macula", else the dictionary's key) and its address
   // (how): the words a reader can find it by in the listing under the pills.
   const LETTER_FROM = "\u05d0", LETTER_TO = "\u05ea";
@@ -661,13 +668,29 @@ const placeCardOf = (host) => {
   /** ONE ENTRY, THIS WORD'S (30 November 2026; the owner: «homonyms arent a question they shouldnt stand for each other»):
    *  of the records shown under a number, those the files name as this word's: the ones bearing the numeral BDB gives the
    *  entry STEP's number reaches (nm), and of those the ones that cite this very word, else this verse. Another word of the
-   *  same spelling gives no card and no pills; where nothing in the files parts the records, they stand as they stood */
-  const thisWords = (key, line, forms, F, ids) => {
-    const nm = key === "unabridged_bdb_1906" && line.nm ? ids.filter((id) => (((F.unabridged || {})[id] || {}).head || {}).numeral === line.nm) : [];
+   *  same spelling gives no card and no pills; where nothing in the files parts the records, they stand as they stood.
+   *  HOMONYMS, MECHANICALLY (30 November 2026; the owner: «if you have a way to do it mechanically then go ahead»): where
+   *  BDB's numeral does not part the unabridged records, two keys of the records' own part what the citations leave:
+   *  the records whose own Strong's column (strong) begins with STEP's number for the word, the numbers read as
+   *  integers (H3588A is the column's H3588); then those whose own language is the word's (the tag line's lg). A key
+   *  that keeps none keeps them as they stood. A record that cites this place stays first: a key does not set aside
+   *  the record BDB files this verse under (Ezekiel 6:9 word 21, «feel a loathing», H5354 first in its column) */
+  const thisWords = (key, line, forms, F, ids, tag) => {
+    const U = F.unabridged || {};
+    const nm = key === "unabridged_bdb_1906" && line.nm ? ids.filter((id) => ((U[id] || {}).head || {}).numeral === line.nm) : [];
     const pool = nm.length ? nm : ids;
     const at = (id, very) => forms.some((f) => { const h = f.h || {}; return key === "unabridged_bdb_1906" ? !very && (h.b || []).some((b) => b[0] === id) : key === "openscriptures_bdb_1906" ? !very && (h.o || []).some((o) => o[0] === id) : key === "ubs_sdbh_hebrew_v0_9_2" && (h.u || []).some((u) => `${u[0].slice(0, 6)}000000000` === id && (!very || u[1] < 2)); });
     const very = pool.filter((id) => at(id, true)), verse = pool.filter((id) => at(id, false));
-    return very.length ? very : verse.length ? verse : pool;
+    let got = very.length ? very : verse.length ? verse : pool;
+    if (key === "unabridged_bdb_1906" && !nm.length) {
+      const num = (x) => { const m = /^H0*(\d+)/u.exec(String(x || "")); return m ? Number(m[1]) : NaN; };
+      const own = got.filter((id) => Array.isArray((U[id] || {}).strong) && num(U[id].strong[0]) === num(tag));
+      if (own.length) got = own;
+      const tongue = { h: "BIBLICAL HEBREW", a: "BIBLICAL ARAMAIC" }[line.lg] || null;
+      const same = tongue ? got.filter((id) => (U[id] || {}).language === tongue) : [];
+      if (same.length) got = same;
+    }
+    return got;
   };
   /** The strings «In the dictionaries» prints as an entry's meaning: its one line's, and the whole entry's. */
   const meaningsOf = (key, e) => {
@@ -775,7 +798,7 @@ const placeCardOf = (host) => {
       for (const bl of h.b || []) if (bl[9] === tag) for (const [txt, kind] of bl[6]) if (MEANT.includes(kind)) put("unabridged_bdb_1906", txt, `unabridged BDB ${bl[0]}, its line that cites this verse`, true);
       for (const o of h.o || []) if (o[4] === tag) for (const d of o[3]) put("openscriptures_bdb_1906", d, `Open Scriptures BDB ${o[0]}, its sense that cites this verse`, true);
       const coll = line ? ubsCollocations(recordsShown("ubs_sdbh_hebrew_v0_9_2", line, e.f).map((id) => ((F.entries || {}).ubs_sdbh_hebrew_v0_9_2 || {})[id])) : new Set();
-      if (line) for (const key of INDEX.dictionaries) for (const id of thisWords(key, line, e.f, F, recordsShown(key, line, e.f))) {
+      if (line) for (const key of INDEX.dictionaries) for (const id of thisWords(key, line, e.f, F, recordsShown(key, line, e.f), tag)) {
         const ent = key === "unabridged_bdb_1906" ? (F.unabridged || {})[id] : ((F.entries || {})[key] || {})[id];
         const firstLine = new Set(firstLineOf(key, ent).map(tidy));
         for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
@@ -791,6 +814,8 @@ const placeCardOf = (host) => {
     // a UBS sense found by MACULA's dictionary form stands on its part where STEP gives that part no dictionary's
     // number (none, or one of STEP's own)
     if (!tag || stepsOwn(tag)) for (const u of h.u || []) if (u[1] === 1 && f.m) { const ms = spansOf(f.m.map((y) => y[2])); f.m.forEach((x, j) => { if (ms[j] && ms[j][0] === a && ms[j][1] === b && x[2] === u[3]) for (const g of u[2]) add(g, "ubs_sdbh_hebrew_v0_9_2", `UBS sense ${u[0]}, cited at this very word (its entry by MACULA's dictionary form of the part)`, true); }); }
+    // the Berean Standard Bible's words for the whole word (bsbAt)
+    if (whole) { const w = bsbAt(doc, v, e); if (w) add(w, "bsb", `${SRC.bsb[0]} at this word`, false, false, true); }
     return { pills: out, form: f.s || e.s, why: out.length ? null : "No source reads this part by itself here." };
   };
   // STEP's credit as its license summary asks it (relay v224: «Attribute the data to Tyndale House and STEPBible.org,
@@ -816,7 +841,10 @@ const placeCardOf = (host) => {
     ubs_sdbh_hebrew_v0_9_2: { short: "UBS Dictionary of Biblical Hebrew © United Bible Societies, CC BY-SA 4.0.", asks: "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under CC BY-SA 4.0.", href: "https://github.com/ubsicap/ubs-open-license" },
     // (the credit its license asks, in its own words: «Original work available at https://door43.org/.», relay v225)
     unfoldingword_uhal: { short: `${TITLES.unfoldingword_uhal} © unfoldingWord, CC BY-SA 4.0. Original work available at https://door43.org/.`, asks: "Original work available at https://door43.org/.", href: "https://door43.org/" },
+    // (the credit its catalog record gives, credit_line, and its terms page's own two paragraphs, data/source-suggested/index.json)
+    bsb: { short: `${SRC.bsb[0]}, Public Domain.`, asks: SRC.bsb[0], href: "https://bereanbible.com/" },
   };
+  const BSB_TERMS = "The Berean Bible and Majority Bible texts are officially  dedicated to the public domain as of April 30, 2023. All uses are freely permitted.";
   /** The credits in full: one paragraph a source, as each source asks to be credited; the revisions are the data's own.
    *  credits("step"): STEP's own credit, its words and its link, for a page that names a STEP record elsewhere.
    *  credits("titles"): each source's name as the card prints it, by its key (SRC's names, TITLES), for a page that
@@ -838,8 +866,9 @@ const placeCardOf = (host) => {
       p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
       // (the credit its licence asks, in its own words: «Original work available at https://door43.org/.», relay v225)
       p(el("b", "", `${TITLES.unfoldingword_uhal}. `), "© unfoldingWord (CC BY-SA 4.0). Original work available at ", link("https://door43.org/", "https://door43.org/"), `. The whole lexicon is read here: one entry under each Strong's number its own list names, with no letter, and unfoldingWord marks every entry as needing edits. Under a number it has no entry for, the card says so. Where its entry is, by its own reference to Brown-Driver-Briggs, another word of the number than the one STEP's letter names, the card says so and does not show it. Revision ${rev("unfoldingword_uhal")}.`),
+      typeof host.suggested === "function" ? p(el("b", "", `${SRC.bsb[0]}. `), `${BSB_TERMS} `, link(CREDIT.bsb.href)) : null,
       p("Every line of the card stands where its source puts it: at this verse and word, or under the number STEP gives the word. The file and revision of each source are written in the card's data (", link(`${DATA}index.json`, "index.json"), ")."),
-    ];
+    ].filter(Boolean);
   };
 
   /** The card's body for one word of a chapter's file: how the two editions meet at it, what each source says at
@@ -858,6 +887,8 @@ const placeCardOf = (host) => {
       const before = here.childElementCount; drawHere(f, here); drawn += here.childElementCount - before;
       if (e.f.length > 1) for (const row of [...here.children].slice(before)) row.dataset.form = String(fi);
     });
+    // the Berean Standard Bible's card at this word: its words for the whole word (bsbAt)
+    { const w = bsbAt(doc, v, e); if (w) { here.append(el("div", "row", srcHead("bsb"), el("p", "line", rd(w)))); drawn += 1; } }
     // what each source says here is drawn whole at once from the chapter's file: nothing at this word waits on a record
     here.dataset.ready = "1";
     pairSentence(e, here);
@@ -878,7 +909,7 @@ const placeCardOf = (host) => {
     const btn = el("button", "more-btn", "Whose words these are: the credits in full"); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
     btn.addEventListener("click", () => { if (!full.childElementCount) full.append(...credits()); full.hidden = !full.hidden; btn.setAttribute("aria-expanded", String(!full.hidden)); });
     // (one line a source, each by its key, so a page that shows one card names that card's source: CREDIT)
-    tail.append(el("p", "c-credit", ...Object.entries(CREDIT).map(([k, c]) => { const s = el("span", "", `${c.short} `); s.dataset.src = k; return s; })), btn, full);
+    tail.append(el("p", "c-credit", ...Object.entries(CREDIT).filter(([k]) => k !== "bsb" || typeof host.suggested === "function").map(([k, c]) => { const s = el("span", "", `${c.short} `); s.dataset.src = k; return s; })), btn, full);
   };
 
   // the card body's own look, each rule under the element `draw` draws into; the colors and the faces are the page's own

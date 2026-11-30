@@ -775,13 +775,9 @@ if (rule) {
       const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
       const p = await ctx.newPage();
       p.on("pageerror", (e) => errors.push(String(e && e.message)));
-      // the BSB's file for the book (source suggested) is held until the press below has been pressed: its landing
-      // builds the first card again, and a landing after a «show» dropped the press's focus to the page (20 November
-      // 2026: K4 failed on a slow machine and passed on a quiet one). Held, the landing comes after the press every run.
-      let releaseSuggested = () => {};
-      const suggestedHeld = new Promise((r) => { releaseSuggested = r; });
-      let suggestedAsked = 0;
-      await p.route((u) => u.pathname.endsWith(`/data/source-suggested/${BOOK}.json`), async (r) => { suggestedAsked += 1; await suggestedHeld; await r.continue(); });
+      // (the BSB's file for the book was held here until the press below, since its landing built the first card again
+      // and a landing after a «show» dropped the press's focus, 20 November 2026; since ship 31 the card waits for that
+      // file before it is drawn, as for a dictionary's, so no landing builds a card again and nothing is held)
       // where the page says it stands: the switch, the record, the reader's sources, the live asks, the rail
       const stateOf = () => p.evaluate(() => {
         const tok = document.querySelector('#railNow [data-toggle="sources"]');
@@ -871,15 +867,8 @@ if (rule) {
         await pressSeen();
         await p.waitForFunction(() => { const b = document.querySelector("#hud .kinds-switch"); return !!b && b.getAttribute("aria-pressed") === "true"; }, null, { timeout: 15000 }).catch(() => {});
         await p.waitForTimeout(500);
-        // the BSB's file lands now, after the press, and the card it builds again is the card read below
-        const landedAfter = suggestedAsked > 0;
-        releaseSuggested();
-        if (landedAfter) {
-          await p.waitForFunction(() => !!document.querySelector("#hud .r-sug"), null, { timeout: 15000 }).catch(() => {});
-          await p.waitForTimeout(500);
-        }
         const opened = await cardNow();
-        opened.landing = landedAfter ? `the BSB's file landed after the press${(await p.evaluate(() => !!document.querySelector("#hud .r-sug"))) ? " and its line stands on the card built again" : ", and no line of it stands on the card"}` : "the BSB's file was not asked";
+        opened.landing = "no file lands after the press to build the card again";
         const s1 = await stateOf();
         const wasKey = new Set(rest.pills.map(([t]) => readingKey(t)));
         const brought = opened.pills.filter(([t]) => !wasKey.has(readingKey(t)));
@@ -889,8 +878,7 @@ if (rule) {
           `${brought.length} pills came for ${rest.held} held back (${brought.slice(0, 4).map(([t, by]) => `«${t.slice(0, 30)}» [${by}]`).join(", ")}${brought.length > 4 ? ", …" : ""}) · ${brought.filter(([, , d]) => d === "1").length} dotted · «${opened.sw ? opened.sw.text : "no press"}» pressed ${opened.sw ? opened.sw.pressed : "-"} · __kinds ${s1.kinds} · kept ${s1.kept}`);
         // and the card built again shows its press, which holds the focus the press had: a «show» that made the card
         // tight folded its own «hide» away, and the focus fell to the page (the review of 15 November 2026)
-        // and so does the card a file landing after the press builds again (the BSB's, held above until the press)
-        check("K4  after the press, the card built again shows its press, pressed, where a reader can press it, and it holds the focus, a file landing after the press too",
+        check("K4  after the press, the card built again shows its press, pressed, where a reader can press it, and it holds the focus",
           opened.seen.length === 1 && opened.seen[0].where === (opened.tight ? "label" : "line") && opened.seen[0].pressed === "true" && opened.seen[0].focused,
           `${sayPress(opened)} · ${opened.landing}`);
         await p.reload({ waitUntil: "networkidle" });

@@ -118,9 +118,9 @@ if (startedAs(import.meta.url)) {
   // The book is asked of the shelf, never named here. A tool that types a slug
   // goes dormant the day that work is withdrawn, and a dormant tool reports
   // nothing, which reads exactly like green (check-scope-derived-v1 S1).
-  // every switch is drawn only under ?rail=all since 2026-10-14 (the book page
-  // serves the sources and the forced source suggested label); this page
-  // photographs them all, so it opens the reader that way
+  // every switch is drawn only under ?rail=all (a book page serves no row of
+  // the rail at rest); this page photographs them all, so it opens the reader
+  // that way
   // THE PAGE PHOTOGRAPHED IS THIS TREE'S OWN unless --url names another: the tree is served here from the site's
   // root, so the reader's fonts load as they do on the site, on a port the machine gives (tools/serve-tree-v1.mjs).
   // Until 15 November 2026 the default was a typed port (8899), which another tree's server held that day, so the
@@ -222,7 +222,6 @@ if (startedAs(import.meta.url)) {
   // THE TABLING (29 November 2026, data/tabled-v1.json): the word senses and the other sources' lines are not on a
   // book page at all; the address asks for them for one load. Said so, and the page is refused if one is drawn at rest
   const OLDER = new Map([
-    ["suggested", "on a book page with «readings matched by spelling» on"],
     ["senses", "tabled: not on a book page; ?senses=on asks for it for one load"],
     ["defaults", "tabled: not on a book page; ?default=macula, ubs or bdb asks for one for one load"],
     ["second", "tabled with the default sources"],
@@ -363,7 +362,7 @@ if (startedAs(import.meta.url)) {
 <p class="lede">And every control says <b>whose statement it is</b>, because a reader should never have to guess whether they are reading a dictionary's opinion, a scribe's mark, this site's arrangement, or a claim this project is making on its own account. The switches below are grouped that way and run in that order — <b>least us to most us</b>.</p>
 
 <p class="lede" style="margin-top:1.1rem">${live.length} switch${live.length === 1 ? "" : "es"} a reader can press today${dark.length ? `, and ${dark.length} drawn and dark` : ""}. Each picture is the rail itself, photographed; this page holds no typed copy of any switch.</p>
-<p class="lede">Since 14 October 2026 a book page draws two rows of this rail, the sources and the label <b>source suggested</b>, which is forced on while the readings are checked (the owner: "move most of our toggle controls into the /toggles/ branch of the website until we have checked most of them"). Every other switch still works and is reachable live on any book under <code>?rail=all</code>, for example <a href="/genesis/?rail=all">/genesis/?rail=all</a>.${inTheRow.length ? ` Of them, ${inTheRow.length === 1 ? "one also stands" : "these also stand"} above the rail on a book page, in its row of pills: ${inTheRow.map((t) => `<b>${esc(t.lab)}</b>`).join(", ").replace(/, ([^,]*)$/u, " and $1")}.` : ""}</p>
+<p class="lede">A book page draws this rail only under <code>?rail=all</code> (the owner: "move most of our toggle controls into the /toggles/ branch of the website until we have checked most of them"). Every switch still works and is reachable live there on any book, for example <a href="/genesis/?rail=all">/genesis/?rail=all</a>.${inTheRow.length ? ` Of them, ${inTheRow.length === 1 ? "one also stands" : "these also stand"} above the rail on a book page, in its row of pills: ${inTheRow.map((t) => `<b>${esc(t.lab)}</b>`).join(", ").replace(/, ([^,]*)$/u, " and $1")}.` : ""}</p>
 <div class="law">
 <p class="big">Previews, by address.</p>
 <p>Besides the switches, a few ways of drawing the page are behind an address flag while the owner checks them: <a href="/${esc(BOOK)}/?mode=en">?mode=en</a> opens the English reader (the last reader chosen on a device is remembered); <a href="/${esc(BOOK)}/?mode=en&amp;chain=ltr">?chain=ltr</a> lays a maqaf chain's Hebrew words left to right in the English reader, each under its English, instead of as written; <a href="/${esc(BOOK)}/?blobs=runs">?blobs=runs</a> draws the frames on runs alone, as before 10 October; <a href="/${esc(BOOK)}/?rail=all#rail">?rail=all</a> draws every switch below.</p>

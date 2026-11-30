@@ -25,9 +25,16 @@
 // the words counted; the rank is by share, the largest first, and a tie goes to the source the card lists first (STEP,
 // MACULA, then the dictionaries in the order of the index: Strong's and STEP's brief lexicon cover the same words).
 //
+// THE BEREAN STANDARD BIBLE (30 November 2026; the owner: «is it not just adding it as a 13th dictionary?»). The block
+// is handed the BSB's cells as the reader hands them (host.suggested): its book file (data/source-suggested/<book>.json),
+// a word's cell at its place over the zone's words (data/zones/<book>.bin, one-based over every entry, marks included,
+// in section order). The block draws the BSB's row where the cell is words or exactly a dash, and that row is counted
+// as any other.
+//
 // Usage: node tools/measure-card-source-fillout-v1.mjs [--out <path>]
 //   --out  where to write (default data/card-source-fillout-v1.json)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,7 +81,25 @@ globalThis.document = makeDocument();
 globalThis.fetch = fetchFromDisk;
 const { placeCardOf } = await import("./place-card-v1.mjs");
 const faults = [];
-const card = placeCardOf({ data: DATA_AT, fault: (words) => faults.push(words) });
+// the BSB's cell at a verse's entry, as zone.html's bsbCellAt gives it: each section's label -> the places before it
+const SUGGESTED = join(READER, "data", "source-suggested");
+const bsbBooks = new Map();
+const bsbBook = (book) => {
+  if (!bsbBooks.has(book)) {
+    const f = join(SUGGESTED, `${book}.json`), z = join(READER, "data", "zones", `${book}.bin`);
+    let got = null;
+    if (existsSync(f) && existsSync(z)) {
+      const F = JSON.parse(readFileSync(f, "utf8")), Z = JSON.parse(gunzipSync(readFileSync(z)).toString("utf8"));
+      const at = new Map(); let n = 0;
+      for (const sec of Z.sections || []) { if (!at.has(sec.label)) at.set(sec.label, n); n += (sec.words || []).length; }
+      if (F.book === book && Array.isArray(F.places) && F.places.length === n) got = { places: F.places, at }; else faults.push(`${book}: the BSB's file does not lay a place on every word of the zone`);
+    }
+    bsbBooks.set(book, got);
+  }
+  return bsbBooks.get(book);
+};
+const suggested = (book, label, i) => { const b = bsbBook(book); return b && b.at.has(label) && Number.isInteger(i) ? b.places[b.at.get(label) + i] || null : null; };
+const card = placeCardOf({ data: DATA_AT, fault: (words) => faults.push(words), suggested });
 const index = await card.index();
 
 const settle = () => new Promise((r) => setImmediate(r));
@@ -129,7 +154,7 @@ const out = {
   "made-by": `tools/${relative(HERE, fileURLToPath(import.meta.url))}`,
   ruled: { by: "the owner", on: "2026-11-29", words: ["do you not see my point on the M/D?", "just default to the one with the best % fillout so usually STEP for now"] },
   what: "Which source's card a pressed reading pill shows on the place card, where several sources give the reading: the source with the best fill-out, the share of the 39 books' words at which that source gives a card. The page ranks the sources by this file (rank 1 first) and types no order of its own.",
-  how: "The place card's own block (tools/place-card-v1.mjs) drew the card's listing for every word of every chapter in data/place-answers-v1/page/index.json, in Node, with a stand-in for the browser's document and the card's files read from disk. A word is a chapter entry that is not a mark; a word written one way and read another is one word, both its forms drawn. A source gives a card at a word where the drawn listing holds a row of that source (its head's data-src) with at least one line of reading (class «line») that the row shows at rest, outside any fold that rests shut, once every dictionary's file has landed: a row that says the dictionary has no entry under the number, or whose records all wait behind a press, is no card. share = words covered / words counted, to six places; rank by share, the largest first, and a tie goes to the source the card lists first (STEP, MACULA, then the dictionaries in the index's order).",
+  how: "The place card's own block (tools/place-card-v1.mjs) drew the card's listing for every word of every chapter in data/place-answers-v1/page/index.json, in Node, with a stand-in for the browser's document and the card's files read from disk, and the Berean Standard Bible's cells handed to it as the reader hands them (data/source-suggested/<book>.json, by the zone's numbering of the words). A word is a chapter entry that is not a mark; a word written one way and read another is one word, both its forms drawn. A source gives a card at a word where the drawn listing holds a row of that source (its head's data-src) with at least one line of reading (class «line») that the row shows at rest, outside any fold that rests shut, once every dictionary's file has landed: a row that says the dictionary has no entry under the number, or whose records all wait behind a press, is no card. share = words covered / words counted, to six places; rank by share, the largest first, and a tie goes to the source the card lists first (STEP, MACULA, then the dictionaries in the index's order).",
   "measured-on": { "place-answers-pin-sha256": createHash("sha256").update(pinBytes).digest("hex"), books: index.books.length, chapters, words },
   sources,
   faults,
