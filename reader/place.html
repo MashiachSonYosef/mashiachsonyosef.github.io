@@ -602,7 +602,7 @@ const placeCardOf = (host) => {
           });
         }
       };
-      if (ids.length) { const list = several ? el("ul", "records") : row; if (several) row.append(list); drawRecords(ids, list); }
+      if (ids.length) { const list = several ? el("ul", "records") : row; if (several) row.append(list); drawRecords(thisWords(key, line, forms, F, ids), list); }
       // NO MACHINE ID AND NO SENTENCE OF OURS INSIDE THE CARD (30 November 2026; the owner: «lots of added words do we
       // even need any commentary at the top of cards?»): how a number reached an entry («found by the number alone»,
       // with the entry's id), which word of an entry a sense is under, STEP's own address, and the records a number
@@ -657,6 +657,17 @@ const placeCardOf = (host) => {
     const numeralOther = new Set((line.on || []).filter((id) => ids0.includes(id) && !other.has(id)));
     const own = new Set([...Object.keys(line.own || {}), ...ids0.filter((id) => byMacula.has(id))].filter((id) => !other.has(id) && !numeralOther.has(id)));
     return ids0.filter((id) => own.has(id));
+  };
+  /** ONE ENTRY, THIS WORD'S (30 November 2026; the owner: «homonyms arent a question they shouldnt stand for each other»):
+   *  of the records shown under a number, those the files name as this word's: the ones bearing the numeral BDB gives the
+   *  entry STEP's number reaches (nm), and of those the ones that cite this very word, else this verse. Another word of the
+   *  same spelling gives no card and no pills; where nothing in the files parts the records, they stand as they stood */
+  const thisWords = (key, line, forms, F, ids) => {
+    const nm = key === "unabridged_bdb_1906" && line.nm ? ids.filter((id) => (((F.unabridged || {})[id] || {}).head || {}).numeral === line.nm) : [];
+    const pool = nm.length ? nm : ids;
+    const at = (id, very) => forms.some((f) => { const h = f.h || {}; return key === "unabridged_bdb_1906" ? !very && (h.b || []).some((b) => b[0] === id) : key === "openscriptures_bdb_1906" ? !very && (h.o || []).some((o) => o[0] === id) : key === "ubs_sdbh_hebrew_v0_9_2" && (h.u || []).some((u) => `${u[0].slice(0, 6)}000000000` === id && (!very || u[1] < 2)); });
+    const very = pool.filter((id) => at(id, true)), verse = pool.filter((id) => at(id, false));
+    return very.length ? very : verse.length ? verse : pool;
   };
   /** The strings «In the dictionaries» prints as an entry's meaning: its one line's, and the whole entry's. */
   const meaningsOf = (key, e) => {
@@ -764,7 +775,7 @@ const placeCardOf = (host) => {
       for (const bl of h.b || []) if (bl[9] === tag) for (const [txt, kind] of bl[6]) if (MEANT.includes(kind)) put("unabridged_bdb_1906", txt, `unabridged BDB ${bl[0]}, its line that cites this verse`, true);
       for (const o of h.o || []) if (o[4] === tag) for (const d of o[3]) put("openscriptures_bdb_1906", d, `Open Scriptures BDB ${o[0]}, its sense that cites this verse`, true);
       const coll = line ? ubsCollocations(recordsShown("ubs_sdbh_hebrew_v0_9_2", line, e.f).map((id) => ((F.entries || {}).ubs_sdbh_hebrew_v0_9_2 || {})[id])) : new Set();
-      if (line) for (const key of INDEX.dictionaries) for (const id of recordsShown(key, line, e.f)) {
+      if (line) for (const key of INDEX.dictionaries) for (const id of thisWords(key, line, e.f, F, recordsShown(key, line, e.f))) {
         const ent = key === "unabridged_bdb_1906" ? (F.unabridged || {})[id] : ((F.entries || {})[key] || {})[id];
         const firstLine = new Set(firstLineOf(key, ent).map(tidy));
         for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
