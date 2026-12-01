@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -252,7 +254,7 @@
   <article class="pv"><h3 id="v10-2">Hosea 10:2</h3>
   <p class="r"><span>it is slippery<sup>1</sup></span> · <span>heart + their<sup>1</sup></span> · <span>now<sup>1</sup></span> · <span>they will be held guilty<sup>1</sup></span> · <span>he<sup>1</sup></span> · <span>he will break<sup>1</sup></span> · <span>altars + their<sup>1</sup></span> · <span>he will destroy<sup>1</sup></span> · <span>sacred pillars + their<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v10-3">Hosea 10:3</h3>
-  <p class="r"><span>for<sup>1</sup></span> · <span>now<sup>1</sup></span> · <span>they will say<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>a king<sup>1</sup></span> · <span>[belongs] to + us<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>we fear<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>and + the + king<sup>1</sup></span> · <span>what?<sup>1</sup></span> · <span>will he do<sup>1</sup></span> · <span>for + us<sup>1</sup></span></p></article>
+  <p class="r"><span>for<sup>1</sup></span> · <span>now<sup>1</sup></span> · <span>they will say<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>a king<sup>1</sup></span> · <span>[belongs] to + us<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>we fear<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>and + the + king<sup>1</sup></span> · <span>what?<sup>1</sup></span> · <span>will he do<sup>1</sup></span> · <span>for + us<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v10-4">Hosea 10:4</h3>
   <p class="r"><span>they have spoken<sup>1</sup></span> · <span>words<sup>1</sup></span> · <span>they have sworn an oath<sup>1</sup></span> · <span>falsehood<sup>1</sup></span> · <span>they have made<sup>1</sup></span> · <span>a covenant<sup>1</sup></span> · <span>and + it sprouts up<sup>1</sup></span> · <span>like &lt;the&gt; + poisonous plant<sup>1</sup></span> · <span>justice<sup>1</sup></span> · <span>on<sup>1</sup></span> · <span>[the] furrows of<sup>1</sup></span> · <span>a field<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v10-5">Hosea 10:5</h3>
@@ -270,7 +272,7 @@
   <article class="pv"><h3 id="v10-11">Hosea 10:11</h3>
   <p class="r"><span>and + Ephraim<sup>1</sup></span> · <span>[was] a heifer<sup>1</sup></span> · <span>trained<sup>1</sup></span> · <span>[which] loved<sup>1</sup></span> · <span>to + thresh<sup>1</sup></span> · <span>and + I<sup>1</sup></span> · <span>I passed<sup>1</sup></span> · <span>over<sup>1</sup></span> · <span>[the] goodness of<sup>1</sup></span> · <span>neck + its<sup>1</sup></span> · <span>I will cause to draw<sup>1</sup></span> · <span>Ephraim<sup>1</sup></span> · <span>it will plow<sup>1</sup></span> · <span>Judah<sup>1</sup></span> · <span>it will harrow<sup>1</sup></span> · <span>​itself<sup>1</sup></span> · <span>Jacob<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v10-12">Hosea 10:12</h3>
-  <p class="r"><span>sow<sup>1</sup></span> · <span>​yourselves<sup>1</sup></span> · <span>​righteousness<sup>1</sup></span> · <span>reap<sup>1</sup></span> · <span>​a mouth of<sup>1</sup></span> · <span>loyalty<sup>1</sup></span> · <span>plow<sup>1</sup></span> · <span>​yourselves<sup>1</sup></span> · <span>unplowed ground<sup>1</sup></span> · <span>and + [it is] time<sup>1</sup></span> · <span>to + seek<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>until<sup>1</sup></span> · <span>he will come<sup>1</sup></span> · <span>and + he may rain down<sup>1</sup></span> · <span>righteousness<sup>1</sup></span> · <span>for + you<sup>1</sup></span></p></article>
+  <p class="r"><span>sow<sup>1</sup></span> · <span>​yourselves<sup>1</sup></span> · <span>​righteousness<sup>1</sup></span> · <span>reap<sup>1</sup></span> · <span>​a mouth of<sup>1</sup></span> · <span>loyalty<sup>1</sup></span> · <span>plow<sup>1</sup></span> · <span>​yourselves<sup>1</sup></span> · <span>unplowed ground<sup>1</sup></span> · <span>and + [it is] time<sup>1</sup></span> · <span>to + seek<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>until<sup>1</sup></span> · <span>he will come<sup>1</sup></span> · <span>and + he may rain down<sup>1</sup></span> · <span>righteousness<sup>1</sup></span> · <span>for + you<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v10-13">Hosea 10:13</h3>
   <p class="r"><span>you have plowed<sup>1</sup></span> · <span>wickedness<sup>1</sup></span> · <span>injustice<sup>1</sup></span> · <span>you have reaped<sup>1</sup></span> · <span>you have eaten<sup>1</sup></span> · <span>[the] fruit of<sup>1</sup></span> · <span>lying<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>you have trusted<sup>1</sup></span> · <span>in + own way + your<sup>1</sup></span> · <span>in + [the] multitude of<sup>1</sup></span> · <span>warriors + your<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v10-14">Hosea 10:14</h3>
@@ -280,7 +282,7 @@
   <nav class="porch-nav"><a href="/hosea/9/" rel="prev">Hosea 9</a><a href="/hosea/">Hosea, from the beginning</a><a href="/hosea/11/" rel="next">Hosea 11</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -293,6 +295,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

@@ -135,7 +135,8 @@ const openNamed = async (ctx) => {
   await ctx.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); } catch { /* a device that remembers nothing still reads */ } });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-  await p.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+  // (the order and the sources switched off are kept on the device, which the page reads under ?rail=all alone, ship 32)
+  await p.goto(`${url}${url.includes("?") ? "&" : "?"}rail=all`, { waitUntil: "networkidle", timeout: 60000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 30000 });
   await p.waitForTimeout(800);
   // every section built: the name is sought on its own, outside any run (a

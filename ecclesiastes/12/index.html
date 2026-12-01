@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -248,7 +250,7 @@
   <h2>Ecclesiastes 12</h2>
   <p class="porch-sub">Hebrew, word by word: press any word to see its readings. Under each verse, the English the reader shows first, each reading numbered to its source at the foot.</p>
   <article class="pv"><h3 id="v12-1">Ecclesiastes 12:1</h3>
-  <p class="r"><span>and + remember<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>creator&lt;s&gt; + your<sup>1</sup></span> · <span>in + [the] days of<sup>1</sup></span> · <span>youth&lt;s&gt; + your<sup>1</sup></span> · <span>until<sup>1</sup></span> · <span>that<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>they will come<sup>1</sup></span> · <span>[the] days of<sup>1</sup></span> · <span>​evil<sup>1</sup></span> · <span>and + they will arrive<sup>1</sup></span> · <span>years<sup>1</sup></span> · <span>which<sup>1</sup></span> · <span>you will say<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>[belongs] to &lt;the&gt; + me<sup>1</sup></span> · <span>in &lt;the&gt; + them<sup>1</sup></span> · <span>pleasure<sup>1</sup></span></p></article>
+  <p class="r"><span>and + remember<sup>1</sup></span> · <span>creator&lt;s&gt; + your<sup>1</sup></span> · <span>in + [the] days of<sup>1</sup></span> · <span>youth&lt;s&gt; + your<sup>1</sup></span> · <span>until<sup>1</sup></span> · <span>that<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>they will come<sup>1</sup></span> · <span>[the] days of<sup>1</sup></span> · <span>​evil<sup>1</sup></span> · <span>and + they will arrive<sup>1</sup></span> · <span>years<sup>1</sup></span> · <span>which<sup>1</sup></span> · <span>you will say<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>[belongs] to &lt;the&gt; + me<sup>1</sup></span> · <span>in &lt;the&gt; + them<sup>1</sup></span> · <span>pleasure<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-2">Ecclesiastes 12:2</h3>
   <p class="r"><span>until<sup>1</sup></span> · <span>that<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>it will become dark<sup>1</sup></span> · <span>the + sun<sup>1</sup></span> · <span>and + the + light<sup>1</sup></span> · <span>and + the + moon<sup>1</sup></span> · <span>and + the + stars<sup>1</sup></span> · <span>and + they will return<sup>1</sup></span> · <span>the + clouds<sup>1</sup></span> · <span>after<sup>1</sup></span> · <span>the + rain<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-3">Ecclesiastes 12:3</h3>
@@ -264,7 +266,7 @@
   <article class="pv"><h3 id="v12-8">Ecclesiastes 12:8</h3>
   <p class="r"><span>futility of<sup>1</sup></span> · <span>futilities<sup>1</sup></span> · <span>he said<sup>1</sup></span> · <span>the + Teacher<sup>1</sup></span> · <span>​everything<sup>1</sup></span> · <span>[is] futility<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-9">Ecclesiastes 12:9</h3>
-  <p class="r"><span>and + besides<sup>1</sup></span> · <span>that + he was<sup>1</sup></span> · <span>Teacher<sup>1</sup></span> · <span>wise<sup>1</sup></span> · <span>again<sup>1</sup></span> · <span>he taught<sup>1</sup></span> · <span>knowledge<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>the + people<sup>1</sup></span> · <span>and + he weighed<sup>1</sup></span> · <span>and + he searched out<sup>1</sup></span> · <span>he arranged in order<sup>1</sup></span> · <span>proverbs<sup>1</sup></span> · <span>[surely] a multitude<sup>1</sup></span></p></article>
+  <p class="r"><span>and + besides<sup>1</sup></span> · <span>that + he was<sup>1</sup></span> · <span>Teacher<sup>1</sup></span> · <span>wise<sup>1</sup></span> · <span>again<sup>1</sup></span> · <span>he taught<sup>1</sup></span> · <span>knowledge<sup>1</sup></span> · <span>the + people<sup>1</sup></span> · <span>and + he weighed<sup>1</sup></span> · <span>and + he searched out<sup>1</sup></span> · <span>he arranged in order<sup>1</sup></span> · <span>proverbs<sup>1</sup></span> · <span>[surely] a multitude<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-10">Ecclesiastes 12:10</h3>
   <p class="r"><span>&lt;he&gt; sought<sup>1</sup></span> · <span>Teacher<sup>1</sup></span> · <span>to + find<sup>1</sup></span> · <span>words of<sup>1</sup></span> · <span>delight<sup>1</sup></span> · <span>and + [what] was written<sup>1</sup></span> · <span>uprightness<sup>1</sup></span> · <span>[was] words of<sup>1</sup></span> · <span>truth<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-11">Ecclesiastes 12:11</h3>
@@ -272,13 +274,13 @@
   <article class="pv"><h3 id="v12-12">Ecclesiastes 12:12</h3>
   <p class="r"><span>and + excess<sup>1</sup></span> · <span>more than + them<sup>1</sup></span> · <span>O child + my<sup>1</sup></span> · <span>be warned<sup>1</sup></span> · <span>to make<sup>1</sup></span> · <span>books<sup>1</sup></span> · <span>many<sup>1</sup></span> · <span>there not<sup>1</sup></span> · <span>[is] an end<sup>1</sup></span> · <span>and + study<sup>1</sup></span> · <span>much<sup>1</sup></span> · <span>[is] weariness of<sup>1</sup></span> · <span>flesh<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-13">Ecclesiastes 12:13</h3>
-  <p class="r"><span>[the] end of<sup>1</sup></span> · <span>[the] matter<sup>1</sup></span> · <span>​everything<sup>1</sup></span> · <span>it has been heard<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>​God<sup>1</sup></span> · <span>fear<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>commandments + his<sup>1</sup></span> · <span>keep<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>this<sup>1</sup></span> · <span>[is] all<sup>1</sup></span> · <span>​humankind<sup>1</sup></span></p></article>
+  <p class="r"><span>[the] end of<sup>1</sup></span> · <span>[the] matter<sup>1</sup></span> · <span>​everything<sup>1</sup></span> · <span>it has been heard<sup>1</sup></span> · <span>​God<sup>1</sup></span> · <span>fear<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>commandments + his<sup>1</sup></span> · <span>keep<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>this<sup>1</sup></span> · <span>[is] all<sup>1</sup></span> · <span>​humankind<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-14">Ecclesiastes 12:14</h3>
-  <p class="r"><span>for<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>every<sup>1</sup></span> · <span>deed<sup>1</sup></span> · <span>​God<sup>1</sup></span> · <span>he will bring<sup>1</sup></span> · <span>in + judgment<sup>1</sup></span> · <span>with<sup>1</sup></span> · <span>every<sup>1</sup></span> · <span>hidden thing<sup>1</sup></span> · <span>whether<sup>1</sup></span> · <span>good<sup>1</sup></span> · <span>and + or<sup>1</sup></span> · <span>evil<sup>1</sup></span></p></article>
+  <p class="r"><span>for<sup>1</sup></span> · <span>every<sup>1</sup></span> · <span>deed<sup>1</sup></span> · <span>​God<sup>1</sup></span> · <span>he will bring<sup>1</sup></span> · <span>in + judgment<sup>1</sup></span> · <span>with<sup>1</sup></span> · <span>every<sup>1</sup></span> · <span>hidden thing<sup>1</sup></span> · <span>whether<sup>1</sup></span> · <span>good<sup>1</sup></span> · <span>and + or<sup>1</sup></span> · <span>evil<sup>1</sup></span></p></article>
   <nav class="porch-nav"><a href="/ecclesiastes/11/" rel="prev">Ecclesiastes 11</a><a href="/ecclesiastes/">Ecclesiastes, from the beginning</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -291,6 +293,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

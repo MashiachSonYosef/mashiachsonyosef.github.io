@@ -26,7 +26,8 @@ for (const mode of ["he", "en"]) {
   const p = await b.newPage({ viewport: { width: 412, height: 915 } });
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
   await p.addInitScript((mode) => { try { localStorage.clear(); if (mode === "en") localStorage.setItem("fh.mode", "en"); } catch { /* fresh reader */ } }, mode);
-  await p.goto(URL, { waitUntil: "networkidle" });
+  // (the English reader asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
+  await p.goto(mode === "en" ? `${URL}${URL.includes("?") ? "&" : "?"}mode=en` : URL, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   await p.waitForTimeout(1200);
   const docW0 = await p.evaluate(() => document.documentElement.scrollWidth);

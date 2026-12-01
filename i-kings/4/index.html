@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -260,7 +262,7 @@
   <article class="pv"><h3 id="v4-6">I Kings 4:6</h3>
   <p class="r"><span>and + Ahishar<sup>1</sup></span> · <span>[was] over<sup>1</sup></span> · <span>the + house<sup>1</sup></span> · <span>and + Adoniram<sup>1</sup></span> · <span>[the] son of<sup>1</sup></span> · <span>Abda<sup>1</sup></span> · <span>[was] over<sup>1</sup></span> · <span>the + forced labor<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-7">I Kings 4:7</h3>
-  <p class="r"><span>and + [belonged] to + Solomon<sup>1</sup></span> · <span>two [plus]<sup>1</sup></span> · <span>ten<sup>1</sup></span> · <span>overseers<sup>1</sup></span> · <span>over<sup>1</sup></span> · <span>all<sup>1</sup></span> · <span>Israel<sup>1</sup></span> · <span>and + they supplied<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>the + king<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>household + his<sup>1</sup></span> · <span>a month<sup>1</sup></span> · <span>in the + year<sup>1</sup></span> · <span>it was<sup>1</sup></span> · <span>on<sup>1</sup></span> · <span>the + one<sup>1</sup></span> · <span>to + supply<sup>1</sup></span></p></article>
+  <p class="r"><span>and + [belonged] to + Solomon<sup>1</sup></span> · <span>two [plus]<sup>1</sup></span> · <span>ten<sup>1</sup></span> · <span>overseers<sup>1</sup></span> · <span>over<sup>1</sup></span> · <span>all<sup>1</sup></span> · <span>Israel<sup>1</sup></span> · <span>and + they supplied<sup>1</sup></span> · <span>the + king<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>household + his<sup>1</sup></span> · <span>a month<sup>1</sup></span> · <span>in the + year<sup>1</sup></span> · <span>it was<sup>1</sup></span> · <span>on<sup>1</sup></span> · <span>the + one<sup>1</sup></span> · <span>to + supply<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-8">I Kings 4:8</h3>
   <p class="r"><span>and + these<sup>1</sup></span> · <span>[are] names + their<sup>1</sup></span> · <span>Ben-<sup>1</sup></span> · <span>Hur<sup>1</sup></span> · <span>in + [the] hill country of<sup>1</sup></span> · <span>Ephraim<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-9">I Kings 4:9</h3>
@@ -276,7 +278,7 @@
   <article class="pv"><h3 id="v4-14">I Kings 4:14</h3>
   <p class="r"><span>Ahinadab<sup>1</sup></span> · <span>[the] son of<sup>1</sup></span> · <span>Iddo<sup>1</sup></span> · <span>Mahanaim​<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-15">I Kings 4:15</h3>
-  <p class="r"><span>Ahimaaz<sup>1</sup></span> · <span>in + Naphtali<sup>1</sup></span> · <span>also<sup>1</sup></span> · <span>he<sup>1</sup></span> · <span>he took<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Basemath<sup>1</sup></span> · <span>[the] daughter of<sup>1</sup></span> · <span>Solomon<sup>1</sup></span> · <span>to + a wife<sup>1</sup></span></p></article>
+  <p class="r"><span>Ahimaaz<sup>1</sup></span> · <span>in + Naphtali<sup>1</sup></span> · <span>also<sup>1</sup></span> · <span>he<sup>1</sup></span> · <span>he took<sup>1</sup></span> · <span>Basemath<sup>1</sup></span> · <span>[the] daughter of<sup>1</sup></span> · <span>Solomon<sup>1</sup></span> · <span>to + a wife<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-16">I Kings 4:16</h3>
   <p class="r"><span>Baana<sup>1</sup></span> · <span>[the] son of<sup>1</sup></span> · <span>Hushai<sup>1</sup></span> · <span>in + Asher<sup>1</sup></span> · <span>and + Bealoth<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-17">I Kings 4:17</h3>
@@ -290,7 +292,7 @@
   <nav class="porch-nav"><a href="/i-kings/3/" rel="prev">I Kings 3</a><a href="/i-kings/">I Kings, from the beginning</a><a href="/i-kings/5/" rel="next">I Kings 5</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -303,6 +305,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

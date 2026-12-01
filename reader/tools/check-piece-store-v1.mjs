@@ -244,8 +244,8 @@ await p.addInitScript(() => { try { if (!sessionStorage.getItem("fh.check.keep")
 const pills = () => p.evaluate(() => [...document.querySelectorAll("#hud .band.b-read button")].map((x) => ({ t: x.textContent.trim(), by: (x.dataset.by || "").split(/\s+/u).filter(Boolean) })));
 const press = async (sel, t, nth = 0) => { const ok = await p.evaluate(({ sel, t, nth }) => { const xs = [...document.querySelectorAll(sel)].filter((y) => y.textContent.trim() === t); const x = xs[nth]; if (x) x.click(); return !!x; }, { sel, t, nth }); await p.waitForTimeout(1100); return ok; };
 const CUT = "#hud .b-cut .s-pills button, #hud .b-chain .s-pills button", CELL = "#hud .b-cell .s-pills button";
-const land = async (book, at) => {
-  await p.goto(`${BASE}?b=${book}#${at}`, { waitUntil: "networkidle" });
+const land = async (book, at, query = "") => {
+  await p.goto(`${BASE}?b=${book}${query}#${at}`, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   const t0 = Date.now(); while (Date.now() - t0 < 15000 && !(await p.$("#hud .r-pills button"))) await p.waitForTimeout(100);
   await p.waitForTimeout(700);
@@ -331,9 +331,9 @@ if (A) {
   const tahot = chips.find((x) => x.ids.includes("PIECE:TAHOT"));
   if (tahot) {
     await p.evaluate((ids) => { try { sessionStorage.setItem("fh.check.keep", "1"); localStorage.setItem("fh.sources.off", JSON.stringify(ids)); } catch { /* the check reads what the page keeps */ } }, tahot.ids);
-    // a load, not a hash change: the same address would only move the hash
-    await p.reload({ waitUntil: "networkidle" });
-    await land(A.book, A.at); await press(CUT, A.cut); await press(CELL, A.cell);
+    // a load under ?rail=all, where the switches are drawn and what a device keeps is read (at rest the page reads
+    // nothing kept, ship 32)
+    await land(A.book, A.at, "&rail=all"); await press(CUT, A.cut); await press(CELL, A.cell);
     const row = (await pills()).find((x) => low(x.t) === A.R);
     check("P5 TAHOT switched off takes its piece rows off the card", !!row && !row.by.includes("PIECE:TAHOT") && row.by.includes("PIECE:MACULA"), row ? row.by.join(" ") : `no "${A.R}" pill`);
     await p.evaluate(() => { try { localStorage.setItem("fh.sources.off", "[]"); sessionStorage.removeItem("fh.check.keep"); } catch { /* as above */ } });

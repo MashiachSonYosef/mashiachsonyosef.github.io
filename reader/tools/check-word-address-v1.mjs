@@ -34,7 +34,8 @@ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
 await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.nums", "on"); } catch { /* fresh reader */ } });
 const letters = (s) => [...String(s || "")].filter((c) => c >= "\u05D0" && c <= "\u05EA").join("");
 const land = async (book, hash) => {
-  await p.goto(`${BASE}?b=${book}#${hash}`, { waitUntil: "networkidle" });
+  // (the card numbering asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
+  await p.goto(`${BASE}?b=${book}&nums=on#${hash}`, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   const t0 = Date.now(); while (Date.now() - t0 < 12000 && !(await p.$("#hud .head .wn"))) await p.waitForTimeout(100);
   await p.waitForTimeout(300);

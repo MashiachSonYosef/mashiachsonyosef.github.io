@@ -6,12 +6,14 @@
 //       and no reading under a name carries one inside it
 //   L2  every reading under a name says on its hover the record it is read
 //       from and that record's license
-//   L2b and that record is the one the store's own rule credits for the
-//       reading under the name's key: its oldest carrier, found by the
-//       printed form (gloss-store-v1 carriersOf), the record the book's own
-//       page credits for the same reading. (Until 10 November 2026 the door
-//       matched the reading as written, and a name another source also
-//       wrote with a closing stop was credited to a later record.)
+//   L2b and the reading under a book's name is the line the reader draws at
+//       rest under the title's words where they stand in the book's first
+//       verse, as the record of the reader's lines keeps it
+//       (tools/resting-lines-v1.mjs), its hover crediting whom that line's
+//       chip credits, each source by the card's own name; a name with no such
+//       line has no reading under it. (Until 30 November 2026 the reading was
+//       the store's oldest carrier of the name's letters, matched by spelling:
+//       «in/ beginning» under Genesis, «bee» under Deuteronomy.)
 //   L3  the card a name's word opens names that reading's license, the same
 //       words its hover gives, and links its terms wherever there are terms
 //       to link: the license's deed, as the postures record gives it (a
@@ -27,7 +29,8 @@ import { createServer } from "node:http";
 import { join, dirname, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
-import { openRouteStore } from "./gloss-store-v1.mjs";
+import { gunzipSync } from "node:zlib";
+import { readRecord, recordPath, creditedIn, cardNameOf, isGap } from "./resting-lines-v1.mjs";
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TYPES = { ".html": "text/html; charset=utf-8", ".json": "application/json", ".css": "text/css", ".js": "text/javascript" };
 const srv = /^https?:/u.test(process.argv[2] || "") ? null : createServer(async (req, res) => {
@@ -69,22 +72,42 @@ const rows = await p.evaluate(() => {
 check("L1 no row wears a license chip beside or inside the reading under its name", rows.glosses > 0 && rows.chips === 0, `${rows.glosses} readings under names, ${rows.chips} chips`);
 check("L2 every reading under a name says its record and license on its hover", rows.glosses > 0 && rows.titled === rows.glosses,
   `${rows.titled} of ${rows.glosses}${rows.untitled.length ? ` \u00B7 without: ${rows.untitled.join("; ")}` : ""}`);
-// L2b: the record each hover names, against the store's own answer. Read off
-// the page as it is served: the key on the name's first keyed word, the
-// reading as printed, the record's id the hover carries.
+// L2b: each book's row against the record of the reader's lines. Read off the
+// page as it is served: the book its row opens, the reading under its name and
+// that reading's hover; the line is found in the record by the title's keys,
+// as the zone carries them, in the first verse (the whole word, or the word's
+// core piece by STEP's own pieces).
 {
-  const named = await p.evaluate(() => [...document.querySelectorAll(".fam-he")].map((f) => {
-    const g = f.querySelector(":scope > .g"), w = f.querySelector("button.fw[data-k]");
-    return g && w && g.dataset.m ? { k: w.dataset.k, reading: g.textContent.trim(), m: g.dataset.m } : null;
+  const K3 = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const cardName = cardNameOf(K3);
+  const lineAt = (slug) => {
+    let z; try { z = JSON.parse(gunzipSync(readFileSync(join(K3, "data", "zones", `${slug}.bin`))).toString("utf8")); } catch { return undefined; }
+    const keys = (z.work_he_tokens || []).map((t) => t.k).filter(Boolean), first = (z.sections || [])[0], rec = readRecord(recordPath(K3, slug));
+    if (!keys.length || !first || first.label !== "1:1" || !rec || !rec.sections[0] || rec.sections[0][0] !== "1:1") return null;
+    const units = rec.sections[0][1], credit = creditedIn(rec, 0), text = [], who = [];
+    for (const k of keys) {
+      const at = (first.words || []).findIndex((w) => { const pg = (w.pg || []).filter((x) => x.s === "tahot"); return pg.length > 0 && (w.k === k || pg.some((x) => x.r === "core" && x.k === k)); });
+      const j = at < 0 ? -1 : units.findIndex(([a, c]) => a <= at && at < a + c);
+      if (j < 0 || isGap(units[j][2])) return null;
+      text.push(String(units[j][2]));
+      for (const w of credit[j]) if (w) who.push(`${cardName(w.label)} \u00B7 ${w.license}`);
+    }
+    return { text: text.join(" \u00B7 "), title: [...new Set(who)].join("; ") };
+  };
+  const booksOn = await p.evaluate(() => [...document.querySelectorAll(".atlas-row")].map((r) => {
+    const a = r.querySelector(".col-en a[href]"), g = r.querySelector(".fam-he > .g");
+    return a ? { slug: a.getAttribute("href").replace(/^\/|\/$/gu, ""), text: g ? g.textContent.trim() : null, title: g ? g.title || "" : null } : null;
   }).filter(Boolean));
-  const store = openRouteStore(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "route-store"));
   const off = [];
-  for (const x of named) {
-    const oldest = store.carriersOf(store.routesFor(x.k) || [], x.reading)[0] || null;
-    if (!oldest || String(oldest[3]) !== x.m) off.push(`"${x.reading.slice(0, 30)}": the hover names ${x.m}, the store's oldest carrier is ${oldest ? oldest[3] : "none"}`);
+  let lines = 0, none = 0;
+  for (const x of booksOn) {
+    const want = lineAt(x.slug);
+    if (want === undefined) continue;
+    if (want) lines += 1; else none += 1;
+    if (want ? x.text !== want.text || x.title !== want.title : x.text !== null) off.push(`${x.slug}: "${x.text}" (${x.title}), the line is ${want ? `"${want.text}" (${want.title})` : "none"}`);
   }
-  check("L2b the record a hover names is the store's oldest carrier of that reading under the name's key", named.length > 0 && !off.length,
-    `${named.length} readings under names${off.length ? ` \u00B7 ${off.length} name another record: ${off.slice(0, 4).join("; ")}` : ""}`);
+  check("L2b the reading under a book's name is the reader's line at rest under its title, credited as its chip credits it", lines > 0 && !off.length,
+    `${lines} lines · ${none} books whose title does not stand in the first verse, with no reading${off.length ? ` \u00B7 ${off.length} differ: ${off.slice(0, 4).join("; ")}` : ""}`);
 }
 // L3: open the card of the first keyed word of every name that has a reading
 const n = await p.evaluate(() => [...document.querySelectorAll(".fam-he")].filter((f) => f.querySelector(":scope > .g") && f.querySelector("button.fw")).length);

@@ -123,7 +123,8 @@ for (const [k, v, bakeOnly] of passes) {
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
   const tag = v === null ? k : `${k}=${v}`;
   try {
-    await p.goto(URL, { waitUntil: "networkidle", timeout: 60000 });
+    // (a choice kept on the device is read under ?rail=all alone since ship 32: a pass that keeps one opens there)
+    await p.goto(v !== null || bakeOnly ? `${URL}${URL.includes("?") ? "&" : "?"}rail=all` : URL, { waitUntil: "networkidle", timeout: 60000 });
     await p.waitForSelector("section.seg .he-text .wb", { timeout: 30000 });
     // the page says when every line stands as the sources in force draw it (window.__default.ready): at once where
     // the line rests on STEP or no source is in force, and under a kept source once that source's book file is here

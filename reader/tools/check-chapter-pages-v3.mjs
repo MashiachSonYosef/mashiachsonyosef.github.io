@@ -37,7 +37,9 @@
 //   P3  the list is the record: on every chapter page of every stamped book
 //       every verse stands as a heading, and the readings under it are, one
 //       for one and in order, the lines the record keeps for that verse,
-//       each credited to the source and license the record names
+//       each credited to the source and license the record names, the source
+//       by the card's own name (cardNameOf; 30 November 2026), and a line that
+//       is only a gap (isGap) listed as no reading, with no footnote
 //   P4  the chapter page IS the reader: it names the book and the chapter in
 //       its head, its canonical is its own address, and it loads the same
 //       engine stylesheet and script the book's page loads
@@ -47,7 +49,8 @@
 //       book: the chapter's own address is opened as a first visit opens it,
 //       the list is read off the page and the lines the reader draws are
 //       read off the same page, and under every verse of the chapter they
-//       are the same readings, one for one
+//       are the same readings, one for one (a line that is only a gap is no
+//       reading, and the list gives none for it)
 //   L2  and those lines are the lines the record keeps, text and credit
 //   L3  by another road: the text the browser itself renders for those lines
 //       (which leaves out whatever is not displayed) holds the same
@@ -78,7 +81,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
-import { readRecord, recordPath, whyNotOfThisTree, linesOnPage, creditedIn } from "./resting-lines-v1.mjs";
+import { readRecord, recordPath, whyNotOfThisTree, linesOnPage, creditedIn, cardNameOf, isGap } from "./resting-lines-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
@@ -107,14 +110,17 @@ for (const f of readdirSync(ZONES).sort()) {
 if (!stamped.length) { console.log("SKIPPED — no stamped book on this disk"); process.exit(3); }
 const sitemap = existsSync(join(ROOT, "sitemap.xml")) ? readFileSync(join(ROOT, "sitemap.xml"), "utf8") : "";
 
-// what the record says a verse's list holds: for each line, its text and who is credited, or that it quotes Hebrew
+// what the record says a verse's list holds: for each line, its text and who is credited, each source by the card's
+// own name, or that it quotes Hebrew; a line that is only a gap holds no reading and is not listed
+const cardName = cardNameOf(K3);
 const expectOf = (record, at) => {
   const credit = creditedIn(record, at);
   return record.sections[at][1].map(([, , text], j) => {
     const who = credit[j];
     if (HEBREW.test(String(text)) || who.some((w) => !w || HEBREW.test(w.label))) return { quotes: true };
-    return { text: String(text), who: who.map((w) => `${w.label} \u00b7 ${w.license}`) };
-  });
+    if (isGap(text)) return null;
+    return { text: String(text), who: who.map((w) => `${cardName(w.label)} \u00b7 ${w.license}`) };
+  }).filter(Boolean);
 };
 
 const p1 = [], p2 = [], p3 = [], p4 = [], r1 = [];
@@ -271,7 +277,7 @@ for (const book of books) {
     versesRead += 1; linesRead += s.units.length;
     // L1 — the list on the page against the lines on the page
     const credit = creditedIn(book.record, s.i);
-    const drawn = s.units.map(([, , text], j) => (HEBREW.test(text) || (credit[j] || []).some((w) => !w || HEBREW.test(w.label)) ? null : text));
+    const drawn = s.units.map(([, , text], j) => (HEBREW.test(text) || (credit[j] || []).some((w) => !w || HEBREW.test(w.label)) ? null : text)).filter((text) => text === null || !isGap(text));
     const listed = listById.get(idOf(label));
     if (!listed) l1.push(`${book.slug} ${label}: the list has no such verse`);
     else if (listed.length !== drawn.length || listed.some((t, i) => t !== drawn[i])) {

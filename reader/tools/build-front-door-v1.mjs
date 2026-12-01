@@ -52,7 +52,7 @@ import { fileURLToPath } from "node:url";
 import { openRouteStore } from "./gloss-store-v1.mjs";
 import { exactK } from "./k-normalization-v2.mjs";
 import { isSidecar, zonesSealed } from "./zones-on-disk-v1.mjs";
-import { readRecord, recordPath, whyNotOfThisTree, sha256Of, creditedIn } from "./resting-lines-v1.mjs";
+import { readRecord, recordPath, whyNotOfThisTree, sha256Of, creditedIn, cardNameOf, isGap } from "./resting-lines-v1.mjs";
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 // A RECORD THE DOOR IS BUILT FROM IS READ, OR THE DOOR IS NOT BUILT. Until 10
@@ -553,28 +553,33 @@ const hasYear = (y) => y !== undefined && y !== null && y !== "" && y !== "S_NO_
 // equals called that nobody. The word was never unattested — twenty-one routes
 // carry it, with their sources and their licenses. Only the test was wrong.
 // A book's title read where it stands: each word of the title is found in the
-// book's first verse, as the whole word (the gloss is STEP's pieces joined as
-// STEP writes them) or as the word's core piece (the gloss is that piece's),
-// by the zone's own piece readings from STEP (pg, s "tahot"). Every word of
-// the title must stand there, or there is no gloss.
-const titleGlossAt = (z) => {
+// book's first verse, as the whole word or as the word's core piece, by the
+// zone's own piece readings from STEP (pg, s "tahot"). Every word of the
+// title must stand there, or there is no gloss (titleLineAt, below).
+// A SOURCE IS NAMED AS ITS CARD NAMES IT (ONE NAME ON EVERY SURFACE, 30 November 2026): given the catalog's label,
+// the place card's own name for that source, or the label where the card names it not (tools/resting-lines-v1.mjs)
+const CARD_NAME = cardNameOf(".");
+// THE READING UNDER A BOOK'S NAME IS THE LINE THE READER DRAWS THERE (30 November 2026; the review of ship 29: the
+// column printed readings matched by spelling, «in/ beginning» under Genesis and «bee» under Deuteronomy, where the
+// reader prints «in + beginning»). Each word of the title is found in the book's first verse, as above, and what
+// prints is that word's line at rest, as the record of the reader's lines keeps it
+// (data/resting-lines/, the record the chapter pages print), with who its chip credits, each source by the card's
+// own name. A title that does not stand whole in the first verse prints nothing under it.
+const titleLineAt = (slug, z) => {
   const keys = (z.work_he_tokens || []).map((t) => t.k).filter(Boolean);
   const first = (z.sections || [])[0];
-  if (!keys.length || !first || first.label !== "1:1") return "";
-  const out = [];
+  const lines = readRecord(recordPath(".", slug));
+  if (!keys.length || !first || first.label !== "1:1" || !lines || !lines.sections || !lines.sections[0] || lines.sections[0][0] !== first.label) return null;
+  const units = lines.sections[0][1], credit = creditedIn(lines, 0);
+  const text = [], who = [];
   for (const k of keys) {
-    let hit = "";
-    for (const w of first.words || []) {
-      const pg = (w.pg || []).filter((p) => p.s === "tahot");
-      if (!pg.length) continue;
-      if (w.k === k) { hit = pg.map((p) => p.g).join("/").trim(); break; }
-      const core = pg.find((p) => p.r === "core" && p.k === k);
-      if (core) { hit = String(core.g).trim(); break; }
-    }
-    if (!hit) return "";
-    out.push(hit);
+    const at = (first.words || []).findIndex((w) => { const pg = (w.pg || []).filter((p) => p.s === "tahot"); return pg.length > 0 && (w.k === k || pg.some((p) => p.r === "core" && p.k === k)); });
+    const j = at < 0 ? -1 : units.findIndex(([f, c]) => f <= at && at < f + c);
+    if (j < 0 || isGap(units[j][2]) || HAS_HEBREW.test(String(units[j][2]))) return null;
+    text.push(String(units[j][2]));
+    for (const w of credit[j]) if (w) who.push(`${CARD_NAME(w.label)} \u00b7 ${w.license}`);
   }
-  return out.join(" ");
+  return { text: text.join(" \u00b7 "), title: [...new Set(who)].join("; ") };
 };
 const titleReading = (tokens, en) => {
   const key = (tokens || []).map((t) => t.k).filter(Boolean)[0];
@@ -597,7 +602,7 @@ const titleReading = (tokens, en) => {
     return 0;
   });
   const m = STORE.index.m_sources[hits[0][3]];
-  return { lic: licenseName(m.licensePosture), label: m.label || "", year: hasYear(m.sourceYear) ? m.sourceYear : "", attests: hits.length };
+  return { lic: licenseName(m.licensePosture), label: CARD_NAME(m.label || ""), year: hasYear(m.sourceYear) ? m.sourceYear : "", attests: hits.length };
 };
 // The M behind one printed reading: the oldest licensed route whose own text
 // divides — under the store's own pack and reading rules — to that exact
@@ -819,15 +824,15 @@ for (const b of BOOKS) {
   // title is a word only where it stands in the text: many books are named
   // by their opening words, or by the prophet their first verse names, and
   // there the gloss is STEP's reading of that word at that place
-  // (titleGlossAt). A title that does not stand in the first verse carries no
-  // gloss. The hover still names the store's record for the printed reading
-  // (glossSource), so a reading no record carries under the key is not shown.
+  // (titleLineAt). A title that does not stand in the first verse carries no
+  // gloss. Since 30 November 2026 the gloss is the word's line as the reader
+  // draws it at rest, credited as its chip credits it (titleLineAt), as on
+  // every book's row.
   const titleKey = (z.work_he_tokens || []).map((t) => t.k).filter(Boolean)[0] || null;
-  const atPlace = titleGlossAt(z);
-  const titleGloss = titleKey && atPlace && glossSource(titleKey, atPlace) ? atPlace : "";
+  const tl = titleLineAt(b.slug, z);
   books.push({ ...b, en: z.work || b.slug, byline: z.byline, sections, words, stamp: z.count_stamp || null,
     zoneBytes: zoneBytes.length, zoneSha256: sha256(zoneBytes),
-    he: z.work_he || "", heGloss: titleGloss, heGlossSrc: titleGloss ? glossSource(titleKey, titleGloss) : null, defOpen: !!(titleKey && (STORE.glossFor(titleKey).text || "")),
+    he: z.work_he || "", heGloss: tl ? tl.text : "", heGlossTitle: tl ? tl.title : "", defOpen: !!(titleKey && (STORE.glossFor(titleKey).text || "")),
     heTokens: z.work_he_tokens || [],
     reading: titleReading(z.work_he_tokens, z.work || b.slug),
     units, onWord, onSection, heldLicense, noText, byCoordinate, noCloser, works: worksCount });
@@ -876,7 +881,7 @@ const incBits = (b) => {
 // under it. A title of several words gives that layer to every one of them.
 const titleWords = (b) => (b.heTokens || []).map((t) => t.k
   ? `<button type="button" class="fw" data-k="${esc(t.k)}" data-book="/${b.slug}" data-bookname="${esc(b.disp || b.slug)}"${b.reading
-      ? ` data-bookatt="attested: ${esc(b.reading.label)}" data-bookatttitle="${esc(b.reading.label)}${b.reading.year ? ` \u00b7 ${esc(b.reading.year)}` : ""} \u2014 attests this usage; a name is an identification, not licensed expression (FRAME v2.7)"`
+      ? ` data-bookatt="attested: ${esc(b.reading.label)}" data-bookatttitle="${esc(b.reading.label)}${b.reading.year ? ` \u00b7 ${esc(b.reading.year)}` : ""} \u2014 attests this usage; a name is an identification, not licensed expression"`
       : ""} title="open this word\u2019s own record, and the book it titles">${esc(t.s)}</button>`
   : `<span class="fw inert">${esc(t.s)}</span>`).join(" ");
 const bookCard = (b) => `    <div class="bookcard">
@@ -893,10 +898,10 @@ const bookCard = (b) => `    <div class="bookcard">
           : plainName(b.slug)
             ? `<span class="en">${esc(plainName(b.slug))}</span>`
             : `<span class="en none" title="${esc(b.slug)}">${NO_PLAIN_NAME}</span>`}</a><span class="col-att">${b.reading
-          ? `<span class="chip att" role="button" tabindex="0" aria-expanded="false" title="commonly read as — ${esc(b.reading.label)}${b.reading.year ? ` \u00b7 ${esc(b.reading.year)}` : ""} attests this usage. A name is an identification, not licensed expression (FRAME v2.7); who says so, not who permits it.">attested<span class="att-v">: ${esc(b.reading.label)}</span></span>`
+          ? `<span class="chip att" role="button" tabindex="0" aria-expanded="false" title="commonly read as — ${esc(b.reading.label)}${b.reading.year ? ` \u00b7 ${esc(b.reading.year)}` : ""} attests this usage. A name is an identification, not licensed expression; who says so, not who permits it.">attested<span class="att-v">: ${esc(b.reading.label)}</span></span>`
           : `<span class="of" title="${esc(AWAITS_M)}">awaiting a named source</span>`}</span></span><span class="pair pair-r"><span class="col-he">${b.he
           ? (titleWords(b)
-            ? `<span class="fam-he"><span class="he" lang="he" dir="rtl">${titleWords(b)}</span>${b.heGloss ? `<span class="g"${glossTitle(b.heGlossSrc)}>${esc(b.heGloss)}</span>` : ""}</span>`
+            ? `<span class="fam-he"><span class="he" lang="he" dir="rtl">${titleWords(b)}</span>${b.heGloss ? `<span class="g" title="${esc(b.heGlossTitle)}">${esc(b.heGloss)}</span>` : ""}</span>`
             : `<span class="he" lang="he" dir="rtl">${esc(b.he)}</span>`)
           : `<span class="he none">no name is on record</span>`}</span></span>
       </span>
@@ -1053,6 +1058,8 @@ for (const f of shelfZoneFiles()) {
     reading: titleReading(z.work_he_tokens, z.work || slug),
     // the record that lists the work under its own name, where the zone carries one
     door: doorNameOf(z),
+    // the line the reader draws at rest under the title's words, where they stand in the first verse (titleLineAt)
+    titleLine: titleLineAt(slug, z),
   });
 }
 // a status in the ruling file names a work the shelf serves, under its own work id, with words to say; a work the
@@ -1118,23 +1125,21 @@ const atlasRow = (w) => {
     // under. Absent where the record is absent, and silent about it — a book
     // row is not the place to argue, and the card inside says what is missing.
     const att = zi.reading
-      ? `<span class="chip att" role="button" tabindex="0" aria-expanded="false" title="commonly read as — ${esc(zi.reading.label)}${zi.reading.year ? ` · ${esc(zi.reading.year)}` : ""} attests this usage. A name is an identification, not licensed expression (FRAME v2.7); who says so, not who permits it.">attested<span class="att-v">: ${esc(zi.reading.label)}</span></span>`
+      ? `<span class="chip att" role="button" tabindex="0" aria-expanded="false" title="commonly read as — ${esc(zi.reading.label)}${zi.reading.year ? ` · ${esc(zi.reading.year)}` : ""} attests this usage. A name is an identification, not licensed expression; who says so, not who permits it.">attested<span class="att-v">: ${esc(zi.reading.label)}</span></span>`
       : zi.door
-        ? `<span class="chip att" role="button" tabindex="0" aria-expanded="false" title="listed in the catalog as \u2014 ${esc(doorRecordName(zi.door) || "the edition door")}${zi.door.file && zi.door.sha256 ? ` (${esc(zi.door.sha256.slice(0, 12))}\u2026)` : ""}, the corpus lane's edition door, lists this work under this name; the door is the source on record for the catalog's own spelling (the owner's ruling, 31 October 2026). A name is an identification, not licensed expression (FRAME v2.7); who says so, not who permits it.">attested<span class="att-v">: the edition door${doorRecordName(zi.door) ? `, ${esc(doorRecordName(zi.door))}` : ""}</span></span>`
+        ? `<span class="chip att" role="button" tabindex="0" aria-expanded="false" title="listed in the catalog as \u2014 ${esc(doorRecordName(zi.door) || "the edition door")}${zi.door.file && zi.door.sha256 ? ` (${esc(zi.door.sha256.slice(0, 12))}\u2026)` : ""}, the corpus lane's edition door, lists this work under this name; the door is the source on record for the catalog's own spelling (the owner's ruling, 31 October 2026). A name is an identification, not licensed expression; who says so, not who permits it.">attested<span class="att-v">: the edition door${doorRecordName(zi.door) ? `, ${esc(doorRecordName(zi.door))}` : ""}</span></span>`
         : "";
-    const heKey = (zi.heTokens || []).map((t) => t.k).filter(Boolean)[0] || null;
-    const heGloss = heKey ? (STORE.glossFor(heKey).text || "") : "";
-    const glossSrc = heGloss ? glossSource(heKey, heGloss) : null;
     // THE READING RIDES UNDER THE NAME, on a book's row as on a shelf's head.
     // The shelf head had it and the books under it did not, so the one Hebrew
     // on the page that said what it meant was the one nobody came for. It is
-    // the store's oldest displayable reading, keyed off the title's first
-    // keyed token, and it is the selectable one: it wears the same .g inside
-    // the same .fam-he the door's card machinery repaints, so a reader who
-    // rules a different reading on this word sees the row follow, here and on
-    // every later visit. Its license is named in the card and on its hover.
+    // the line the reader draws at rest under the title's words (titleLineAt,
+    // 30 November 2026; it was the store's oldest reading of the title's
+    // letters, matched by spelling), and it wears the same .g inside the same
+    // .fam-he the door's card machinery repaints. Its hover names who the
+    // line credits and the license.
+    const tl = zi.titleLine;
     const he = zi.heTokens.some((t) => t.k)
-      ? `<span class="fam-he"><span class="he" lang="he" dir="rtl">${tw}</span>${heGloss ? `<span class="g"${glossTitle(glossSrc)}>${esc(heGloss)}</span>` : ""}</span>`
+      ? `<span class="fam-he"><span class="he" lang="he" dir="rtl">${tw}</span>${tl ? `<span class="g" title="${esc(tl.title)}">${esc(tl.text)}</span>` : ""}</span>`
       : "";
     // the name slot's law, everywhere: plain letters, or the absence said
     // in words with the recorded id riding on the hover — never a raw id
@@ -1237,18 +1242,14 @@ const rowsHtml = (rows) => rows.map((r) => {
 // store is silent on prints and opens nothing, the numeral rule's law.
 const famHeadHe = (lf) => {
   if (!lf.he) return `<span class="he none">no name is on record</span>`;
-  const key = (lf.he_tokens || []).map((t) => t.k).filter(Boolean)[0] || null;
-  const gloss = key ? (STORE.glossFor(key).text || "") : "";
-  // the reading under the name carries the license of the record it is
-  // read from, the same chip the reader's card shows
-  const gsrc = gloss ? glossSource(key, gloss) : null;
+  // NO READING MATCHED BY SPELLING UNDER THE NAME (30 November 2026): a shelf's name is no word of a book's
+  // text, so the reader draws no line for it, and the store's reading of its letters is a reading matched by
+  // spelling (tabled, data/tabled-v1.json «spelling-card»); the name's words still open their card
   const words = (lf.he_tokens || []).map((t) => t.k
     ? `<button type="button" class="fw" data-k="${esc(t.k)}" title="open this word’s own record — readings oldest source first">${esc(t.s)}</button>`
     : `<span class="fw inert">${esc(t.s)}</span>`).join(" ");
-  // the third cell: the Hebrew with its reading; the license that reading is
-  // released under is named in the card its word opens, and on its hover
-  // (glossTitle). It had a fourth cell of its own.
-  return `<span class="col-he"><span class="fam-he" data-named-by="family-ledger-v1#${esc(lf.id)}"><span class="he" lang="he" dir="rtl">${words}</span>${gloss ? `<span class="g"${glossTitle(gsrc)}>${esc(gloss)}</span>` : ""}</span></span>`;
+  // the third cell: the Hebrew. It had a fourth cell of its own.
+  return `<span class="col-he"><span class="fam-he" data-named-by="family-ledger-v1#${esc(lf.id)}"><span class="he" lang="he" dir="rtl">${words}</span></span></span>`;
 };
 // A GROUP OF THE TWENTY-FOUR, as a row of the same three cells. The name is not
 // a link, because the tradition's book is not an address here — this edition
@@ -1273,8 +1274,7 @@ const group24Row = (g) => {
   // trimmed to fit and nothing half-attested is shown.
   const tokens = group24Tokens(g);
   const named = tokens.length > 0 && tokens.every((t) => t.k);
-  const key = named ? tokens[0].k : null;
-  const gloss = key ? (STORE.glossFor(key).text || "") : "";
+  // no reading matched by spelling under it, as under a shelf's name (famHeadHe)
   const words = named
     ? tokens.map((t) => `<button type="button" class="fw" data-k="${esc(t.k)}" title="open this word\u2019s own record \u2014 readings oldest source first">${esc(t.s)}</button>`).join(" ")
     : "";
@@ -1288,7 +1288,7 @@ const group24Row = (g) => {
   return `      <span class="atlas-row built g24"><span class="pair pair-l"><span class="col-en"><span class="g24-name">${esc(g.book24.replace(/-/gu, " "))}</span>${ways}</span>` +
     `<span class="col-att"><span class="chip" title="${esc(GROUP_X_SAYS)} \u2014 ${GROUPING.law} \u2014 ${GROUPING_PATH.split("/").pop()} ${GROUPING_SHA.slice(0, 12)}\u2026">filed as one of the ${GROUPING.books_24}</span></span></span><span class="pair pair-r">` +
     `<span class="col-he">${named
-      ? `<span class="fam-he"><span class="he" lang="he" dir="rtl">${words}</span>${gloss ? `<span class="g"${glossTitle(glossSource(key, gloss))}>${esc(gloss)}</span>` : ""}</span>`
+      ? `<span class="fam-he"><span class="he" lang="he" dir="rtl">${words}</span></span>`
       : `<span class="he none" title="the ledger names this book in Hebrew; no record on this shelf attests every word of that name">no name is on record</span>`}</span></span></span>`;
 };
 // The shelf shows what serves; the census keeps every record — the owner's
@@ -1350,7 +1350,7 @@ const familySection = (fam) => {
           : `<span class="en none" title="${esc(fam.members.join(" · "))}">${NO_PLAIN_NAME}</span>`;
       })();
   const enAtt = reading
-    ? `<span class="chip att" role="button" tabindex="0" aria-expanded="false" title="commonly read as — ${esc(reading.label)}${reading.year ? ` · ${esc(reading.year)}` : ""} attests this usage. A name is an identification, not licensed expression (FRAME v2.7); who says so, not who permits it.">attested<span class="att-v">: ${esc(reading.label)}</span></span>`
+    ? `<span class="chip att" role="button" tabindex="0" aria-expanded="false" title="commonly read as — ${esc(reading.label)}${reading.year ? ` · ${esc(reading.year)}` : ""} attests this usage. A name is an identification, not licensed expression; who says so, not who permits it.">attested<span class="att-v">: ${esc(reading.label)}</span></span>`
     : `<span class="of" title="${esc(`listed in the catalog as — ${AWAITS_M}`)}">awaiting a named source</span>`;
   // Two lines stood at the head of every shelf and the owner struck both
   // (2026-09-06): the family's own description of itself, and the ledger's
@@ -1442,14 +1442,17 @@ ${filed24 ? `      <div class="filing-pick" role="group" aria-label="how this sh
 const censusFamily = (fam) => {
   const rows = fam.rows.filter((r) => !rowServes(r));
   if (!rows.length) return "";
-  const s = sums(rows);
+  // A HELD WORK IS COUNTED APART (30 November 2026): it is not a work waiting to be served, so the family's count of
+  // those leaves it out and says it once (data/work-status-v1.json gives the status); its row stands below
+  const held = rows.filter((r) => isHeld(addressOf(r.atlas.id))).length;
+  const s = sums(rows.filter((r) => !isHeld(addressOf(r.atlas.id))));
   const readable = fam.members.map(plainName).filter(Boolean);
   const label = readable.length ? esc(readable.join(" · ")) : NO_PLAIN_NAME;
   return `    <section class="family">
       <details class="fam">
       <summary>
         <span class="row"><span class="lab">listed in the catalog as</span><span class="en${readable.length ? "" : " none"}" title="${esc(fam.members.join(" · "))}">${label}</span></span>
-        <span class="row"><span class="of">${n(s.works)} work${s.works === 1 ? "" : "s"} not yet served · ${n(s.units)} units — every row says on its own card what it awaits</span></span>
+        <span class="row"><span class="of">${n(s.works)} work${s.works === 1 ? "" : "s"} not yet served · ${n(s.units)} units${held ? ` · ${n(held)} held` : ""}</span></span>
       </summary>
       <div class="fgroups">
 ${rowsHtml(rows).join("\n")}
@@ -1584,7 +1587,12 @@ const countReceiptJson = JSON.stringify(countReceipt, null, 2) + "\n";
 // printed under every corpus, which is the collapse this line exists to
 // catch. The chip is built from each corpus's own served works.
 const N_STATEMENT = new Map();
-const POSTURE_NAME_OF = (() => { const p = recordAt(arg("postures", "data/license-postures-v1.json"), "the names of the license postures").postures || {}; return (k) => (p[k] && p[k].name) || k; })();
+const POSTURES_RECORD = recordAt(arg("postures", "data/license-postures-v1.json"), "the names of the license postures");
+const POSTURE_NAME_OF = (() => { const p = POSTURES_RECORD.postures || {}; return (k) => (p[k] && p[k].name) || k; })();
+// THE TEXT'S LICENSE AS THE READER NAMES IT (30 November 2026): a byline's «License: CC-BY-SA» is the provider's
+// metadata; the postures record's base_texts holds the edition under its posture, and the chip names that posture as
+// a human reads it («CC BY-SA 4.0»), the name the reader's own masthead prints
+const BASE_TEXT_LICENSE = (edition, says) => { const b = (POSTURES_RECORD.base_texts || {})[edition]; return b && b.posture ? POSTURE_NAME_OF(b.posture) : says; };
 const nStatementOf = (slug) => {
   if (N_STATEMENT.has(slug)) return N_STATEMENT.get(slug);
   let out = "no text named";
@@ -1594,7 +1602,7 @@ const nStatementOf = (slug) => {
     const b = String(z.byline || "");
     const version = (b.match(/Version: ([^|]+)/u) || [])[1];
     const license = (b.match(/License: ([^\u00b7|]+)/u) || [])[1];
-    if (version) out = `${version.trim()} \u00b7 ${(license || "").trim() || "no license named"}`;
+    if (version) out = `${version.trim()} \u00b7 ${BASE_TEXT_LICENSE(version.trim(), (license || "").trim()) || "no license named"}`;
     else if (walk.edition && walk.edition.edition_key) {
       const fam = String((walk.rights || {}).licence_family || "");
       out = `${String(walk.edition.edition_key).trim()} \u00b7 ${fam ? POSTURE_NAME_OF(fam.toLowerCase()) : "no license named"}`;
@@ -1746,20 +1754,17 @@ const censusSections = [
 const censusHead = censusSections.length
   ? (() => {
       // the state of the library, said in fractions the data owes: how
-      // many served titles are witnessed (the work's own opening words),
-      // how many read plainly by their recorded ids — and the registers
-      // that are built and empty, said so, because an empty register is a
-      // fact and a silent one reads as a hidden one
+      // many served titles are witnessed, and how many read plainly by their
+      // recorded ids, where any do (30 November 2026: the titles are the
+      // catalog's, not the works' own opening words; a count of none, the
+      // held work the row below says, and the empty registers are not said)
       const witnessed = [...ZONE_INFO.values()].filter((zi) => (zi.heTokens || []).some((t) => t.k)).length;
       // a book the corpus lane's edition door names reads by that name, in
       // the catalog's own case (the owner, 31 October 2026), not plainly
       const doorNamed = [...ZONE_INFO.values()].filter((zi) => !(zi.heTokens || []).some((t) => t.k) && zi.door).length;
       const plain = ZONE_INFO.size - witnessed - doorNamed;
-      // the works the owner holds off the site are counted apart, never dropped from the sum in silence: the books
-      // serving are counted without them, and they are said here with the way to /toggles/ (29 November 2026)
-      const held = HELD_WORKS.length;
       return `    <section class="family census-head">
-      <p class="of">The state of the library: of the ${n(ZONE_INFO.size)} books serving, ${n(witnessed)} carry witnessed Hebrew titles — their own opening words, claimed from their own records —${doorNamed ? ` ${n(doorNamed)} ${doorNamed === 1 ? "carries" : "carry"} the name the corpus lane's edition door lists ${doorNamed === 1 ? "it" : "them"} under, in the catalog's own case —` : ""} and ${n(plain)} read plainly by their recorded ids.${held ? ` Besides them, ${n(held)} ${held === 1 ? "work is" : "works are"} held off the site for now, listed on <a href="/toggles/">/toggles/</a>; ${held === 1 ? "it keeps its row" : "they keep their rows"} below.` : ""} The editorial and machine-pointer title registers are built and empty: nothing on this site is guessed.</p>
+      <p class="of">The state of the library: of the ${n(ZONE_INFO.size)} books serving, ${n(witnessed)} carry witnessed Hebrew titles${doorNamed ? `, ${n(doorNamed)} ${doorNamed === 1 ? "carries" : "carry"} the name the corpus lane's edition door lists ${doorNamed === 1 ? "it" : "them"} under, in the catalog's own case` : ""}${plain ? `, ${n(plain)} read plainly by their recorded ids` : ""}.</p>
     </section>`;
     })()
   : "";
@@ -1775,21 +1780,10 @@ const familyHasABook = (f) => f.rows.some(rowServes);
 const shelved = families.filter(familyHasABook);
 const waiting = families.filter((f) => !familyHasABook(f));
 const waitingWorks = waiting.reduce((t, f) => t + sums(f.rows).works, 0);
-// THE COMMENTARY FOLD, at the foot of the shelf and shut: every book that
-// carries commentary, in the shelf's own order, each opening the book with
-// its commentary open. The counts are the sidecars', read as they were for
-// the rows; nothing is typed.
-const commentaryFold = () => {
-  const entries = [...COMMENTARY_ENTRIES.values()];
-  if (!entries.length) return "";
-  const units = entries.reduce((t, e) => t + e.units, 0);
-  return `    <details class="fam commentary">
-      <summary><span class="row"><span class="lab">commentary</span><span class="en">${n(entries.length)} book${entries.length === 1 ? "" : "s"} carry it \u00b7 ${n(units)} units</span></span></summary>
-      <div class="fgroups commentary-list">
-${entries.map((e) => e.html).join("\n")}
-      </div>
-      </details>`;
-};
+// THE COMMENTARY FOLD IS OFF THE DOOR (30 November 2026). It stood at the foot
+// of the shelf, each entry opening its book with the commentary open
+// (?c=open); the commentary waits on /toggles/ until it is checked, and
+// nothing at rest links to what is tabled there.
 const waitingFold = waiting.length
   ? `    <details class="fam waiting-fams">
       <summary><span class="row"><span class="lab">corpuses with nothing readable yet</span><span class="en">${n(waiting.length)} groups \u00b7 ${n(waitingWorks)} works</span></span></summary>
@@ -1845,7 +1839,6 @@ const columnHeads = `    <div class="colheads" aria-hidden="true">
 const sectionsHtml = [
   columnHeads,
   ...shelved.map(familySection),
-  commentaryFold(),
   awaitingSection(awaitingRows.filter(rowServes)),
   ...unruled.map((v) => unruledSection(v, rowServes)),
   waitingFold,
@@ -1869,7 +1862,7 @@ const pageDoc = (page) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${page.title}</title>
 <link rel="canonical" href="${ORIGIN}${page.canonical}">
-<meta name="description" content="A Hebrew reader built on a sealed chain: every reading traceable to the record that carries it, and every record to the license it was released under.">
+<meta name="description" content="${page.description || "A Hebrew reader built on a sealed chain: every reading traceable to the record that carries it, and every record to the license it was released under."}">
 <script>
 // One face since 2026-09-10, so there is nothing to decide and nothing to
 // remember. A device's own dark preference is answered by color-scheme in the
@@ -1962,11 +1955,10 @@ ${page.sections.join("\n")}
          reader's order without knowing it: every book then read "oldest
          first" under its words (the owner, 2026-10-08, I Chronicles: "how did
          these get into a hud?"). The card reads under the order the reader
-         set in the reader's own rail, and says which in its last line; the
-         bench at /toggles/ still describes every position. -->
+         set in the reader's own rail; the bench at /toggles/ still
+         describes every position. -->
     <div class="r-pills"></div>
     <div class="d-card"><div class="d-body"></div><div class="d-foot"></div></div>
-    <p class="prov"></p>
   </div>
   <script>
   // Finding is the search box's job, not a record's. A book has one name row
@@ -2143,6 +2135,10 @@ ${page.sections.join("\n")}
   // same record the reader fetches. An unknown posture prints verbatim.
   var POSTURE_NAMES = ${JSON.stringify(POSTURE_NAMES)};
   var POSTURE_DEEDS = ${JSON.stringify(POSTURE_DEEDS)};
+  // A SOURCE IS NAMED AS ITS CARD NAMES IT (ONE NAME ON EVERY SURFACE, 30 November 2026): the place card's own name
+  // for each catalog label it names (tools/resting-lines-v1.mjs cardNameOf); a source it does not name keeps its label
+  var CARD_NAMES = ${JSON.stringify(Object.fromEntries(Object.values(STORE.index.m_sources || {}).map((m) => [m && m.label, m && m.label ? CARD_NAME(m.label) : ""]).filter(([l, nm]) => l && nm && nm !== l))).replace(/</g, "\\u003c")};
+  function srcName(m, id) { return (m.label && CARD_NAMES[m.label]) || m.label || id; }
   function licName(p) {
     p = String(p || "");
     if (!p) return "License unrecorded";
@@ -2173,7 +2169,7 @@ ${page.sections.join("\n")}
       he: famHeadHe(f.ledger),
       en: r ? f.ledger.en : f.members.map(plainId).join(" · "),
       att: r ? `attested: ${r.label}` : null,
-      attTitle: r ? `${r.label}${r.year ? ` · ${r.year}` : ""} — attests this usage; a name is an identification, not licensed expression (FRAME v2.7)` : AWAITS_M,
+      attTitle: r ? `${r.label}${r.year ? ` · ${r.year}` : ""} — attests this usage; a name is an identification, not licensed expression` : AWAITS_M,
     }];
   }))).replace(/</g, "\\u003c")};
   // The attribution table, lazily: the cleared v3 candidate, fetched once
@@ -2293,10 +2289,9 @@ ${page.sections.join("\n")}
   }
   function routePrinted(row) { return closed(String(row[1] == null ? "" : row[1]), row[9] ? row[9][0] : null); }
   function recordPrinted(row) { return row[2] ? closed(String(row[2]), row[9] ? row[9][1] : null) : routePrinted(row); }
-  var RULED_KEY = "fh.door.ruled";
-  var RULED = (function () {
-    try { return JSON.parse(localStorage.getItem(RULED_KEY) || "{}") || {}; } catch (e) { return {}; }
-  })();
+  // NO KEPT CHOICE IS READ AT REST (30 November 2026, as for the order above): the reading under a name is the line
+  // the reader draws there, so a ruling made in a card stands on this page while it is open and is not kept
+  var RULED = {};
   function glossesFor(key) {
     var out = [];
     var btns = document.querySelectorAll('.fw[data-k]');
@@ -2329,10 +2324,9 @@ ${page.sections.join("\n")}
   }
   function rule(key, row) {
     var m = (storeIndex && storeIndex.m_sources ? storeIndex.m_sources : {})[row[3]] || {};
-    var r = { text: routePrinted(row), lic: licName(m.licensePosture), m: m.label || row[3], mid: row[3],
+    var r = { text: routePrinted(row), lic: licName(m.licensePosture), m: srcName(m, row[3]), mid: row[3],
               year: row[4] && row[4] !== "S_NO_SOURCE_YEAR" ? row[4] : "" };
     RULED[key] = r;
-    try { localStorage.setItem(RULED_KEY, JSON.stringify(RULED)); } catch (e) { /* a reader who blocks storage still rules this page, just not the next one */ }
     paintGloss(key, r);
   }
   // and on arrival, every ruling this reader has already made
@@ -2345,6 +2339,7 @@ ${page.sections.join("\n")}
   // selection and repaints the record; nothing else on the door moves.
   function paint(rows, idx, idx0) {
     var r = rows[idx], m = (storeIndex.m_sources || {})[r[3]] || {};
+    wcard.querySelector(".r-now").hidden = false;
     wcard.querySelector(".r-now .v").textContent = routePrinted(r);
     [].slice.call(wcard.querySelectorAll(".r-pills button")).forEach(function (b, i) {
       b.setAttribute("aria-pressed", i === idx ? "true" : "false");
@@ -2353,7 +2348,7 @@ ${page.sections.join("\n")}
     body.textContent = recordPrinted(r);
     var foot = wcard.querySelector(".d-foot");
     foot.replaceChildren();
-    foot.append((m.label || r[3]) + (r[4] && r[4] !== "S_NO_SOURCE_YEAR" ? " \u00b7 wording " + r[4] + " AD" : ""));
+    foot.append(srcName(m, r[3]) + (r[4] && r[4] !== "S_NO_SOURCE_YEAR" ? " \u00b7 wording " + r[4] + " AD" : ""));
     var chip = document.createElement("span"); chip.className = "lic-chip";
     chip.textContent = licName(m.licensePosture); foot.append(chip);
     // a ledger path is the audit's, not a reader's: only a web address links,
@@ -2392,7 +2387,7 @@ ${page.sections.join("\n")}
     var srcBtn = function (j) {
       var mj = (storeIndex.m_sources || {})[rows[j][3]] || {};
       var btn = document.createElement("button"); btn.type = "button"; btn.className = "d-also-m";
-      btn.append((mj.label || rows[j][3]) + (rows[j][4] && rows[j][4] !== "S_NO_SOURCE_YEAR" ? " · wording " + rows[j][4] + " AD" : ""));
+      btn.append(srcName(mj, rows[j][3]) + (rows[j][4] && rows[j][4] !== "S_NO_SOURCE_YEAR" ? " · wording " + rows[j][4] + " AD" : ""));
       var c2 = document.createElement("span"); c2.className = "lic-chip";
       c2.textContent = licName(mj.licensePosture); btn.append(c2);
       var rd = document.createElement("span"); rd.className = "d-also-read";
@@ -2411,7 +2406,7 @@ ${page.sections.join("\n")}
       restJ.forEach(function (j, i2) {
         var mj = (storeIndex.m_sources || {})[rows[j][3]] || {};
         var o = document.createElement("option"); o.value = String(i2);
-        o.textContent = (mj.label || rows[j][3]) + " \u00b7 " + rows[j][4] + " \u00b7 reads it \u201c" + routePrinted(rows[j]) + "\u201d";
+        o.textContent = srcName(mj, rows[j][3]) + (rows[j][4] && rows[j][4] !== "S_NO_SOURCE_YEAR" ? " \u00b7 wording " + rows[j][4] + " AD" : "") + " \u00b7 reads it \u201c" + routePrinted(rows[j]) + "\u201d";
         sel.append(o);
       });
       sel.addEventListener("change", function (ev) {
@@ -2424,6 +2419,30 @@ ${page.sections.join("\n")}
     // the body scrolls, the foot is pinned — corroboration goes in the part
     // that can yield, so the source line beneath it never can
     body.append(line);
+  }
+  // the reading the row shows, said in the card with whom its hover credits («STEP Bible · CC BY 4.0»), no pill pressed
+  function rowReading(w) {
+    var said = !!(w && w.text);
+    wcard.querySelector(".r-now").hidden = !said;
+    wcard.querySelector(".r-now .v").textContent = said ? w.text : "";
+    wcard.querySelector(".d-body").textContent = "";
+    var foot = wcard.querySelector(".d-foot");
+    foot.replaceChildren();
+    if (!said || !w.title) return;
+    w.title.split("; ").forEach(function (c, i) {
+      var at = c.lastIndexOf(" \u00b7 ");
+      foot.append((i ? " " : "") + (at < 0 ? c : c.slice(0, at)));
+      if (at < 0) return;
+      var lic = c.slice(at + 3), deed = "";
+      var chip = document.createElement("span"); chip.className = "lic-chip";
+      chip.textContent = lic; foot.append(chip);
+      // its terms, the license's deed as the postures record gives it, as on every source line of the card
+      for (var p in POSTURE_NAMES) if (POSTURE_NAMES[p] === lic && POSTURE_DEEDS[p]) { deed = POSTURE_DEEDS[p]; break; }
+      if (!deed) return;
+      var a = document.createElement("a"); a.href = deed; a.target = "_blank";
+      a.rel = "noreferrer"; a.textContent = "License terms";
+      foot.append(" ", a);
+    });
   }
   function openCard(surface, key, book, bookName, bookAtt, bookAttTitle, shown) {
     wcard.querySelector(".head b").textContent = surface;
@@ -2455,12 +2474,12 @@ ${page.sections.join("\n")}
     }
     wo.hidden = !book;
     var pills = wcard.querySelector(".r-pills");
+    wcard.querySelector(".r-now").hidden = false;
     wcard.querySelector(".r-now .v").textContent = "reading the records\u2026";
     wcard.querySelector(".r-now .v").className = "v none";
     pills.replaceChildren();
     wcard.querySelector(".d-body").textContent = "";
     wcard.querySelector(".d-foot").replaceChildren();
-    wcard.querySelector(".prov").textContent = "";
     wcard.hidden = false; wshade.hidden = false;
     var idxP = storeIndex ? Promise.resolve(storeIndex)
       : fetch(STORE_BASE + "index.json").then(function (r) { return r.ok ? r.json() : null; })
@@ -2492,9 +2511,7 @@ ${page.sections.join("\n")}
             var b = document.createElement("button");
             b.type = "button"; b.textContent = routePrinted(r);
             b.setAttribute("aria-pressed", "false");
-            var cls = CORPUS[r[3]];
-            b.title = (r[4] && r[4] !== "S_NO_SOURCE_YEAR" ? "wording " + r[4] + " AD \u00b7 " : "") + (m.label || r[3])
-              + (cls ? " \u00b7 " + cls.toLowerCase() : "");
+            b.title = (r[4] && r[4] !== "S_NO_SOURCE_YEAR" ? "wording " + r[4] + " AD \u00b7 " : "") + srcName(m, r[3]);
             b.addEventListener("click", function () { paint(ordered, i); rule(key, ordered[i]); });
             pills.append(b);
           });
@@ -2504,8 +2521,8 @@ ${page.sections.join("\n")}
           // record its hover names: the card opened on the order's first
           // reading, another source's, and named that one's license where the
           // row's hover had named the row's own
-          var start = 0, want = RULED[key] ? { text: RULED[key].text, mid: RULED[key].mid || "" } : shown;
-          if (want && want.text) {
+          var start = -1, want = RULED[key] ? { text: RULED[key].text, mid: RULED[key].mid || "" } : shown;
+          if (want && want.text && want.mid) {
             var hit = -1;
             for (var q = 0; q < ordered.length; q++) {
               if (ordered[q][1] !== want.text) continue;
@@ -2514,21 +2531,16 @@ ${page.sections.join("\n")}
             }
             if (hit >= 0) start = hit;
           }
-          paint(ordered, start);
+          // NO PILL IS PRESSED FOR A READING NO PILL GIVES (30 November 2026): under a book's name the row shows the
+          // line the reader draws at rest, which a reading of the name's letters elsewhere may not stand for (it opened
+          // on «bee» under Deuteronomy); the card says the row's reading and whom it credits, and a press shows a pill's
+          // record. A name with no reading under it opens with none pressed and none said.
+          if (start >= 0) paint(ordered, start);
+          else rowReading(want);
         }
-        // THE RECEIPT NAMES THE ORDER IN FORCE, not the one this line was
-        // written under. It said "oldest source first" always, which was true
-        // while there was only one order and became a false statement about
-        // the very list underneath it the moment a reader chose another.
-        function stamp() {
-          var pos = null;
-          for (var i = 0; i < DEF_POS.length; i++) if (DEF_POS[i].id === defOrder) pos = DEF_POS[i];
-          wcard.querySelector(".prov").textContent =
-            raw.length + " reading" + (raw.length === 1 ? "" : "s") + " \u00b7 " +
-            (pos ? pos.lab : defOrder) + " \u00b7 " + (idx.rule_id || "the route store");
-        }
+        // NO STAMP UNDER THE CARD (30 November 2026): it printed the count of the readings, the order and the store's
+        // rule id («13 readings · oldest first · route-store-rule-v3-declared-reading»), our words and a machine value
         draw();
-        stamp();
       });
     }).catch(function () { wcard.querySelector(".r-now .v").textContent = "the store could not be reached"; });
   }
@@ -2548,7 +2560,7 @@ ${page.sections.join("\n")}
     var fam = w.closest ? w.closest(".fam-he") : null;
     var row = fam ? fam.querySelector(":scope > .g") : null;
     var shown = row && fam.querySelector(".fw[data-k]") === w
-      ? { text: row.getAttribute("data-r") || row.textContent.trim(), mid: row.getAttribute("data-m") || "" } : null;
+      ? { text: row.getAttribute("data-r") || row.textContent.trim(), mid: row.getAttribute("data-m") || "", title: row.getAttribute("title") || "" } : null;
     openCard(w.textContent, w.getAttribute("data-k"),
       w.getAttribute("data-book"), w.getAttribute("data-bookname"),
       w.getAttribute("data-bookatt"), w.getAttribute("data-bookatttitle"), shown);
@@ -2676,7 +2688,9 @@ const censusPageDoc = pageDoc({
   title: `census · ${SITE_NAME}`,
   canonical: "/census/",
   h1: "census",
-  sub: "Every work the bridge records that does not serve yet.",
+  sub: "Every work the catalog lists that does not serve yet.",
+  // its own line for a search engine (30 November 2026): it wore the door's
+  description: "Every work the catalog lists that does not serve yet.",
   counts: false,
   demo: false,
   altLink: doorLinks("/census/"),
@@ -2920,7 +2934,7 @@ const readerPage = (b) => {
   // and description, and under the text slot the porch — the chapter's
   // readings in plain text, which the engine hides once the text is drawn.
   const canonical = `${(b.canonical || `/${b.slug}`).replace(/\/?$/, "/")}`;
-  listed(canonical);
+  if (!b.unlisted) listed(canonical);
   const metas =
     `<meta name="reader-book" content="${b.slug}">\n` +
     `<meta name="reader-home" content="/${ENGINE}/">\n` +
@@ -3034,7 +3048,7 @@ const notFound = `<!doctype html>
 </script></head>
 <body><p><b>Nothing stands at this address.</b></p>
 <p>A word's address is the book, chapter, verse and word, as in <code>/genesis/1:1:2</code>; a verse's is <code>/genesis/1:1</code>; a chapter's is <code>/genesis/1</code>.</p>
-<p><a href="/">The door</a></p></body></html>
+<p><a href="/">${SITE_NAME}</a></p></body></html>
 `;
 writeFileSync(join(OUT, "404.html"), notFound);
 mkdirSync(join(OUT, "census"), { recursive: true });
@@ -3140,10 +3154,13 @@ ${RD.rules.map((r) => fold(r, rulePage(r))).join("\n")}
   // into a clean tree, which is exactly the build that has to work.
   if (DEMO_PAGES_PUBLISH) {
     mkdirSync(join(OUT, "demonstrations"), { recursive: true });
-    writeFileSync(join(OUT, "demonstrations", "index.html"), idx); listed("/demonstrations/");
+    // NOT IN THE SITEMAP (30 November 2026): the passages are read by the older card's lines, matched by spelling,
+    // which are tabled, and a page the sitemap lists shows nothing tabled at rest; the pages still answer
+    writeFileSync(join(OUT, "demonstrations", "index.html"), idx);
   }
   if (ccArticle) {
-    const head = idx.split("<body>")[0];
+    // its own title, for what it shows (30 November 2026: it wore the demonstrations' «The rules of the frame»)
+    const head = idx.split("<body>")[0].replace(/<title>[^<]*<\/title>/u, () => `<title>The Color Channels \u00b7 ${SITE_NAME}</title>`);
     const pal = `${head}<body><main>
   <p class="poc-back"><a href="/">${SITE_NAME}</a></p>
   <h1>The color channels</h1>
@@ -3162,7 +3179,7 @@ ${ccArticle}
     if (!existsSync(join(ZONES, `${slug}.bin`))) continue;
     mkdirSync(join(OUT, "demonstrations", r.id), { recursive: true });
     writeFileSync(join(OUT, "demonstrations", r.id, "index.html"),
-      readerPage({ slug, canonical: `/demonstrations/${r.id}`, demonstration: r.plainly }));
+      readerPage({ slug, canonical: `/demonstrations/${r.id}`, demonstration: r.plainly, unlisted: true, title: r.title_en ? `${r.title_en} \u00b7 ${SITE_NAME}` : "" }));
     rdPages += 1;
   }
   console.log(`  demonstrations: 1 index + ${rdPages} rule page(s) of ${RD.rules.length}`);
@@ -3296,6 +3313,7 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
   // the page this door is built from, and each file a record names, fingerprinted once for every book
   const PAGE_SHA = sha256Of(arg("reader", "zone.html"));
   const FILE_SHA = new Map();
+  const cardName = CARD_NAME;
   let versesOn = 0;
   for (const zi of stamped) {
     const bytes = readFileSync(join(ZONES, `${zi.slug}.bin`));
@@ -3329,7 +3347,7 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
       const secs = chapters.get(ch);
       // the sources of this chapter, numbered in order of first appearance:
       // each reading carries its number, the legend at the foot names the
-      // source and its licence once. A reading that itself quotes Hebrew
+      // source and its license once. A reading that itself quotes Hebrew
       // letters (Strong's Aramaic "corresponding to …", 260 across the
       // shelf) is not printed here — the page carries no ink — and says so.
       const sources = new Map();
@@ -3344,7 +3362,11 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
         lines.sections[at][1].forEach(([, , text], j) => {
           const who = credit[j];
           if (HEBREW.test(String(text)) || who.some((w) => HEBREW.test(w.label))) { quotesHebrew += 1; parts.push(`<i>a reading that quotes Hebrew letters, in the reader</i>`); return; }
-          const sup = who.length ? `<sup>${who.map((w) => numOf(w.label, w.license)).join(",")}</sup>` : "";
+          // A WORD WITH NO READING PRINTS NOTHING (30 November 2026): its line is only the gap the reader leaves
+          // for a source's sign, and a gap here was a bare footnote number (6,584 of them)
+          if (isGap(text)) return;
+          // each source by the card's own name (ONE NAME ON EVERY SURFACE), not the catalog's label
+          const sup = who.length ? `<sup>${who.map((w) => numOf(cardName(w.label), w.license)).join(",")}</sup>` : "";
           parts.push(`<span>${esc(text)}${sup}</span>`);
         });
         if (parts.length) versesOn += 1;

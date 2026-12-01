@@ -23,7 +23,9 @@
 //       every other tiling of its words by
 //       its named runs and single words, the words one by one last; it opens
 //       word by word on the word pressed, as the line reads it, and every word
-//       of the run wears the selection
+//       of the run wears the selection. At rest a run's card is a word's card
+//       (A RUN'S CARD IS A WORD'S CARD AT REST, ship 32): it opens on the
+//       whole run
 //   R5  a run that is exactly a maqaf chain keeps the chain's own divisions,
 //       with the named ones added before the words one by one
 //
@@ -166,6 +168,7 @@ const opened = await p.evaluate(async () => {
       // the divisions row only: the block row under it holds the open division's cells
       cuts: [...((document.querySelector("#hud .s-pills") || { querySelectorAll: () => [] }).querySelectorAll("button"))].map((x) => ({ t: x.textContent, on: x.getAttribute("aria-pressed") === "true" })),
       active: [...rc.__els.values()].every((el) => el.classList.contains("active")),
+      whole: document.getElementById("hud").classList.contains("whole-word"),
     });
     const x = document.querySelector("#hud .head button"); if (x) x.click();
     await new Promise((r) => setTimeout(r, 150));
@@ -188,7 +191,9 @@ const r4bad = spaceRuns.filter((o) => {
   const folds = got.slice(named.length, got.length - (tilings.length - named.length));
   const want = [...named, ...folds, ...tilings.slice(named.length)];
   const foldsOk = folds.every((f) => f !== weld && unfinal(f) === unfinal(weld));
-  return JSON.stringify(got) !== JSON.stringify(want) || !foldsOk || !o.cuts[o.cuts.length - 1].on || !o.active;
+  // at rest a run's card is a word's card (ship 32): it opens on the whole run; with the pieces on, word by word
+  const opensOn = o.whole ? o.cuts.find((c) => c.t === o.keys.join(" ")) : o.cuts[o.cuts.length - 1];
+  return JSON.stringify(got) !== JSON.stringify(want) || !foldsOk || !(opensOn && opensOn.on) || !o.active;
 });
 check("R4  a run's word opens one card for the whole run: as named, published folds (never welded), every tiling, words last, opened on the word as the line reads it, every word selected",
   spaceRuns.length > 0 && r4bad.length === 0,

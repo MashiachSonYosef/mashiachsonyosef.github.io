@@ -83,8 +83,10 @@ for (const slug of zonesServed(ZONES)) {
   if (sites.homograph && sites.noPlace && sites.plain) break;
   if (sites.homograph && !sites.plain) { const H = sites.homograph; if (H.slug !== slug) { /* keep looking in later zones */ } }
 }
-check("KW0  the shelf holds the sites this check needs: a pair whose written letters the catalog reads otherwise and whose source spells the read words joined; a pair with no place reading; a plain word",
-  !!(sites.homograph && sites.noPlace && sites.plain), JSON.stringify({ homograph: sites.homograph && `${sites.homograph.slug} ${sites.homograph.addr}`, noPlace: sites.noPlace && `${sites.noPlace.slug} ${sites.noPlace.addr}`, plain: sites.plain && `${sites.plain.slug} ${sites.plain.addr}` }));
+// (a pair with no place reading is KW6's alone, which says so where the shelf holds none: since ship 32 the last of
+// them, I Chronicles 23:9 word 3, is laid with STEP's row, whose words its line always printed)
+check("KW0  the shelf holds the sites this check needs: a pair whose written letters the catalog reads otherwise and whose source spells the read words joined; a plain word",
+  !!(sites.homograph && sites.plain), JSON.stringify({ homograph: sites.homograph && `${sites.homograph.slug} ${sites.homograph.addr}`, noPlace: sites.noPlace && `${sites.noPlace.slug} ${sites.noPlace.addr}`, plain: sites.plain && `${sites.plain.slug} ${sites.plain.addr}` }));
 if (!sites.homograph || !sites.plain) { console.log("SKIPPED \u2014 no served pair on disk meets the sites this check needs"); process.exit(3); }
 
 // ---- the page -----------------------------------------------------------

@@ -40,7 +40,7 @@ import { startedAs } from "./main-guard-v1.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { zonesOnDisk, zoneIdOf, defaultZoneUrl } from "./zones-on-disk-v1.mjs";
+import { zonesOnDisk, zonesServed, zoneIdOf, defaultZoneUrl } from "./zones-on-disk-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
 
 export const TOGGLE_DESIGN_RULE_ID = "toggle-design-rule-v1-the-page-about-the-switches-is-built-from-the-switches";
@@ -73,7 +73,10 @@ export function togglesFrom(page) {
     const [, id, voice, lab, why] = m;
     const end = si + 1 < starts.length ? starts[si + 1].index : blk.length;
     const after = blk.slice(m.index, end);
-    const pos = [...after.matchAll(/\{ id: "([a-z][a-z-]*)", lab: "((?:[^"\\]|\\.)*)" \}/gu)].map((p) => p[2].replace(/\\u([0-9a-f]{4})/giu, (_, h) => String.fromCharCode(parseInt(h, 16))));
+    // THE POSITIONS ARE THE DECLARED LIST, where the entry declares one (30 November 2026): «the line reads» names its
+    // two positions again inside its own now(), and this page printed them twice
+    const declared = /positions: \[([^\n]*)\]/u.exec(after);
+    const pos = [...(declared ? declared[1] : after).matchAll(/\{ id: "([a-z][a-z-]*)", lab: "((?:[^"\\]|\\.)*)" \}/gu)].map((p) => p[2].replace(/\\u([0-9a-f]{4})/giu, (_, h) => String.fromCharCode(parseInt(h, 16))));
     const dead = /live: \(\) => false/u.test(after);
     const waits = (/waits: "((?:[^"\\]|\\.)*)"/u.exec(after) || [])[1] || "";
     const un = (s) => String(s || "").replace(/\\u([0-9a-f]{4})/giu, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\"/gu, '"');
@@ -151,6 +154,22 @@ if (startedAs(import.meta.url)) {
   // its record (data/tabled-v1.json); drawn first on this page, as the project's memory
   const TABLED = JSON.parse(readFileSync(join(HERE, "..", "data", "tabled-v1.json"), "utf8"));
   if (TABLED.schema_version !== "TABLED_V1" || !Array.isArray(TABLED.tabled)) throw new Error("data/tabled-v1.json is not the tabled record");
+  // THE OTHER WORKS, COUNTED AS THE CENSUS COUNTS THEM (30 November 2026; the review of ship 29: «about 3,400» here,
+  // typed): the works the catalog lists (data/corpus-atlas-v1.json), less the books served and the works the owner
+  // has held or tabled (data/work-status-v1.json), which this list names on their own. A label of the record says
+  // where the count stands ({other_works}); a placeholder this page does not fill is refused
+  const ATLAS = JSON.parse(readFileSync(join(HERE, "..", "data", "corpus-atlas-v1.json"), "utf8"));
+  const STATUS = JSON.parse(readFileSync(join(HERE, "..", "data", "work-status-v1.json"), "utf8"));
+  const apart = new Set(Object.entries(STATUS.works || {}).filter(([, s]) => s && ["held", "tabled"].includes(s.status)).map(([slug]) => slug));
+  const OTHER_WORKS = Number((ATLAS.totals || {}).works) - zonesServed().filter((z) => !apart.has(z)).length - apart.size;
+  if (!Number.isInteger(OTHER_WORKS) || OTHER_WORKS < 0) throw new Error("data/corpus-atlas-v1.json gives no count of the works the catalog lists");
+  const filled = (s) => String(s).replace(/\{other_works\}/gu, () => OTHER_WORKS.toLocaleString("en-US"));
+  for (const x of TABLED.tabled) if (/\{[a-z_]+\}/u.test(filled(x.lab))) throw new Error(`data/tabled-v1.json: ${x.id} names a count this page does not make`);
+  // THIS PAGE'S OWN IDENTIFIERS IN AMERICAN SPELLING (CLAUDE.md): the reader's license switch is «licence» in
+  // zone.html; its anchor and its picture here are «license»
+  const pageId = (id) => String(id).replace(/licence/gu, "license");
+  // THE SITE'S NAME, its own address (the CNAME), as the door names it (tools/build-front-door-v1.mjs SITE_NAME)
+  const SITE_NAME = (() => { const c = join(HERE, "..", "..", "CNAME"); return existsSync(c) ? readFileSync(c, "utf8").trim().split(/\s+/u)[0] : ""; })() || "The Tabernacle";
   const props = existsSync(PROP) ? JSON.parse(readFileSync(PROP, "utf8")) : {};
   mkdirSync(SHOTS, { recursive: true });
 
@@ -201,7 +220,7 @@ if (startedAs(import.meta.url)) {
       return [...seen];
     });
     if (over.length) { laidOver.push(`${t.id} (${over.join(", ")})`); if (tall) await p.setViewportSize(PHONE); continue; }
-    await el.screenshot({ path: join(SHOTS, `row-${t.id}.png`) });
+    await el.screenshot({ path: join(SHOTS, `row-${pageId(t.id)}.png`) });
     if (tall) { await p.setViewportSize(PHONE); await p.waitForTimeout(200); }
     drew.push(t.id);
   }
@@ -270,13 +289,17 @@ if (startedAs(import.meta.url)) {
   // typed here is a claim about the future (check-scope-derived S1)
   const BOOK = (() => { try { return new URL(URL).searchParams.get("b") || zoneIdOf(defaultZoneUrl("")); } catch { return zoneIdOf(defaultZoneUrl("")); } })();
   const inTheRow = toggles.filter((t) => /row of pills/u.test(SERVED.get(t.id) || ""));
-  const tryIt = (t) => `<p class="try">${SERVED.get(t.id) || OLDER.get(t.id) || "drawn only with the switches"} · <a href="/${esc(BOOK)}/?rail=all#rail">try it on ${esc(BOOK)}</a></p>`;
+  // A ROW OF THE OLDER CARD IS TRIED WITH THAT CARD (30 November 2026): ?rail=all alone does not draw the rows the
+  // reader offers only on the card of readings matched by spelling (zone.html CARD_ONLY, read here, not typed), so
+  // their address asks for that card too, and opens what the row describes
+  const CARD_ONLY = new Set([...(((/const CARD_ONLY = \{[^}]*rows: \[([^\]]*)\]/u.exec(PAGE) || [])[1] || "").matchAll(/"([a-z]+)"/gu))].map((x) => x[1]));
+  const tryIt = (t) => `<p class="try">${SERVED.get(t.id) || OLDER.get(t.id) || "drawn only with the switches"} · <a href="/${esc(BOOK)}/?rail=all${CARD_ONLY.has(t.id) ? "&amp;card=spelling" : ""}#rail">try it on ${esc(BOOK)}</a></p>`;
   const openCount = toggles.filter((t) => props[t.id]).length;
   const card = (t) => {
     const pr = props[t.id];
-    return `<section class="sw${pr ? " open" : ""}" id="${esc(t.id)}">
+    return `<section class="sw${pr ? " open" : ""}" id="${esc(pageId(t.id))}">
   <h3>${esc(t.lab)}${pr ? `<em class="flag">wording open</em>` : ""}</h3>
-  <p class="shot"><img src="shots/row-${esc(t.id)}.png" alt="the ${esc(t.lab)} row of the rail, as a reader sees it" loading="lazy"></p>
+  <p class="shot"><img src="shots/row-${esc(pageId(t.id))}.png" alt="the ${esc(t.lab)} row of the rail, as a reader sees it" loading="lazy"></p>
   ${tryIt(t)}
   ${t.positions.length ? `<p class="pos">it offers · ${t.positions.map((x) => `<b>${esc(x)}</b>`).join(" · ")}</p>` : ""}
   ${t.dead ? `<p class="dark">drawn, and dark. It waits on ${esc(t.waits)}.</p>` : ""}
@@ -292,7 +315,7 @@ if (startedAs(import.meta.url)) {
   const page = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>the switches</title>
+<title>the switches · ${esc(SITE_NAME)}</title>
 <style>
  :root { --ink:#642460; --faint:#753c6d; --muted:#753c6d; --line:#7f6044; --paper:#ebdec3; --sel:#642460;
    --tekhelet:#23558a; --shani:#a52035; --argaman:#642460; }
@@ -350,7 +373,7 @@ if (startedAs(import.meta.url)) {
  footer { margin-top:2.4rem; border-top:1px solid var(--line); padding-top:.9rem; font-size:.82rem; color:var(--faint); }
  a { color:var(--muted); }
 </style></head><body><div class="wrap">
-<h1><a href="/">The Tabernacle</a> · the switches</h1>
+<h1><a href="/">${esc(SITE_NAME)}</a> · the switches</h1>
 
 <p class="lede">This site puts <b>four things</b> over a licensed text: the reading line under a word, the card that opens when you press one, this rail of switches, and the marks on words. Everything else you see is the text.</p>
 
@@ -372,7 +395,7 @@ if (startedAs(import.meta.url)) {
 <p class="big">Tabled: set aside until checked (${esc(TABLED.ruled.on)}).</p>
 <p>The site serves the thirty-nine books word by word: under each word, the source's reading of the whole word; on its card, the word's own readings, the record, and each of the twelve dictionaries' entries as the dictionary gives it. What is below was served, or built to be served, and waits here until it is checked as accurate. The owner: «${esc(TABLED.ruled.words[2])}». The record is <code>data/tabled-v1.json</code>.</p>
 <ul class="ph-list">
-${TABLED.tabled.map((t) => `<li id="tabled-${esc(t.id)}"><b>${esc(t.lab)}.</b> ${esc(t.what)}. <i>Why it waits:</i> ${esc(t.why)}. <i>Needs:</i> ${esc(t.needs)}.${t.reach ? ` <i>Reached now by its address:</i> ${t.reach.split(", ").map((r) => r.startsWith("/") ? `<a href="${esc(r)}">${esc(r)}</a>` : `<a href="/${esc(BOOK)}/${esc(r)}">${esc(r)}</a>`).join(", ")}.` : ""}</li>`).join("\n")}
+${TABLED.tabled.map((t) => `<li id="tabled-${esc(t.id)}"><b>${esc(filled(t.lab))}.</b> ${esc(t.what)}. <i>Why it waits:</i> ${esc(t.why)}. <i>Needs:</i> ${esc(t.needs)}.${t.reach ? ` <i>Reached now by its address:</i> ${t.reach.split(", ").map((r) => r.startsWith("/") ? `<a href="${esc(r)}">${esc(r)}</a>` : `<a href="/${esc(BOOK)}/${esc(r)}">${esc(r)}</a>`).join(", ")}.` : ""}</li>`).join("\n")}
 </ul>
 </div>
 
@@ -380,7 +403,7 @@ ${TABLED.tabled.map((t) => `<li id="tabled-${esc(t.id)}"><b>${esc(t.lab)}.</b> $
 <p class="big">Waiting here, as placeholders.</p>
 <p>Things the owner has ruled on in principle and not yet checked, kept off the book page until then (16 October 2026):</p>
 <ul class="ph-list">
-<li><b>The commentary.</b> Each verse's bar with its works list, the word-anchored marks and the book's open-all switch. Drawn only under <a href="/${esc(BOOK)}/?commentary=on">?commentary=on</a>; the door's own way in, <code>?c=open</code>, still opens it. The owner: "id even potentially move the targum jonathan off for now".</li>
+<li><b>The commentary.</b> Each verse's bar with its works list, the word-anchored marks and the book's open-all switch. Drawn only under <a href="/${esc(BOOK)}/?commentary=on">?commentary=on</a> or <code>?c=open</code>. The owner: "id even potentially move the targum jonathan off for now".</li>
 <li id="order"><b>The reading order.</b> The "reads first" switch: the source at this place, or the oldest witness for the form, or another order of the records. The page reads the source at this place; the other orders wait here (16 October: "oldest first toggle can go to toggle page as a placeholder").</li>
 <li><b>The order legend.</b> A small legend, in a layman's words, that says the Hebrew sets which card is first and shows the English reader's order as a row of numbers; with gold arrows on the line for the reading direction. The card's own number and arrow are the first piece of it.</li>
 ${(NAMED.named || []).length ? `</ul>

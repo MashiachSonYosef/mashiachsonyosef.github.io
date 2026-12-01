@@ -500,7 +500,7 @@ const baseByline = dem
       ? `a demonstration passage, carried from ${dem.carried.work_id} ${dem.carried.unit_id} and printed as that source wrote it; this is an instrument, never a served work`
       : `a demonstration passage, typed because the sources this project holds carry no instance of this mark; this is an instrument, never a served work`)
   : ro
-  ? `served from the corpus lane's restore of the ${ro.edition} edition: every scribal mark its own position, every ketiv-qere site whole with both readings, every maqaf compound its words, the count stamped beside the witnesses; rights per the edition's own licence, riding on every occurrence`
+  ? `served from the corpus lane's restore of the ${ro.edition} edition: every scribal mark its own position, every ketiv-qere site whole with both readings, every maqaf compound its words, the count stamped beside the witnesses; rights per the edition's own license, riding on every occurrence`
   : so
   ? (so.kind === "SUCCESSOR_STREAM"
       ? `served from the corpus lane's successor stream under bridge-v2, its surface hash reproduced against the reseal receipt; every maqaf compound is its words; rights per the canonical rights resolution, riding on every occurrence`

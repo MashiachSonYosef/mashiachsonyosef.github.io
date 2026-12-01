@@ -72,15 +72,16 @@ const rec = await p.evaluate(async () => {
     head: card.querySelector(".head b").textContent,
     reading: card.querySelector(".r-now .v").textContent.trim(),
     pills: card.querySelectorAll(".r-pills button").length,
-    prov: card.querySelector(".prov").textContent.trim(),
   };
 });
 check("a word the door prints opens its own record", rec.found && rec.open,
   rec.found ? `pressed ${rec.pressed}` : "the door printed no pressable word");
 check("the card is about the word that was pressed", rec.found && rec.head === rec.pressed, rec.head);
+// (the card's stamp, which named the store by its rule id, left it on 30 November 2026: no machine id where a reader
+// sees it; the routes are the store's, read by the card's key)
 check("it answers out of the store, with routes to select",
-  rec.found && rec.pills > 0 && /route store|store/.test(rec.prov),
-  rec.found ? `${rec.pills} routes · ${rec.prov.slice(0, 60)}` : "");
+  rec.found && rec.pills > 0,
+  rec.found ? `${rec.pills} routes` : "");
 
 // 2 · a word that titles no book offers no way into one
 const bare = await p.evaluate(async () => {

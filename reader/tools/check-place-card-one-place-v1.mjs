@@ -90,7 +90,9 @@
 //       word's STEP row or a record
 //   P18 every meaning the listing prints as this word's, at this word and
 //       on the one line of each record shown as this word's, is a pill in
-//       the cell of the part it stands on or is filed under
+//       the cell of the part it stands on or is filed under; a line that
+//       cites this verse, where its record is one the card shows under its
+//       number (ship 32: a pill and its card are one entry)
 //   P19 under a number whose unfoldingWord line says W (the ninth cut: its
 //       one entry is, by its own reference to Brown-Driver-Briggs, another
 //       word of the number than STEP's letter names), no cell offers an
@@ -615,7 +617,7 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
         }
       }
       // the records each dictionary shows as this word's, under each number: [tag, key, the one line's meanings]
-      const shownLines = [];
+      const shownLines = []; const shownIds = new Set();
       for (const h of w.body.all((x) => x.tagName === "h3" && x.textContent === "In the dictionaries")) {
         const box = h.parent; const tag = (/the number (H\d{4}[A-Za-z]?)\./u.exec(box.textContent) || [])[1]; if (!tag) continue;
         for (const row of box.children.filter((x) => x.is("row"))) {
@@ -624,6 +626,7 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
           const list = row.children.find((x) => x.tagName === "ul" && x.is("records") && !x.hidden);
           const lines = list ? list.children.map((li) => li.children.find((x) => x.is("line"))).filter(Boolean) : row.children.filter((x) => x.is("line"));
           for (const ln of lines) shownLines.push([tag, key, ln.all((y) => y.is("rd") || y.is("def")).flatMap((y) => (y.is("rd") ? runs(y.textContent) : [oneLine(y.textContent)]))]);
+          for (const btn of row.all((y) => y.tagName === "button" && y.is("open"))) shownIds.add(`${tag}|${key}|${btn.dataset.id}`);
         }
       }
       w.e.f.forEach((f) => {
@@ -642,8 +645,8 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
         if (mFits) f.m.forEach((x, i) => { if (ms[i] && oneLine(x[1])) cellOf(ms[i]).must.push(["macula", oneLine(x[1])]); });
         const partOfTag = (tag) => tp.findIndex((p) => tagOf(p[1]) === tag);
         const h = f.h || {};
-        for (const b of h.b || []) { const i = partOfTag(b[9]); if (i >= 0 && ss[i]) for (const [txt, kind] of b[6]) if (kind === "main_gloss" || kind === "opening") cellOf(ss[i]).must.push([UNA, oneLine(txt)]); }
-        for (const o of h.o || []) { const i = partOfTag(o[4]); if (i >= 0 && ss[i]) for (const d of o[3]) cellOf(ss[i]).must.push(["openscriptures_bdb_1906", oneLine(d)]); }
+        for (const b of h.b || []) { const i = partOfTag(b[9]); if (i >= 0 && ss[i] && shownIds.has(`${b[9]}|${UNA}|${b[0]}`)) for (const [txt, kind] of b[6]) if (kind === "main_gloss" || kind === "opening") cellOf(ss[i]).must.push([UNA, oneLine(txt)]); }
+        for (const o of h.o || []) { const i = partOfTag(o[4]); if (i >= 0 && ss[i] && shownIds.has(`${o[4]}|openscriptures_bdb_1906|${o[0]}`)) for (const d of o[3]) cellOf(ss[i]).must.push(["openscriptures_bdb_1906", oneLine(d)]); }
         // a UBS sense cited at this very word: by the number's entry, in the cell of the part whose number files it; by
         // MACULA's dictionary form, in the cell of the MACULA part it names
         for (const u of h.u || []) {

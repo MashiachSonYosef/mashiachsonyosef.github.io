@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -266,9 +268,9 @@
   <article class="pv"><h3 id="v12-9">Nehemiah 12:9</h3>
   <p class="r"><span>and + Bakbukiah<sup>1</sup></span> · <span>and + Unni<sup>1</sup></span> · <span>brothers + their<sup>1</sup></span> · <span>[were] to + before + them<sup>1</sup></span> · <span>to + duties<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-10">Nehemiah 12:10</h3>
-  <p class="r"><span>and + Jeshua<sup>1</sup></span> · <span>he fathered<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Joiakim<sup>1</sup></span> · <span>and + Joiakim<sup>1</sup></span> · <span>he fathered<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Eliashib<sup>1</sup></span> · <span>and + Eliashib<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Joiada<sup>1</sup></span></p></article>
+  <p class="r"><span>and + Jeshua<sup>1</sup></span> · <span>he fathered<sup>1</sup></span> · <span>Joiakim<sup>1</sup></span> · <span>and + Joiakim<sup>1</sup></span> · <span>he fathered<sup>1</sup></span> · <span>Eliashib<sup>1</sup></span> · <span>and + Eliashib<sup>1</sup></span> · <span>Joiada<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-11">Nehemiah 12:11</h3>
-  <p class="r"><span>and + Joiada<sup>1</sup></span> · <span>he fathered<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Jonathan<sup>1</sup></span> · <span>and + Jonathan<sup>1</sup></span> · <span>he fathered<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Jaddua<sup>1</sup></span></p></article>
+  <p class="r"><span>and + Joiada<sup>1</sup></span> · <span>he fathered<sup>1</sup></span> · <span>Jonathan<sup>1</sup></span> · <span>and + Jonathan<sup>1</sup></span> · <span>he fathered<sup>1</sup></span> · <span>Jaddua<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-12">Nehemiah 12:12</h3>
   <p class="r"><span>and + in + [the] days of<sup>1</sup></span> · <span>Joiakim<sup>1</sup></span> · <span>they were<sup>1</sup></span> · <span>priests<sup>1</sup></span> · <span>[the] leaders of<sup>1</sup></span> · <span>the + fathers<sup>1</sup></span> · <span>of + Seraiah<sup>1</sup></span> · <span>Meraiah<sup>1</sup></span> · <span>of + Jeremiah<sup>1</sup></span> · <span>Hananiah<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-13">Nehemiah 12:13</h3>
@@ -300,15 +302,15 @@
   <article class="pv"><h3 id="v12-26">Nehemiah 12:26</h3>
   <p class="r"><span>these<sup>1</sup></span> · <span>[were] in + [the] days of<sup>1</sup></span> · <span>Joiakim<sup>1</sup></span> · <span>[the] son of<sup>1</sup></span> · <span>Jeshua<sup>1</sup></span> · <span>[the] son of<sup>1</sup></span> · <span>Jozadak<sup>1</sup></span> · <span>and + in + [the] days of<sup>1</sup></span> · <span>Nehemiah<sup>1</sup></span> · <span>the + governor<sup>1</sup></span> · <span>and + Ezra<sup>1</sup></span> · <span>the + priest<sup>1</sup></span> · <span>the + scribe<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-27">Nehemiah 12:27</h3>
-  <p class="r"><span>and + at + [the] dedication of<sup>1</sup></span> · <span>[the] wall of<sup>1</sup></span> · <span>Jerusalem<sup>1</sup></span> · <span>people sought<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>the + Levites<sup>1</sup></span> · <span>from + all<sup>1</sup></span> · <span>places + their<sup>1</sup></span> · <span>to + bring + them<sup>1</sup></span> · <span>to + Jerusalem<sup>1</sup></span> · <span>to + celebrate<sup>1</sup></span> · <span>dedication<sup>1</sup></span> · <span>and + joy<sup>1</sup></span> · <span>and + with + thanksgivings<sup>1</sup></span> · <span>and + with + song<sup>1</sup></span> · <span>cymbals<sup>1</sup></span> · <span>lyres<sup>1</sup></span> · <span>and + with + harps<sup>1</sup></span></p></article>
+  <p class="r"><span>and + at + [the] dedication of<sup>1</sup></span> · <span>[the] wall of<sup>1</sup></span> · <span>Jerusalem<sup>1</sup></span> · <span>people sought<sup>1</sup></span> · <span>the + Levites<sup>1</sup></span> · <span>from + all<sup>1</sup></span> · <span>places + their<sup>1</sup></span> · <span>to + bring + them<sup>1</sup></span> · <span>to + Jerusalem<sup>1</sup></span> · <span>to + celebrate<sup>1</sup></span> · <span>dedication<sup>1</sup></span> · <span>and + joy<sup>1</sup></span> · <span>and + with + thanksgivings<sup>1</sup></span> · <span>and + with + song<sup>1</sup></span> · <span>cymbals<sup>1</sup></span> · <span>lyres<sup>1</sup></span> · <span>and + with + harps<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-28">Nehemiah 12:28</h3>
   <p class="r"><span>and + they gathered<sup>1</sup></span> · <span>[the] sons of<sup>1</sup></span> · <span>the + singers<sup>1</sup></span> · <span>and + from<sup>1</sup></span> · <span>the + district<sup>1</sup></span> · <span>around<sup>1</sup></span> · <span>Jerusalem<sup>1</sup></span> · <span>and + from<sup>1</sup></span> · <span>[the] villages of<sup>1</sup></span> · <span>[the] Netophathite[s]<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-29">Nehemiah 12:29</h3>
   <p class="r"><span>and + from + Beth<sup>1</sup></span> · <span>​Gilgal<sup>1</sup></span> · <span>and + from + [the] fields of<sup>1</sup></span> · <span>Geba<sup>1</sup></span> · <span>and + Azmaveth<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>villages<sup>1</sup></span> · <span>they had built<sup>1</sup></span> · <span>for + themselves<sup>1</sup></span> · <span>the + singers<sup>1</sup></span> · <span>around<sup>1</sup></span> · <span>Jerusalem<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-30">Nehemiah 12:30</h3>
-  <p class="r"><span>and + they purified themselves<sup>1</sup></span> · <span>the + priests<sup>1</sup></span> · <span>and + the + Levites<sup>1</sup></span> · <span>and + they purified<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>the + people<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>the + gates<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>the + wall<sup>1</sup></span></p></article>
+  <p class="r"><span>and + they purified themselves<sup>1</sup></span> · <span>the + priests<sup>1</sup></span> · <span>and + the + Levites<sup>1</sup></span> · <span>and + they purified<sup>1</sup></span> · <span>the + people<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>the + gates<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>the + wall<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-31">Nehemiah 12:31</h3>
-  <p class="r"><span>and + I caused to go up<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>[the] leaders of<sup>1</sup></span> · <span>Judah<sup>1</sup></span> · <span>from + on<sup>1</sup></span> · <span>to the + wall<sup>1</sup></span> · <span>and + I appointed + !<sup>1</sup></span> · <span>two<sup>1</sup></span> · <span>thanksgiving choirs<sup>1</sup></span> · <span>large<sup>1</sup></span> · <span>and + processions<sup>1</sup></span> · <span>to the + right<sup>1</sup></span> · <span>from + on<sup>1</sup></span> · <span>to the + wall<sup>1</sup></span> · <span>to + [the] gate of<sup>1</sup></span> · <span>the + dung<sup>1</sup></span></p></article>
+  <p class="r"><span>and + I caused to go up<sup>1</sup></span> · <span>[the] leaders of<sup>1</sup></span> · <span>Judah<sup>1</sup></span> · <span>from + on<sup>1</sup></span> · <span>to the + wall<sup>1</sup></span> · <span>and + I appointed + !<sup>1</sup></span> · <span>two<sup>1</sup></span> · <span>thanksgiving choirs<sup>1</sup></span> · <span>large<sup>1</sup></span> · <span>and + processions<sup>1</sup></span> · <span>to the + right<sup>1</sup></span> · <span>from + on<sup>1</sup></span> · <span>to the + wall<sup>1</sup></span> · <span>to + [the] gate of<sup>1</sup></span> · <span>the + dung<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-32">Nehemiah 12:32</h3>
   <p class="r"><span>and + he went<sup>1</sup></span> · <span>behind + them<sup>1</sup></span> · <span>Hoshaiah<sup>1</sup></span> · <span>and + [the] half of<sup>1</sup></span> · <span>[the] leaders of<sup>1</sup></span> · <span>Judah<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v12-33">Nehemiah 12:33</h3>
@@ -344,7 +346,7 @@
   <nav class="porch-nav"><a href="/nehemiah/11/" rel="prev">Nehemiah 11</a><a href="/nehemiah/">Nehemiah, from the beginning</a><a href="/nehemiah/13/" rel="next">Nehemiah 13</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -357,6 +359,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>
