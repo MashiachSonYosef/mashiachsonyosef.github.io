@@ -24,3 +24,5 @@
 10 of the 63 reds are the lanes' clash (ERR_CONNECTION_REFUSED at 8899). No saved red list of ship 31 exists, so the 63 are
 rerun on live (S/old) in two lanes, the same way (tools/suite-lanes-list.sh, SUITE=old32 TREE=S/old LIST=suite32-reds.txt),
 started 14:22Z. Next: red on both = stands as on ship 31; red only here = rerun alone on both trees, then teach or fix.
+
+14:35Z: ship32-commit.txt drafted here (SUITE_RESULT to fill once the reds on live are known).
