@@ -56,3 +56,5 @@ reading where none is unlit (a form the line does not read opens on its first pi
 probed at Amos 8:4 word 6, the line moves to «[the] humble [people] of», as on live); gated-card-v1 and piece-store P5
 load under ?rail=all; R4 opens whole at rest; KW0 asks for the homograph and the plain word only (KW6 says it was not
 witnessed). Next: these run alone on s13, compared with live's lines.
+
+16:05Z: alone again on s13: kq-lead-follows-switch, readers-faults-pairs, run-cards green; kq-declared-weld and piece-store fail as on live. The five gated-card checks still could not take every source on: the first visit at rest stamps nothing now, so the reload under ?rail=all took the resting switches again. gated-card-v1 now makes both visits under ?rail=all; the five rerun.

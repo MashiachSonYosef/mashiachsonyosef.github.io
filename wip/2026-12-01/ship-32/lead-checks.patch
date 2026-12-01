@@ -131,7 +131,7 @@ index 7ae7532260..cf0ca4d038 100644
  check("R4  a run's word opens one card for the whole run: as named, published folds (never welded), every tiling, words last, opened on the word as the line reads it, every word selected",
    spaceRuns.length > 0 && r4bad.length === 0,
 diff --git a/reader/tools/gated-card-v1.mjs b/reader/tools/gated-card-v1.mjs
-index 26e88a5cb1..d0bfb3d26b 100644
+index 26e88a5cb1..a00957cd7c 100644
 --- a/reader/tools/gated-card-v1.mjs
 +++ b/reader/tools/gated-card-v1.mjs
 @@ -85,7 +85,8 @@ export const cardInPage = async ({ section, entry }) => {
@@ -139,18 +139,20 @@ index 26e88a5cb1..d0bfb3d26b 100644
  /** The card of pick = { zone, section, entry } on the reader at `base`, and the line under its word (`under`). The
   *  page is opened once as a first visit opens it, which is when it takes the record's resting switches, and then
 - *  again with the switches asked for kept on the device, as a reader who set them would find it. A fault is said
-+ *  again with the switches asked for kept on the device, as a reader who set them would find it: under ?rail=all,
-+ *  where the switches are drawn and what a device keeps is read. A fault is said
++ *  again with the switches asked for kept on the device, as a reader who set them would find it: both under
++ *  ?rail=all, where the switches are drawn and what a device keeps is read. A fault is said
   *  in words (`fault`). `joined` says the page draws the word in one cell with its neighbors, so the card is the
   *  cell's and not the word's own. `kinds` is "rest" or "open" and nothing else: a state this does not know is
   *  refused, never guessed. */
-@@ -99,7 +100,8 @@ export const openGatedCard = async (browser, base, pick, { masorah = null, sourc
-     await p.goto(`${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}`, { waitUntil: "networkidle" });
+@@ -96,7 +97,10 @@ export const openGatedCard = async (browser, base, pick, { masorah = null, sourc
+     const p = await ctx.newPage();
+     const errors = [];
+     p.on("pageerror", (e) => errors.push(String(e && e.message)));
+-    await p.goto(`${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}`, { waitUntil: "networkidle" });
++    // both visits under ?rail=all, where the switches are drawn and what a device keeps is read and written: at rest the
++    // page reads and writes nothing kept (ship 32), so the first visit's stamp of the resting switches is written here
++    const at = `${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}&rail=all`;
++    await p.goto(at, { waitUntil: "networkidle" });
      await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); },
        { "fh.signs": "printed", "fh.def.order": "oldest", ...(sources === "all" ? { "fh.sources.off": "[]" } : {}), ...(masorah ? { "fh.masorah": masorah } : {}) });
--    await p.reload({ waitUntil: "networkidle" });
-+    // (what a reader keeps is read where the switches are drawn, ?rail=all: at rest the page reads nothing kept, ship 32)
-+    await p.goto(`${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}&rail=all`, { waitUntil: "networkidle" });
-     // a page that draws no word of the book within a minute is a fault said in words, not a throw: a law that
-     // presses a card prints it and the check goes on to its other laws
-     const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);
+     await p.reload({ waitUntil: "networkidle" });
