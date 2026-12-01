@@ -188,6 +188,30 @@ index 670d8cc5a9..fd40bec049 100644
  if (!STAMP || !/^\d{4}-\d{2}-\d{2}$/u.test(STAMP)) { console.log("usage: --stamp <YYYY-MM-DD> [--zones data/zones] [--page data/place-answers-v1/page] [--list …] [--dry] [--show] | --write-list"); process.exit(2); }
  if (!existsSync(LIST) || !existsSync(join(PAGE, "index.json"))) { console.log(`the list (${LIST}) or the place answers (${PAGE}) are not on this disk`); process.exit(3); }
  
+diff --git a/reader/tools/check-overlays-v1.mjs b/reader/tools/check-overlays-v1.mjs
+index 42506b101e..49b0d8508e 100644
+--- a/reader/tools/check-overlays-v1.mjs
++++ b/reader/tools/check-overlays-v1.mjs
+@@ -91,8 +91,9 @@ const SAMPLE = 30;
+ const KINDS_OPEN = existsSync(join("data", "dictionary-kinds-v1.json")) ? `open@${JSON.parse(readFileSync(join("data", "dictionary-kinds-v1.json"), "utf8")).version}` : null;
+ const CHIPS = '.rail .row[data-toggle="sources"] .dfp[data-ids], #kindsRow .kind-chip[data-ids]';
+ 
++// (each pass keeps the chips on the device, which the page reads under ?rail=all alone since ship 32: the pass opens there)
+ const pass = async (state) => {
+-  await p.goto(`${BASE}?b=${BOOK}`, { waitUntil: "networkidle" });
++  await p.goto(`${BASE}?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
+   await p.evaluate(({ ovs, ids, off, ver, kinds }) => {
+     for (const id of ovs) localStorage.removeItem(`fh.overlay.${id}`);
+     // a reader who has seen the resting-off defaults (source-defaults-rule-v1)
+@@ -176,7 +177,7 @@ check("O5  the line under every word is the same on and off", diffLines === 0 &&
+ const pick = on.cards.findIndex((c) => c.ov.some(Boolean));
+ if (pick < 0) check("O6  an overlay's reading names its overlay in the card", false, `no overlay reading among the first ${SAMPLE} cards of ${BOOK}`);
+ else {
+-  await p.goto(`${BASE}?b=${BOOK}`, { waitUntil: "networkidle" });
++  await p.goto(`${BASE}?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
+   await p.evaluate(({ ver, kinds }) => { localStorage.setItem("fh.sources.defaults", ver); localStorage.setItem("fh.sources.off", "[]"); if (kinds) localStorage.setItem("fh.kinds", kinds); }, { ver: DEFAULTS_VER, kinds: KINDS_OPEN });
+   await p.reload({ waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
 diff --git a/reader/tools/check-place-card-one-place-v1.mjs b/reader/tools/check-place-card-one-place-v1.mjs
 index 06d7d319f5..cc4a9d12ee 100644
 --- a/reader/tools/check-place-card-one-place-v1.mjs
@@ -231,6 +255,34 @@ index 06d7d319f5..cc4a9d12ee 100644
          // a UBS sense cited at this very word: by the number's entry, in the cell of the part whose number files it; by
          // MACULA's dictionary form, in the cell of the MACULA part it names
          for (const u of h.u || []) {
+diff --git a/reader/tools/check-proper-name-v1.mjs b/reader/tools/check-proper-name-v1.mjs
+index f4053bd9b3..37650b25d7 100644
+--- a/reader/tools/check-proper-name-v1.mjs
++++ b/reader/tools/check-proper-name-v1.mjs
+@@ -135,7 +135,8 @@ const openNamed = async (ctx) => {
+   await ctx.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); } catch { /* a device that remembers nothing still reads */ } });
+   const p = await ctx.newPage();
+   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-  await p.goto(url, { waitUntil: "networkidle", timeout: 60000 });
++  // (the order and the sources switched off are kept on the device, which the page reads under ?rail=all alone, ship 32)
++  await p.goto(`${url}${url.includes("?") ? "&" : "?"}rail=all`, { waitUntil: "networkidle", timeout: 60000 });
+   await p.waitForSelector("section.seg .he-text .wb", { timeout: 30000 });
+   await p.waitForTimeout(800);
+   // every section built: the name is sought on its own, outside any run (a
+diff --git a/reader/tools/check-row-and-card-name-sources-v1.mjs b/reader/tools/check-row-and-card-name-sources-v1.mjs
+index b57649a2e6..0311c1d4c2 100644
+--- a/reader/tools/check-row-and-card-name-sources-v1.mjs
++++ b/reader/tools/check-row-and-card-name-sources-v1.mjs
+@@ -54,7 +54,8 @@ const open = async (kept = {}) => {
+   await ctx.addInitScript((kv) => { try { if (!sessionStorage.getItem("rcn-check")) { localStorage.clear(); for (const [a, b] of Object.entries(kv)) localStorage.setItem(a, b); sessionStorage.setItem("rcn-check", "1"); } } catch { /* a page with no memory is a first visit */ } }, kept);
+   const p = await ctx.newPage();
+   p.on("pageerror", (e) => pageErrors.push(`${W}: ${String((e && e.message) || e).slice(0, 160)}`));
+-  await p.goto(`${tree.base}/zone.html?b=${W}`, { waitUntil: "domcontentloaded", timeout: 120000 });
++  // (what a visit keeps on the device is read under ?rail=all alone since ship 32: a visit that keeps something opens there)
++  await p.goto(`${tree.base}/zone.html?b=${W}${Object.keys(kept).length ? "&rail=all" : ""}`, { waitUntil: "domcontentloaded", timeout: 120000 });
+   await p.waitForSelector("section.seg .he-text .wb", { timeout: 120000 });
+   await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 60000 }).catch(() => {});
+   await p.waitForTimeout(800);
 diff --git a/reader/tools/check-ruled-equals-first-paint-v1.mjs b/reader/tools/check-ruled-equals-first-paint-v1.mjs
 index e851b84d5b..f1a7ae7c39 100644
 --- a/reader/tools/check-ruled-equals-first-paint-v1.mjs
