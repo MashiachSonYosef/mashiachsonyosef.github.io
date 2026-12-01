@@ -188,6 +188,34 @@ index 670d8cc5a9..fd40bec049 100644
  if (!STAMP || !/^\d{4}-\d{2}-\d{2}$/u.test(STAMP)) { console.log("usage: --stamp <YYYY-MM-DD> [--zones data/zones] [--page data/place-answers-v1/page] [--list …] [--dry] [--show] | --write-list"); process.exit(2); }
  if (!existsSync(LIST) || !existsSync(join(PAGE, "index.json"))) { console.log(`the list (${LIST}) or the place answers (${PAGE}) are not on this disk`); process.exit(3); }
  
+diff --git a/reader/tools/check-card-opens-on-the-line-v1.mjs b/reader/tools/check-card-opens-on-the-line-v1.mjs
+index 372aa3513b..1b37dfd7c8 100644
+--- a/reader/tools/check-card-opens-on-the-line-v1.mjs
++++ b/reader/tools/check-card-opens-on-the-line-v1.mjs
+@@ -123,7 +123,8 @@ for (const [k, v, bakeOnly] of passes) {
+   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+   const tag = v === null ? k : `${k}=${v}`;
+   try {
+-    await p.goto(URL, { waitUntil: "networkidle", timeout: 60000 });
++    // (a choice kept on the device is read under ?rail=all alone since ship 32: a pass that keeps one opens there)
++    await p.goto(v !== null || bakeOnly ? `${URL}${URL.includes("?") ? "&" : "?"}rail=all` : URL, { waitUntil: "networkidle", timeout: 60000 });
+     await p.waitForSelector("section.seg .he-text .wb", { timeout: 30000 });
+     // the page says when every line stands as the sources in force draw it (window.__default.ready): at once where
+     // the line rests on STEP or no source is in force, and under a kept source once that source's book file is here
+diff --git a/reader/tools/check-default-picks-v1.mjs b/reader/tools/check-default-picks-v1.mjs
+index 8f7f8d4027..3f97661253 100644
+--- a/reader/tools/check-default-picks-v1.mjs
++++ b/reader/tools/check-default-picks-v1.mjs
+@@ -1359,7 +1359,8 @@ const open = async (work, { query = "", kept = {}, refuse = [], serve = [] } = {
+   p.on("request", (r) => asked.push(r.url().replace(tree.base, "").split("?")[0]));
+   for (const pat of refuse) await p.route(pat, (r) => r.abort());
+   for (const [pat, fn] of serve) await p.route(pat, fn);
+-  await p.goto(`${tree.base}/zone.html?b=${work}${query}`, { waitUntil: "networkidle", timeout: 120000 });
++  // (a choice kept on the device is read under ?rail=all alone since ship 32: a visit that keeps one opens there)
++  await p.goto(`${tree.base}/zone.html?b=${work}${query}${Object.keys(kept).length && !/[?&]rail=all/u.test(query) ? "&rail=all" : ""}`, { waitUntil: "networkidle", timeout: 120000 });
+   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+   await ready(p);
+   return { ctx, p, asked, errors, work, close: () => ctx.close() };
 diff --git a/reader/tools/check-overlays-v1.mjs b/reader/tools/check-overlays-v1.mjs
 index 42506b101e..49b0d8508e 100644
 --- a/reader/tools/check-overlays-v1.mjs
