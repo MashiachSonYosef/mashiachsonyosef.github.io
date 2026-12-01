@@ -802,6 +802,63 @@ index a4904bdb09..bb14dd7e53 100644
      const listed = listById.get(idOf(label));
      if (!listed) l1.push(`${book.slug} ${label}: the list has no such verse`);
      else if (listed.length !== drawn.length || listed.some((t, i) => t !== drawn[i])) {
+diff --git a/reader/tools/check-clean-address-v1.mjs b/reader/tools/check-clean-address-v1.mjs
+index f6df2f91cf..82ff8082e4 100644
+--- a/reader/tools/check-clean-address-v1.mjs
++++ b/reader/tools/check-clean-address-v1.mjs
+@@ -318,12 +318,13 @@ check("it names the site", splash.title.includes(SITE_NAME), `${splash.title} ·
+   // own in each would read as two commentaries where there is one. What must be
+   // true is that the SET of commentaries the door offers is the set the shelf
+   // carries, and the address is what says which book an entry is for.
++  // THE COMMENTARY IS TABLED (30 November 2026): it waits on /toggles/, and nothing at rest links to what is tabled
++  // there, so the door offers no way into it; each book's ?c=open still opens it, held below
+   const offered = splash.commentary || [];
+   const carried = zonesServedWithCommentary();
+-  const wrongAddr = offered.filter((o) => !/^\/[^?]+\?c=open$/.test(String(o.href)));
+-  check("and the commentary is offered exactly where a zone carries one",
+-    offered.length === carried.length && wrongAddr.length === 0,
+-    `${offered.length} offered for ${carried.length} sidecar(s) on disk${wrongAddr.length ? ` · ${wrongAddr.length} at an address that does not open one` : ""}`);
++  check("and the door offers no way into the commentary, which is tabled (/toggles/)",
++    offered.length === 0,
++    `${offered.length} offered · ${carried.length} sidecar(s) on disk${offered.length ? ` · ${offered.slice(0, 3).join(" ")}` : ""}`);
+   // and each entry names its book the way every other name slot on this page
+   // does: plain letters, or the absence said in words — never a raw id and
+   // never a bare Hebrew title dressed as a name
+@@ -676,14 +677,16 @@ check("and the bare instrument at its own path is untouched by any of it",
+   raw.addr === `/${ENGINE}/zone.html` && raw.secs === sectionsOf(zonesOnDisk()[0]) && raw.glossed > 0,
+   `${raw.addr} · ${raw.secs} sections · ${raw.glossed} glossed`);
+ 
+-// ---- the door's commentary entries open a commentary --------------------
++// ---- ?c=open opens a commentary --------------------------------------------
+ //
+-// "Commentary on Genesis" is offered on the door as its own way in. A way in
++// "Commentary on Genesis" was offered on the door as its own way in. A way in
+ // that lands a reader at the top of a book with every commentary still shut is
+ // not one — they arrive at the thing they asked for and have to go find it. So
+-// the entry carries ?c=open, the address page carries it through, and the
+-// reader presses the first mark and the first work behind it.
+-console.log("— a commentary entry opens a commentary —");
++// the entry carried ?c=open, the address page carries it through, and the
++// reader presses the first mark and the first work behind it. Since 30
++// November 2026 the commentary is tabled and the door offers no entry
++// (nothing at rest links to what /toggles/ holds); the address still opens it.
++console.log("— ?c=open opens a commentary —");
+ await p.goto(`${B}/`, { waitUntil: "networkidle" });
+ // BY ADDRESS, NOT BY ELEMENT. The shelf is filed two ways on this page and
+ // both filings are in the DOM, so a book standing on its own in each carries
+@@ -697,9 +700,9 @@ const doorLinks = await p.evaluate(() => {
+   return [...seen.values()];
+ });
+ const CARRIED = zonesServedWithCommentary().filter((z) => ON_DISK.has(z));
+-check("the door offers a commentary entry per book that carries one",
+-  doorLinks.length === CARRIED.length && doorLinks.every((l) => /\?c=open$/.test(l.href)),
+-  `${doorLinks.length} for ${CARRIED.length} sidecar(s) · ${doorLinks.map((l) => l.href).join(" · ") || "none"}`);
++check("the door offers no commentary entry: nothing at rest links to the tabled commentary",
++  doorLinks.length === 0,
++  `${doorLinks.length} entries · ${CARRIED.length} sidecar(s), each opened by its address below${doorLinks.length ? ` · ${doorLinks.map((l) => l.href).join(" · ")}` : ""}`);
+ 
+ for (const slug of CARRIED) {
+   const shape = (plan.works.find((w) => w.published_as === slug) || {}).basis === "SEALED_Y_LEDGER" ? "word" : "section";
 diff --git a/reader/tools/resting-lines-v1.mjs b/reader/tools/resting-lines-v1.mjs
 index 4d51298c38..9388a34501 100644
 --- a/reader/tools/resting-lines-v1.mjs
