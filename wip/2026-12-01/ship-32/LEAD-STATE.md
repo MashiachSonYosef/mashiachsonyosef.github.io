@@ -64,3 +64,4 @@ witnessed). Next: these run alone on s13, compared with live's lines.
 16:40Z: words-stand-alone alone: the same six laws fail on both trees. The commit text is final; shipping with ship32.sh.
 
 15:45Z (git time): shipped, main 71218dc602, gh-pages 2072065eec. Pages deploy queued; watching it.
+15:47Z: Pages deployed and the live check passed. Ship 32 done.

@@ -11,3 +11,5 @@
   home-page definition; the works' titles tabled. Asked on 1 December, answered from the data: Judah keeps «nation» (the
   Unlocked lexicon's first sense); no source gives Jerusalem «town» as a reading (UBS's definition line opens «= town»).
 - The pair card's other half: it opens on its first pill, pressed (the wrong-half sentence gone); a press rules it.
+
+Live: pages build and deployment 2072065eec success (15:46:32Z); live check 71218dc602 success (15:47:00Z). Ship 32 is done.
