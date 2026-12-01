@@ -60,3 +60,5 @@ witnessed). Next: these run alone on s13, compared with live's lines.
 16:05Z: alone again on s13: kq-lead-follows-switch, readers-faults-pairs, run-cards green; kq-declared-weld and piece-store fail as on live. The five gated-card checks still could not take every source on: the first visit at rest stamps nothing now, so the reload under ?rail=all took the resting switches again. gated-card-v1 now makes both visits under ?rail=all; the five rerun.
 
 16:25Z: the five gated-card checks, both visits under ?rail=all, fail alone exactly as on live (names-gate keep: the BSB «[was] king» beside the three, which the live page also shows under ?rail=all). Every red accounted for; the commit text has its suite section. Last: words-stand-alone alone on both trees, then ship.
+
+16:40Z: words-stand-alone alone: the same six laws fail on both trees. The commit text is final; shipping with ship32.sh.
