@@ -26,3 +26,4 @@ rerun on live (S/old) in two lanes, the same way (tools/suite-lanes-list.sh, SUI
 started 14:22Z. Next: red on both = stands as on ship 31; red only here = rerun alone on both trees, then teach or fix.
 
 14:35Z: ship32-commit.txt drafted here (SUITE_RESULT to fill once the reds on live are known).
+14:40Z: ship32.sh written here (base 946ce887ea). Nothing in s13 changed after the round (12:45Z); the suite wrote nothing tracked.
