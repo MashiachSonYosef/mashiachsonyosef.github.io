@@ -12,7 +12,7 @@ index 00b19af0c0..9d6af64537 100644
     "why": "none is served as the thirty-nine books are",
     "needs": "each work built and checked as the thirty-nine books are, one at a time",
 diff --git a/reader/tools/build-front-door-v1.mjs b/reader/tools/build-front-door-v1.mjs
-index 3444553b46..7082c60041 100644
+index 3444553b46..cdf538ab0a 100644
 --- a/reader/tools/build-front-door-v1.mjs
 +++ b/reader/tools/build-front-door-v1.mjs
 @@ -52,7 +52,7 @@ import { fileURLToPath } from "node:url";
@@ -430,7 +430,7 @@ index 3444553b46..7082c60041 100644
          sel.append(o);
        });
        sel.addEventListener("change", function (ev) {
-@@ -2425,6 +2420,23 @@ ${page.sections.join("\n")}
+@@ -2425,6 +2420,30 @@ ${page.sections.join("\n")}
      // that can yield, so the source line beneath it never can
      body.append(line);
    }
@@ -447,14 +447,21 @@ index 3444553b46..7082c60041 100644
 +      var at = c.lastIndexOf(" \u00b7 ");
 +      foot.append((i ? " " : "") + (at < 0 ? c : c.slice(0, at)));
 +      if (at < 0) return;
++      var lic = c.slice(at + 3), deed = "";
 +      var chip = document.createElement("span"); chip.className = "lic-chip";
-+      chip.textContent = c.slice(at + 3); foot.append(chip);
++      chip.textContent = lic; foot.append(chip);
++      // its terms, the license's deed as the postures record gives it, as on every source line of the card
++      for (var p in POSTURE_NAMES) if (POSTURE_NAMES[p] === lic && POSTURE_DEEDS[p]) { deed = POSTURE_DEEDS[p]; break; }
++      if (!deed) return;
++      var a = document.createElement("a"); a.href = deed; a.target = "_blank";
++      a.rel = "noreferrer"; a.textContent = "License terms";
++      foot.append(" ", a);
 +    });
 +  }
    function openCard(surface, key, book, bookName, bookAtt, bookAttTitle, shown) {
      wcard.querySelector(".head b").textContent = surface;
      wcard.querySelector(".head b").setAttribute("lang", "he");
-@@ -2455,12 +2467,12 @@ ${page.sections.join("\n")}
+@@ -2455,12 +2474,12 @@ ${page.sections.join("\n")}
      }
      wo.hidden = !book;
      var pills = wcard.querySelector(".r-pills");
@@ -468,7 +475,7 @@ index 3444553b46..7082c60041 100644
      wcard.hidden = false; wshade.hidden = false;
      var idxP = storeIndex ? Promise.resolve(storeIndex)
        : fetch(STORE_BASE + "index.json").then(function (r) { return r.ok ? r.json() : null; })
-@@ -2492,9 +2504,7 @@ ${page.sections.join("\n")}
+@@ -2492,9 +2511,7 @@ ${page.sections.join("\n")}
              var b = document.createElement("button");
              b.type = "button"; b.textContent = routePrinted(r);
              b.setAttribute("aria-pressed", "false");
@@ -479,16 +486,18 @@ index 3444553b46..7082c60041 100644
              b.addEventListener("click", function () { paint(ordered, i); rule(key, ordered[i]); });
              pills.append(b);
            });
-@@ -2504,7 +2514,7 @@ ${page.sections.join("\n")}
+@@ -2504,8 +2521,8 @@ ${page.sections.join("\n")}
            // record its hover names: the card opened on the order's first
            // reading, another source's, and named that one's license where the
            // row's hover had named the row's own
 -          var start = 0, want = RULED[key] ? { text: RULED[key].text, mid: RULED[key].mid || "" } : shown;
+-          if (want && want.text) {
 +          var start = -1, want = RULED[key] ? { text: RULED[key].text, mid: RULED[key].mid || "" } : shown;
-           if (want && want.text) {
++          if (want && want.text && want.mid) {
              var hit = -1;
              for (var q = 0; q < ordered.length; q++) {
-@@ -2514,21 +2524,16 @@ ${page.sections.join("\n")}
+               if (ordered[q][1] !== want.text) continue;
+@@ -2514,21 +2531,16 @@ ${page.sections.join("\n")}
              }
              if (hit >= 0) start = hit;
            }
@@ -518,7 +527,7 @@ index 3444553b46..7082c60041 100644
        });
      }).catch(function () { wcard.querySelector(".r-now .v").textContent = "the store could not be reached"; });
    }
-@@ -2548,7 +2553,7 @@ ${page.sections.join("\n")}
+@@ -2548,7 +2560,7 @@ ${page.sections.join("\n")}
      var fam = w.closest ? w.closest(".fam-he") : null;
      var row = fam ? fam.querySelector(":scope > .g") : null;
      var shown = row && fam.querySelector(".fw[data-k]") === w
@@ -527,7 +536,7 @@ index 3444553b46..7082c60041 100644
      openCard(w.textContent, w.getAttribute("data-k"),
        w.getAttribute("data-book"), w.getAttribute("data-bookname"),
        w.getAttribute("data-bookatt"), w.getAttribute("data-bookatttitle"), shown);
-@@ -2676,7 +2681,9 @@ const censusPageDoc = pageDoc({
+@@ -2676,7 +2688,9 @@ const censusPageDoc = pageDoc({
    title: `census · ${SITE_NAME}`,
    canonical: "/census/",
    h1: "census",
@@ -538,7 +547,7 @@ index 3444553b46..7082c60041 100644
    counts: false,
    demo: false,
    altLink: doorLinks("/census/"),
-@@ -2920,7 +2927,7 @@ const readerPage = (b) => {
+@@ -2920,7 +2934,7 @@ const readerPage = (b) => {
    // and description, and under the text slot the porch — the chapter's
    // readings in plain text, which the engine hides once the text is drawn.
    const canonical = `${(b.canonical || `/${b.slug}`).replace(/\/?$/, "/")}`;
@@ -547,7 +556,7 @@ index 3444553b46..7082c60041 100644
    const metas =
      `<meta name="reader-book" content="${b.slug}">\n` +
      `<meta name="reader-home" content="/${ENGINE}/">\n` +
-@@ -3034,7 +3041,7 @@ const notFound = `<!doctype html>
+@@ -3034,7 +3048,7 @@ const notFound = `<!doctype html>
  </script></head>
  <body><p><b>Nothing stands at this address.</b></p>
  <p>A word's address is the book, chapter, verse and word, as in <code>/genesis/1:1:2</code>; a verse's is <code>/genesis/1:1</code>; a chapter's is <code>/genesis/1</code>.</p>
@@ -556,7 +565,7 @@ index 3444553b46..7082c60041 100644
  `;
  writeFileSync(join(OUT, "404.html"), notFound);
  mkdirSync(join(OUT, "census"), { recursive: true });
-@@ -3140,10 +3147,13 @@ ${RD.rules.map((r) => fold(r, rulePage(r))).join("\n")}
+@@ -3140,10 +3154,13 @@ ${RD.rules.map((r) => fold(r, rulePage(r))).join("\n")}
    // into a clean tree, which is exactly the build that has to work.
    if (DEMO_PAGES_PUBLISH) {
      mkdirSync(join(OUT, "demonstrations"), { recursive: true });
@@ -572,7 +581,7 @@ index 3444553b46..7082c60041 100644
      const pal = `${head}<body><main>
    <p class="poc-back"><a href="/">${SITE_NAME}</a></p>
    <h1>The color channels</h1>
-@@ -3162,7 +3172,7 @@ ${ccArticle}
+@@ -3162,7 +3179,7 @@ ${ccArticle}
      if (!existsSync(join(ZONES, `${slug}.bin`))) continue;
      mkdirSync(join(OUT, "demonstrations", r.id), { recursive: true });
      writeFileSync(join(OUT, "demonstrations", r.id, "index.html"),
@@ -581,7 +590,7 @@ index 3444553b46..7082c60041 100644
      rdPages += 1;
    }
    console.log(`  demonstrations: 1 index + ${rdPages} rule page(s) of ${RD.rules.length}`);
-@@ -3296,6 +3306,7 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
+@@ -3296,6 +3313,7 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
    // the page this door is built from, and each file a record names, fingerprinted once for every book
    const PAGE_SHA = sha256Of(arg("reader", "zone.html"));
    const FILE_SHA = new Map();
@@ -589,7 +598,7 @@ index 3444553b46..7082c60041 100644
    let versesOn = 0;
    for (const zi of stamped) {
      const bytes = readFileSync(join(ZONES, `${zi.slug}.bin`));
-@@ -3329,7 +3340,7 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
+@@ -3329,7 +3347,7 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
        const secs = chapters.get(ch);
        // the sources of this chapter, numbered in order of first appearance:
        // each reading carries its number, the legend at the foot names the
@@ -598,7 +607,7 @@ index 3444553b46..7082c60041 100644
        // letters (Strong's Aramaic "corresponding to …", 260 across the
        // shelf) is not printed here — the page carries no ink — and says so.
        const sources = new Map();
-@@ -3344,7 +3355,11 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
+@@ -3344,7 +3362,11 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
          lines.sections[at][1].forEach(([, , text], j) => {
            const who = credit[j];
            if (HEBREW.test(String(text)) || who.some((w) => HEBREW.test(w.label))) { quotesHebrew += 1; parts.push(`<i>a reading that quotes Hebrew letters, in the reader</i>`); return; }
@@ -859,6 +868,120 @@ index f6df2f91cf..82ff8082e4 100644
  
  for (const slug of CARRIED) {
    const shape = (plan.works.find((w) => w.published_as === slug) || {}).basis === "SEALED_Y_LEDGER" ? "word" : "section";
+diff --git a/reader/tools/check-door-license-in-card-v1.mjs b/reader/tools/check-door-license-in-card-v1.mjs
+index 05cc815932..58a621ccf8 100644
+--- a/reader/tools/check-door-license-in-card-v1.mjs
++++ b/reader/tools/check-door-license-in-card-v1.mjs
+@@ -6,12 +6,14 @@
+ //       and no reading under a name carries one inside it
+ //   L2  every reading under a name says on its hover the record it is read
+ //       from and that record's license
+-//   L2b and that record is the one the store's own rule credits for the
+-//       reading under the name's key: its oldest carrier, found by the
+-//       printed form (gloss-store-v1 carriersOf), the record the book's own
+-//       page credits for the same reading. (Until 10 November 2026 the door
+-//       matched the reading as written, and a name another source also
+-//       wrote with a closing stop was credited to a later record.)
++//   L2b and the reading under a book's name is the line the reader draws at
++//       rest under the title's words where they stand in the book's first
++//       verse, as the record of the reader's lines keeps it
++//       (tools/resting-lines-v1.mjs), its hover crediting whom that line's
++//       chip credits, each source by the card's own name; a name with no such
++//       line has no reading under it. (Until 30 November 2026 the reading was
++//       the store's oldest carrier of the name's letters, matched by spelling:
++//       «in/ beginning» under Genesis, «bee» under Deuteronomy.)
+ //   L3  the card a name's word opens names that reading's license, the same
+ //       words its hover gives, and links its terms wherever there are terms
+ //       to link: the license's deed, as the postures record gives it (a
+@@ -27,7 +29,8 @@ import { createServer } from "node:http";
+ import { join, dirname, extname, normalize } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+-import { openRouteStore } from "./gloss-store-v1.mjs";
++import { gunzipSync } from "node:zlib";
++import { readRecord, recordPath, creditedIn, cardNameOf, isGap } from "./resting-lines-v1.mjs";
+ const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+ const TYPES = { ".html": "text/html; charset=utf-8", ".json": "application/json", ".css": "text/css", ".js": "text/javascript" };
+ const srv = /^https?:/u.test(process.argv[2] || "") ? null : createServer(async (req, res) => {
+@@ -69,22 +72,42 @@ const rows = await p.evaluate(() => {
+ check("L1 no row wears a license chip beside or inside the reading under its name", rows.glosses > 0 && rows.chips === 0, `${rows.glosses} readings under names, ${rows.chips} chips`);
+ check("L2 every reading under a name says its record and license on its hover", rows.glosses > 0 && rows.titled === rows.glosses,
+   `${rows.titled} of ${rows.glosses}${rows.untitled.length ? ` \u00B7 without: ${rows.untitled.join("; ")}` : ""}`);
+-// L2b: the record each hover names, against the store's own answer. Read off
+-// the page as it is served: the key on the name's first keyed word, the
+-// reading as printed, the record's id the hover carries.
++// L2b: each book's row against the record of the reader's lines. Read off the
++// page as it is served: the book its row opens, the reading under its name and
++// that reading's hover; the line is found in the record by the title's keys,
++// as the zone carries them, in the first verse (the whole word, or the word's
++// core piece by STEP's own pieces).
+ {
+-  const named = await p.evaluate(() => [...document.querySelectorAll(".fam-he")].map((f) => {
+-    const g = f.querySelector(":scope > .g"), w = f.querySelector("button.fw[data-k]");
+-    return g && w && g.dataset.m ? { k: w.dataset.k, reading: g.textContent.trim(), m: g.dataset.m } : null;
++  const K3 = join(dirname(fileURLToPath(import.meta.url)), "..");
++  const cardName = cardNameOf(K3);
++  const lineAt = (slug) => {
++    let z; try { z = JSON.parse(gunzipSync(readFileSync(join(K3, "data", "zones", `${slug}.bin`))).toString("utf8")); } catch { return undefined; }
++    const keys = (z.work_he_tokens || []).map((t) => t.k).filter(Boolean), first = (z.sections || [])[0], rec = readRecord(recordPath(K3, slug));
++    if (!keys.length || !first || first.label !== "1:1" || !rec || !rec.sections[0] || rec.sections[0][0] !== "1:1") return null;
++    const units = rec.sections[0][1], credit = creditedIn(rec, 0), text = [], who = [];
++    for (const k of keys) {
++      const at = (first.words || []).findIndex((w) => { const pg = (w.pg || []).filter((x) => x.s === "tahot"); return pg.length > 0 && (w.k === k || pg.some((x) => x.r === "core" && x.k === k)); });
++      const j = at < 0 ? -1 : units.findIndex(([a, c]) => a <= at && at < a + c);
++      if (j < 0 || isGap(units[j][2])) return null;
++      text.push(String(units[j][2]));
++      for (const w of credit[j]) if (w) who.push(`${cardName(w.label)} \u00B7 ${w.license}`);
++    }
++    return { text: text.join(" \u00B7 "), title: [...new Set(who)].join("; ") };
++  };
++  const booksOn = await p.evaluate(() => [...document.querySelectorAll(".atlas-row")].map((r) => {
++    const a = r.querySelector(".col-en a[href]"), g = r.querySelector(".fam-he > .g");
++    return a ? { slug: a.getAttribute("href").replace(/^\/|\/$/gu, ""), text: g ? g.textContent.trim() : null, title: g ? g.title || "" : null } : null;
+   }).filter(Boolean));
+-  const store = openRouteStore(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "route-store"));
+   const off = [];
+-  for (const x of named) {
+-    const oldest = store.carriersOf(store.routesFor(x.k) || [], x.reading)[0] || null;
+-    if (!oldest || String(oldest[3]) !== x.m) off.push(`"${x.reading.slice(0, 30)}": the hover names ${x.m}, the store's oldest carrier is ${oldest ? oldest[3] : "none"}`);
++  let lines = 0, none = 0;
++  for (const x of booksOn) {
++    const want = lineAt(x.slug);
++    if (want === undefined) continue;
++    if (want) lines += 1; else none += 1;
++    if (want ? x.text !== want.text || x.title !== want.title : x.text !== null) off.push(`${x.slug}: "${x.text}" (${x.title}), the line is ${want ? `"${want.text}" (${want.title})` : "none"}`);
+   }
+-  check("L2b the record a hover names is the store's oldest carrier of that reading under the name's key", named.length > 0 && !off.length,
+-    `${named.length} readings under names${off.length ? ` \u00B7 ${off.length} name another record: ${off.slice(0, 4).join("; ")}` : ""}`);
++  check("L2b the reading under a book's name is the reader's line at rest under its title, credited as its chip credits it", lines > 0 && !off.length,
++    `${lines} lines · ${none} books whose title does not stand in the first verse, with no reading${off.length ? ` \u00B7 ${off.length} differ: ${off.slice(0, 4).join("; ")}` : ""}`);
+ }
+ // L3: open the card of the first keyed word of every name that has a reading
+ const n = await p.evaluate(() => [...document.querySelectorAll(".fam-he")].filter((f) => f.querySelector(":scope > .g") && f.querySelector("button.fw")).length);
+diff --git a/reader/tools/check-door-word-card-v1.mjs b/reader/tools/check-door-word-card-v1.mjs
+index a44968359e..e52ca184a0 100644
+--- a/reader/tools/check-door-word-card-v1.mjs
++++ b/reader/tools/check-door-word-card-v1.mjs
+@@ -72,15 +72,16 @@ const rec = await p.evaluate(async () => {
+     head: card.querySelector(".head b").textContent,
+     reading: card.querySelector(".r-now .v").textContent.trim(),
+     pills: card.querySelectorAll(".r-pills button").length,
+-    prov: card.querySelector(".prov").textContent.trim(),
+   };
+ });
+ check("a word the door prints opens its own record", rec.found && rec.open,
+   rec.found ? `pressed ${rec.pressed}` : "the door printed no pressable word");
+ check("the card is about the word that was pressed", rec.found && rec.head === rec.pressed, rec.head);
++// (the card's stamp, which named the store by its rule id, left it on 30 November 2026: no machine id where a reader
++// sees it; the routes are the store's, read by the card's key)
+ check("it answers out of the store, with routes to select",
+-  rec.found && rec.pills > 0 && /route store|store/.test(rec.prov),
+-  rec.found ? `${rec.pills} routes · ${rec.prov.slice(0, 60)}` : "");
++  rec.found && rec.pills > 0,
++  rec.found ? `${rec.pills} routes` : "");
+ 
+ // 2 · a word that titles no book offers no way into one
+ const bare = await p.evaluate(async () => {
 diff --git a/reader/tools/resting-lines-v1.mjs b/reader/tools/resting-lines-v1.mjs
 index 4d51298c38..9388a34501 100644
 --- a/reader/tools/resting-lines-v1.mjs
