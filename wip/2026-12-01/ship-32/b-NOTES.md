@@ -62,7 +62,9 @@ How it was verified: helper A's zone.html is in the tree, and the door refuses r
 - check-clean-address-v1: taught (the door offers no commentary entry; each book's ?c=open still opens its commentary). Passes.
 - check-door-license-in-card-v1: taught L2b (the reading under a book's name is the reader's line at its title, credited as its chip credits it). Passes: 25 lines, 14 none; L3 25 cards.
 - check-door-word-card-v1: taught (the card's stamp, which named the store by its rule id, is gone; routes are still there). Passes.
-- RESULTS_BATCH2
+- Run as they stand, all pass in the overlay: check-door-find-v1 (F8 «beginning» finds Genesis; 25 meanings), check-catalog-case-v1, check-front-door-three-counts-v1, check-work-status-v1 (W2: the held work keeps its census row, saying so), check-demonstrations-v1, check-hebrew-is-red-v1 (H5 census), check-nothing-hand-typed-v1, check-fixture-never-served-v1; on the ship tree itself (static): check-scope-derived-v1, check-no-import-side-effects-v1 (resting-lines-v1.mjs now imports place-card-v1.mjs).
+- check-front-door-opens-title-v1 L6 («0 reading(s) on daniel») is red, the same on live (/tmp/claude-0/-home-user-mashiachsonyosef-github-io/c72302ec-11e7-5b6d-a5ab-47bb077585fe/scratchpad/old): the reader's ?t=open, not my files.
+- Not run on s13's pages: they are the round's to rebuild (the door refuses records read off another zone.html while helper A's is in the tree). The gate should run these again after the round.
 
 ## For the lead
 
