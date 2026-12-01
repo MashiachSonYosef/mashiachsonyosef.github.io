@@ -28,7 +28,7 @@ index 1a841d43d1..30de4a06db 100644
 +ruth	3:17	8	the line prints STEP's words; today's credit PIECE:MACULA
 +i-chronicles	23:9	2	the line prints STEP's words; today's credit M9
 diff --git a/reader/place.html b/reader/place.html
-index 1356555e44..53b424f509 100644
+index 1356555e44..c44d6b11ca 100644
 --- a/reader/place.html
 +++ b/reader/place.html
 @@ -474,7 +474,8 @@ const placeCardOf = (host) => {
@@ -41,7 +41,7 @@ index 1356555e44..53b424f509 100644
        whole: (e) => [el("p", "", he(e.headword.t), ` ${e.part_of_speech ? tidy(e.part_of_speech.t) : ""}`), ...(e.senses || []).map((s) => el("div", "sense", el("span", "lab", `sense ${s.label}`), s.title ? `${tidy(s.title.t)} ` : "", rd((s.glosses || []).map((x) => `«${tidy(x.t)}»`).join(", ")), (s.citations || []).length ? el("p", "how", `cites ${s.citations.map((c) => tidy(c.t)).join("; ")}`) : ""))],
      },
    };
-@@ -722,9 +723,36 @@ const placeCardOf = (host) => {
+@@ -722,9 +723,37 @@ const placeCardOf = (host) => {
      if (!e) return [];
      if (key === "openscriptures_bdb_1906") return bdbFirst(e);
      if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => { const m = (b.LEXMeanings || [])[0]; return m ? (((m.LEXSenses || [])[0] || {}).Glosses || []) : []; });
@@ -65,7 +65,8 @@ index 1356555e44..53b424f509 100644
 +  /** A whole record of the unabridged BDB (its file entries/u/): the opening of its section of `stem`, the italics its
 +   *  file classes as a meaning or an opening in the stem's own head (the unit its heading stands in, after the heading)
 +   *  or else in the unit that follows the heading (the section's first point); null where the record's first stem
-+   *  heading is that stem, where it has no heading of it, or where neither unit opens with a meaning. */
++   *  heading is that stem, where it has no heading of it, or where neither unit opens with a meaning. A run that is
++   *  one letter and a stop («a.») is an outline letter, as the file classes such runs elsewhere, and no meaning. */
 +  const stemOpening = (rec, stem) => {
 +    const heads = []; for (const blk of (rec && rec.blocks) || []) for (const h of blk.stems || []) heads.push([blk, h]);
 +    if (!heads.length || stemLetters(heads[0][1].s) === stem) return null;
@@ -73,13 +74,13 @@ index 1356555e44..53b424f509 100644
 +    const [blk, h] = at; const next = (blk.stems || []).filter((x) => x.k > h.k).sort((x, y) => x.k - y.k)[0]; const to = next ? next.k : blk.k[1];
 +    const units = [blk.head, ...(blk.head.sub || []), ...(blk.points || []).flatMap((p) => [p, ...(p.sub || [])])].filter(Boolean).sort((x, y) => x.k[0] - y.k[0]);
 +    const own = units.filter((u) => u.k[0] <= h.k).pop(), after = units.find((u) => u.k[0] > h.k && u.k[0] < to);
-+    for (const u of [own, after]) { const its = ((u && u.italics) || []).filter((x) => x.k > h.k && x.k < to && MEANT.includes(x.kind) && tidy(x.t)); if (its.length) return its.map((x) => x.t); }
++    for (const u of [own, after]) { const its = ((u && u.italics) || []).filter((x) => x.k > h.k && x.k < to && MEANT.includes(x.kind) && tidy(x.t) && !/^\(?\p{L}\)?\.?$/u.test(tidy(x.t))); if (its.length) return its.map((x) => x.t); }
 +    return null;
 +  };
    /** The meanings the Open Scriptures BDB's whole entry prints (DRAW.openscriptures_bdb_1906.whole, by marked): each
     *  run of its text (its head, then each sense up to its first sub-sense), the marks inside the run in order, a mark
     *  that starts inside the one before it skipped; a meaning mark prints the entry's own letters at its place. */
-@@ -795,12 +823,22 @@ const placeCardOf = (host) => {
+@@ -795,12 +824,22 @@ const placeCardOf = (host) => {
          const mine = u[1] === 0 ? !!line && (line.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent) : lettersIn(u[3]) === b - a + 1 && (f.m || []).some((x, j) => { const r = spansOf(f.m.map((y) => y[2]))[j]; return r && r[0] === a && r[1] === b && x[2] === u[3]; });
          if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true, false, false, u[1] === 0);
        }
@@ -106,7 +107,7 @@ index 1356555e44..53b424f509 100644
          for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
        }
        const ORDER = ["ubs_sdbh_hebrew_v0_9_2", "openscriptures_bdb_1906", "unabridged_bdb_1906"];
-@@ -864,7 +902,7 @@ const placeCardOf = (host) => {
+@@ -864,7 +903,7 @@ const placeCardOf = (host) => {
        p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
        p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
        p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
@@ -230,8 +231,51 @@ index 06d7d319f5..cc4a9d12ee 100644
          // a UBS sense cited at this very word: by the number's entry, in the cell of the part whose number files it; by
          // MACULA's dictionary form, in the cell of the MACULA part it names
          for (const u of h.u || []) {
+diff --git a/reader/tools/check-ruled-equals-first-paint-v1.mjs b/reader/tools/check-ruled-equals-first-paint-v1.mjs
+index e851b84d5b..f1a7ae7c39 100644
+--- a/reader/tools/check-ruled-equals-first-paint-v1.mjs
++++ b/reader/tools/check-ruled-equals-first-paint-v1.mjs
+@@ -44,7 +44,9 @@ for (const [mode, dflt] of [["he", null], ["en", null], ["he", "ubs"]]) {
+   const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+   await p.addInitScript((mode) => { try { localStorage.clear(); if (mode === "en") localStorage.setItem("fh.mode", "en"); } catch { /* fresh reader */ } }, mode);
+-  await p.goto(dflt ? `${URL}${URL.includes("?") ? "&" : "?"}default=${dflt}` : URL, { waitUntil: "networkidle" });
++  // (the English reader asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
++  const asked = [dflt ? `default=${dflt}` : "", mode === "en" ? "mode=en" : ""].filter(Boolean).join("&");
++  await p.goto(asked ? `${URL}${URL.includes("?") ? "&" : "?"}${asked}` : URL, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   // every line stands as the sources in force draw it once the page says so (window.__default.ready): at once at
+   // rest, and under ?default=ubs once its book file is here; a page that does not say so in 30 s is a fault
+diff --git a/reader/tools/check-ruled-split-fits-v1.mjs b/reader/tools/check-ruled-split-fits-v1.mjs
+index 963b14911f..7c333b96fb 100644
+--- a/reader/tools/check-ruled-split-fits-v1.mjs
++++ b/reader/tools/check-ruled-split-fits-v1.mjs
+@@ -26,7 +26,8 @@ for (const mode of ["he", "en"]) {
+   const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+   await p.addInitScript((mode) => { try { localStorage.clear(); if (mode === "en") localStorage.setItem("fh.mode", "en"); } catch { /* fresh reader */ } }, mode);
+-  await p.goto(URL, { waitUntil: "networkidle" });
++  // (the English reader asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
++  await p.goto(mode === "en" ? `${URL}${URL.includes("?") ? "&" : "?"}mode=en` : URL, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   await p.waitForTimeout(1200);
+   const docW0 = await p.evaluate(() => document.documentElement.scrollWidth);
+diff --git a/reader/tools/check-word-address-v1.mjs b/reader/tools/check-word-address-v1.mjs
+index d5e2bbc155..5290166c16 100644
+--- a/reader/tools/check-word-address-v1.mjs
++++ b/reader/tools/check-word-address-v1.mjs
+@@ -34,7 +34,8 @@ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+ await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.nums", "on"); } catch { /* fresh reader */ } });
+ const letters = (s) => [...String(s || "")].filter((c) => c >= "\u05D0" && c <= "\u05EA").join("");
+ const land = async (book, hash) => {
+-  await p.goto(`${BASE}?b=${book}#${hash}`, { waitUntil: "networkidle" });
++  // (the card numbering asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
++  await p.goto(`${BASE}?b=${book}&nums=on#${hash}`, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   const t0 = Date.now(); while (Date.now() - t0 < 12000 && !(await p.$("#hud .head .wn"))) await p.waitForTimeout(100);
+   await p.waitForTimeout(300);
 diff --git a/reader/tools/place-card-v1.mjs b/reader/tools/place-card-v1.mjs
-index df6d6e7065..a6f24c2af3 100644
+index df6d6e7065..d93906025a 100644
 --- a/reader/tools/place-card-v1.mjs
 +++ b/reader/tools/place-card-v1.mjs
 @@ -32,6 +32,11 @@
@@ -256,7 +300,7 @@ index df6d6e7065..a6f24c2af3 100644
        whole: (e) => [el("p", "", he(e.headword.t), ` ${e.part_of_speech ? tidy(e.part_of_speech.t) : ""}`), ...(e.senses || []).map((s) => el("div", "sense", el("span", "lab", `sense ${s.label}`), s.title ? `${tidy(s.title.t)} ` : "", rd((s.glosses || []).map((x) => `«${tidy(x.t)}»`).join(", ")), (s.citations || []).length ? el("p", "how", `cites ${s.citations.map((c) => tidy(c.t)).join("; ")}`) : ""))],
      },
    };
-@@ -635,9 +641,36 @@ export const placeCardOf = (host) => {
+@@ -635,9 +641,37 @@ export const placeCardOf = (host) => {
      if (!e) return [];
      if (key === "openscriptures_bdb_1906") return bdbFirst(e);
      if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => { const m = (b.LEXMeanings || [])[0]; return m ? (((m.LEXSenses || [])[0] || {}).Glosses || []) : []; });
@@ -280,7 +324,8 @@ index df6d6e7065..a6f24c2af3 100644
 +  /** A whole record of the unabridged BDB (its file entries/u/): the opening of its section of `stem`, the italics its
 +   *  file classes as a meaning or an opening in the stem's own head (the unit its heading stands in, after the heading)
 +   *  or else in the unit that follows the heading (the section's first point); null where the record's first stem
-+   *  heading is that stem, where it has no heading of it, or where neither unit opens with a meaning. */
++   *  heading is that stem, where it has no heading of it, or where neither unit opens with a meaning. A run that is
++   *  one letter and a stop («a.») is an outline letter, as the file classes such runs elsewhere, and no meaning. */
 +  const stemOpening = (rec, stem) => {
 +    const heads = []; for (const blk of (rec && rec.blocks) || []) for (const h of blk.stems || []) heads.push([blk, h]);
 +    if (!heads.length || stemLetters(heads[0][1].s) === stem) return null;
@@ -288,13 +333,13 @@ index df6d6e7065..a6f24c2af3 100644
 +    const [blk, h] = at; const next = (blk.stems || []).filter((x) => x.k > h.k).sort((x, y) => x.k - y.k)[0]; const to = next ? next.k : blk.k[1];
 +    const units = [blk.head, ...(blk.head.sub || []), ...(blk.points || []).flatMap((p) => [p, ...(p.sub || [])])].filter(Boolean).sort((x, y) => x.k[0] - y.k[0]);
 +    const own = units.filter((u) => u.k[0] <= h.k).pop(), after = units.find((u) => u.k[0] > h.k && u.k[0] < to);
-+    for (const u of [own, after]) { const its = ((u && u.italics) || []).filter((x) => x.k > h.k && x.k < to && MEANT.includes(x.kind) && tidy(x.t)); if (its.length) return its.map((x) => x.t); }
++    for (const u of [own, after]) { const its = ((u && u.italics) || []).filter((x) => x.k > h.k && x.k < to && MEANT.includes(x.kind) && tidy(x.t) && !/^\(?\p{L}\)?\.?$/u.test(tidy(x.t))); if (its.length) return its.map((x) => x.t); }
 +    return null;
 +  };
    /** The meanings the Open Scriptures BDB's whole entry prints (DRAW.openscriptures_bdb_1906.whole, by marked): each
     *  run of its text (its head, then each sense up to its first sub-sense), the marks inside the run in order, a mark
     *  that starts inside the one before it skipped; a meaning mark prints the entry's own letters at its place. */
-@@ -708,12 +741,22 @@ export const placeCardOf = (host) => {
+@@ -708,12 +742,22 @@ export const placeCardOf = (host) => {
          const mine = u[1] === 0 ? !!line && (line.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent) : lettersIn(u[3]) === b - a + 1 && (f.m || []).some((x, j) => { const r = spansOf(f.m.map((y) => y[2]))[j]; return r && r[0] === a && r[1] === b && x[2] === u[3]; });
          if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true, false, false, u[1] === 0);
        }
@@ -321,7 +366,7 @@ index df6d6e7065..a6f24c2af3 100644
          for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
        }
        const ORDER = ["ubs_sdbh_hebrew_v0_9_2", "openscriptures_bdb_1906", "unabridged_bdb_1906"];
-@@ -777,7 +820,7 @@ export const placeCardOf = (host) => {
+@@ -777,7 +821,7 @@ export const placeCardOf = (host) => {
        p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
        p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
        p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
@@ -331,7 +376,7 @@ index df6d6e7065..a6f24c2af3 100644
        typeof host.suggested === "function" ? p(el("b", "", `${SRC.bsb[0]}. `), `${BSB_TERMS} `, link(CREDIT.bsb.href)) : null,
        p("Every line of the card stands where its source puts it: at this verse and word, or under the number STEP gives the word. The file and revision of each source are written in the card's data (", link(`${DATA}index.json`, "index.json"), ")."),
 diff --git a/reader/zone.html b/reader/zone.html
-index 3aec8e91fb..57ff6fdc30 100644
+index 3aec8e91fb..f40b4c6dc0 100644
 --- a/reader/zone.html
 +++ b/reader/zone.html
 @@ -3,7 +3,7 @@
@@ -499,7 +544,7 @@ index 3aec8e91fb..57ff6fdc30 100644
          whole: (e) => [el("p", "", he(e.headword.t), ` ${e.part_of_speech ? tidy(e.part_of_speech.t) : ""}`), ...(e.senses || []).map((s) => el("div", "sense", el("span", "lab", `sense ${s.label}`), s.title ? `${tidy(s.title.t)} ` : "", rd((s.glosses || []).map((x) => `«${tidy(x.t)}»`).join(", ")), (s.citations || []).length ? el("p", "how", `cites ${s.citations.map((c) => tidy(c.t)).join("; ")}`) : ""))],
        },
      };
-@@ -4808,9 +4818,36 @@
+@@ -4808,9 +4818,37 @@
        if (!e) return [];
        if (key === "openscriptures_bdb_1906") return bdbFirst(e);
        if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => { const m = (b.LEXMeanings || [])[0]; return m ? (((m.LEXSenses || [])[0] || {}).Glosses || []) : []; });
@@ -523,7 +568,8 @@ index 3aec8e91fb..57ff6fdc30 100644
 +    /** A whole record of the unabridged BDB (its file entries/u/): the opening of its section of `stem`, the italics its
 +     *  file classes as a meaning or an opening in the stem's own head (the unit its heading stands in, after the heading)
 +     *  or else in the unit that follows the heading (the section's first point); null where the record's first stem
-+     *  heading is that stem, where it has no heading of it, or where neither unit opens with a meaning. */
++     *  heading is that stem, where it has no heading of it, or where neither unit opens with a meaning. A run that is
++     *  one letter and a stop («a.») is an outline letter, as the file classes such runs elsewhere, and no meaning. */
 +    const stemOpening = (rec, stem) => {
 +      const heads = []; for (const blk of (rec && rec.blocks) || []) for (const h of blk.stems || []) heads.push([blk, h]);
 +      if (!heads.length || stemLetters(heads[0][1].s) === stem) return null;
@@ -531,13 +577,13 @@ index 3aec8e91fb..57ff6fdc30 100644
 +      const [blk, h] = at; const next = (blk.stems || []).filter((x) => x.k > h.k).sort((x, y) => x.k - y.k)[0]; const to = next ? next.k : blk.k[1];
 +      const units = [blk.head, ...(blk.head.sub || []), ...(blk.points || []).flatMap((p) => [p, ...(p.sub || [])])].filter(Boolean).sort((x, y) => x.k[0] - y.k[0]);
 +      const own = units.filter((u) => u.k[0] <= h.k).pop(), after = units.find((u) => u.k[0] > h.k && u.k[0] < to);
-+      for (const u of [own, after]) { const its = ((u && u.italics) || []).filter((x) => x.k > h.k && x.k < to && MEANT.includes(x.kind) && tidy(x.t)); if (its.length) return its.map((x) => x.t); }
++      for (const u of [own, after]) { const its = ((u && u.italics) || []).filter((x) => x.k > h.k && x.k < to && MEANT.includes(x.kind) && tidy(x.t) && !/^\(?\p{L}\)?\.?$/u.test(tidy(x.t))); if (its.length) return its.map((x) => x.t); }
 +      return null;
 +    };
      /** The meanings the Open Scriptures BDB's whole entry prints (DRAW.openscriptures_bdb_1906.whole, by marked): each
       *  run of its text (its head, then each sense up to its first sub-sense), the marks inside the run in order, a mark
       *  that starts inside the one before it skipped; a meaning mark prints the entry's own letters at its place. */
-@@ -4881,12 +4918,22 @@
+@@ -4881,12 +4919,22 @@
            const mine = u[1] === 0 ? !!line && (line.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent) : lettersIn(u[3]) === b - a + 1 && (f.m || []).some((x, j) => { const r = spansOf(f.m.map((y) => y[2]))[j]; return r && r[0] === a && r[1] === b && x[2] === u[3]; });
            if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true, false, false, u[1] === 0);
          }
@@ -564,7 +610,7 @@ index 3aec8e91fb..57ff6fdc30 100644
            for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
          }
          const ORDER = ["ubs_sdbh_hebrew_v0_9_2", "openscriptures_bdb_1906", "unabridged_bdb_1906"];
-@@ -4950,7 +4997,7 @@
+@@ -4950,7 +4998,7 @@
          p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
          p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
          p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
@@ -573,7 +619,7 @@ index 3aec8e91fb..57ff6fdc30 100644
          p(el("b", "", `${TITLES.unfoldingword_uhal}. `), "© unfoldingWord (CC BY-SA 4.0). Original work available at ", link("https://door43.org/", "https://door43.org/"), `. The whole lexicon is read here: one entry under each Strong's number its own list names, with no letter, and unfoldingWord marks every entry as needing edits. Under a number it has no entry for, the card says so. Where its entry is, by its own reference to Brown-Driver-Briggs, another word of the number than the one STEP's letter names, the card says so and does not show it. Revision ${rev("unfoldingword_uhal")}.`),
          typeof host.suggested === "function" ? p(el("b", "", `${SRC.bsb[0]}. `), `${BSB_TERMS} `, link(CREDIT.bsb.href)) : null,
          p("Every line of the card stands where its source puts it: at this verse and word, or under the number STEP gives the word. The file and revision of each source are written in the card's data (", link(`${DATA}index.json`, "index.json"), ")."),
-@@ -5080,7 +5127,11 @@
+@@ -5080,7 +5128,11 @@
      /* tabled (ship 24): a choice kept on this device before the tabling is not read; the address still asks for one load */
      return CARD_REST;
    })();
@@ -586,7 +632,7 @@ index 3aec8e91fb..57ff6fdc30 100644
    // STEP'S ASKED CREDIT (the brief of 27 November 2026, F9; STEP's license summary, relay v224): wherever this page
    // names a record of STEP's (a source whose key begins stepbible_: TAHOT's aligned translation, the brief lexicon
    // and TAHOT's expanded Strong frame), the record's line on the card and its citation in the export carry STEP's
-@@ -5858,16 +5909,16 @@
+@@ -5858,16 +5910,16 @@
      // and every other reading keeps its place under them. The class is read
      // off each source's posture key; a source the site refuses never reaches
      // the store at all, so no class can re-serve it.
@@ -608,7 +654,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      // The lattice flags a card as a transliteration under the corpus lane's
      // strict rule; "as sound" answers with those first, "as meaning" leaves
      // the order as it is. A sort, and only on the card.
-@@ -6040,7 +6091,8 @@
+@@ -6040,7 +6092,8 @@
        for (const [id, m] of Object.entries(ix.m_sources)) if (!index.m_sources[id]) index.m_sources[id] = { ...m, overlay: o.id };
        // a reader who turned the overlay's old single switch off keeps it off,
        // now as its chips; the old switch is then forgotten
@@ -618,7 +664,7 @@ index 3aec8e91fb..57ff6fdc30 100644
          if (localStorage.getItem(o.was) === "off") {
            for (const id of Object.keys(ix.m_sources)) sourcesOff.add(id);
            localStorage.setItem(SOURCES_KEY, JSON.stringify([...sourcesOff]));
-@@ -6077,7 +6129,8 @@
+@@ -6077,7 +6130,8 @@
      // the record's resting-off sources, once per version for this reader
      if (SOURCE_DEFAULTS && SOURCE_DEFAULTS.off && index && index.m_sources) {
        const ver = String(SOURCE_DEFAULTS.version || "");
@@ -628,7 +674,7 @@ index 3aec8e91fb..57ff6fdc30 100644
        if (seen !== ver) {
          for (const [id, m] of Object.entries(index.m_sources)) if (m && SOURCE_DEFAULTS.off[m.key]) sourcesOff.add(id);
          // THE DEFAULTS ARE STAMPED AS GIVEN ONCE EVERY SOURCE THEY NAME COULD BE
-@@ -6092,7 +6145,7 @@
+@@ -6092,7 +6146,7 @@
          // not hold the stamp back once every overlay's index is here
          const met = new Set(Object.values(index.m_sources).map((m) => m && m.key));
          const owed = Object.keys(SOURCE_DEFAULTS.off).some((k) => SOURCE_DEFAULTS.off[k] && !met.has(k)) && OVERLAY_IX.some((ix) => !ix);
@@ -637,7 +683,7 @@ index 3aec8e91fb..57ff6fdc30 100644
          window.__sourcesOff = [...sourcesOff];
        }
      }
-@@ -7063,7 +7116,7 @@
+@@ -7063,7 +7117,7 @@
    // network, and a card the reader closed or replaced meanwhile is dead: a
    // dead card's resumed work drew pills into detached nodes and, worse, took
    // the page's redraw hook and the offered pool for itself, so the live card
@@ -646,7 +692,7 @@ index 3aec8e91fb..57ff6fdc30 100644
    // (found by review, 2026-09-25). After every await, the generation is
    // checked; a dead card returns.
    let hudGen = 0;
-@@ -7682,7 +7735,7 @@
+@@ -7682,7 +7736,7 @@
    // name that yields its line to the entry's first reading
    const placeYields = (word) => {
      if (defOrder !== "place") return true;
@@ -655,7 +701,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      return !!(nonamesPref === "yield" && word && word.k && zone && zone.gloss_names && Object.prototype.hasOwnProperty.call(zone.gloss_names, word.k)
        && zone.gloss_orders && zone.gloss_orders.noname && Object.prototype.hasOwnProperty.call(zone.gloss_orders.noname, word.k));
    };
-@@ -8063,7 +8116,7 @@
+@@ -8063,7 +8117,7 @@
    // The American-spelling sweep of 2026-09-09 stashed colour-role-rule-v1
    // for exactly this reason and missed this one, and check-licence-leaves
    // caught it by still asking for the name that was declared.
@@ -664,7 +710,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      rule: "licence-wording-rule-v1-the-summary-is-ours-and-the-licence-governs",
      whose: "The obligation lines below are plain English written in this reader. They are summaries, not license text, and no license is quoted here. The license named beside each one is what governs, and the record it was released under is linked.",
      by: "Attribution required.",
-@@ -8076,10 +8129,10 @@
+@@ -8076,10 +8130,10 @@
    const summarise = (text) => {
      const t = String(text || "");
      const out = [];
@@ -679,7 +725,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      return out;
    };
    // Refusals are decided here and nowhere else, and they are read from the
-@@ -8678,7 +8731,7 @@
+@@ -8678,7 +8732,7 @@
      L.push(`_This file does not relicense anything in it. ${withHe && withEn ? "The Hebrew [H] and every cited reading stay" : withHe ? "The Hebrew [H] stays" : "Every cited reading stays"} under the license named for ${withHe && !withEn ? "it" : "them"} below: share-alike material, and anything adapted from it, is shared under that material's license; noncommercial material may not be used commercially. What this file adds of its own — its headings, numbering and notes — is CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)._`);
      L.push("");
      // Whose words the obligation lines are, said once, before any of them is read.
@@ -688,7 +734,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      L.push("");
      // the obligations this file carries, one line a license, with what it covers (the Hebrew, each source by name)
      const byLicense = new Map();
-@@ -10253,6 +10306,8 @@
+@@ -10253,6 +10307,8 @@
      if (!FILLOUT) await filloutReady();
      // (and the BSB's file, whose words are one more source's pill, as a dictionary's pills wait for its file)
      if (bsbHere() && !SUGGESTED) await suggestedReady();
@@ -697,7 +743,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      const pp = opts.piecePlace || null;
      const doc = opts.doc || (placeOpen && placeOpen.doc) || null;
      let got = null;
-@@ -10261,9 +10316,49 @@
+@@ -10261,9 +10317,49 @@
      if (pp && pp.ns && doc) {
        const each = await Promise.all(pp.ns.map((n, j) => PLACE.pillsAt(doc, pp.ref, n, pp.reads ? pp.reads[j] : pp.reading, 0, pp.ts[j] - 1, pp.ts[j])));
        const pills = [];
@@ -748,7 +794,7 @@ index 3aec8e91fb..57ff6fdc30 100644
        }
        got = { pills, form: null, why: pills.length ? null : "No source reads every word of this block at its place." };
      } else if (pp && doc) got = await PLACE.pillsAt(doc, pp.ref, pp.n, pp.reading, pp.a, pp.b, Number.isInteger(pp.t) ? pp.t : pp.b + 1);
-@@ -11072,7 +11167,7 @@
+@@ -11072,7 +11168,7 @@
        if (gr && pos.lattice === "c") return cites(a) - cites(b);
        return 0;
      };
@@ -757,7 +803,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      // A SPAN'S OWN LINE STAYS FIRST UNDER A LICENSE CLASS (licence-columns-rule-v1;
      // 16 November 2026). The line over a run the span store names reads the
      // line's row (spanLineRow: the store's first that rests open, but a
-@@ -11106,7 +11201,7 @@
+@@ -11106,7 +11202,7 @@
      // the card's first pill is that name too, so the two answer as one. It
      // yields exactly where the line yields: to a lattice or witnessed order
      // that has its own leader for this word, to the Masorah filter's own
@@ -766,7 +812,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      // it above, and a carrier switched off never reaches this pool at all.
      // ... and where the order in force swapped the table's reading for its
      // own (applyGlossOrder: the characters, corpus and witnessed columns),
-@@ -11201,7 +11296,7 @@
+@@ -11201,7 +11297,7 @@
    // whose shard did not arrive is left off rather than guessed.
    // A named run holds the same rungs a maqaf run does (the owner,
    // 2026-10-03: "AMB / AB / A+B is maqaf specific with AB added from
@@ -775,7 +821,7 @@ index 3aec8e91fb..57ff6fdc30 100644
    // welded into one word whatever the shelf answers, a fold where a
    // dictionary published one, then every mix, then the words one by one.
    // A chain a license also names keeps the chain's own whole forms first,
-@@ -11924,9 +12019,13 @@
+@@ -11924,9 +12020,13 @@
      // A WORD'S PIECES ARE NOT SERVED APART AT REST (the tabling, ship 24; the owner, 29 November 2026: «the prefix
      // breakdowns with definitions» to /toggles/). A word's own card stands on the whole word: the divisions of the
      // word and the cell of each piece, with the readings and the dictionaries' meanings a piece carries alone, are
@@ -792,7 +838,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      // the place answers' index that a fault kept away is asked again by the next card (A FAULT IS NOT AN ABSENCE)
      if (placeMissed) { placeMissed = false; placeIndexAsked().then(() => paintCardSwitch()); }
      // what a fault kept away is asked for again by the next card (A FAULT IS
-@@ -12502,7 +12601,9 @@
+@@ -12502,7 +12602,9 @@
        const asWritten = !runReadsItsWords({ __words: opts.run.words || [] }) && ((bin.gloss && bin.gloss[region.k]) || spanLineRow(region.k, bin === zone ? spanPlaceAt(opts.run.words, region.k) : null, pointingNow() === "only")) ? covers.find((c) => c.length === 1 && c[0].surface === region.k) : null;
        // a named run opens the same way: the line reads it word by word, so
        // the card opens on the word pressed, and the whole run is one press away
@@ -803,7 +849,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      }
      let cellIdx = 0;
      if (opts.run && cover.length === opts.run.keys.length && cover.length > 1) cellIdx = Math.max(0, Math.min(cover.length - 1, opts.run.clicked || 0));
-@@ -13301,7 +13402,15 @@
+@@ -13301,7 +13403,15 @@
        const listing = document.createElement("div"); listing.className = "place-card";
        listing.classList.toggle("one-card", oneCard);
        hud.append(listing); placeListing = listing;
@@ -820,7 +866,7 @@ index 3aec8e91fb..57ff6fdc30 100644
        // no card stands until a pill is pressed (NO DEFAULT TO EVERY CARD)
        showPlaceCards(listing, []);
        window.__placeCard.open.drawn = true;
-@@ -13548,6 +13657,11 @@
+@@ -13548,6 +13658,11 @@
        at.append(" · ", kb);
        lab.append(at);
      };
@@ -832,7 +878,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      const renderReadings = async () => {
        // THE REDRAW HOOK IS LET GO WHEN A BLOCK IS READ AGAIN (21 November 2026).
        // The page's switches redraw the open card through the hook the last
-@@ -13862,7 +13976,7 @@
+@@ -13862,7 +13977,7 @@
              : "No dictionary on this shelf gives the run joined as one word. The words one by one are a press away.")
            : pool && pool.inParts ? "No dictionary on this shelf gives this form whole. The readings of its parts are a press away."
            // and where the line reads a reading no source gives here, it says so, as a card of pills does (unoffered)
@@ -841,7 +887,7 @@ index 3aec8e91fb..57ff6fdc30 100644
            : pool ? "No displayable route in the catalog for this form." : "No exact route in the catalog for this form.";
          readRow.append(p);
          { const nl = notesLine(); if (nl) readRow.append(nl); }
-@@ -13885,8 +13999,10 @@
+@@ -13885,8 +14000,10 @@
        // tell a form carrying three routes from one carrying nineteen, and two
        // looks at the same card from different scroll positions read as two
        // different sets of routes. The number is what makes the row honest
@@ -854,7 +900,7 @@ index 3aec8e91fb..57ff6fdc30 100644
        // a run's whole rung the reader PRESSED, now read: it is the reader's
        // division, remembered and painted at every place the run stands. The
        // rung the card merely opened on is not a ruling: opening a word and
-@@ -13901,7 +14017,7 @@
+@@ -13901,7 +14018,7 @@
          ? pool.find((r) => readingKey(r.text) === readingKey(word.hg)) : null;
        // THE CARD OPENS ON THE LINE'S READING. The line under the word and
        // the card's pressed pill are one claim said twice; a sort that reached
@@ -863,7 +909,7 @@ index 3aec8e91fb..57ff6fdc30 100644
        // them saying two readings on a fresh load (the owner, 2026-09-27, on
        // Israel: BDB's public domain reading pressed, Strong's on the line).
        // So the reading the line prints is the one pressed when the card
-@@ -13986,7 +14102,7 @@
+@@ -13986,7 +14103,7 @@
          if (lineFirst && pool[0] !== lineFirst) sortPool(pool, surface);
          // (a half of a pair the line does not read from: what its letters' table reads is no line here, so the card
          // opens as it did, on its first pill; only the line drawn under the word is said to be today's reading)
@@ -872,7 +918,7 @@ index 3aec8e91fb..57ff6fdc30 100644
          if (lineSaid && lineSaid !== "—" && drawnKey(lineSaid) && lineHere && !lineFirst && !rememberedHere && !lemmaFirst && pool.length) {
            const shown = textOfCell(surface, cellIdx);
            const ownOf = (src) => pool.find((g) => g.records.some((r) => (PLACE_PILLS.get(r) || {}).src === src));
-@@ -14002,7 +14118,7 @@
+@@ -14002,7 +14119,7 @@
        let selected = rememberedHere || lemmaFirst || lineFirst || pool[0];
        const pills = document.createElement("div"); pills.className = "r-pills";
        // what the sort put first, said on the row so a check can read the
@@ -881,7 +927,7 @@ index 3aec8e91fb..57ff6fdc30 100644
        const dCard = document.createElement("div"); dCard.className = "d-card";
        // A selected reading always shows at least one whole D with its M.
        //
-@@ -14570,6 +14686,7 @@
+@@ -14570,6 +14687,7 @@
          const unsigned = signsPref === "off" ? every.filter((r) => r === selected || (lineNow !== null && (readingKey(r.text) === lineNow || (r.alias || []).includes(lineNow))) || !hasSourceSign(r.text)) : every;
          const sorted = unsigned.length ? unsigned : every;
          sorted.forEach((r) => pills.append(makePill(r)));
@@ -889,7 +935,7 @@ index 3aec8e91fb..57ff6fdc30 100644
          { let sn = readRow.querySelector(".signs-off");
            const offN = every.length - sorted.length;
            // (the sentence rests with its switch, which is tabled: it is said only under ?rail=all, where the switch is)
-@@ -16833,7 +16950,7 @@
+@@ -16833,7 +16951,7 @@
    // not applied quietly.
    // THE PLACE'S OWN READING, under "at this place": TAHOT's pieces at this
    // word, "/"-packed as the store packs a divided reading. A choice the reader
@@ -898,7 +944,7 @@ index 3aec8e91fb..57ff6fdc30 100644
    // Masorah's letters) still leads; TAHOT switched off, or a piece it leaves
    // unglossed, gives the word back to oldest first. The Masorah's filter does
    // not displace it: the reading at this place is this pointing's own reading
-@@ -16901,10 +17018,10 @@
+@@ -16901,10 +17019,10 @@
      // every one switched off, the filter's own alternate answers (o.la, the
      // leader among the kept rows with the leader's carriers out), and with
      // its carriers off too the word goes bare by the reader's own choice,
@@ -911,7 +957,7 @@ index 3aec8e91fb..57ff6fdc30 100644
        const gr = latticeStore.grades[word.s];
        if (gr && gr.o && Object.prototype.hasOwnProperty.call(gr.o, "l")) {
          const gm = zone.gloss_m ? zone.gloss_m[lookupKey(word, word.k, table)] : null;
-@@ -16957,22 +17074,22 @@
+@@ -16957,22 +17075,22 @@
          return { text: "", rs: [], why: "sources-bare" };
        }
      }
@@ -938,7 +984,7 @@ index 3aec8e91fb..57ff6fdc30 100644
          }
        }
      }
-@@ -18558,14 +18675,14 @@
+@@ -18558,14 +18676,14 @@
      }
      // WHAT THIS SOURCE IS, in one sentence. Every source on this shelf is a
      // dictionary read for English; what differs is what it says about itself
@@ -957,7 +1003,7 @@ index 3aec8e91fb..57ff6fdc30 100644
      lead.append(lic);
      wrap.append(lead);
      const works = new Set([...stem.branches, ...stem.channels].map((b) => b.work).filter(Boolean));
-@@ -19089,7 +19206,7 @@
+@@ -19089,7 +19207,7 @@
    // drawn on the page's cards with the arrow the way this reader reads (the
    // sheet), and kept on this device; ?nums= sets the load alone
    const NUMS_KEY = "fh.nums";
@@ -966,7 +1012,7 @@ index 3aec8e91fb..57ff6fdc30 100644
    const numberCells = (root) => {
      const secs = root.matches && root.matches("section.seg") ? [root] : root.querySelectorAll("section.seg");
      for (const sec of secs) sec.querySelectorAll(".he-text .wb:not(.mark)").forEach((wb, i) => {
-@@ -19731,7 +19848,7 @@
+@@ -19731,7 +19849,7 @@
      if (box.value.trim()) run();
    }
    if (QUERY.get("mode") === "en") setMode("en");
@@ -975,7 +1021,7 @@ index 3aec8e91fb..57ff6fdc30 100644
    if (QUERY.get("chain") === "ltr") document.body.dataset.chain = "ltr";   // the preview above
  
    // Copying is the reader's act. There is no control on this page that writes
-@@ -20290,7 +20407,7 @@
+@@ -20290,7 +20408,7 @@
    // what the device keeps, and the way back (THE READING PLACE, below) has to
    // offer the place the reader left, not the one they are reading now.
    const SPOT_KEY = BOOK ? `fh.at.${BOOK}` : "";
@@ -984,7 +1030,7 @@ index 3aec8e91fb..57ff6fdc30 100644
    // A verse label's chapter is what stands before its colon ("7:14" is
    // chapter "7"). That is the door build's cut for the chapter addresses
    // wherever a label has a colon. A label with no colon, which the build
-@@ -22473,7 +22590,7 @@
+@@ -22473,7 +22591,7 @@
        if (old) old.remove();
        if (mo) { mo.disconnect(); mo = null; }
        let back = null;
