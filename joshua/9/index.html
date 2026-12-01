@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -294,7 +296,7 @@
   <article class="pv"><h3 id="v9-23">Joshua 9:23</h3>
   <p class="r"><span>and + therefore<sup>1</sup></span> · <span>[are] cursed<sup>1</sup></span> · <span>you<sup>1</sup></span> · <span>and + not<sup>1</sup></span> · <span>he will be cut off<sup>1</sup></span> · <span>from &lt;the&gt; + you<sup>1</sup></span> · <span>a slave<sup>1</sup></span> · <span>and + cutters of<sup>1</sup></span> · <span>wood&lt;s&gt;<sup>1</sup></span> · <span>and + drawers of<sup>1</sup></span> · <span>water<sup>1</sup></span> · <span>for + [the] house of<sup>1</sup></span> · <span>God + my<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v9-24">Joshua 9:24</h3>
-  <p class="r"><span>and + they answered<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Joshua<sup>1</sup></span> · <span>and + they said<sup>1</sup></span> · <span>that<sup>1</sup></span> · <span>certainly &lt;to tell&gt;<sup>1</sup></span> · <span>it was told<sup>1</sup></span> · <span>to + servants + your<sup>1</sup></span> · <span>&lt;obj.&gt;<sup>1</sup></span> · <span>this:<sup>1</sup></span> · <span>he had commanded<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>God + your<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Moses<sup>1</sup></span> · <span>servant + his<sup>1</sup></span> · <span>to + give<sup>1</sup></span> · <span>to &lt;the&gt; + you<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>all<sup>1</sup></span> · <span>the + land<sup>1</sup></span> · <span>and + to + destroy<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>all<sup>1</sup></span> · <span>[the] inhabitants of<sup>1</sup></span> · <span>the + land<sup>1</sup></span> · <span>from + before + you<sup>1</sup></span> · <span>and + we were afraid<sup>1</sup></span> · <span>very<sup>1</sup></span> · <span>for + lives + our<sup>1</sup></span> · <span>​because of + you<sup>1</sup></span> · <span>and + we did<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>the + thing<sup>1</sup></span> · <span>​this<sup>1</sup></span></p></article>
+  <p class="r"><span>and + they answered<sup>1</sup></span> · <span>Joshua<sup>1</sup></span> · <span>and + they said<sup>1</sup></span> · <span>that<sup>1</sup></span> · <span>certainly &lt;to tell&gt;<sup>1</sup></span> · <span>it was told<sup>1</sup></span> · <span>to + servants + your<sup>1</sup></span> · <span>&lt;obj.&gt;<sup>1</sup></span> · <span>this:<sup>1</sup></span> · <span>he had commanded<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>God + your<sup>1</sup></span> · <span>Moses<sup>1</sup></span> · <span>servant + his<sup>1</sup></span> · <span>to + give<sup>1</sup></span> · <span>to &lt;the&gt; + you<sup>1</sup></span> · <span>all<sup>1</sup></span> · <span>the + land<sup>1</sup></span> · <span>and + to + destroy<sup>1</sup></span> · <span>all<sup>1</sup></span> · <span>[the] inhabitants of<sup>1</sup></span> · <span>the + land<sup>1</sup></span> · <span>from + before + you<sup>1</sup></span> · <span>and + we were afraid<sup>1</sup></span> · <span>very<sup>1</sup></span> · <span>for + lives + our<sup>1</sup></span> · <span>​because of + you<sup>1</sup></span> · <span>and + we did<sup>1</sup></span> · <span>the + thing<sup>1</sup></span> · <span>​this<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v9-25">Joshua 9:25</h3>
   <p class="r"><span>and + therefore<sup>1</sup></span> · <span>here + we<sup>1</sup></span> · <span>[are] in + hand + your<sup>1</sup></span> · <span>according to the + good<sup>1</sup></span> · <span>and + according to the + right<sup>1</sup></span> · <span>in + view + your<sup>1</sup></span> · <span>to + do<sup>1</sup></span> · <span>to &lt;the&gt; + us<sup>1</sup></span> · <span>do<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v9-26">Joshua 9:26</h3>
@@ -304,7 +306,7 @@
   <nav class="porch-nav"><a href="/joshua/8/" rel="prev">Joshua 8</a><a href="/joshua/">Joshua, from the beginning</a><a href="/joshua/10/" rel="next">Joshua 10</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -317,6 +319,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

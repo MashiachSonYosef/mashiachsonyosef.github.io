@@ -79,11 +79,14 @@ const read = (p, verse, n) => p.evaluate(({ verse, n }) => {
 const show = (r) => (r ? `"${say(r.line)}" [${r.chip}]${r.pair ? ` ${r.under} underlined` : ""}` : "not drawn");
 const same = (a, b) => !!a && !!b && a.line === b.line && a.chipHtml === b.chipHtml && a.under === b.under;
 const cardUp = async (p) => { await p.waitForSelector("#hud > .rows .b-read .r-pills button, #hud .r-dflt, #hud .r-piece", { state: "attached", timeout: LONG }).catch(() => { throw new Error("the card's rows did not arrive"); }); await p.waitForTimeout(900); };
-// the first reading on the open card that is not the one lit, pressed; the card closed
+// the first reading on the open card that is not the one lit, pressed; the card closed. Where every reading is lit,
+// the one lit: a form the line does not read from opens on its first pill, pressed, as any card opens (ship 32: the
+// sentence that today's line is no source's reading is said only on the half the line reads), and a press rules it
 const ruleNext = async (p) => {
   const pressed = await p.evaluate(() => {
     const lit = (x) => x.classList.contains("on") || x.getAttribute("aria-pressed") === "true";
-    const x = [...document.querySelectorAll("#hud .b-read .r-pills button")].find((y) => !lit(y));
+    const all = [...document.querySelectorAll("#hud .b-read .r-pills button")];
+    const x = all.find((y) => !lit(y)) || all[0];
     if (x) x.click();
     return x ? x.textContent : null;
   });

@@ -797,7 +797,8 @@ if (c17) {
   const ctxC = await browser.newContext(VIEW);
   await ctxC.addInitScript((off) => { try { if (!sessionStorage.getItem("fresh")) { localStorage.clear(); localStorage.setItem("fh.sources.off", JSON.stringify(off)); sessionStorage.setItem("fresh", "1"); } } catch { /* fresh reader */ } }, [tahotM]);
   const pC = watch(await ctxC.newPage());
-  await open(pC, START);
+  // (a choice kept on the device is read under ?rail=all alone since ship 32: the visit that keeps one opens there)
+  await open(pC, `${START}${START.includes("?") ? "&" : "?"}rail=all`);
   const offC = await offOf(pC);
   const off = M.answers(c17.f, offC), offL = off.get(c17.L) || null;
   const rOff = await type(pC, c17.f);

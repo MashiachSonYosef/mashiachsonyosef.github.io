@@ -993,7 +993,8 @@ if (rule) {
         for (const c of cands) {
           await p.setViewportSize({ width: 412, height: 915 });
           await p.evaluate(() => { try { localStorage.setItem("fh.kinds", "shut"); } catch { /* a device that keeps nothing */ } });
-          await p.goto(`${tree.base}/zone.html?b=${BOOK}`, { waitUntil: "networkidle" });
+          // (a choice kept on the device is read under ?rail=all alone since ship 32: the load that keeps one opens there)
+          await p.goto(`${tree.base}/zone.html?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
           await settle();
           if ((await stateOf()).kinds !== "shut") continue;
           // the words are found anywhere in the book: every section built, as a reader who scrolled to them finds it
@@ -1072,7 +1073,8 @@ if (rule) {
         // the book at rest with the dictionaries shut, or opened for this record's version, every section built
         const loadAt = async (kindsAt) => {
           await p.evaluate((v) => { try { localStorage.setItem("fh.kinds", v); } catch { /* a device that keeps nothing */ } }, kindsAt === "open" ? `open@${rec.version}` : "shut");
-          await p.goto(`${tree.base}/zone.html?b=${BOOK}`, { waitUntil: "networkidle" });
+          // (a choice kept on the device is read under ?rail=all alone since ship 32: the load that keeps one opens there)
+          await p.goto(`${tree.base}/zone.html?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
           await settle();
           await p.evaluate(() => window.__materialise(0));
           await settle();

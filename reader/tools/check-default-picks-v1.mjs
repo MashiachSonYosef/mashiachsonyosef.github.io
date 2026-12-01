@@ -1359,7 +1359,8 @@ const open = async (work, { query = "", kept = {}, refuse = [], serve = [] } = {
   p.on("request", (r) => asked.push(r.url().replace(tree.base, "").split("?")[0]));
   for (const pat of refuse) await p.route(pat, (r) => r.abort());
   for (const [pat, fn] of serve) await p.route(pat, fn);
-  await p.goto(`${tree.base}/zone.html?b=${work}${query}`, { waitUntil: "networkidle", timeout: 120000 });
+  // (a choice kept on the device is read under ?rail=all alone since ship 32: a visit that keeps one opens there)
+  await p.goto(`${tree.base}/zone.html?b=${work}${query}${Object.keys(kept).length && !/[?&]rail=all/u.test(query) ? "&rail=all" : ""}`, { waitUntil: "networkidle", timeout: 120000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
   await ready(p);
   return { ctx, p, asked, errors, work, close: () => ctx.close() };

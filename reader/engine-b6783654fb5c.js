@@ -95,9 +95,12 @@
   const BOOK = (META("reader-book") || QUERY.get("b") || "").replace(/[^\p{L}\p{N}-]/gu, "");
   const ROOT = META("reader-home") || location.pathname.replace(/[^/]*$/, "");
   // What the house calls itself. The door builder injects it, derived from the
-  // address the site answers at; a bare reader carries no meta and keeps the
-  // project's working name. Typed in one place, shown in two.
-  const SITE = META("site-name") || "The Tabernacle";
+  // address the site answers at (CNAME). A bare reader carries no meta and
+  // names the site by that address too, as every other page does (30 November
+  // 2026, ruled with the review of ship 29, item 8: the reader's tab read
+  // «Zone reader · The Tabernacle» where the site is fireandhail.com), and as
+  // the head's title does before the engine titles the tab.
+  const SITE = META("site-name") || "fireandhail.com";
   { const h = document.querySelector("#home a.home"); if (h) {
     // The drawn mark, where the door builder has handed one in (meta
     // site-mark; the owner, 2026-10-08: the home button is the one mark, not
@@ -472,8 +475,21 @@
   const ERA_CUT_AD = ERA_CUT_AM - AM_OFFSET;    // 1940
   const centuryAM = (y) => (/^\d{4}$/.test(String(y)) ? Math.ceil((Number(y) + AM_OFFSET) / 100) : null);
   const ordinal = (n) => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" })[n % 10] || "th"}`;
+  // NO KEPT CHOICE IS READ AT REST (29 November 2026; the owner, of Leviticus 1:1 word 3 photographed on their
+  // desktop, whose line read «pull out» and whose card said «the letters only — …» where a fresh visit reads
+  // «Moses»; the tabling's own words: «we want our real website to be served accurately right now then add
+  // slowly»). What a reader pressed is kept on this device, and the page at rest reads none of it: every reader at
+  // rest gets the page as it is served. Where the address asks for the rail (?rail=all), which shows each switch as
+  // it stands, a kept choice is read as before. EVERY KEPT CHOICE (30 November 2026, ruled with the review of ship
+  // 29, item 4: ignored at rest, nothing deleted): the switches the page offers at rest too (the reader, the
+  // English, framed, the card numbering, the sources off, the dictionaries that rest shut) and the conveniences
+  // (where the reader was, the way back from a dictionary's page, the strip's shelving) are read under ?rail=all
+  // alone; at rest the page reads, writes over and deletes none of what a device keeps, and a press still keeps
+  // what it pressed
+  const KEPT_READ = QUERY.get("rail") === "all";
+  const keptAtRest = (key) => (KEPT_READ ? localStorage.getItem(key) : null);
   const SOURCES_KEY = "fh.sources.off";
-  let sourcesOff = new Set((() => { try { const v = JSON.parse(localStorage.getItem(SOURCES_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } })());
+  let sourcesOff = new Set((() => { try { const v = JSON.parse(keptAtRest(SOURCES_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } })());
   // HOW THE STRIP IS SHELVED. One strip of every source; three ways to read
   // it — by century, by which Hebrew it is about, by what its license lets a
   // reader do — and a shelving is only a way of reading the strip: the same
@@ -481,19 +497,8 @@
   // next. The chooser remembers, per reader, like every other switch.
   const SHELVE_KEY = "fh.sources.shelve";
   const SHELVINGS_IDS = ["century", "language", "license"];
-  let shelveBy = (() => { try { const v = localStorage.getItem(SHELVE_KEY); return SHELVINGS_IDS.includes(v) ? v : "century"; } catch { return "century"; } })();
+  let shelveBy = (() => { try { const v = keptAtRest(SHELVE_KEY); return SHELVINGS_IDS.includes(v) ? v : "century"; } catch { return "century"; } })();
   window.__sourcesOff = [...sourcesOff];
-  // NO KEPT CHOICE IS READ AT REST (29 November 2026; the owner, of Leviticus 1:1 word 3 photographed on their
-  // desktop, whose line read «pull out» and whose card said «the letters only — …» where a fresh visit reads
-  // «Moses»; the tabling's own words: «we want our real website to be served accurately right now then add
-  // slowly»). A switch the page does not offer at rest (each row under the rail's fold, which only ?rail=all draws,
-  // and the tabled pieces) keeps on this device what a reader pressed on it, and the page at rest reads none of it:
-  // every reader at rest gets the page as it is served. Where the address asks for the rail (?rail=all), which
-  // shows each of those switches as it stands, a kept choice is read as before. The switches the page offers at
-  // rest keep theirs (the sources, the English, the frames, the card numbering, the dictionaries that rest shut),
-  // and so do the conveniences (where the reader was, the way back from a dictionary's page, the strip's shelving)
-  const KEPT_READ = QUERY.get("rail") === "all";
-  const keptAtRest = (key) => (KEPT_READ ? localStorage.getItem(key) : null);
   const MASORAH_KEY = "fh.masorah";
   const MASORAH_POS = ["keep", "only", "letters"];
   // THE RULING FORGETS AN OLD "keep" ONCE (2026-11-06, as the parked pills
@@ -503,8 +508,9 @@
   const POINTING_STANDS_KEY = "fh.pointing-stands-2026-11-06";
   let masorahChosen = (() => {
     try {
-      const v = localStorage.getItem(MASORAH_KEY);
-      if (!localStorage.getItem(POINTING_STANDS_KEY)) { localStorage.setItem(POINTING_STANDS_KEY, "1"); if (v === "keep") { localStorage.removeItem(MASORAH_KEY); return null; } }
+      const v = keptAtRest(MASORAH_KEY);
+      // (the old «keep» is forgotten where kept choices are read, ?rail=all; at rest nothing kept is read or deleted)
+      if (KEPT_READ && !localStorage.getItem(POINTING_STANDS_KEY)) { localStorage.setItem(POINTING_STANDS_KEY, "1"); if (v === "keep") { localStorage.removeItem(MASORAH_KEY); return null; } }
       // (the pointing stands under the rail's fold: not read at rest, NO KEPT CHOICE IS READ AT REST)
       return KEPT_READ && MASORAH_POS.includes(v) ? v : null;
     } catch { return null; }
@@ -522,7 +528,7 @@
   // sets the pointing at "keep", and the rail says so; going back to the
   // default orders brings the default back. A pointing the reader pressed is
   // never moved.
-  const lineBakedWithoutGate = () => licencePref !== "any" || lookup === "headword" || !["place", "oldest"].includes(defOrder);
+  const lineBakedWithoutGate = () => licensePref !== "any" || lookup === "headword" || !["place", "oldest"].includes(defOrder);
   const settleDefaultPointing = () => {
     if (masorahChosen) return false;
     const lattice = !!(zone && zone.emitted_from && zone.emitted_from.toggles && zone.emitted_from.toggles.lattice);
@@ -772,7 +778,7 @@
     },
   });
   window.__pieceClass = PIECE_CLASS;
-  // the licence class of a posture key, as the page reads it from the key
+  // the license class of a posture key, as the page reads it from the key
   // itself (0 public domain and cc0 · 1 CC BY · 2 CC BY-SA · 3 CC BY-NC ·
   // 4 everything else) — a SORT key only; nothing is ever dropped by it
   const licClass = (key) => {
@@ -927,10 +933,10 @@
     return (s && cardPointing.get(s)) || masorah;
   };
   const LIC_KEY = "fh.licence", NAMES_KEY = "fh.names", ED_KEY = "fh.edition";
-  // the baked column each licence preference reads on the line (regloss-zone,
+  // the baked column each license preference reads on the line (regloss-zone,
   // licence-columns-rule-v1); a book without the column says so on the rail
-  const LICENCE_COLS = { pd: "licence_pd", by: "licence_by", "by-sa": "licence_by_sa" };
-  let licencePref = (() => { try { return ["any", "pd", "by", "by-sa"].includes(keptAtRest(LIC_KEY)) ? keptAtRest(LIC_KEY) : "any"; } catch { return "any"; } })();
+  const LICENSE_COLS = { pd: "licence_pd", by: "licence_by", "by-sa": "licence_by_sa" };
+  let licensePref = (() => { try { return ["any", "pd", "by", "by-sa"].includes(keptAtRest(LIC_KEY)) ? keptAtRest(LIC_KEY) : "any"; } catch { return "any"; } })();
   let namesPref = (() => { try { return keptAtRest(NAMES_KEY) === "sound" ? "sound" : "meaning"; } catch { return "meaning"; } })();
   // THE SIGNS A SOURCE PRINTS ON ITS READINGS (the corpus lane's source-signs
   // ledger v1, 3 Oct 2026: Strong's X, × and + before a rendering, STEP's
@@ -981,7 +987,8 @@
   // like it still has an impact"). Once, on the first visit after the parking,
   // both switches go back to their defaults; the rail sets them again at will.
   const PARKED_KEY = "fh.parked-2026-10-24";
-  const parkedFresh = (() => { try { if (localStorage.getItem(PARKED_KEY)) return false; localStorage.setItem(PARKED_KEY, "1"); return true; } catch { return false; } })();
+  // (forgotten where kept choices are read, ?rail=all; at rest nothing kept is read or deleted)
+  const parkedFresh = (() => { try { if (!KEPT_READ || localStorage.getItem(PARKED_KEY)) return false; localStorage.setItem(PARKED_KEY, "1"); return true; } catch { return false; } })();
   const SIGNS_KEY = "fh.signs";
   // OFF BY DEFAULT (the owner, 2026-10-03, on the corpus lane's source-signs
   // ledger: "preselect it off for now"). Off is the ledger's third branch: a
@@ -1321,7 +1328,7 @@
   const BLOBS_KEY = "fh.blobs", BLOBS = ["every", "runs", "off"];
   let blobsPref = (() => {
     const q = QUERY.get("blobs"); if (BLOBS.includes(q)) return q;
-    try { const v = localStorage.getItem(BLOBS_KEY); return BLOBS.includes(v) ? v : "every"; } catch { return "every"; }
+    try { const v = keptAtRest(BLOBS_KEY); return BLOBS.includes(v) ? v : "every"; } catch { return "every"; }
   })();
   // RULE: word-senses-rule-v1-a-word-sense-is-not-a-definition-and-prints-only-under-the-word-senses-switch-which-rests-off
   // A WORD SENSE IS NOT A DEFINITION (the owner, 13 November 2026, of the
@@ -1384,7 +1391,7 @@
   // and no count, and nothing on it moves (the lead, 15 November 2026).
   const KINDS_KEY = "fh.kinds";
   const kindsAsked = ["open", "shut"].includes(QUERY.get("kinds")) ? QUERY.get("kinds") : null;
-  const kindsKept = (() => { try { return localStorage.getItem(KINDS_KEY) || ""; } catch { return ""; } })();
+  const kindsKept = (() => { try { return keptAtRest(KINDS_KEY) || ""; } catch { return ""; } })();
   let kindsPref = kindsAsked || "shut";   // read against the record's version once it is here
   window.__kinds = kindsPref;
   let KINDS_REC = null;                   // the record, once it is here
@@ -1802,7 +1809,8 @@
         },
       },
       unfoldingword_uhal: {
-        first: (e) => { const g0 = []; for (const s of e.senses || []) for (const x of s.glosses || []) g0.push(tidy(x.t)); const g = once(g0); return [he(e.headword.t), " ", g.length ? rd(g.slice(0, 6).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no gloss)"), g.length > 6 ? el("span", "gap", ` … (${g.length})`) : ""]; },
+        // its one line is its first sense with glosses (uhalFirst, SENSES BY STEM): the count says how many it gives in all
+        first: (e) => { const g0 = []; for (const s of e.senses || []) for (const x of s.glosses || []) g0.push(tidy(x.t)); const all = once(g0); const g = once(uhalFirst(e).map(tidy)); return [he(e.headword.t), " ", g.length ? rd(g.slice(0, 6).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no gloss)"), all.length > Math.min(g.length, 6) ? el("span", "gap", ` … (${all.length})`) : ""]; },
         whole: (e) => [el("p", "", he(e.headword.t), ` ${e.part_of_speech ? tidy(e.part_of_speech.t) : ""}`), ...(e.senses || []).map((s) => el("div", "sense", el("span", "lab", `sense ${s.label}`), s.title ? `${tidy(s.title.t)} ` : "", rd((s.glosses || []).map((x) => `«${tidy(x.t)}»`).join(", ")), (s.citations || []).length ? el("p", "how", `cites ${s.citations.map((c) => tidy(c.t)).join("; ")}`) : ""))],
       },
     };
@@ -2050,8 +2058,36 @@
       if (!e) return [];
       if (key === "openscriptures_bdb_1906") return bdbFirst(e);
       if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => { const m = (b.LEXMeanings || [])[0]; return m ? (((m.LEXSenses || [])[0] || {}).Glosses || []) : []; });
-      if (key === "unfoldingword_uhal") return meaningsOf(key, e).slice(0, 6);
+      if (key === "unfoldingword_uhal") return uhalFirst(e).slice(0, 6);
       return meaningsOf(key, e);
+    };
+    // SENSES BY STEM (30 November 2026; the owner: «right lets avoid senses, i can live with bara not having cut down», and of
+    // «cut down» by stem: «(by piel i assume)»). A pill is the surface default of a source's entry, never a deeper sense.
+    // The Unlocked Hebrew and Aramaic Lexicon numbers its senses and names no stem: its pills are its first sense that
+    // gives glosses (uhalFirst). The unabridged BDB names its stems in its own headings (Qal, Niph`al, Pi`el): at a word
+    // whose stem is known (host.stems), a record whose first stem is another gives the opening of its own section of
+    // this word's stem (stemOpening); where the record's first stem is this one, or the record has no section of it,
+    // its one line stands. A stem is compared by its letters alone, lower case, as each source writes it.
+    /** The glosses of the lexicon's first sense that gives any, as the file writes them. */
+    const uhalFirst = (e) => { const s = ((e && e.senses) || []).find((x) => (x.glosses || []).some((g) => tidy(g.t))); return s ? s.glosses.map((g) => g.t).filter((t) => tidy(t)) : []; };
+    const stemLetters = (x) => String(x || "").normalize("NFD").replace(/[^A-Za-z]/gu, "").toLowerCase();
+    /** The stem the page knows this form by (host.stems: a book and the form as our text writes it, giving the stems its
+     *  places carry), where it gives one; else null. */
+    const stemAt = (book, s) => { const st = typeof host.stems === "function" ? host.stems(book, s) : null; return Array.isArray(st) && st.length === 1 ? stemLetters(st[0]) || null : null; };
+    /** A whole record of the unabridged BDB (its file entries/u/): the opening of its section of `stem`, the italics its
+     *  file classes as a meaning or an opening in the stem's own head (the unit its heading stands in, after the heading)
+     *  or else in the unit that follows the heading (the section's first point); null where the record's first stem
+     *  heading is that stem, where it has no heading of it, or where neither unit opens with a meaning. A run that is
+     *  one letter and a stop («a.») is an outline letter, as the file classes such runs elsewhere, and no meaning. */
+    const stemOpening = (rec, stem) => {
+      const heads = []; for (const blk of (rec && rec.blocks) || []) for (const h of blk.stems || []) heads.push([blk, h]);
+      if (!heads.length || stemLetters(heads[0][1].s) === stem) return null;
+      const at = heads.find(([, h]) => stemLetters(h.s) === stem); if (!at) return null;
+      const [blk, h] = at; const next = (blk.stems || []).filter((x) => x.k > h.k).sort((x, y) => x.k - y.k)[0]; const to = next ? next.k : blk.k[1];
+      const units = [blk.head, ...(blk.head.sub || []), ...(blk.points || []).flatMap((p) => [p, ...(p.sub || [])])].filter(Boolean).sort((x, y) => x.k[0] - y.k[0]);
+      const own = units.filter((u) => u.k[0] <= h.k).pop(), after = units.find((u) => u.k[0] > h.k && u.k[0] < to);
+      for (const u of [own, after]) { const its = ((u && u.italics) || []).filter((x) => x.k > h.k && x.k < to && MEANT.includes(x.kind) && tidy(x.t) && !/^\(?\p{L}\)?\.?$/u.test(tidy(x.t))); if (its.length) return its.map((x) => x.t); }
+      return null;
     };
     /** The meanings the Open Scriptures BDB's whole entry prints (DRAW.openscriptures_bdb_1906.whole, by marked): each
      *  run of its text (its head, then each sense up to its first sub-sense), the marks inside the run in order, a mark
@@ -2123,12 +2159,22 @@
           const mine = u[1] === 0 ? !!line && (line.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent) : lettersIn(u[3]) === b - a + 1 && (f.m || []).some((x, j) => { const r = spansOf(f.m.map((y) => y[2]))[j]; return r && r[0] === a && r[1] === b && x[2] === u[3]; });
           if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true, false, false, u[1] === 0);
         }
-        for (const bl of h.b || []) if (bl[9] === tag) for (const [txt, kind] of bl[6]) if (MEANT.includes(kind)) put("unabridged_bdb_1906", txt, `unabridged BDB ${bl[0]}, its line that cites this verse`, true);
-        for (const o of h.o || []) if (o[4] === tag) for (const d of o[3]) put("openscriptures_bdb_1906", d, `Open Scriptures BDB ${o[0]}, its sense that cites this verse`, true);
+        // A PILL AND ITS CARD ARE ONE ENTRY (30 November 2026): a line or sense that cites this verse gives a pill only where
+        // its record is one the card holds as this word's under the number (thisWords, as «In the dictionaries» draws them)
+        const held = new Map(line ? INDEX.dictionaries.map((key) => [key, thisWords(key, line, e.f, F, recordsShown(key, line, e.f), tag)]) : []);
+        const holds = (key, id) => (held.get(key) || []).includes(id);
+        for (const bl of h.b || []) if (bl[9] === tag && holds("unabridged_bdb_1906", bl[0])) for (const [txt, kind] of bl[6]) if (MEANT.includes(kind)) put("unabridged_bdb_1906", txt, `unabridged BDB ${bl[0]}, its line that cites this verse`, true);
+        for (const o of h.o || []) if (o[4] === tag && holds("openscriptures_bdb_1906", o[0])) for (const d of o[3]) put("openscriptures_bdb_1906", d, `Open Scriptures BDB ${o[0]}, its sense that cites this verse`, true);
         const coll = line ? ubsCollocations(recordsShown("ubs_sdbh_hebrew_v0_9_2", line, e.f).map((id) => ((F.entries || {}).ubs_sdbh_hebrew_v0_9_2 || {})[id])) : new Set();
-        if (line) for (const key of INDEX.dictionaries) for (const id of thisWords(key, line, e.f, F, recordsShown(key, line, e.f), tag)) {
+        // the unabridged records' sections of this form's stem, where the page knows the stem (SENSES BY STEM)
+        const stem = (held.get("unabridged_bdb_1906") || []).length ? stemAt(doc.book, f.s !== undefined ? f.s : e.s) : null;
+        const opening = new Map();
+        if (stem) for (const id of held.get("unabridged_bdb_1906")) { try { const U = await getFile(unFile(id)); const o = stemOpening((U.entries || {})[id], stem); if (o) opening.set(id, o); } catch (err) { fault(err.message); } }
+        for (const [key, ids] of held) for (const id of ids) {
           const ent = key === "unabridged_bdb_1906" ? (F.unabridged || {})[id] : ((F.entries || {})[key] || {})[id];
-          const firstLine = new Set(firstLineOf(key, ent).map(tidy));
+          const own = opening.get(id) || null;
+          if (own) for (const txt of own) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}, its section of this word's stem`, false, false, true);
+          const firstLine = new Set(own ? [] : firstLineOf(key, ent).map(tidy));
           for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
         }
         const ORDER = ["ubs_sdbh_hebrew_v0_9_2", "openscriptures_bdb_1906", "unabridged_bdb_1906"];
@@ -2192,7 +2238,7 @@
         p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
         p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
         p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
-        // (the credit its licence asks, in its own words: «Original work available at https://door43.org/.», relay v225)
+        // (the credit its license asks, in its own words: «Original work available at https://door43.org/.», relay v225)
         p(el("b", "", `${TITLES.unfoldingword_uhal}. `), "© unfoldingWord (CC BY-SA 4.0). Original work available at ", link("https://door43.org/", "https://door43.org/"), `. The whole lexicon is read here: one entry under each Strong's number its own list names, with no letter, and unfoldingWord marks every entry as needing edits. Under a number it has no entry for, the card says so. Where its entry is, by its own reference to Brown-Driver-Briggs, another word of the number than the one STEP's letter names, the card says so and does not show it. Revision ${rev("unfoldingword_uhal")}.`),
         typeof host.suggested === "function" ? p(el("b", "", `${SRC.bsb[0]}. `), `${BSB_TERMS} `, link(CREDIT.bsb.href)) : null,
         p("Every line of the card stands where its source puts it: at this verse and word, or under the number STEP gives the word. The file and revision of each source are written in the card's data (", link(`${DATA}index.json`, "index.json"), ")."),
@@ -2322,7 +2368,11 @@
     /* tabled (ship 24): a choice kept on this device before the tabling is not read; the address still asks for one load */
     return CARD_REST;
   })();
-  const PLACE = placeCardOf({ data: `${ROOT}data/place-answers-v1/page/`, fault: (words) => { window.__placeCard.faults.push(words); }, suggested: bsbCellAt });
+  // SENSES BY STEM (the place card's block): the stems this book's lattice sidecar carries for a form's places (its
+  // grades[surface].st, the corpus lane's binyan ledger: STEP's grammar, and MACULA's where the two disagree), the form
+  // as our text writes it, a pair's brackets off; none until the sidecar is here (placePool waits for it)
+  const placeStems = (book, s) => { const g = book === BOOK && latticeStore && latticeStore.grades ? latticeStore.grades[String(s).replace(/[\[\]()]/gu, "")] : null; return g && Array.isArray(g.st) && g.st.length ? g.st : null; };
+  const PLACE = placeCardOf({ data: `${ROOT}data/place-answers-v1/page/`, fault: (words) => { window.__placeCard.faults.push(words); }, suggested: bsbCellAt, stems: placeStems });
   // STEP'S ASKED CREDIT (the brief of 27 November 2026, F9; STEP's license summary, relay v224): wherever this page
   // names a record of STEP's (a source whose key begins stepbible_: TAHOT's aligned translation, the brief lexicon
   // and TAHOT's expanded Strong frame), the record's line on the card and its citation in the export carry STEP's
@@ -3100,16 +3150,16 @@
     // and every other reading keeps its place under them. The class is read
     // off each source's posture key; a source the site refuses never reaches
     // the store at all, so no class can re-serve it.
-    { id: "licence", voice: "arrange", lab: "license", why: "prefer readings released under one license — a sort, never a filter; a source the site refuses is not in the catalog to be sorted",
+    { id: "license", voice: "arrange", lab: "license", why: "prefer readings released under one license — a sort, never a filter; a source the site refuses is not in the catalog to be sorted",
       positions: [{ id: "any", lab: "any" }, { id: "pd", lab: "public domain" }, { id: "by", lab: "CC BY" }, { id: "by-sa", lab: "CC BY-SA" }],
       live: () => !!(index && index.m_sources),
-      get: () => licencePref,
+      get: () => licensePref,
       // the line moves with the card (licence-columns-rule-v1): the switch
       // repaints every line under the class's baked column before the open
       // card re-sorts, so the two never say two readings for one word
-      set: (id) => { licencePref = id; try { localStorage.setItem(LIC_KEY, id); } catch { /* the choice still stands on this page */ } if (settleDefaultPointing()) { gateMoved(); return; } repaintGlossOrder(); if (redrawReadings) redrawReadings(); },
-      now: () => ({ any: "any license", pd: "public domain first", by: "CC BY first", "by-sa": "CC BY-SA first" })[licencePref]
-        + (licencePref !== "any" && !(zone && zone.gloss_orders && zone.gloss_orders[LICENCE_COLS[licencePref]]) ? " · not baked on this book: the line reads the oldest" : "") },
+      set: (id) => { licensePref = id; try { localStorage.setItem(LIC_KEY, id); } catch { /* the choice still stands on this page */ } if (settleDefaultPointing()) { gateMoved(); return; } repaintGlossOrder(); if (redrawReadings) redrawReadings(); },
+      now: () => ({ any: "any license", pd: "public domain first", by: "CC BY first", "by-sa": "CC BY-SA first" })[licensePref]
+        + (licensePref !== "any" && !(zone && zone.gloss_orders && zone.gloss_orders[LICENSE_COLS[licensePref]]) ? " · not baked on this book: the line reads the oldest" : "") },
     // The lattice flags a card as a transliteration under the corpus lane's
     // strict rule; "as sound" answers with those first, "as meaning" leaves
     // the order as it is. A sort, and only on the card.
@@ -3282,7 +3332,8 @@
       for (const [id, m] of Object.entries(ix.m_sources)) if (!index.m_sources[id]) index.m_sources[id] = { ...m, overlay: o.id };
       // a reader who turned the overlay's old single switch off keeps it off,
       // now as its chips; the old switch is then forgotten
-      try {
+      // (where kept choices are read, ?rail=all: at rest nothing kept is read, carried or deleted)
+      if (KEPT_READ) try {
         if (localStorage.getItem(o.was) === "off") {
           for (const id of Object.keys(ix.m_sources)) sourcesOff.add(id);
           localStorage.setItem(SOURCES_KEY, JSON.stringify([...sourcesOff]));
@@ -3319,7 +3370,8 @@
     // the record's resting-off sources, once per version for this reader
     if (SOURCE_DEFAULTS && SOURCE_DEFAULTS.off && index && index.m_sources) {
       const ver = String(SOURCE_DEFAULTS.version || "");
-      let seen = null; try { seen = localStorage.getItem(DEFAULTS_KEY); } catch { /* a reader with no memory gets the defaults every visit */ }
+      // (at rest a reader gets the defaults every visit, and nothing kept is read or written over)
+      let seen = null; try { seen = keptAtRest(DEFAULTS_KEY); } catch { /* a reader with no memory gets the defaults every visit */ }
       if (seen !== ver) {
         for (const [id, m] of Object.entries(index.m_sources)) if (m && SOURCE_DEFAULTS.off[m.key]) sourcesOff.add(id);
         // THE DEFAULTS ARE STAMPED AS GIVEN ONCE EVERY SOURCE THEY NAME COULD BE
@@ -3334,7 +3386,7 @@
         // not hold the stamp back once every overlay's index is here
         const met = new Set(Object.values(index.m_sources).map((m) => m && m.key));
         const owed = Object.keys(SOURCE_DEFAULTS.off).some((k) => SOURCE_DEFAULTS.off[k] && !met.has(k)) && OVERLAY_IX.some((ix) => !ix);
-        try { localStorage.setItem(SOURCES_KEY, JSON.stringify([...sourcesOff])); if (!owed) localStorage.setItem(DEFAULTS_KEY, ver); } catch { /* the choice still stands on this page */ }
+        if (KEPT_READ) try { localStorage.setItem(SOURCES_KEY, JSON.stringify([...sourcesOff])); if (!owed) localStorage.setItem(DEFAULTS_KEY, ver); } catch { /* the choice still stands on this page */ }
         window.__sourcesOff = [...sourcesOff];
       }
     }
@@ -4305,7 +4357,7 @@
   // network, and a card the reader closed or replaced meanwhile is dead: a
   // dead card's resumed work drew pills into detached nodes and, worse, took
   // the page's redraw hook and the offered pool for itself, so the live card
-  // stopped answering the licence, order and lookup switches until reopened
+  // stopped answering the license, order and lookup switches until reopened
   // (found by review, 2026-09-25). After every await, the generation is
   // checked; a dead card returns.
   let hudGen = 0;
@@ -4924,7 +4976,7 @@
   // name that yields its line to the entry's first reading
   const placeYields = (word) => {
     if (defOrder !== "place") return true;
-    if (lookup === "headword" || licencePref !== "any" || masorah === "letters") return true;
+    if (lookup === "headword" || licensePref !== "any" || masorah === "letters") return true;
     return !!(nonamesPref === "yield" && word && word.k && zone && zone.gloss_names && Object.prototype.hasOwnProperty.call(zone.gloss_names, word.k)
       && zone.gloss_orders && zone.gloss_orders.noname && Object.prototype.hasOwnProperty.call(zone.gloss_orders.noname, word.k));
   };
@@ -5305,7 +5357,7 @@
   // The American-spelling sweep of 2026-09-09 stashed colour-role-rule-v1
   // for exactly this reason and missed this one, and check-licence-leaves
   // caught it by still asking for the name that was declared.
-  const LICENCE_RULES = {
+  const LICENSE_RULES = {
     rule: "licence-wording-rule-v1-the-summary-is-ours-and-the-licence-governs",
     whose: "The obligation lines below are plain English written in this reader. They are summaries, not license text, and no license is quoted here. The license named beside each one is what governs, and the record it was released under is linked.",
     by: "Attribution required.",
@@ -5318,10 +5370,10 @@
   const summarise = (text) => {
     const t = String(text || "");
     const out = [];
-    if (/(^|[^a-z])by([^a-z]|$)/i.test(t)) out.push(LICENCE_RULES.by);
-    if (/(^|[^a-z])nc([^a-z]|$)/i.test(t) || /noncommercial/i.test(t)) out.push(LICENCE_RULES.nc);
-    if (/(^|[^a-z])sa([^a-z]|$)/i.test(t) || /share.?alike/i.test(t)) out.push(LICENCE_RULES.sa);
-    if (/(^|[^a-z])nd([^a-z]|$)/i.test(t) || /noderiv/i.test(t)) out.push(LICENCE_RULES.nd);
+    if (/(^|[^a-z])by([^a-z]|$)/i.test(t)) out.push(LICENSE_RULES.by);
+    if (/(^|[^a-z])nc([^a-z]|$)/i.test(t) || /noncommercial/i.test(t)) out.push(LICENSE_RULES.nc);
+    if (/(^|[^a-z])sa([^a-z]|$)/i.test(t) || /share.?alike/i.test(t)) out.push(LICENSE_RULES.sa);
+    if (/(^|[^a-z])nd([^a-z]|$)/i.test(t) || /noderiv/i.test(t)) out.push(LICENSE_RULES.nd);
     return out;
   };
   // Refusals are decided here and nowhere else, and they are read from the
@@ -5920,7 +5972,7 @@
     L.push(`_This file does not relicense anything in it. ${withHe && withEn ? "The Hebrew [H] and every cited reading stay" : withHe ? "The Hebrew [H] stays" : "Every cited reading stays"} under the license named for ${withHe && !withEn ? "it" : "them"} below: share-alike material, and anything adapted from it, is shared under that material's license; noncommercial material may not be used commercially. What this file adds of its own — its headings, numbering and notes — is CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)._`);
     L.push("");
     // Whose words the obligation lines are, said once, before any of them is read.
-    L.push(`_${LICENCE_RULES.whose}_`);
+    L.push(`_${LICENSE_RULES.whose}_`);
     L.push("");
     // the obligations this file carries, one line a license, with what it covers (the Hebrew, each source by name)
     const byLicense = new Map();
@@ -7495,6 +7547,8 @@
     if (!FILLOUT) await filloutReady();
     // (and the BSB's file, whose words are one more source's pill, as a dictionary's pills wait for its file)
     if (bsbHere() && !SUGGESTED) await suggestedReady();
+    // (and the lattice sidecar, whose stems name the section of a record the pills of a verb come from: SENSES BY STEM)
+    if (!latticeStore && (opts.bin || zone) === zone) await latticeReady();
     const pp = opts.piecePlace || null;
     const doc = opts.doc || (placeOpen && placeOpen.doc) || null;
     let got = null;
@@ -7503,9 +7557,49 @@
     if (pp && pp.ns && doc) {
       const each = await Promise.all(pp.ns.map((n, j) => PLACE.pillsAt(doc, pp.ref, n, pp.reads ? pp.reads[j] : pp.reading, 0, pp.ts[j] - 1, pp.ts[j])));
       const pills = [];
+      // A RUN'S CARD IS A WORD'S CARD AT REST (openHud): with the pieces switch off, the block of a run of the book's
+      // words is read as a word's card reads its word. Where STEP's one row stands over every word of the block (our
+      // text writes two words where STEP's writes one), a part the words carry alike, the same words over the same
+      // letters, is said once, by STEP and by MACULA; each word's dictionaries are asked under the numbers STEP gives
+      // its parts (its whole cell and its root's, as a word's card asks them), and the BSB's words for each word stand
+      // as one reading of the block
+      const atRest = !piecesOn() && !pp.reads;
+      const vAt = atRest ? ((doc && doc.verses) || []).find((x) => x.l === pp.ref) : null;
+      const formOfN = (n) => { let k = 0; const e = vAt ? vAt.e.find((x) => x.m === undefined && (k += 1) === n) : null; return e && e.f.length === 1 ? e.f[0] : null; };
+      const rowOfN = (n) => { const f = formOfN(n); return f && f.t && f.t.rows ? JSON.stringify(f.t.rows) : null; };
+      const oneRow = atRest && rowOfN(pp.ns[0]) !== null && pp.ns.every((n) => rowOfN(n) === rowOfN(pp.ns[0]));
+      const partsOnce = (src) => {
+        const seen = new Set(), out = [];
+        for (const n of pp.ns) {
+          const f = formOfN(n); const ps = src === "step" ? ((f.t && f.t.p) || []).map((q) => [q[0], q[3]]) : (f.m || []).map((x) => [x[1], x[2]]);
+          for (const [g, he] of ps) { const t = String(g === null || g === undefined ? "" : g).replace(/\s+/gu, " ").trim(); if (!t) return null; const k = `${t}\u0001${he}`; if (!seen.has(k)) { seen.add(k); out.push(t); } }
+        }
+        return out.length ? out.join("/") : null;
+      };
       for (const [src, who] of [["step", "STEP"], ["macula", "MACULA"]]) {
         const rs = each.map((g) => ((g.pills || []).find((x) => x.src === src) || {}).text);
-        if (rs.every(Boolean)) pills.push({ text: rs.join("/"), src, how: `${who} at these words, each word's own reading in order`, cites: false });
+        const text = oneRow ? partsOnce(src) : rs.every(Boolean) ? rs.join("/") : null;
+        if (text) pills.push({ text, src, how: `${who} at these words, each word's own reading in order${oneRow ? ", a part they carry alike once" : ""}`, cites: false });
+      }
+      if (atRest) {
+        const seen = new Set(pills.map((x) => `${x.src}\u0001${x.text}`)); const bsb = [];
+        for (const [j, n] of pp.ns.entries()) {
+          const f = formOfN(n); const tp = (f && f.t && f.t.p) || [];
+          // (cells by STEP's own letters, which over one row of two of our words are more than this word's)
+          let a = 0; const roots = []; for (const q of tp) { const L = lettersIn(q[3]).length; if (q[2] === 1 && L) roots.push([a, a + L - 1]); a += L; }
+          const whole = a && a !== pp.ts[j] ? await PLACE.pillsAt(doc, pp.ref, n, pp.reading, 0, a - 1, a) : each[j];
+          const more = tp.length > 1 ? await Promise.all(roots.map(([x, y]) => PLACE.pillsAt(doc, pp.ref, n, pp.reading, x, y, a))) : [];
+          for (const g of [whole, ...more]) for (const x of g.pills || []) {
+            if (x.src === "step" || x.src === "macula") continue;
+            if (x.src === "bsb") { bsb[j] = x.text; continue; }
+            const k = `${x.src}\u0001${x.text}`; if (seen.has(k)) continue; seen.add(k); pills.push(x);
+          }
+        }
+        // (the BSB's «-» for one word of several, where another gives its words, is that word's N/A, not a reading)
+        if (pp.ns.every((n, j) => bsb[j])) {
+          const ws = bsb.filter((t, j) => j === 0 || t !== bsb[j - 1]); const words = ws.filter((t) => t !== "-");
+          pills.push({ text: (words.length ? words : ["-"]).join("/"), src: "bsb", how: "Berean Standard Bible (BSB) at these words, each word's own reading in order", cites: false, first: true });
+        }
       }
       got = { pills, form: null, why: pills.length ? null : "No source reads every word of this block at its place." };
     } else if (pp && doc) got = await PLACE.pillsAt(doc, pp.ref, pp.n, pp.reading, pp.a, pp.b, Number.isInteger(pp.t) ? pp.t : pp.b + 1);
@@ -8314,7 +8408,7 @@
       if (gr && pos.lattice === "c") return cites(a) - cites(b);
       return 0;
     };
-    const wantClass = { pd: 0, by: 1, "by-sa": 2 }[licencePref];
+    const wantClass = { pd: 0, by: 1, "by-sa": 2 }[licensePref];
     // A SPAN'S OWN LINE STAYS FIRST UNDER A LICENSE CLASS (licence-columns-rule-v1;
     // 16 November 2026). The line over a run the span store names reads the
     // line's row (spanLineRow: the store's first that rests open, but a
@@ -8348,7 +8442,7 @@
     // the card's first pill is that name too, so the two answer as one. It
     // yields exactly where the line yields: to a lattice or witnessed order
     // that has its own leader for this word, to the Masorah filter's own
-    // leader, and to the letters switch; a licence class is sorted ahead of
+    // leader, and to the letters switch; a license class is sorted ahead of
     // it above, and a carrier switched off never reaches this pool at all.
     // ... and where the order in force swapped the table's reading for its
     // own (applyGlossOrder: the characters, corpus and witnessed columns),
@@ -8443,7 +8537,7 @@
   // whose shard did not arrive is left off rather than guessed.
   // A named run holds the same rungs a maqaf run does (the owner,
   // 2026-10-03: "AMB / AB / A+B is maqaf specific with AB added from
-  // regular megacompspans"): the run as the licence names it, the run
+  // regular megacompspans"): the run as the license names it, the run
   // welded into one word whatever the shelf answers, a fold where a
   // dictionary published one, then every mix, then the words one by one.
   // A chain a license also names keeps the chain's own whole forms first,
@@ -9166,9 +9260,13 @@
     // A WORD'S PIECES ARE NOT SERVED APART AT REST (the tabling, ship 24; the owner, 29 November 2026: «the prefix
     // breakdowns with definitions» to /toggles/). A word's own card stands on the whole word: the divisions of the
     // word and the cell of each piece, with the readings and the dictionaries' meanings a piece carries alone, are
-    // not drawn, and the card opens on the whole word, never on its core piece. A card of several words (a run, a
-    // chain, a span) keeps each word a press away. ?pieces=on, or fh.pieces kept on the device (read under ?rail=all only), draws them.
-    hud.classList.toggle("whole-word", placeOn && !opts.run && !opts.chain && !piecesOn());
+    // not drawn, and the card opens on the whole word, never on its core piece. ?pieces=on, or fh.pieces kept on the
+    // device (read under ?rail=all only), draws them. A RUN'S CARD IS A WORD'S CARD AT REST (30 November 2026, ruled
+    // with the review of ship 29, item 9: Daniel 1:8 words 8–9 stood on the run's own divisions and blocks with only
+    // STEP's and MACULA's pills): a run of the book's words is tabled as a word's pieces are, and opens on the whole
+    // run (placePool reads it as a word's card reads its word). A pair's branch of several words and a chain at the
+    // top of a word's card keep their rows
+    hud.classList.toggle("whole-word", placeOn && !(opts.run && opts.run.kqBranch) && !opts.chain && !piecesOn());
     // the place answers' index that a fault kept away is asked again by the next card (A FAULT IS NOT AN ABSENCE)
     if (placeMissed) { placeMissed = false; placeIndexAsked().then(() => paintCardSwitch()); }
     // what a fault kept away is asked for again by the next card (A FAULT IS
@@ -9744,7 +9842,9 @@
       const asWritten = !runReadsItsWords({ __words: opts.run.words || [] }) && ((bin.gloss && bin.gloss[region.k]) || spanLineRow(region.k, bin === zone ? spanPlaceAt(opts.run.words, region.k) : null, pointingNow() === "only")) ? covers.find((c) => c.length === 1 && c[0].surface === region.k) : null;
       // a named run opens the same way: the line reads it word by word, so
       // the card opens on the word pressed, and the whole run is one press away
-      cover = asWritten || covers[covers.length - 1];
+      // (at rest, the whole run as one cell: A RUN'S CARD IS A WORD'S CARD AT REST)
+      const restWhole = hud.classList.contains("whole-word") ? covers.find((c) => c.length === 1 && c[0].from === 0 && c[0].to === opts.run.keys.length - 1) : null;
+      cover = restWhole || asWritten || covers[covers.length - 1];
     }
     let cellIdx = 0;
     if (opts.run && cover.length === opts.run.keys.length && cover.length > 1) cellIdx = Math.max(0, Math.min(cover.length - 1, opts.run.clicked || 0));
@@ -10543,7 +10643,15 @@
       const listing = document.createElement("div"); listing.className = "place-card";
       listing.classList.toggle("one-card", oneCard);
       hud.append(listing); placeListing = listing;
-      PLACE.draw(listing, placeOpen.doc, placeAt.v, placeAt.e, () => myGen === hudGen);
+      // (a run at rest: every word of the run, each word's listing in its order, so each pill's card stands among them;
+      // the credits once, at the foot: A RUN'S CARD IS A WORD'S CARD AT REST)
+      const runAt = opts.run && hud.classList.contains("whole-word") && openSite && Array.isArray(opts.run.words) ? opts.run.words.map((w) => { const n = w ? openSite.numberOf(w) : 0; let k = 0; const e = n ? placeAt.v.e.find((x) => x.m === undefined && (k += 1) === n) : null; return e || null; }) : null;
+      const drawn = runAt && runAt.length > 1 && runAt.every(Boolean) ? runAt : [placeAt.e];
+      drawn.forEach((e, j) => {
+        const into = drawn.length > 1 ? listing.appendChild(document.createElement("div")) : listing;
+        PLACE.draw(into, placeOpen.doc, placeAt.v, e, () => myGen === hudGen);
+        if (j < drawn.length - 1) for (const x of into.querySelectorAll(".c-credit, .credits-full, button.more-btn")) if (!x.closest(".row")) x.remove();
+      });
       // no card stands until a pill is pressed (NO DEFAULT TO EVERY CARD)
       showPlaceCards(listing, []);
       window.__placeCard.open.drawn = true;
@@ -10790,6 +10898,11 @@
       at.append(" · ", kb);
       lab.append(at);
     };
+    // A SENTENCE OF OURS THAT IS UNTRUE GOES (30 November 2026, ruled with the review of ship 29: at Genesis 27:3 word
+    // 11 the written half's card said no source gives «wild game» while the read half's STEP reads it). On a pair, the
+    // line under the word reads one half, the half its provenance mark stands on (backs-en); the card of the other
+    // half says nothing of that line
+    const lineReadsThisHalf = () => !(word && word.kq && Array.isArray(opts.kqEls) && opts.kqEls.length) || opts.kqEls.some((x) => x.classList.contains("on") && x.classList.contains("backs-en"));
     const renderReadings = async () => {
       // THE REDRAW HOOK IS LET GO WHEN A BLOCK IS READ AGAIN (21 November 2026).
       // The page's switches redraw the open card through the hook the last
@@ -11104,7 +11217,7 @@
             : "No dictionary on this shelf gives the run joined as one word. The words one by one are a press away.")
           : pool && pool.inParts ? "No dictionary on this shelf gives this form whole. The readings of its parts are a press away."
           // and where the line reads a reading no source gives here, it says so, as a card of pills does (unoffered)
-          : pool && pool.placeAnswers ? (() => { const l = textOfCell(surface, cellIdx); return l && l !== "\u2014" && !opts.run ? `${pool.placeWhy} The line here, \u00ab${spanJoin(l)}\u00bb, is today\u2019s reading, which no source gives at this place.` : pool.placeWhy; })()
+          : pool && pool.placeAnswers ? (() => { const l = textOfCell(surface, cellIdx); return l && l !== "\u2014" && !opts.run && lineReadsThisHalf() ? `${pool.placeWhy} The line here, \u00ab${spanJoin(l)}\u00bb, is today\u2019s reading, which no source gives at this place.` : pool.placeWhy; })()
           : pool ? "No displayable route in the catalog for this form." : "No exact route in the catalog for this form.";
         readRow.append(p);
         { const nl = notesLine(); if (nl) readRow.append(nl); }
@@ -11127,8 +11240,10 @@
       // tell a form carrying three routes from one carrying nineteen, and two
       // looks at the same card from different scroll positions read as two
       // different sets of routes. The number is what makes the row honest
-      // about being a window.
-      if (pool.length > 1) label.append(` · ${pool.length}`);
+      // about being a window. THE COUNT IS THE PILLS SHOWN (30 November 2026, ruled with the review of ship 29: Genesis 1:1
+      // word 4 said «Readings · 7» over 6 pills): what the card offers, set as the pills are drawn (drawPills), never the
+      // readings held back with them
+      const countSay = document.createElement("span"); countSay.className = "r-count"; label.append(countSay);
       // a run's whole rung the reader PRESSED, now read: it is the reader's
       // division, remembered and painted at every place the run stands. The
       // rung the card merely opened on is not a ruling: opening a word and
@@ -11143,7 +11258,7 @@
         ? pool.find((r) => readingKey(r.text) === readingKey(word.hg)) : null;
       // THE CARD OPENS ON THE LINE'S READING. The line under the word and
       // the card's pressed pill are one claim said twice; a sort that reached
-      // only the card — the licence preference, the letters switch — left
+      // only the card — the license preference, the letters switch — left
       // them saying two readings on a fresh load (the owner, 2026-09-27, on
       // Israel: BDB's public domain reading pressed, Strong's on the line).
       // So the reading the line prints is the one pressed when the card
@@ -11228,7 +11343,7 @@
         if (lineFirst && pool[0] !== lineFirst) sortPool(pool, surface);
         // (a half of a pair the line does not read from: what its letters' table reads is no line here, so the card
         // opens as it did, on its first pill; only the line drawn under the word is said to be today's reading)
-        const lineHere = !(word && word.kq && glossEl) || (() => { const c = glossEl.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return spanJoin(c.textContent.trim()).toLowerCase().includes(lineSaid || "\u0000"); })();
+        const lineHere = lineReadsThisHalf() && (!(word && word.kq && glossEl) || (() => { const c = glossEl.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return spanJoin(c.textContent.trim()).toLowerCase().includes(lineSaid || "\u0000"); })());
         if (lineSaid && lineSaid !== "—" && drawnKey(lineSaid) && lineHere && !lineFirst && !rememberedHere && !lemmaFirst && pool.length) {
           const shown = textOfCell(surface, cellIdx);
           const ownOf = (src) => pool.find((g) => g.records.some((r) => (PLACE_PILLS.get(r) || {}).src === src));
@@ -11244,7 +11359,7 @@
       let selected = rememberedHere || lemmaFirst || lineFirst || pool[0];
       const pills = document.createElement("div"); pills.className = "r-pills";
       // what the sort put first, said on the row so a check can read the
-      // order's effect off the page: the first reading's licence class
+      // order's effect off the page: the first reading's license class
       const dCard = document.createElement("div"); dCard.className = "d-card";
       // A selected reading always shows at least one whole D with its M.
       //
@@ -11812,6 +11927,7 @@
         const unsigned = signsPref === "off" ? every.filter((r) => r === selected || (lineNow !== null && (readingKey(r.text) === lineNow || (r.alias || []).includes(lineNow))) || !hasSourceSign(r.text)) : every;
         const sorted = unsigned.length ? unsigned : every;
         sorted.forEach((r) => pills.append(makePill(r)));
+        countSay.textContent = sorted.length > 1 ? ` \u00b7 ${sorted.length}` : "";
         { let sn = readRow.querySelector(".signs-off");
           const offN = every.length - sorted.length;
           // (the sentence rests with its switch, which is tabled: it is said only under ?rail=all, where the switch is)
@@ -14075,7 +14191,7 @@
   // not applied quietly.
   // THE PLACE'S OWN READING, under "at this place": TAHOT's pieces at this
   // word, "/"-packed as the store packs a divided reading. A choice the reader
-  // made that moves the line (the headword, a licence preference, the
+  // made that moves the line (the headword, a license preference, the
   // Masorah's letters) still leads; TAHOT switched off, or a piece it leaves
   // unglossed, gives the word back to oldest first. The Masorah's filter does
   // not displace it: the reading at this place is this pointing's own reading
@@ -14143,10 +14259,10 @@
     // every one switched off, the filter's own alternate answers (o.la, the
     // leader among the kept rows with the leader's carriers out), and with
     // its carriers off too the word goes bare by the reader's own choice,
-    // as the table goes one step past its alternate. A licence class sorts
+    // as the table goes one step past its alternate. A license class sorts
     // the card ahead of the filter and keeps its own column (below); the
     // letters switch has its own leader.
-    if (masorah === "only" && licencePref === "any" && latticeStore && latticeStore.grades && word.s) {
+    if (masorah === "only" && licensePref === "any" && latticeStore && latticeStore.grades && word.s) {
       const gr = latticeStore.grades[word.s];
       if (gr && gr.o && Object.prototype.hasOwnProperty.call(gr.o, "l")) {
         const gm = zone.gloss_m ? zone.gloss_m[lookupKey(word, word.k, table)] : null;
@@ -14199,22 +14315,22 @@
         return { text: "", rs: [], why: "sources-bare" };
       }
     }
-    // THE LICENCE PREFERENCE, a baked column per class (regloss-zone,
+    // THE LICENSE PREFERENCE, a baked column per class (regloss-zone,
     // licence-columns-rule-v1): the class's first reading under oldest
     // first, held only where it differs from the base. The card sorts the
     // class first (sortPool); the line reads the same reading, so the two
     // answer as one — or the switch's rail says the column is not baked on
     // this book. A column reading whose every carrier the reader switched
     // off is not read here either, as the base is not.
-    if (licencePref !== "any" && zone.gloss_orders && word.k) {
-      const colId = LICENCE_COLS[licencePref];
+    if (licensePref !== "any" && zone.gloss_orders && word.k) {
+      const colId = LICENSE_COLS[licensePref];
       const col = colId ? zone.gloss_orders[colId] : null;
       if (col) {
         const k = lookupKey(word, word.k, table);
         if (Object.prototype.hasOwnProperty.call(col, k)) {
           const gm = zone.gloss_m_orders && zone.gloss_m_orders[colId] ? zone.gloss_m_orders[colId][k] : null;
           const off = !!(gm && Array.isArray(gm.by) && gm.by.length && gm.by.every((m) => sourcesOff.has(m)));
-          if (!off) return { text: col[k], rs: gm ? [{ lic: gm.lic, m: gm.m, y: gm.wy || gm.y, by: gm.by }] : [], why: "licence" };
+          if (!off) return { text: col[k], rs: gm ? [{ lic: gm.lic, m: gm.m, y: gm.wy || gm.y, by: gm.by }] : [], why: "license" };
         }
       }
     }
@@ -15800,14 +15916,14 @@
     }
     // WHAT THIS SOURCE IS, in one sentence. Every source on this shelf is a
     // dictionary read for English; what differs is what it says about itself
-    // and on whose word the licence rests — and where only this project's own
-    // manifest states the licence, the sentence says so rather than letting
+    // and on whose word the license rests — and where only this project's own
+    // manifest states the license, the sentence says so rather than letting
     // the reader assume the source did.
-    const theirLicence = [...stem.branches, ...stem.channels].some((b) => b.aspect === "licence_material");
+    const theirLicense = [...stem.branches, ...stem.channels].some((b) => b.aspect === "licence_material");
     const lead = document.createElement("p"); lead.className = "decl-lead";
     lead.append(`${g.leads.toLocaleString()} line${g.leads === 1 ? "" : "s"} lead · reading at ${g.carries.toLocaleString()} word${g.carries === 1 ? "" : "s"}`);
     const lic = document.createElement("i");
-    lic.textContent = theirLicence ? " · states its own license" : " · license recorded by this project";
+    lic.textContent = theirLicense ? " · states its own license" : " · license recorded by this project";
     lead.append(lic);
     wrap.append(lead);
     const works = new Set([...stem.branches, ...stem.channels].map((b) => b.work).filter(Boolean));
@@ -16331,7 +16447,7 @@
   // drawn on the page's cards with the arrow the way this reader reads (the
   // sheet), and kept on this device; ?nums= sets the load alone
   const NUMS_KEY = "fh.nums";
-  let numsPref = (() => { const q = QUERY.get("nums"); if (q === "on" || q === "off") return q; try { return localStorage.getItem(NUMS_KEY) === "on" ? "on" : "off"; } catch { return "off"; } })();
+  let numsPref = (() => { const q = QUERY.get("nums"); if (q === "on" || q === "off") return q; try { return keptAtRest(NUMS_KEY) === "on" ? "on" : "off"; } catch { return "off"; } })();
   const numberCells = (root) => {
     const secs = root.matches && root.matches("section.seg") ? [root] : root.querySelectorAll("section.seg");
     for (const sec of secs) sec.querySelectorAll(".he-text .wb:not(.mark)").forEach((wb, i) => {
@@ -16973,7 +17089,7 @@
     if (box.value.trim()) run();
   }
   if (QUERY.get("mode") === "en") setMode("en");
-  else if (!QUERY.has("mode")) { try { if (localStorage.getItem(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
+  else if (!QUERY.has("mode")) { try { if (keptAtRest(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
   if (QUERY.get("chain") === "ltr") document.body.dataset.chain = "ltr";   // the preview above
 
   // Copying is the reader's act. There is no control on this page that writes
@@ -17532,7 +17648,7 @@
   // what the device keeps, and the way back (THE READING PLACE, below) has to
   // offer the place the reader left, not the one they are reading now.
   const SPOT_KEY = BOOK ? `fh.at.${BOOK}` : "";
-  const spotKept = (() => { try { return SPOT_KEY ? String(localStorage.getItem(SPOT_KEY) || "") : ""; } catch { return ""; } })();
+  const spotKept = (() => { try { return SPOT_KEY ? String(keptAtRest(SPOT_KEY) || "") : ""; } catch { return ""; } })();
   // A verse label's chapter is what stands before its colon ("7:14" is
   // chapter "7"). That is the door build's cut for the chapter addresses
   // wherever a label has a colon. A label with no colon, which the build
@@ -19715,7 +19831,7 @@
       if (old) old.remove();
       if (mo) { mo.disconnect(); mo = null; }
       let back = null;
-      try { back = JSON.parse(localStorage.getItem("fh.dict.back") || "null"); } catch { back = null; }
+      try { back = JSON.parse(keptAtRest("fh.dict.back") || "null"); } catch { back = null; }
       const atOrigin = back && back.href && (() => { try { const u = new URL(back.href, location.href); return u.pathname === location.pathname && u.search === location.search && u.hash === location.hash; } catch { return false; } })();
       if (!(back && back.href && back.label && !atOrigin)) return;
       const b = document.createElement("button"); b.type = "button"; b.id = "dictBack";

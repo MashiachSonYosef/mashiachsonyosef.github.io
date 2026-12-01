@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -248,7 +250,7 @@
   <h2>Jonah 2</h2>
   <p class="porch-sub">Hebrew, word by word: press any word to see its readings. Under each verse, the English the reader shows first, each reading numbered to its source at the foot.</p>
   <article class="pv"><h3 id="v2-1">Jonah 2:1</h3>
-  <p class="r"><span>and + he appointed<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>a fish<sup>1</sup></span> · <span>great<sup>1</sup></span> · <span>to + swallow<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Jonah<sup>1</sup></span> · <span>and + he was<sup>1</sup></span> · <span>Jonah<sup>1</sup></span> · <span>in + [the] inward parts of<sup>1</sup></span> · <span>the + fish<sup>1</sup></span> · <span>three<sup>1</sup></span> · <span>days<sup>1</sup></span> · <span>and + three<sup>1</sup></span> · <span>nights<sup>1</sup></span></p></article>
+  <p class="r"><span>and + he appointed<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>a fish<sup>1</sup></span> · <span>great<sup>1</sup></span> · <span>to + swallow<sup>1</sup></span> · <span>Jonah<sup>1</sup></span> · <span>and + he was<sup>1</sup></span> · <span>Jonah<sup>1</sup></span> · <span>in + [the] inward parts of<sup>1</sup></span> · <span>the + fish<sup>1</sup></span> · <span>three<sup>1</sup></span> · <span>days<sup>1</sup></span> · <span>and + three<sup>1</sup></span> · <span>nights<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v2-2">Jonah 2:2</h3>
   <p class="r"><span>and + he prayed<sup>1</sup></span> · <span>Jonah<sup>1</sup></span> · <span>to<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>God + his<sup>1</sup></span> · <span>from + [the] inward parts of<sup>1</sup></span> · <span>the + fish<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v2-3">Jonah 2:3</h3>
@@ -262,17 +264,17 @@
   <article class="pv"><h3 id="v2-7">Jonah 2:7</h3>
   <p class="r"><span>to + extremities of<sup>1</sup></span> · <span>mountains<sup>1</sup></span> · <span>I went down<sup>1</sup></span> · <span>the + earth<sup>1</sup></span> · <span>bars + its<sup>1</sup></span> · <span>[were] behind + me<sup>1</sup></span> · <span>for + ever<sup>1</sup></span> · <span>and + you brought up<sup>1</sup></span> · <span>from + [the] pit<sup>1</sup></span> · <span>life + my<sup>1</sup></span> · <span>O Yahweh<sup>1</sup></span> · <span>God + my<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v2-8">Jonah 2:8</h3>
-  <p class="r"><span>when + fainted away<sup>1</sup></span> · <span>on + me<sup>1</sup></span> · <span>life + my<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>I remembered<sup>1</sup></span> · <span>and + it came<sup>1</sup></span> · <span>to + you<sup>1</sup></span> · <span>prayer + my<sup>1</sup></span> · <span>to<sup>1</sup></span> · <span>[the] temple of<sup>1</sup></span> · <span>holiness + your<sup>1</sup></span></p></article>
+  <p class="r"><span>when + fainted away<sup>1</sup></span> · <span>on + me<sup>1</sup></span> · <span>life + my<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>I remembered<sup>1</sup></span> · <span>and + it came<sup>1</sup></span> · <span>to + you<sup>1</sup></span> · <span>prayer + my<sup>1</sup></span> · <span>to<sup>1</sup></span> · <span>[the] temple of<sup>1</sup></span> · <span>holiness + your<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v2-9">Jonah 2:9</h3>
   <p class="r"><span>[those who] pay regard<sup>1</sup></span> · <span>vanities of<sup>1</sup></span> · <span>nothingness<sup>1</sup></span> · <span>loyalty + their<sup>1</sup></span> · <span>they abandon<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v2-10">Jonah 2:10</h3>
   <p class="r"><span>and + I<sup>1</sup></span> · <span>with + a voice of<sup>1</sup></span> · <span>thanksgiving<sup>1</sup></span> · <span>I will sacrifice<sup>1</sup></span> · <span>to &lt;the&gt; + you<sup>1</sup></span> · <span>[that] which<sup>1</sup></span> · <span>I have vowed<sup>1</sup></span> · <span>I will fulfill<sup>1</sup></span> · <span>rescue<sup>1</sup></span> · <span>[belongs] to + Yahweh<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v2-11">Jonah 2:11</h3>
-  <p class="r"><span>and + he spoke<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>to the + fish<sup>1</sup></span> · <span>and + it vomited up<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Jonah<sup>1</sup></span> · <span>to<sup>1</sup></span> · <span>the + dry land<sup>1</sup></span></p></article>
+  <p class="r"><span>and + he spoke<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>to the + fish<sup>1</sup></span> · <span>and + it vomited up<sup>1</sup></span> · <span>Jonah<sup>1</sup></span> · <span>to<sup>1</sup></span> · <span>the + dry land<sup>1</sup></span></p></article>
   <nav class="porch-nav"><a href="/jonah/1/" rel="prev">Jonah 1</a><a href="/jonah/">Jonah, from the beginning</a><a href="/jonah/3/" rel="next">Jonah 3</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -285,6 +287,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

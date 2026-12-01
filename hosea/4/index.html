@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -266,7 +268,7 @@
   <article class="pv"><h3 id="v4-9">Hosea 4:9</h3>
   <p class="r"><span>and + it will be<sup>1</sup></span> · <span>as the + people<sup>1</sup></span> · <span>as the + priest<sup>1</sup></span> · <span>and + I will visit<sup>1</sup></span> · <span>on + him<sup>1</sup></span> · <span>ways + his<sup>1</sup></span> · <span>and + deeds + his<sup>1</sup></span> · <span>I will repay<sup>1</sup></span> · <span>to + him<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-10">Hosea 4:10</h3>
-  <p class="r"><span>and + they will eat<sup>1</sup></span> · <span>and + not<sup>1</sup></span> · <span>they will be satisfied<sup>1</sup></span> · <span>they will prostitute themselves<sup>1</sup></span> · <span>and + not<sup>1</sup></span> · <span>they will increase<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>they have forsaken<sup>1</sup></span> · <span>to + keep<sup>1</sup></span></p></article>
+  <p class="r"><span>and + they will eat<sup>1</sup></span> · <span>and + not<sup>1</sup></span> · <span>they will be satisfied<sup>1</sup></span> · <span>they will prostitute themselves<sup>1</sup></span> · <span>and + not<sup>1</sup></span> · <span>they will increase<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>they have forsaken<sup>1</sup></span> · <span>to + keep<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-11">Hosea 4:11</h3>
   <p class="r"><span>prostitution<sup>1</sup></span> · <span>and + wine<sup>1</sup></span> · <span>and + new wine<sup>1</sup></span> · <span>it takes away<sup>1</sup></span> · <span>[the] heart<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-12">Hosea 4:12</h3>
@@ -288,7 +290,7 @@
   <nav class="porch-nav"><a href="/hosea/3/" rel="prev">Hosea 3</a><a href="/hosea/">Hosea, from the beginning</a><a href="/hosea/5/" rel="next">Hosea 5</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -301,6 +303,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

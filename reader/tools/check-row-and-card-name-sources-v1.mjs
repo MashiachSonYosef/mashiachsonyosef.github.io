@@ -54,7 +54,8 @@ const open = async (kept = {}) => {
   await ctx.addInitScript((kv) => { try { if (!sessionStorage.getItem("rcn-check")) { localStorage.clear(); for (const [a, b] of Object.entries(kv)) localStorage.setItem(a, b); sessionStorage.setItem("rcn-check", "1"); } } catch { /* a page with no memory is a first visit */ } }, kept);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => pageErrors.push(`${W}: ${String((e && e.message) || e).slice(0, 160)}`));
-  await p.goto(`${tree.base}/zone.html?b=${W}`, { waitUntil: "domcontentloaded", timeout: 120000 });
+  // (what a visit keeps on the device is read under ?rail=all alone since ship 32: a visit that keeps something opens there)
+  await p.goto(`${tree.base}/zone.html?b=${W}${Object.keys(kept).length ? "&rail=all" : ""}`, { waitUntil: "domcontentloaded", timeout: 120000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 120000 });
   await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 60000 }).catch(() => {});
   await p.waitForTimeout(800);

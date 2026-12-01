@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -260,7 +262,7 @@
   <article class="pv"><h3 id="v4-6">Micah 4:6</h3>
   <p class="r"><span>in the + day<sup>1</sup></span> · <span>​that<sup>1</sup></span> · <span>[the] utterance of<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>I will gather<sup>1</sup></span> · <span>the + [one who is] lame<sup>1</sup></span> · <span>and + the + [one who is] outcast<sup>1</sup></span> · <span>I will assemble<sup>1</sup></span> · <span>and + [those] whom<sup>1</sup></span> · <span>I have done harm to<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-7">Micah 4:7</h3>
-  <p class="r"><span>and + I will make<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>the + [one who was] lame<sup>1</sup></span> · <span>into + a remnant<sup>1</sup></span> · <span>and + the + [one who was] straying<sup>1</sup></span> · <span>into + a nation<sup>1</sup></span> · <span>mighty<sup>1</sup></span> · <span>and + he will reign<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>over + them<sup>1</sup></span> · <span>in + [the] mountain of<sup>1</sup></span> · <span>Zion<sup>1</sup></span> · <span>from + now<sup>1</sup></span> · <span>and + until<sup>1</sup></span> · <span>perpetuity<sup>1</sup></span></p></article>
+  <p class="r"><span>and + I will make<sup>1</sup></span> · <span>the + [one who was] lame<sup>1</sup></span> · <span>into + a remnant<sup>1</sup></span> · <span>and + the + [one who was] straying<sup>1</sup></span> · <span>into + a nation<sup>1</sup></span> · <span>mighty<sup>1</sup></span> · <span>and + he will reign<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>over + them<sup>1</sup></span> · <span>in + [the] mountain of<sup>1</sup></span> · <span>Zion<sup>1</sup></span> · <span>from + now<sup>1</sup></span> · <span>and + until<sup>1</sup></span> · <span>perpetuity<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-8">Micah 4:8</h3>
   <p class="r"><span>and + you<sup>1</sup></span> · <span>O Migdal<sup>1</sup></span> · <span>Eder<sup>1</sup></span> · <span>O hill of<sup>1</sup></span> · <span>[the] daughter of<sup>1</sup></span> · <span>Zion<sup>1</sup></span> · <span>to + you<sup>1</sup></span> · <span>it will come<sup>1</sup></span> · <span>and + it will come<sup>1</sup></span> · <span>the + dominion<sup>1</sup></span> · <span>​former<sup>1</sup></span> · <span>a kingdom<sup>1</sup></span> · <span>to + [the] daughter of<sup>1</sup></span> · <span>Jerusalem<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v4-9">Micah 4:9</h3>
@@ -278,7 +280,7 @@
   <nav class="porch-nav"><a href="/micah/3/" rel="prev">Micah 3</a><a href="/micah/">Micah, from the beginning</a><a href="/micah/5/" rel="next">Micah 5</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -291,6 +293,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

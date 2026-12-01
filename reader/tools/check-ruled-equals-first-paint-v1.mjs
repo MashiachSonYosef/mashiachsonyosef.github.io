@@ -44,7 +44,9 @@ for (const [mode, dflt] of [["he", null], ["en", null], ["he", "ubs"]]) {
   const p = await b.newPage({ viewport: { width: 412, height: 915 } });
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
   await p.addInitScript((mode) => { try { localStorage.clear(); if (mode === "en") localStorage.setItem("fh.mode", "en"); } catch { /* fresh reader */ } }, mode);
-  await p.goto(dflt ? `${URL}${URL.includes("?") ? "&" : "?"}default=${dflt}` : URL, { waitUntil: "networkidle" });
+  // (the English reader asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
+  const asked = [dflt ? `default=${dflt}` : "", mode === "en" ? "mode=en" : ""].filter(Boolean).join("&");
+  await p.goto(asked ? `${URL}${URL.includes("?") ? "&" : "?"}${asked}` : URL, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   // every line stands as the sources in force draw it once the page says so (window.__default.ready): at once at
   // rest, and under ?default=ubs once its book file is here; a page that does not say so in 30 s is a fault

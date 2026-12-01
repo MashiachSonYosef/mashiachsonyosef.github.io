@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -284,13 +286,13 @@
   <article class="pv"><h3 id="v10-18">Ecclesiastes 10:18</h3>
   <p class="r"><span>in + laziness&lt;es&gt;<sup>1</sup></span> · <span>it sinks<sup>1</sup></span> · <span>the + rafter[s]<sup>1</sup></span> · <span>and + in + lowering of<sup>1</sup></span> · <span>hands<sup>1</sup></span> · <span>it leaks<sup>1</sup></span> · <span>the + house<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v10-19">Ecclesiastes 10:19</h3>
-  <p class="r"><span>for + laughter<sup>1</sup></span> · <span>[people are] making<sup>1</sup></span> · <span>food<sup>1</sup></span> · <span>and + wine<sup>1</sup></span> · <span>it makes glad<sup>1</sup></span> · <span>life<sup>1</sup></span> · <span>and​ + money<sup>1</sup></span> · <span>it answers<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>​everything<sup>1</sup></span></p></article>
+  <p class="r"><span>for + laughter<sup>1</sup></span> · <span>[people are] making<sup>1</sup></span> · <span>food<sup>1</sup></span> · <span>and + wine<sup>1</sup></span> · <span>it makes glad<sup>1</sup></span> · <span>life<sup>1</sup></span> · <span>and​ + money<sup>1</sup></span> · <span>it answers<sup>1</sup></span> · <span>​everything<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v10-20">Ecclesiastes 10:20</h3>
-  <p class="r"><span>also<sup>1</sup></span> · <span>in + mind + your<sup>1</sup></span> · <span>a king<sup>1</sup></span> · <span>may not<sup>1</sup></span> · <span>you curse<sup>1</sup></span> · <span>and + in + [the] chambers of<sup>1</sup></span> · <span>lying down + your<sup>1</sup></span> · <span>may not<sup>1</sup></span> · <span>you curse<sup>1</sup></span> · <span>a rich [person]<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>&lt;the&gt; bird of<sup>1</sup></span> · <span>the + heavens<sup>1</sup></span> · <span>it will carry<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>the + sound<sup>1</sup></span> · <span>and + an owner<sup>1</sup></span> · <span>of wings<sup>1</sup></span> · <span>it will tell<sup>1</sup></span> · <span>[the] matter<sup>1</sup></span></p></article>
+  <p class="r"><span>also<sup>1</sup></span> · <span>in + mind + your<sup>1</sup></span> · <span>a king<sup>1</sup></span> · <span>may not<sup>1</sup></span> · <span>you curse<sup>1</sup></span> · <span>and + in + [the] chambers of<sup>1</sup></span> · <span>lying down + your<sup>1</sup></span> · <span>may not<sup>1</sup></span> · <span>you curse<sup>1</sup></span> · <span>a rich [person]<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>&lt;the&gt; bird of<sup>1</sup></span> · <span>the + heavens<sup>1</sup></span> · <span>it will carry<sup>1</sup></span> · <span>the + sound<sup>1</sup></span> · <span>and + an owner<sup>1</sup></span> · <span>of wings<sup>1</sup></span> · <span>it will tell<sup>1</sup></span> · <span>[the] matter<sup>1</sup></span></p></article>
   <nav class="porch-nav"><a href="/ecclesiastes/9/" rel="prev">Ecclesiastes 9</a><a href="/ecclesiastes/">Ecclesiastes, from the beginning</a><a href="/ecclesiastes/11/" rel="next">Ecclesiastes 11</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -303,6 +305,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

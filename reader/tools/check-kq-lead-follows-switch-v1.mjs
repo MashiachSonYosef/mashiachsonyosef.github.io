@@ -33,9 +33,10 @@
 //       the other half in the head does: the one card, that form lit, its
 //       pill pressed, the line's underline and its English where they were,
 //       and a reopen lands on the line's half
-//   K7  a reading pressed on the form the card moved to rules that form:
-//       the line reads it, the underline moves to that half, the reopen
-//       lands on it; reset puts it back
+//   K7  a reading pressed on the form the card moved to rules that form
+//       (its first reading not pressed, else the one it opened on): the
+//       line reads it, the underline moves to that half, the reopen lands
+//       on it; reset puts it back
 //   K8  a pair inside a chain the page holds apart: its card opens with its
 //       own form row, a form press moves the card and not the chain's line,
 //       a reading pressed on the moved-to form reaches the chain's line
@@ -242,8 +243,11 @@ await p.waitForTimeout(900);
 await p.waitForSelector("#hud > .rows .b-read .r-pills button", { timeout: 15000 }).catch(() => {});
 const ruled7 = await p.evaluate(async () => {
   const wait = (ms) => new Promise((x) => setTimeout(x, ms));
-  const pill = [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")].find((x) => x.getAttribute("aria-pressed") !== "true");
-  if (!pill) return { err: "no second reading to press on this form" };
+  // (a form the line does not read from opens on its first pill, pressed, as any card opens (ship 32: the sentence
+  // that today's line is no source's reading is said only on the half the line reads); a press on it rules it)
+  const all = [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")];
+  const pill = all.find((x) => x.getAttribute("aria-pressed") !== "true") || all[0];
+  if (!pill) return { err: "no reading to press on this form" };
   const text = pill.textContent.trim(), by = pill.dataset.pointerBy || ""; pill.click(); await wait(900);
   const w = document.querySelectorAll("section.seg .he-text .wb.kq")[0];
   const halves = [...w.querySelectorAll(".wr")];

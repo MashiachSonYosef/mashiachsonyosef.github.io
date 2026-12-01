@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -274,7 +276,7 @@
   <article class="pv"><h3 id="v1-13">Obadiah 1:13</h3>
   <p class="r"><span>may not<sup>1</sup></span> · <span>you go<sup>1</sup></span> · <span>in + [the] gate of<sup>1</sup></span> · <span>people + my<sup>1</sup></span> · <span>on + [the] day of<sup>1</sup></span> · <span>disaster + their<sup>1</sup></span> · <span>may not<sup>1</sup></span> · <span>you look<sup>1</sup></span> · <span>also<sup>1</sup></span> · <span>you<sup>1</sup></span> · <span>on + calamity + his<sup>1</sup></span> · <span>on + [the] day of<sup>1</sup></span> · <span>disaster + his<sup>1</sup></span> · <span>and + may not<sup>1</sup></span> · <span>you stretch out<sup>1</sup></span> · <span>on + wealth + his<sup>1</sup></span> · <span>on + [the] day of<sup>1</sup></span> · <span>disaster + his<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-14">Obadiah 1:14</h3>
-  <p class="r"><span>and + may not<sup>1</sup></span> · <span>you stand<sup>1</sup></span> · <span>at<sup>1</sup></span> · <span>the + parting of ways<sup>1</sup></span> · <span>to + cut off<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>fugitives + his<sup>1</sup></span> · <span>and + may not<sup>1</sup></span> · <span>you deliver up<sup>1</sup></span> · <span>survivors + his<sup>1</sup></span> · <span>on + [the] day of<sup>1</sup></span> · <span>trouble<sup>1</sup></span></p></article>
+  <p class="r"><span>and + may not<sup>1</sup></span> · <span>you stand<sup>1</sup></span> · <span>at<sup>1</sup></span> · <span>the + parting of ways<sup>1</sup></span> · <span>to + cut off<sup>1</sup></span> · <span>fugitives + his<sup>1</sup></span> · <span>and + may not<sup>1</sup></span> · <span>you deliver up<sup>1</sup></span> · <span>survivors + his<sup>1</sup></span> · <span>on + [the] day of<sup>1</sup></span> · <span>trouble<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-15">Obadiah 1:15</h3>
   <p class="r"><span>for<sup>1</sup></span> · <span>[is] near<sup>1</sup></span> · <span>[the] day of<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>on<sup>1</sup></span> · <span>all<sup>1</sup></span> · <span>the + nations<sup>1</sup></span> · <span>just + as<sup>1</sup></span> · <span>you have done<sup>1</sup></span> · <span>it will be done<sup>1</sup></span> · <span>to + you<sup>1</sup></span> · <span>recompense + your<sup>1</sup></span> · <span>it will return<sup>1</sup></span> · <span>on + own head + your<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-16">Obadiah 1:16</h3>
@@ -284,15 +286,15 @@
   <article class="pv"><h3 id="v1-18">Obadiah 1:18</h3>
   <p class="r"><span>and + it will be<sup>1</sup></span> · <span>[the] house of<sup>1</sup></span> · <span>Jacob<sup>1</sup></span> · <span>a fire<sup>1</sup></span> · <span>and + [the] house of<sup>1</sup></span> · <span>Joseph<sup>1</sup></span> · <span>[will be] a flame<sup>1</sup></span> · <span>and + [the] house of<sup>1</sup></span> · <span>Esau<sup>1</sup></span> · <span>[will become] &lt;into&gt; + stubble<sup>1</sup></span> · <span>and + they will burn<sup>1</sup></span> · <span>​them<sup>1</sup></span> · <span>and + they will consume + them<sup>1</sup></span> · <span>and + not<sup>1</sup></span> · <span>he will belong<sup>1</sup></span> · <span>a survivor<sup>1</sup></span> · <span>to + [the] house of<sup>1</sup></span> · <span>Esau<sup>1</sup></span> · <span>for<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>he has spoken<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-19">Obadiah 1:19</h3>
-  <p class="r"><span>and + they will take possession of<sup>1</sup></span> · <span>the + Negev<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>[the] mountain of<sup>1</sup></span> · <span>Esau<sup>1</sup></span> · <span>and + the + Shephelah<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>Philistines<sup>1</sup></span> · <span>and + they will take possession of<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>[the] region of<sup>1</sup></span> · <span>Ephraim<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>[the] region of<sup>1</sup></span> · <span>Samaria<sup>1</sup></span> · <span>and + Benjamin<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>​Gilead<sup>1</sup></span></p></article>
+  <p class="r"><span>and + they will take possession of<sup>1</sup></span> · <span>the + Negev<sup>1</sup></span> · <span>[the] mountain of<sup>1</sup></span> · <span>Esau<sup>1</sup></span> · <span>and + the + Shephelah<sup>1</sup></span> · <span>Philistines<sup>1</sup></span> · <span>and + they will take possession of<sup>1</sup></span> · <span>[the] region of<sup>1</sup></span> · <span>Ephraim<sup>1</sup></span> · <span>and​<sup>1</sup></span> · <span>[the] region of<sup>1</sup></span> · <span>Samaria<sup>1</sup></span> · <span>and + Benjamin<sup>1</sup></span> · <span>​Gilead<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-20">Obadiah 1:20</h3>
   <p class="r"><span>and + [the] exile[s] of<sup>1</sup></span> · <span>the + fortress<sup>1</sup></span> · <span>​this<sup>1</sup></span> · <span>of + [the] people of<sup>1</sup></span> · <span>Israel<sup>1</sup></span> · <span>who<sup>1</sup></span> · <span>[will be] Canaanites<sup>1</sup></span> · <span>to<sup>1</sup></span> · <span>Zarephath<sup>1</sup></span> · <span>and + [the] exile[s] of<sup>1</sup></span> · <span>Jerusalem<sup>1</sup></span> · <span>who<sup>1</sup></span> · <span>[are] in + Sepharad<sup>1</sup></span> · <span>they will take possession of<sup>1</sup></span> · <span>&lt;obj.&gt;<sup>1</sup></span> · <span>[the] cities of<sup>1</sup></span> · <span>the + Negev<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-21">Obadiah 1:21</h3>
-  <p class="r"><span>and + they will go up<sup>1</sup></span> · <span>deliverers<sup>1</sup></span> · <span>on + [the] mountain of<sup>1</sup></span> · <span>Zion<sup>1</sup></span> · <span>to + rule<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>[the] mountain of<sup>1</sup></span> · <span>Esau<sup>1</sup></span> · <span>and + it will belong<sup>1</sup></span> · <span>to + Yahweh<sup>1</sup></span> · <span>the + kingship<sup>1</sup></span></p></article>
+  <p class="r"><span>and + they will go up<sup>1</sup></span> · <span>deliverers<sup>1</sup></span> · <span>on + [the] mountain of<sup>1</sup></span> · <span>Zion<sup>1</sup></span> · <span>to + rule<sup>1</sup></span> · <span>[the] mountain of<sup>1</sup></span> · <span>Esau<sup>1</sup></span> · <span>and + it will belong<sup>1</sup></span> · <span>to + Yahweh<sup>1</sup></span> · <span>the + kingship<sup>1</sup></span></p></article>
   <nav class="porch-nav"><a href="/obadiah/">Obadiah, from the beginning</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -305,6 +307,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>

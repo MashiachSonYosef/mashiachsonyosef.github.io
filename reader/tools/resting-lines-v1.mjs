@@ -56,6 +56,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
+import { placeCardOf } from "./place-card-v1.mjs";
 
 export const RESTING_LINES_RULE_ID = "resting-lines-rule-v1-the-plain-list-under-a-chapter-is-a-recording-of-the-lines-the-reader-draws-as-it-opens";
 export const RESTING_LINES_SCHEMA = "RESTING_LINES_V1";
@@ -219,6 +220,26 @@ export const creditedIn = (record, at) => {
     if (ids.length) return ids.map((id) => record.sources[id]);
     return byPlace.has(j) ? [byPlace.get(j)] : [];
   });
+};
+
+/** A LINE THAT IS ONLY A GAP: the reader leaves a gap (a zero-width space) where a source gives only its own sign;
+ *  such a line has no reading in it, and a page that lists readings lists none for it. */
+export const isGap = (text) => !String(text).replace(/\u200b/gu, "").trim();
+
+/** WHAT A PAGE CALLS A CREDITED SOURCE (ONE NAME ON EVERY SURFACE, 30 November 2026; CLAUDE.md: a name in more
+ *  than one place matches exactly). The record keeps who is credited under the catalog's label; a page that prints
+ *  the credit names the source as the place card names it (tools/place-card-v1.mjs, credits("titles")), by the
+ *  source's key in the store's indexes, STEP's and MACULA's files by the card's own «step» and «macula» (as the
+ *  reader's titleOfM does). A source the card does not name keeps its label. Given a label, its name. */
+export const cardNameOf = (readerDir) => {
+  const titles = placeCardOf({ data: "", fault: () => {} }).credits("titles");
+  const keyOf = new Map();
+  const take = (p) => { if (!existsSync(p)) return; for (const m of Object.values(JSON.parse(readFileSync(p, "utf8")).m_sources || {})) if (m && m.label && m.key && !keyOf.has(m.label)) keyOf.set(m.label, m.key); };
+  take(join(readerDir, "data/route-store/index.json"));
+  take(join(readerDir, "data/span-store/index.json"));
+  const pieces = existsSync(join(readerDir, "data/piece-store/index.json")) ? JSON.parse(readFileSync(join(readerDir, "data/piece-store/index.json"), "utf8")).m_sources || {} : {};
+  const own = new Map([[(pieces["PIECE:TAHOT"] || {}).key, "step"], [(pieces["PIECE:MACULA"] || {}).key, "macula"]]);
+  return (label) => { const k = keyOf.get(label); return (k && (titles[k] || titles[own.get(k)])) || label; };
 };
 
 /** The record as kept: gzip of the JSON, the same bytes for the same lines. */

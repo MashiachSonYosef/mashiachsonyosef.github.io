@@ -85,7 +85,8 @@ export const cardInPage = async ({ section, entry }) => {
 
 /** The card of pick = { zone, section, entry } on the reader at `base`, and the line under its word (`under`). The
  *  page is opened once as a first visit opens it, which is when it takes the record's resting switches, and then
- *  again with the switches asked for kept on the device, as a reader who set them would find it. A fault is said
+ *  again with the switches asked for kept on the device, as a reader who set them would find it: both under
+ *  ?rail=all, where the switches are drawn and what a device keeps is read. A fault is said
  *  in words (`fault`). `joined` says the page draws the word in one cell with its neighbors, so the card is the
  *  cell's and not the word's own. `kinds` is "rest" or "open" and nothing else: a state this does not know is
  *  refused, never guessed. */
@@ -96,7 +97,10 @@ export const openGatedCard = async (browser, base, pick, { masorah = null, sourc
     const p = await ctx.newPage();
     const errors = [];
     p.on("pageerror", (e) => errors.push(String(e && e.message)));
-    await p.goto(`${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}`, { waitUntil: "networkidle" });
+    // both visits under ?rail=all, where the switches are drawn and what a device keeps is read and written: at rest the
+    // page reads and writes nothing kept (ship 32), so the first visit's stamp of the resting switches is written here
+    const at = `${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}&rail=all`;
+    await p.goto(at, { waitUntil: "networkidle" });
     await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); },
       { "fh.signs": "printed", "fh.def.order": "oldest", ...(sources === "all" ? { "fh.sources.off": "[]" } : {}), ...(masorah ? { "fh.masorah": masorah } : {}) });
     await p.reload({ waitUntil: "networkidle" });

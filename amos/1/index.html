@@ -22,9 +22,11 @@
 // remember. A device's own dark preference is answered by color-scheme in the
 // stylesheet rather than by a second palette. Any "scheme" a device kept from
 // the two-faced version is cleared once, so no reader is left holding a
-// preference for a face that no longer exists.
+// preference for a face that no longer exists. Where kept choices are read
+// (?rail=all) alone: at rest the page deletes nothing a device keeps (30
+// November 2026, ruled with the review of ship 29, item 4).
 (() => {
-  try { localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
+  try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
 <link rel="stylesheet" href="/reader/engine-dda40080a141.css">
@@ -252,7 +254,7 @@
   <article class="pv"><h3 id="v1-2">Amos 1:2</h3>
   <p class="r"><span>and + he said<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>from + Zion<sup>1</sup></span> · <span>he will roar<sup>1</sup></span> · <span>and + from + Jerusalem<sup>1</sup></span> · <span>he will give forth<sup>1</sup></span> · <span>voice + his<sup>1</sup></span> · <span>and + they will dry up<sup>1</sup></span> · <span>[the] pastures of<sup>1</sup></span> · <span>the + shepherds<sup>1</sup></span> · <span>and + it will wither<sup>1</sup></span> · <span>[the] top of<sup>1</sup></span> · <span>​Carmel<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-3">Amos 1:3</h3>
-  <p class="r"><span>thus<sup>1</sup></span> · <span>he says<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>on<sup>1</sup></span> · <span>three<sup>1</sup></span> · <span>&lt;the&gt; transgressions of<sup>1</sup></span> · <span>Damascus<sup>1</sup></span> · <span>and + on<sup>1</sup></span> · <span>four<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>I will revoke + it<sup>1</sup></span> · <span>because<sup>1</sup></span> · <span>threshed + they<sup>1</sup></span> · <span>with + [the] threshing sledges of<sup>1</sup></span> · <span>​iron<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>​Gilead<sup>1</sup></span></p></article>
+  <p class="r"><span>thus<sup>1</sup></span> · <span>he says<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>on<sup>1</sup></span> · <span>three<sup>1</sup></span> · <span>&lt;the&gt; transgressions of<sup>1</sup></span> · <span>Damascus<sup>1</sup></span> · <span>and + on<sup>1</sup></span> · <span>four<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>I will revoke + it<sup>1</sup></span> · <span>because<sup>1</sup></span> · <span>threshed + they<sup>1</sup></span> · <span>with + [the] threshing sledges of<sup>1</sup></span> · <span>​iron<sup>1</sup></span> · <span>​Gilead<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-4">Amos 1:4</h3>
   <p class="r"><span>and + I will send forth<sup>1</sup></span> · <span>a fire<sup>1</sup></span> · <span>on + [the] house of<sup>1</sup></span> · <span>Hazael<sup>1</sup></span> · <span>and + it will consume<sup>1</sup></span> · <span>[the] fortresses of<sup>1</sup></span> · <span>Ben<sup>1</sup></span> · <span>Hadad<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-5">Amos 1:5</h3>
@@ -272,7 +274,7 @@
   <article class="pv"><h3 id="v1-12">Amos 1:12</h3>
   <p class="r"><span>and + I will send forth<sup>1</sup></span> · <span>a fire<sup>1</sup></span> · <span>on + Teman<sup>1</sup></span> · <span>and + it will consume<sup>1</sup></span> · <span>[the] fortresses of<sup>1</sup></span> · <span>Bozrah<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-13">Amos 1:13</h3>
-  <p class="r"><span>thus<sup>1</sup></span> · <span>he says<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>on<sup>1</sup></span> · <span>three<sup>1</sup></span> · <span>&lt;the&gt; transgressions of<sup>1</sup></span> · <span>[the] people of<sup>1</sup></span> · <span>Ammon<sup>1</sup></span> · <span>and + on<sup>1</sup></span> · <span>four<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>I will revoke + it<sup>1</sup></span> · <span>because<sup>1</sup></span> · <span>ripped open + they<sup>1</sup></span> · <span>[the] pregnant [women] of<sup>1</sup></span> · <span>​Gilead<sup>1</sup></span> · <span>so as<sup>1</sup></span> · <span>to enlarge<sup>1</sup></span> · <span>​<sup>1</sup></span> · <span>territory + their<sup>1</sup></span></p></article>
+  <p class="r"><span>thus<sup>1</sup></span> · <span>he says<sup>1</sup></span> · <span>Yahweh<sup>1</sup></span> · <span>on<sup>1</sup></span> · <span>three<sup>1</sup></span> · <span>&lt;the&gt; transgressions of<sup>1</sup></span> · <span>[the] people of<sup>1</sup></span> · <span>Ammon<sup>1</sup></span> · <span>and + on<sup>1</sup></span> · <span>four<sup>1</sup></span> · <span>not<sup>1</sup></span> · <span>I will revoke + it<sup>1</sup></span> · <span>because<sup>1</sup></span> · <span>ripped open + they<sup>1</sup></span> · <span>[the] pregnant [women] of<sup>1</sup></span> · <span>​Gilead<sup>1</sup></span> · <span>so as<sup>1</sup></span> · <span>to enlarge<sup>1</sup></span> · <span>territory + their<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-14">Amos 1:14</h3>
   <p class="r"><span>and + I will kindle<sup>1</sup></span> · <span>a fire<sup>1</sup></span> · <span>on + [the] wall of<sup>1</sup></span> · <span>Rabbah<sup>1</sup></span> · <span>and + it will consume<sup>1</sup></span> · <span>fortresses + its<sup>1</sup></span> · <span>with + a shout of alarm<sup>1</sup></span> · <span>on + [the] day of<sup>1</sup></span> · <span>battle<sup>1</sup></span> · <span>with + a storm<sup>1</sup></span> · <span>on + [the] day of<sup>1</sup></span> · <span>a storm-wind<sup>1</sup></span></p></article>
   <article class="pv"><h3 id="v1-15">Amos 1:15</h3>
@@ -280,7 +282,7 @@
   <nav class="porch-nav"><a href="/amos/">Amos, from the beginning</a><a href="/amos/2/" rel="next">Amos 2</a></nav>
   <footer>Sources, by the number beside each reading:
     <ol>
-    <li value="1">STEP Bible Translators Amalgamated Hebrew OT aligned component translation · CC BY 4.0</li>
+    <li value="1">STEP Bible · CC BY 4.0</li>
     </ol>
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
@@ -293,6 +295,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-55e90db6e890.js"></script>
+<script src="/reader/engine-b6783654fb5c.js"></script>
 </body>
 </html>
