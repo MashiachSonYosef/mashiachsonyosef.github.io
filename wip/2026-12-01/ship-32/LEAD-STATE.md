@@ -35,3 +35,11 @@ Looked (Isaiah 1:1 words 8 and 9, live on 8914 and ship 32 on 8912; the cards ar
   sense has the gloss «Jerusalem»; «= town, formerly referred to as Salem and Jebus; ◄ located on Mt. Zion; territory of
   Judah; ► conquered by king David…» is its definition line, which the card shows only under «Open the whole entry».
   UBS writes «= town» for every town and «= man» for every man. No pill reads «town» on live or on ship 32.
+
+15:05Z: old32 done (the 63 on live, two lanes): 10 green on live, 53 red on live. Of the 53, 46 fail the same ids on both
+trees (stand as on live). Questioned, now run alone on s13 (rerun-alone.sh, summary in s32w/alone/summary.txt): the 10
+green on live (color-channels, commentary-in-line, contents-shut, licence-leaves, live-line-asks-its-own-word,
+parts-read-right-to-left: the lanes' clash on s13; kq-lead-follows-switch, nothing-unlanded, readers-faults-pairs,
+source-suggested: to read) and 7 whose failures differ or clashed (entry-gate E12 new, kq-declared-weld KW0 new, form-of,
+pointing-grade, no-line-under-hebrew, line-reads-the-place, proper-name). words-stand-alone: A9 red on live only.
+Next: any still red alone on s13 runs alone on old; then teach or fix; then fill SUITE_RESULT and ship.
