@@ -13,7 +13,7 @@
 
 ## Where it stands
 - Helpers A and B: done; their notes are a-NOTES.md and b-NOTES.md here.
-- Lead, 12:20Z: the round. The zones step alone left the pins stale (the page refused the 26 rewritten zones: 404); the «records» step writes the pins (emit-zone-store-v1), so step 3 is really `--steps zones,stamps,search,defaults,records,lines,chain,door`. 12:45Z: the rest of the round running.
+- Lead: the round passed (13:00Z): zones, then stamps..door (the «records» step writes the pins the page reads; the zones step alone left 26 zones refused). Lines: 21 moved, all credit-only (PIECE:MACULA 20 and M9 1 → PIECE:TAHOT). Chain: 126,983 readings (ship 31: 133,363). Toggles built; row-licence.png removed. 13:10Z: the gate running.
 
 ## Decided by the helpers, for the owner
 - Strong's «cut down» stays on Genesis 1:1 word 2: Strong's names no senses, and «cut down» is in his one line.
