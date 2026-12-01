@@ -27,3 +27,11 @@ started 14:22Z. Next: red on both = stands as on ship 31; red only here = rerun 
 
 14:35Z: ship32-commit.txt drafted here (SUITE_RESULT to fill once the reds on live are known).
 14:40Z: ship32.sh written here (base 946ce887ea). Nothing in s13 changed after the round (12:45Z); the suite wrote nothing tracked.
+
+15:00Z, the owner: «its interesting to me judah can still be read as nation, but jerusalem can no longer be read as town».
+Looked (Isaiah 1:1 words 8 and 9, live on 8914 and ship 32 on 8912; the cards are the same on both):
+- Judah: «nation» is the Unlocked lexicon's first sense (H3063 sense 1.0: «son of Jacob and Leah; tribe; nation»), so it stays.
+- Jerusalem: no source gives «town» as a reading. The Unlocked lexicon's H3389 has one sense, «Jerusalem». UBS's only
+  sense has the gloss «Jerusalem»; «= town, formerly referred to as Salem and Jebus; ◄ located on Mt. Zion; territory of
+  Judah; ► conquered by king David…» is its definition line, which the card shows only under «Open the whole entry».
+  UBS writes «= town» for every town and «= man» for every man. No pill reads «town» on live or on ship 32.
