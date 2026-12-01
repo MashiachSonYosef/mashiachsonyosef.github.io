@@ -19,3 +19,8 @@
 - Strong's «cut down» stays on Genesis 1:1 word 2: Strong's names no senses, and «cut down» is in his one line.
 - UBS: the card reads v0.9.4, the store's rows v0.9.2; both are true of their files; the store's label shows only in two tooltips.
 - Home page: 14 of 39 books show no definition (their title word is not in the first verse).
+
+14:20Z: suite32 done in two lanes: 147 of 210 green (ship 31: 150). Reds listed in suite32-reds.txt, verdicts in suite32-verdicts.tsv.
+10 of the 63 reds are the lanes' clash (ERR_CONNECTION_REFUSED at 8899). No saved red list of ship 31 exists, so the 63 are
+rerun on live (S/old) in two lanes, the same way (tools/suite-lanes-list.sh, SUITE=old32 TREE=S/old LIST=suite32-reds.txt),
+started 14:22Z. Next: red on both = stands as on ship 31; red only here = rerun alone on both trees, then teach or fix.
