@@ -62,3 +62,5 @@ witnessed). Next: these run alone on s13, compared with live's lines.
 16:25Z: the five gated-card checks, both visits under ?rail=all, fail alone exactly as on live (names-gate keep: the BSB «[was] king» beside the three, which the live page also shows under ?rail=all). Every red accounted for; the commit text has its suite section. Last: words-stand-alone alone on both trees, then ship.
 
 16:40Z: words-stand-alone alone: the same six laws fail on both trees. The commit text is final; shipping with ship32.sh.
+
+15:45Z (git time): shipped, main 71218dc602, gh-pages 2072065eec. Pages deploy queued; watching it.
