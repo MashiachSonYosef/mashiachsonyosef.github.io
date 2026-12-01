@@ -3,7 +3,7 @@
 ## How to rebuild the ship tree from nothing
 1. `git worktree add --detach $S/s13 origin/main` (main 946ce887ea, ship 31) and `$S/old` the same (live, for the gate).
 2. `git -C $S/s13 apply a.patch b.patch` (this folder): helper A (card, reader) and helper B (static pages), both done.
-3. The round: `cd $S/s13/reader && bash tools/round-v1.sh --stamp 2026-11-16 --steps zones,lines,chain,door`
+3. The round: `cd $S/s13/reader && bash tools/round-v1.sh --stamp 2026-11-16 --steps zones,stamps,search,defaults,records,lines,chain,door`
    (no corpus downloads needed: without --lattice the sidecars stand). Expect linesdiff: exactly 21 credit-only moves
    (helper A's list, a-NOTES.md §5), no text moves.
 4. `node tools/build-toggle-design-v1.mjs` from reader/, then `git rm toggles/shots/row-licence.png` (its row-license.png replaces it).
@@ -13,7 +13,7 @@
 
 ## Where it stands
 - Helpers A and B: done; their notes are a-NOTES.md and b-NOTES.md here.
-- Lead, 12:20Z: the round (step 3) running.
+- Lead, 12:20Z: the round. The zones step alone left the pins stale (the page refused the 26 rewritten zones: 404); the «records» step writes the pins (emit-zone-store-v1), so step 3 is really `--steps zones,stamps,search,defaults,records,lines,chain,door`. 12:45Z: the rest of the round running.
 
 ## Decided by the helpers, for the owner
 - Strong's «cut down» stays on Genesis 1:1 word 2: Strong's names no senses, and «cut down» is in his one line.
