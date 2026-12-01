@@ -1,0 +1,156 @@
+diff --git a/reader/tools/check-kq-declared-weld-v1.mjs b/reader/tools/check-kq-declared-weld-v1.mjs
+index 1fd5cdff83..6723d6229f 100644
+--- a/reader/tools/check-kq-declared-weld-v1.mjs
++++ b/reader/tools/check-kq-declared-weld-v1.mjs
+@@ -83,8 +83,10 @@ for (const slug of zonesServed(ZONES)) {
+   if (sites.homograph && sites.noPlace && sites.plain) break;
+   if (sites.homograph && !sites.plain) { const H = sites.homograph; if (H.slug !== slug) { /* keep looking in later zones */ } }
+ }
+-check("KW0  the shelf holds the sites this check needs: a pair whose written letters the catalog reads otherwise and whose source spells the read words joined; a pair with no place reading; a plain word",
+-  !!(sites.homograph && sites.noPlace && sites.plain), JSON.stringify({ homograph: sites.homograph && `${sites.homograph.slug} ${sites.homograph.addr}`, noPlace: sites.noPlace && `${sites.noPlace.slug} ${sites.noPlace.addr}`, plain: sites.plain && `${sites.plain.slug} ${sites.plain.addr}` }));
++// (a pair with no place reading is KW6's alone, which says so where the shelf holds none: since ship 32 the last of
++// them, I Chronicles 23:9 word 3, is laid with STEP's row, whose words its line always printed)
++check("KW0  the shelf holds the sites this check needs: a pair whose written letters the catalog reads otherwise and whose source spells the read words joined; a plain word",
++  !!(sites.homograph && sites.plain), JSON.stringify({ homograph: sites.homograph && `${sites.homograph.slug} ${sites.homograph.addr}`, noPlace: sites.noPlace && `${sites.noPlace.slug} ${sites.noPlace.addr}`, plain: sites.plain && `${sites.plain.slug} ${sites.plain.addr}` }));
+ if (!sites.homograph || !sites.plain) { console.log("SKIPPED \u2014 no served pair on disk meets the sites this check needs"); process.exit(3); }
+ 
+ // ---- the page -----------------------------------------------------------
+diff --git a/reader/tools/check-kq-lead-follows-switch-v1.mjs b/reader/tools/check-kq-lead-follows-switch-v1.mjs
+index f52d5adb94..abd1aeb2de 100644
+--- a/reader/tools/check-kq-lead-follows-switch-v1.mjs
++++ b/reader/tools/check-kq-lead-follows-switch-v1.mjs
+@@ -33,9 +33,10 @@
+ //       the other half in the head does: the one card, that form lit, its
+ //       pill pressed, the line's underline and its English where they were,
+ //       and a reopen lands on the line's half
+-//   K7  a reading pressed on the form the card moved to rules that form:
+-//       the line reads it, the underline moves to that half, the reopen
+-//       lands on it; reset puts it back
++//   K7  a reading pressed on the form the card moved to rules that form
++//       (its first reading not pressed, else the one it opened on): the
++//       line reads it, the underline moves to that half, the reopen lands
++//       on it; reset puts it back
+ //   K8  a pair inside a chain the page holds apart: its card opens with its
+ //       own form row, a form press moves the card and not the chain's line,
+ //       a reading pressed on the moved-to form reaches the chain's line
+@@ -242,8 +243,11 @@ await p.waitForTimeout(900);
+ await p.waitForSelector("#hud > .rows .b-read .r-pills button", { timeout: 15000 }).catch(() => {});
+ const ruled7 = await p.evaluate(async () => {
+   const wait = (ms) => new Promise((x) => setTimeout(x, ms));
+-  const pill = [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")].find((x) => x.getAttribute("aria-pressed") !== "true");
+-  if (!pill) return { err: "no second reading to press on this form" };
++  // (a form the line does not read from opens on its first pill, pressed, as any card opens (ship 32: the sentence
++  // that today's line is no source's reading is said only on the half the line reads); a press on it rules it)
++  const all = [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")];
++  const pill = all.find((x) => x.getAttribute("aria-pressed") !== "true") || all[0];
++  if (!pill) return { err: "no reading to press on this form" };
+   const text = pill.textContent.trim(), by = pill.dataset.pointerBy || ""; pill.click(); await wait(900);
+   const w = document.querySelectorAll("section.seg .he-text .wb.kq")[0];
+   const halves = [...w.querySelectorAll(".wr")];
+diff --git a/reader/tools/check-piece-store-v1.mjs b/reader/tools/check-piece-store-v1.mjs
+index 0a5931ed37..12d6689f23 100644
+--- a/reader/tools/check-piece-store-v1.mjs
++++ b/reader/tools/check-piece-store-v1.mjs
+@@ -244,8 +244,8 @@ await p.addInitScript(() => { try { if (!sessionStorage.getItem("fh.check.keep")
+ const pills = () => p.evaluate(() => [...document.querySelectorAll("#hud .band.b-read button")].map((x) => ({ t: x.textContent.trim(), by: (x.dataset.by || "").split(/\s+/u).filter(Boolean) })));
+ const press = async (sel, t, nth = 0) => { const ok = await p.evaluate(({ sel, t, nth }) => { const xs = [...document.querySelectorAll(sel)].filter((y) => y.textContent.trim() === t); const x = xs[nth]; if (x) x.click(); return !!x; }, { sel, t, nth }); await p.waitForTimeout(1100); return ok; };
+ const CUT = "#hud .b-cut .s-pills button, #hud .b-chain .s-pills button", CELL = "#hud .b-cell .s-pills button";
+-const land = async (book, at) => {
+-  await p.goto(`${BASE}?b=${book}#${at}`, { waitUntil: "networkidle" });
++const land = async (book, at, query = "") => {
++  await p.goto(`${BASE}?b=${book}${query}#${at}`, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   const t0 = Date.now(); while (Date.now() - t0 < 15000 && !(await p.$("#hud .r-pills button"))) await p.waitForTimeout(100);
+   await p.waitForTimeout(700);
+@@ -331,9 +331,9 @@ if (A) {
+   const tahot = chips.find((x) => x.ids.includes("PIECE:TAHOT"));
+   if (tahot) {
+     await p.evaluate((ids) => { try { sessionStorage.setItem("fh.check.keep", "1"); localStorage.setItem("fh.sources.off", JSON.stringify(ids)); } catch { /* the check reads what the page keeps */ } }, tahot.ids);
+-    // a load, not a hash change: the same address would only move the hash
+-    await p.reload({ waitUntil: "networkidle" });
+-    await land(A.book, A.at); await press(CUT, A.cut); await press(CELL, A.cell);
++    // a load under ?rail=all, where the switches are drawn and what a device keeps is read (at rest the page reads
++    // nothing kept, ship 32)
++    await land(A.book, A.at, "&rail=all"); await press(CUT, A.cut); await press(CELL, A.cell);
+     const row = (await pills()).find((x) => low(x.t) === A.R);
+     check("P5 TAHOT switched off takes its piece rows off the card", !!row && !row.by.includes("PIECE:TAHOT") && row.by.includes("PIECE:MACULA"), row ? row.by.join(" ") : `no "${A.R}" pill`);
+     await p.evaluate(() => { try { localStorage.setItem("fh.sources.off", "[]"); sessionStorage.removeItem("fh.check.keep"); } catch { /* as above */ } });
+diff --git a/reader/tools/check-readers-faults-pairs-v1.mjs b/reader/tools/check-readers-faults-pairs-v1.mjs
+index 1cebbed6b7..6dfa9fc88a 100644
+--- a/reader/tools/check-readers-faults-pairs-v1.mjs
++++ b/reader/tools/check-readers-faults-pairs-v1.mjs
+@@ -79,11 +79,14 @@ const read = (p, verse, n) => p.evaluate(({ verse, n }) => {
+ const show = (r) => (r ? `"${say(r.line)}" [${r.chip}]${r.pair ? ` ${r.under} underlined` : ""}` : "not drawn");
+ const same = (a, b) => !!a && !!b && a.line === b.line && a.chipHtml === b.chipHtml && a.under === b.under;
+ const cardUp = async (p) => { await p.waitForSelector("#hud > .rows .b-read .r-pills button, #hud .r-dflt, #hud .r-piece", { state: "attached", timeout: LONG }).catch(() => { throw new Error("the card's rows did not arrive"); }); await p.waitForTimeout(900); };
+-// the first reading on the open card that is not the one lit, pressed; the card closed
++// the first reading on the open card that is not the one lit, pressed; the card closed. Where every reading is lit,
++// the one lit: a form the line does not read from opens on its first pill, pressed, as any card opens (ship 32: the
++// sentence that today's line is no source's reading is said only on the half the line reads), and a press rules it
+ const ruleNext = async (p) => {
+   const pressed = await p.evaluate(() => {
+     const lit = (x) => x.classList.contains("on") || x.getAttribute("aria-pressed") === "true";
+-    const x = [...document.querySelectorAll("#hud .b-read .r-pills button")].find((y) => !lit(y));
++    const all = [...document.querySelectorAll("#hud .b-read .r-pills button")];
++    const x = all.find((y) => !lit(y)) || all[0];
+     if (x) x.click();
+     return x ? x.textContent : null;
+   });
+diff --git a/reader/tools/check-run-cards-v1.mjs b/reader/tools/check-run-cards-v1.mjs
+index 7ae7532260..cf0ca4d038 100644
+--- a/reader/tools/check-run-cards-v1.mjs
++++ b/reader/tools/check-run-cards-v1.mjs
+@@ -23,7 +23,9 @@
+ //       every other tiling of its words by
+ //       its named runs and single words, the words one by one last; it opens
+ //       word by word on the word pressed, as the line reads it, and every word
+-//       of the run wears the selection
++//       of the run wears the selection. At rest a run's card is a word's card
++//       (A RUN'S CARD IS A WORD'S CARD AT REST, ship 32): it opens on the
++//       whole run
+ //   R5  a run that is exactly a maqaf chain keeps the chain's own divisions,
+ //       with the named ones added before the words one by one
+ //
+@@ -166,6 +168,7 @@ const opened = await p.evaluate(async () => {
+       // the divisions row only: the block row under it holds the open division's cells
+       cuts: [...((document.querySelector("#hud .s-pills") || { querySelectorAll: () => [] }).querySelectorAll("button"))].map((x) => ({ t: x.textContent, on: x.getAttribute("aria-pressed") === "true" })),
+       active: [...rc.__els.values()].every((el) => el.classList.contains("active")),
++      whole: document.getElementById("hud").classList.contains("whole-word"),
+     });
+     const x = document.querySelector("#hud .head button"); if (x) x.click();
+     await new Promise((r) => setTimeout(r, 150));
+@@ -188,7 +191,9 @@ const r4bad = spaceRuns.filter((o) => {
+   const folds = got.slice(named.length, got.length - (tilings.length - named.length));
+   const want = [...named, ...folds, ...tilings.slice(named.length)];
+   const foldsOk = folds.every((f) => f !== weld && unfinal(f) === unfinal(weld));
+-  return JSON.stringify(got) !== JSON.stringify(want) || !foldsOk || !o.cuts[o.cuts.length - 1].on || !o.active;
++  // at rest a run's card is a word's card (ship 32): it opens on the whole run; with the pieces on, word by word
++  const opensOn = o.whole ? o.cuts.find((c) => c.t === o.keys.join(" ")) : o.cuts[o.cuts.length - 1];
++  return JSON.stringify(got) !== JSON.stringify(want) || !foldsOk || !(opensOn && opensOn.on) || !o.active;
+ });
+ check("R4  a run's word opens one card for the whole run: as named, published folds (never welded), every tiling, words last, opened on the word as the line reads it, every word selected",
+   spaceRuns.length > 0 && r4bad.length === 0,
+diff --git a/reader/tools/gated-card-v1.mjs b/reader/tools/gated-card-v1.mjs
+index 26e88a5cb1..d0bfb3d26b 100644
+--- a/reader/tools/gated-card-v1.mjs
++++ b/reader/tools/gated-card-v1.mjs
+@@ -85,7 +85,8 @@ export const cardInPage = async ({ section, entry }) => {
+ 
+ /** The card of pick = { zone, section, entry } on the reader at `base`, and the line under its word (`under`). The
+  *  page is opened once as a first visit opens it, which is when it takes the record's resting switches, and then
+- *  again with the switches asked for kept on the device, as a reader who set them would find it. A fault is said
++ *  again with the switches asked for kept on the device, as a reader who set them would find it: under ?rail=all,
++ *  where the switches are drawn and what a device keeps is read. A fault is said
+  *  in words (`fault`). `joined` says the page draws the word in one cell with its neighbors, so the card is the
+  *  cell's and not the word's own. `kinds` is "rest" or "open" and nothing else: a state this does not know is
+  *  refused, never guessed. */
+@@ -99,7 +100,8 @@ export const openGatedCard = async (browser, base, pick, { masorah = null, sourc
+     await p.goto(`${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}`, { waitUntil: "networkidle" });
+     await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); },
+       { "fh.signs": "printed", "fh.def.order": "oldest", ...(sources === "all" ? { "fh.sources.off": "[]" } : {}), ...(masorah ? { "fh.masorah": masorah } : {}) });
+-    await p.reload({ waitUntil: "networkidle" });
++    // (what a reader keeps is read where the switches are drawn, ?rail=all: at rest the page reads nothing kept, ship 32)
++    await p.goto(`${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}&rail=all`, { waitUntil: "networkidle" });
+     // a page that draws no word of the book within a minute is a fault said in words, not a throw: a law that
+     // presses a card prints it and the check goes on to its other laws
+     const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);

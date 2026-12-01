@@ -43,3 +43,16 @@ parts-read-right-to-left: the lanes' clash on s13; kq-lead-follows-switch, nothi
 source-suggested: to read) and 7 whose failures differ or clashed (entry-gate E12 new, kq-declared-weld KW0 new, form-of,
 pointing-grade, no-line-under-hebrew, line-reads-the-place, proper-name). words-stand-alone: A9 red on live only.
 Next: any still red alone on s13 runs alone on old; then teach or fix; then fill SUITE_RESULT and ship.
+
+15:45Z: alone runs (alone-summary.txt). On s13 alone 7 of the 17 pass (the lanes' load or clash). Red alone on s13 and
+green alone on live: kq-lead-follows-switch K7, readers-faults-pairs F1/F9. Red on both with the same lines: form-of,
+pointing-grade, proper-name. nothing-unlanded: only that s13 is uncommitted. Full FAIL text diffed for every shared red:
+the scenario helper gated-card-v1 (entry-gate, names-gate, sense-openings, stems-extension, dictionary-kinds) and
+piece-store P5 wrote switches to the device and reloaded at rest, which ship 32 reads nothing kept at; run-cards R4
+expected a run to open word by word, ship 32's item 9 opens it whole at rest; kq-declared-weld KW0 required a pair
+with no place reading, the last of which (I Chronicles 23:9 word 3) ship 32 lays with STEP's row.
+Taught (lead-checks.patch, applies on s13 after a.patch b.patch): K7 and the pairs check's ruleNext press the one lit
+reading where none is unlit (a form the line does not read opens on its first pill, pressed; a press rules it:
+probed at Amos 8:4 word 6, the line moves to «[the] humble [people] of», as on live); gated-card-v1 and piece-store P5
+load under ?rail=all; R4 opens whole at rest; KW0 asks for the homograph and the plain word only (KW6 says it was not
+witnessed). Next: these run alone on s13, compared with live's lines.
