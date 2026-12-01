@@ -13,7 +13,7 @@
 
 ## Where it stands
 - Helpers A and B: done; their notes are a-NOTES.md and b-NOTES.md here.
-- Lead: the round passed (13:00Z): zones, then stamps..door (the «records» step writes the pins the page reads; the zones step alone left 26 zones refused). Lines: 21 moved, all credit-only (PIECE:MACULA 20 and M9 1 → PIECE:TAHOT). Chain: 126,983 readings (ship 31: 133,363). Toggles built; row-licence.png removed. 13:10Z: the gate running.
+- Lead: the round passed (13:00Z): zones, then stamps..door (the «records» step writes the pins the page reads; the zones step alone left 26 zones refused). Lines: 21 moved, all credit-only (PIECE:MACULA 20 and M9 1 → PIECE:TAHOT). Chain: 126,983 readings (ship 31: 133,363). Toggles built; row-licence.png removed. Gate (13:20Z): S1 lines the same; S2 10 cards differ, each only losing the Unlocked lexicon's deeper senses («utterance», «memorial», «monument», «day of Yahweh»), the pressed pill the same (gate-rest-diff.txt). 13:25Z: the suite running in two lanes (suite32).
 
 ## Decided by the helpers, for the owner
 - Strong's «cut down» stays on Genesis 1:1 word 2: Strong's names no senses, and «cut down» is in his one line.
