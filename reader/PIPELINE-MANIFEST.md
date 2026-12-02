@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-11-16.
 
-**195 rules declared · 183 named by a check · 12 unguarded.**
+**196 rules declared · 184 named by a check · 12 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -94,7 +94,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `licence-posture-name-rule-v1-the-record-names-the-licence` | tools/emit-license-postures-v1.mjs | check-posture-names-from-record-v1 |
 | `licence-wording-rule-v1-the-summary-is-ours-and-the-licence-governs` | zone.html | check-licence-leaves-v1 |
 | `lone-letter-rule-v1-a-letter-the-print-leaves-standing-alone-is-printed-as-printed-and-marked-by-the-record-that-names-it` | tools/apply-lone-letters-v1.mjs | check-lone-letters-v1 |
-| `made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it` | tools/apply-made-spaces-v1.mjs, tools/gloss-store-v1.mjs, tools/bake-search-index-v1.mjs, tools/bake-witnessed-order-v1.mjs, tools/build-front-door-v1.mjs, zone.html | check-made-spaces-v1, check-ledger-divisions-v1, check-provider-characters-v1, check-search-v1 |
+| `made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it` | tools/apply-made-spaces-v1.mjs, tools/gloss-store-v1.mjs, tools/bake-search-index-v1.mjs, tools/bake-witnessed-order-v1.mjs, zone.html | check-made-spaces-v1, check-ledger-divisions-v1, check-provider-characters-v1, check-search-v1 |
 | `mam-restore-v5-rights-rule-v1-one-record-for-the-edition-the-credit-on-every-page` | tools/emit-mam-restore-v5-rights-v1.mjs | check-restore-serve-v1 |
 | `maqaf-rule-v2-one-c0-per-word` | tools/zone-lib-v1.mjs, tools/regloss-zone.mjs | check-k-maqaf-preserved-v2, check-maqaf-pair-drawn-v1, check-dictionary-kinds-v1, check-run-card-forms-v1 |
 | `mark-inventory-rule-v1-closed-set-over-route-text` | tools/mark-inventory-v1.mjs | check-mark-inventory-closed-v1 |
@@ -142,7 +142,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `resting-lines-rule-v1-the-plain-list-under-a-chapter-is-a-recording-of-the-lines-the-reader-draws-as-it-opens` | tools/resting-lines-v1.mjs, tools/build-front-door-v1.mjs | check-chapter-pages-v3 |
 | `route-delta-landing-rule-v1-a-row-the-rebuild-wrote-lands-by-content-under-the-shape-the-store-has-now` | tools/apply-route-delta-v1.mjs | **UNGUARDED** |
 | `route-store-rule-v1-catalog-compact-top5` | tools/build-route-store.mjs | check-route-store-exact-k-v1 |
-| `route-store-rule-v3-declared-reading` | tools/build-front-door-v1.mjs | check-nothing-invented-v1, check-export-v1 |
+| `route-store-rule-v3-declared-reading` | tools/check-nothing-invented-v1.mjs | check-nothing-invented-v1, check-export-v1 |
 | `row-strike-rule-v` | tools/check-landings-v1.mjs | check-landings-v1 |
 | `row-strike-rule-v7-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts` | tools/check-words-back-v1.mjs | check-words-back-v1, check-audit-calls-v1, check-default-picks-v1, check-entry-gate-v1, check-made-spaces-v1, check-sense-openings-v1 |
 | `row-strike-rule-v8-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts-a-landing-writes-the-entries-its-line-names` | tools/strike-rows-v1.mjs | check-audit-calls-v1, check-fold-strike-landing-v1, check-landings-v1, check-store-continuity-v1, check-words-back-v1 |
@@ -182,6 +182,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `strongs-hedges-rule-v1-where-strongs-derivation-of-a-word-hedges-his-own-words-stand-under-his-reading-as-a-note` | tools/bake-strongs-hedges-v1.mjs, zone.html | check-strongs-hedges-v1 |
 | `struck-rank-rule-v1-a-hole-by-strike-is-typed-and-a-hole-by-bug-alarms` | tools/emit-struck-ranks-v1.mjs, tools/derive-landings-v1.mjs, tools/land-pointing-store-v2-v1.mjs | check-route-store-exact-k-v1 |
 | `suggested-title-rule-v1-a-guess-is-authored-by-name-and-witnessed-by-nothing` | tools/check-suggested-title-v1.mjs | check-suggested-title-v1 |
+| `title-card-rule-v1-a-title-word-on-the-door-opens-the-card-the-reader-opens-at-its-place` | tools/build-title-cards-v1.mjs, tools/build-front-door-v1.mjs | check-door-word-card-v1, check-made-spaces-v1 |
 | `title-from-c0-rule-v1-the-title-is-the-works-own-opening-words` | tools/build-zone.mjs | check-title-from-c0-v1 |
 | `title-key-rule-v1-only-what-the-store-already-attests` | tools/build-zone.mjs, tools/name-the-titles-v1.mjs, tools/run-restore-v5-fleet-v1.mjs, zone.html | check-clean-address-v1, check-door-word-card-v1, check-front-door-opens-title-v1 |
 | `toggle-design-rule-v1-the-page-about-the-switches-is-built-from-the-switches` | tools/build-toggle-design-v1.mjs | **UNGUARDED** |
@@ -228,7 +229,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 47 of the 194 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 48 of the 195 tools that are not checks.
 
 Not called by any build stage:
 

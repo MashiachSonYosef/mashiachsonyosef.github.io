@@ -75,7 +75,11 @@
 # The chain step needs the same browser: a chained book's links are what
 # each word's card prints, read off the page with every word pressed
 # (tools/build-chain-book-v2.mjs), so it runs where the page is whole,
-# after the records and the lines.
+# after the records and the lines. The titles step needs it too: the door's
+# card for a word of a book's title is the card the reader opens at the
+# word's place in the book's first verse, read off the page
+# (tools/build-title-cards-v1.mjs), and the door refuses that recording too
+# where it is not of the page and the files it builds from.
 #
 # WHAT IT DOES NOT RUN: the tools that change the store itself (the ledgers'
 # divisions, the sources' years, the made spaces' closes, a strike, a
@@ -106,14 +110,14 @@
 #             [--stems <folder holding place-stems-v2.jsonl and row-stems-v2.jsonl>]
 #             [--stems-extension <the corpus lane's row-stems-extension-v1.jsonl>]
 #             [--default-picks <folder holding default-picks-v1/, default-picks-v1.1/ and default-picks-v1.2/, and spans-v1/ where the tree pins the spans>]
-#             [--steps zones,stamps,search,defaults,records,lines,chain,door]   (default: all, in that order)
+#             [--steps zones,stamps,search,defaults,records,lines,chain,titles,door]   (default: all, in that order)
 #
 # A step that fails stops the round. Nothing is copied over the site's root
 # until the door has been built whole.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-STAMP=""; LATTICE=""; LATTICE_DELTA=""; STEMS=""; EXTENSION=""; DEFAULT_PICKS=""; STEPS="zones,stamps,search,defaults,records,lines,chain,door"
+STAMP=""; LATTICE=""; LATTICE_DELTA=""; STEMS=""; EXTENSION=""; DEFAULT_PICKS=""; STEPS="zones,stamps,search,defaults,records,lines,chain,titles,door"
 while [ $# -gt 0 ]; do
   case "$1" in
     --stamp) STAMP="${2:?--stamp needs a date}"; shift 2 ;;
@@ -315,6 +319,13 @@ if has chain; then
   # that is not of this tree.
   node tools/build-chain-book-v2.mjs > "$WORK/chain.log" 2>&1 || { echo "round-v1: the chain was not read" >&2; grep -E "^FAIL" "$WORK/chain.log" >&2 || true; tail -3 "$WORK/chain.log" >&2; exit 1; }
   tail -2 "$WORK/chain.log" | head -1
+fi
+
+if has titles; then
+  echo "── titles · the card the reader opens at each word of a book's title ───"
+  # read again whole each round: twenty-five first verses, about two minutes
+  node tools/build-title-cards-v1.mjs > "$WORK/titles.log" 2>&1 || { echo "round-v1: the title cards were not read" >&2; grep -E "^FAIL" "$WORK/titles.log" >&2 || true; tail -3 "$WORK/titles.log" >&2; exit 1; }
+  tail -1 "$WORK/titles.log"
 fi
 
 if has door; then
