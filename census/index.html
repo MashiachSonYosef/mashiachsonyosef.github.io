@@ -5592,63 +5592,39 @@
   // it — the same law as the reader's HUD, fetched from the same store,
   // shard by shard as words are pressed. Pressing the word never toggles
   // the fold it sits in; the fold is the summary's, the word is its own.
-  var STORE_BASE = "/reader/data/route-store/";
-  var storeIndex = null, shardCache = {};
-  // THE SEVEN POSITIONS, and what each can be answered from today. A position
-  // is live when the evidence it needs is on this disk; the four that are not
-  // are still listed, dead, with what they wait on written on them. A toggle
-  // that silently drops what it cannot do teaches the reader those questions
-  // were never asked. (Owner, 2026-09-07: get up as many as you can, even if
-  // it starts as binary — it gives us a starting point and a way to remember.)
-  var CORPUS = {"M14":"BIBLICAL","M4":"BIBLICAL","M25":"UNDECLARED","M3":"BIBLICAL","M21":"UNDECLARED","M11":"UNDECLARED","M9":"BIBLICAL","M6":"UNDECLARED","M18":"BIBLICAL","M13":"UNDECLARED","M5":"BIBLICAL","M17":"BIBLICAL","M15":"UNDECLARED","M1":"UNDECLARED","M42":"UNDECLARED","M46":"BIBLICAL","M23":"BIBLICAL","M50":"UNDECLARED","M37":"UNDECLARED","M32":"UNDECLARED","M10":"UNDECLARED","M43":"UNDECLARED","M22":"UNDECLARED","M69":"UNDECLARED","M41":"UNDECLARED","M28":"UNDECLARED","M19":"BIBLICAL","M74":"UNDECLARED","M36":"UNDECLARED","M60":"ARAMAIC","M29":"UNDECLARED","M38":"UNDECLARED","M59":"UNDECLARED","M53":"UNDECLARED","M48":"UNDECLARED","M62":"UNDECLARED","M54":"UNDECLARED","M96":"UNDECLARED","M80":"UNDECLARED","M64":"UNDECLARED","M34":"UNDECLARED","M55":"UNDECLARED","M45":"BIBLICAL","M58":"UNDECLARED","M27":"UNDECLARED","M92":"UNDECLARED","M116":"UNDECLARED","M85":"UNDECLARED","M72":"ARAMAIC","M95":"UNDECLARED","M102":"UNDECLARED","M57":"UNDECLARED","M7":"BIBLICAL","M79":"UNDECLARED","M98":"UNDECLARED","M90":"UNDECLARED","M44":"UNDECLARED","M71":"UNDECLARED","M105":"UNDECLARED","M86":"UNDECLARED","M123":"UNDECLARED","M33":"BIBLICAL","M68":"UNDECLARED","M111":"UNDECLARED","M61":"UNDECLARED","M78":"BY_ROW","M128":"UNDECLARED","M135":"UNDECLARED","M93":"UNDECLARED","M97":"BIBLICAL","M129":"UNDECLARED","M87":"UNDECLARED","M2":"UNDECLARED","M133":"UNDECLARED","M152":"UNDECLARED","M76":"UNDECLARED","M162":"UNDECLARED","M149":"UNDECLARED","M151":"UNDECLARED","M110":"UNDECLARED","M137":"UNDECLARED","M150":"UNDECLARED","M130":"UNDECLARED","M155":"UNDECLARED","M138":"UNDECLARED","M73":"UNDECLARED","M154":"UNDECLARED","M148":"UNDECLARED","M177":"ARAMAIC","M165":"UNDECLARED","M132":"UNDECLARED","M103":"BY_ROW","M94":"UNDECLARED","M174":"UNDECLARED","M160":"UNDECLARED","M142":"UNDECLARED","M163":"UNDECLARED","M157":"UNDECLARED","M161":"UNDECLARED","M139":"UNDECLARED","M81":"UNDECLARED","M164":"UNDECLARED","M183":"UNDECLARED","M171":"UNDECLARED","M144":"UNDECLARED","M173":"UNDECLARED","M179":"UNDECLARED","M145":"UNDECLARED","M169":"UNDECLARED","M187":"UNDECLARED","M167":"UNDECLARED","M170":"UNDECLARED","M189":"UNDECLARED","M188":"UNDECLARED","M180":"UNDECLARED","M182":"UNDECLARED","M195":"UNDECLARED","M191":"UNDECLARED","M192":"UNDECLARED","M185":"UNDECLARED"};
-  var DEF_KEY = "fh.def.order";
-  var DEF_POS = [{"id":"corpus","lab":"corpus","live":true,"kind":"order","shown":true,"from":"data/source-corpus-v1.json · declared_corpus","say":"Lexicons of the text’s own era answer first — the corpus lane’s classification of each source, not ours. The rest keep their own order under them."},{"id":"masoretic","lab":"masoretic","live":true,"kind":"order","shown":true,"from":"the lattice v12 · VOWEL_MATCH · projected into <book>.lattice.bin by tools/project-lattice-v12-v1.mjs","say":"Readings whose source points the word the way this text points it answer first — the lattice’s vowel match, the corpus lane’s grade and not ours. The rest keep their own order under them."},{"id":"cites","lab":"cites here","live":true,"kind":"order","shown":true,"from":"the lattice v12 · names_this_verse · projected into <book>.lattice.bin","say":"Readings whose source names this verse answer first — the lattice’s own citation list for this position. The rest keep their own order under them."},{"id":"characters","lab":"characters","live":true,"kind":"order","shown":true,"from":"data/route-store · the key itself","say":"Letters match exactly, pointing ignored — which is how every key on this shelf is made, so this is the catalog’s own order, undisturbed."},{"id":"vowels-differ","lab":"vowels differ","live":true,"kind":"order","shown":true,"from":"the lattice v12 · VOWEL_MISMATCH · projected into <book>.lattice.bin","say":"Readings whose source points the word differently while the letters agree answer first, to watch the sense move — the lattice’s vowel mismatch. The rest keep their own order under them."},{"id":"outside-era","lab":"outside the era","live":true,"kind":"order","shown":true,"from":"data/source-corpus-v1.json · declared_corpus, where it is explicitly not the text’s own","say":"Lexicons the corpus lane classifies as explicitly NOT of the text’s own era answer first, to let a reader watch the sense move. Unknown is not later: a source with no classification keeps its place."},{"id":"oldest","lab":"oldest first","live":true,"kind":"order","shown":true,"from":"data/route-store · the row’s source year","say":"The oldest source answers first. The order this page has always used, and the one it returns to."}];
-  var defOrder = (function () {
-    var held = null;
-    // NO KEPT CHOICE IS READ AT REST (29 November 2026; the owner, of a card that read a choice their own device had
-    // kept: «we want our real website to be served accurately right now then add slowly»). The reader's «reads first»
-    // stands under its rail's fold and the door offers no switch of it, so the door reads none kept on this device
-    for (var i = 0; i < DEF_POS.length; i++) if (DEF_POS[i].id === held && DEF_POS[i].live) return held;
-    return "oldest";
-  })();
-  var byYear = function (a, b) {
-    var ya = parseInt(a[4], 10), yb = parseInt(b[4], 10);
-    ya = isNaN(ya) ? 9e9 : ya; yb = isNaN(yb) ? 9e9 : yb;
-    return (ya - yb) || (a[0] - b[0]);
-  };
-  // Every position is a STABLE re-order of the same rows. Nothing is filtered:
-  // a reader who asks for the era's own lexicons still sees every reading the
-  // catalogue holds, in a different order. Hiding a reading because it sorted
-  // late would be the page deciding what the reader may weigh.
-  function sortRows(rows) {
-    var r = rows.slice();
-    if (defOrder === "characters") return r.sort(function (a, b) { return a[0] - b[0]; });
-    if (defOrder === "corpus") {
-      return r.sort(function (a, b) {
-        var ca = CORPUS[a[3]] === "BIBLICAL" ? 0 : 1, cb = CORPUS[b[3]] === "BIBLICAL" ? 0 : 1;
-        return (ca - cb) || byYear(a, b);
-      });
-    }
-    return r.sort(byYear);
+  // THE DOOR'S CARD IS THE READER'S CARD (title-card-rule-v1, 2 December 2026; the owner: «can you fix the homepage
+  // to pull from the same as regular cards»). The card made a pill of every row the route store holds for a word's
+  // letters, matched by spelling and sorted oldest first, UBS's definition lines among them («woman; ◄ from Moab; …»
+  // under Ruth), where the reader's card takes UBS's glosses alone. A title word that stands in its book's first verse
+  // now opens the card the reader opens there at rest, read off the reader's page (tools/build-title-cards-v1.mjs):
+  // the same pills in the same order, the same one pressed, and under each the one row of the card its press shows.
+  // A word with no place in the text opens with none. The record comes with the first card, as the attribution table
+  // does, and by an address that changes with its bytes.
+  var CARDS_URL = "/reader/data/title-cards-v1.json?v=43246bc1053a";
+  var CARDS_P = null;
+  function loadCards() {
+    if (!CARDS_P) CARDS_P = fetch(CARDS_URL)
+      .then(function (r) { if (!r.ok) throw new Error("no record"); return r.json(); })
+      .then(function (j) { if (j.schema_version !== "TITLE_CARDS_V1") throw new Error("wrong schema"); return j; });
+    return CARDS_P;
+  }
+  // the card of a title's word, by the book its press leads to and the word's key; null where the record holds none
+  function cardAt(rec, book, key) {
+    var slug = String(book || "");
+    if (slug.charAt(0) === "/") slug = slug.slice(1);
+    var b = rec && rec.books ? rec.books[slug] : null;
+    if (!b) return null;
+    for (var i = 0; i < b.words.length; i++) if (b.words[i].k === key) return b.words[i];
+    return null;
   }
   // The names are the declarations record's, embedded at build time — the
   // same record the reader fetches. An unknown posture prints verbatim.
   var POSTURE_NAMES = {"public_domain":"Public Domain","public_domain_document_reformatted_source":"Public Domain","public_domain_strongs_definitions_plus_cc_by_4_0_stepbible_lemma_data":"Public Domain + CC BY 4.0","cc0_public_domain":"CC0","cc_by_4_0":"CC BY 4.0","cc_by_4_0_underlying_public_domain":"CC BY 4.0","cc_by_chosen_from_dual_cc_by_and_gfdl":"CC BY","cc_by_sa_3_0":"CC BY-SA 3.0","cc_by_sa_4_0":"CC BY-SA 4.0","cc_by_sa_4_0_underlying_public_domain":"CC BY-SA 4.0","cc_by_sa_4_0_and_gfdl":"CC BY-SA 4.0 + GFDL","cc_by_sa_gfdl":"CC BY-SA + GFDL","cc_by_nc_4_0":"CC BY-NC 4.0","cc_by_nc_4_0_noncommercial":"CC BY-NC 4.0","cc_by_nc_sa_4_0_conservative_current":"CC BY-NC-SA 4.0","dual_open_wordnet_style_licenses_attribution_notice_required":"WordNet Licenses","omw_wordnet_notice_plus_princeton_wordnet_notice_plus_cc_by_4_0":"WordNet Notices + CC BY 4.0","cc_by_sa_unversioned":"CC BY-SA","public_domain_on_its_dates_no_licence_printed":"Public Domain"};
   var POSTURE_DEEDS = {"public_domain_strongs_definitions_plus_cc_by_4_0_stepbible_lemma_data":"https://creativecommons.org/licenses/by/4.0/","cc0_public_domain":"https://creativecommons.org/publicdomain/zero/1.0/","cc_by_4_0":"https://creativecommons.org/licenses/by/4.0/","cc_by_4_0_underlying_public_domain":"https://creativecommons.org/licenses/by/4.0/","cc_by_sa_3_0":"https://creativecommons.org/licenses/by-sa/3.0/","cc_by_sa_4_0":"https://creativecommons.org/licenses/by-sa/4.0/","cc_by_sa_4_0_underlying_public_domain":"https://creativecommons.org/licenses/by-sa/4.0/","cc_by_sa_4_0_and_gfdl":"https://creativecommons.org/licenses/by-sa/4.0/","cc_by_sa_gfdl":"https://creativecommons.org/licenses/by-sa/4.0/","cc_by_nc_4_0":"https://creativecommons.org/licenses/by-nc/4.0/","cc_by_nc_4_0_noncommercial":"https://creativecommons.org/licenses/by-nc/4.0/","cc_by_nc_sa_4_0_conservative_current":"https://creativecommons.org/licenses/by-nc-sa/4.0/","omw_wordnet_notice_plus_princeton_wordnet_notice_plus_cc_by_4_0":"https://creativecommons.org/licenses/by/4.0/"};
-  // A SOURCE IS NAMED AS ITS CARD NAMES IT (ONE NAME ON EVERY SURFACE, 30 November 2026): the place card's own name
-  // for each catalog label it names (tools/resting-lines-v1.mjs cardNameOf); a source it does not name keeps its label
-  var CARD_NAMES = {"MACULA exact Hebrew morph surfaces with Cherith English definitions":"MACULA Hebrew","STEP Bible Translators Amalgamated Hebrew OT aligned component translation":"STEP Bible","Brown-Driver-Briggs Hebrew Lexicon via Open Scriptures":"Brown-Driver-Briggs, the Open Scriptures file","unfoldingWord Hebrew-Aramaic Lexicon":"Unlocked Hebrew and Aramaic Lexicon","Strong's Hebrew Dictionary via Open Scriptures":"Strong's dictionary","UBS Dictionary of Biblical Hebrew v0.9.2 exact definitions and glosses":"UBS Dictionary of Biblical Hebrew","STEP Bible Translators Brief Lexicon Hebrew scholar-created Gloss column":"STEP Bible's brief lexicon","Open Scriptures Hebrew Lexical Index":"Lexical Index","Unabridged Brown-Driver-Briggs Hebrew Lexicon structured source":"Brown-Driver-Briggs, unabridged"};
-  function srcName(m, id) { return (m.label && CARD_NAMES[m.label]) || m.label || id; }
-  function licName(p) {
-    p = String(p || "");
-    if (!p) return "License unrecorded";
-    return POSTURE_NAMES[p] || p;
-  }
-  function shardOf(k) {
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(k)).then(function (buf) {
-      var b = new Uint8Array(buf)[0];
-      return (b < 16 ? "0" : "") + b.toString(16);
-    });
+  // a license's terms, by the name the card prints it under: its deed, as the postures record gives it, or none
+  function deedOf(lic) {
+    for (var p in POSTURE_NAMES) if (POSTURE_NAMES[p] === lic && POSTURE_DEEDS[p]) return POSTURE_DEEDS[p];
+    return "";
   }
   var wcard = document.getElementById("wcard"), wshade = document.getElementById("wshade");
   var bkcard = document.getElementById("bkcard");
@@ -5770,18 +5746,7 @@
   // and it is a display order and not a claim about the text — the catalogue's
   // own order stands underneath it, unchanged, for anyone who has ruled
   // nothing.
-  // A SPACE OUR OWN BUILD MADE CLOSES WHERE A TEXT PRINTS (made-spaces-rule-v1:
-  // the places a row names in row[9], for its route text and for its
-  // definition text). The reader's page and tools/gloss-store-v1.mjs carry
-  // the same three functions under the same names.
-  function closed(text, places) {
-    var out = "", at = 0, i;
-    for (i = 0; places && i < places.length; i += 1) { out += text.slice(at, places[i]); at = places[i] + 1; }
-    return out + text.slice(at);
-  }
-  function routePrinted(row) { return closed(String(row[1] == null ? "" : row[1]), row[9] ? row[9][0] : null); }
-  function recordPrinted(row) { return row[2] ? closed(String(row[2]), row[9] ? row[9][1] : null) : routePrinted(row); }
-  // NO KEPT CHOICE IS READ AT REST (30 November 2026, as for the order above): the reading under a name is the line
+  // NO KEPT CHOICE IS READ AT REST (30 November 2026): the reading under a name is the line
   // the reader draws there, so a ruling made in a card stands on this page while it is open and is not kept
   var RULED = {};
   function glossesFor(key) {
@@ -5814,10 +5779,9 @@
     }
     return gs.length;
   }
-  function rule(key, row) {
-    var m = (storeIndex && storeIndex.m_sources ? storeIndex.m_sources : {})[row[3]] || {};
-    var r = { text: routePrinted(row), lic: licName(m.licensePosture), m: srcName(m, row[3]), mid: row[3],
-              year: row[4] && row[4] !== "S_NO_SOURCE_YEAR" ? row[4] : "" };
+  function rule(key, pill) {
+    var c = pill.card || {};
+    var r = { text: pill.t, lic: c.license || "", m: c.name || pill.shows || "", year: "" };
     RULED[key] = r;
     paintGloss(key, r);
   }
@@ -5826,91 +5790,36 @@
     for (var key in RULED) if (Object.prototype.hasOwnProperty.call(RULED, key)) paintGloss(key, RULED[key]);
   }
 
-  // One selected reading at a time, and the record under it is the record of
-  // that reading — the reader's law, the reader's card. A pill press moves the
-  // selection and repaints the record; nothing else on the door moves.
-  function paint(rows, idx, idx0) {
-    var r = rows[idx], m = (storeIndex.m_sources || {})[r[3]] || {};
+  // One pill pressed at a time, and under it the one row of the reader's card its press shows (the reader's law, the
+  // reader's card): the source's own words, the Hebrew in its own letters, the source's line of the credits, and its
+  // name, license and terms as the card prints them. A pill press moves the selection; nothing else on the door moves.
+  function paint(w, idx) {
+    var pill = w.pills[idx], c = pill.card;
     wcard.querySelector(".r-now").hidden = false;
-    wcard.querySelector(".r-now .v").textContent = routePrinted(r);
+    wcard.querySelector(".r-now .v").textContent = pill.t;
     [].slice.call(wcard.querySelectorAll(".r-pills button")).forEach(function (b, i) {
       b.setAttribute("aria-pressed", i === idx ? "true" : "false");
     });
-    var body = wcard.querySelector(".d-body");
-    body.textContent = recordPrinted(r);
-    var foot = wcard.querySelector(".d-foot");
-    foot.replaceChildren();
-    foot.append(srcName(m, r[3]) + (r[4] && r[4] !== "S_NO_SOURCE_YEAR" ? " · wording " + r[4] + " AD" : ""));
-    var chip = document.createElement("span"); chip.className = "lic-chip";
-    chip.textContent = licName(m.licensePosture); foot.append(chip);
-    // a ledger path is the audit's, not a reader's: only a web address links,
-    // the source's own or else its license's deed
-    var terms = /^https?:[/][/]/.test(m.licensePointer || "") ? m.licensePointer : POSTURE_DEEDS[m.licensePosture];
+    var body = wcard.querySelector(".d-body"), foot = wcard.querySelector(".d-foot");
+    body.replaceChildren(); foot.replaceChildren();
+    // a pill whose press shows no row names the source of its lead record, as the reader's own record of it says
+    if (!c) { if (pill.shows) foot.append(pill.shows); return; }
+    var line = document.createElement("p"); line.className = "d-line";
+    c.line.forEach(function (s) {
+      if (s[0] !== "he") { line.append(s[1]); return; }
+      var h = document.createElement("span"); h.className = "he"; h.setAttribute("lang", "he"); h.setAttribute("dir", "rtl");
+      h.textContent = s[1]; line.append(h);
+    });
+    body.append(line);
+    if (c.credit) { var cr = document.createElement("p"); cr.className = "d-credit"; cr.textContent = c.credit; body.append(cr); }
+    foot.append(c.name);
+    if (c.license) { var chip = document.createElement("span"); chip.className = "lic-chip"; chip.textContent = c.license; foot.append(chip); }
+    var terms = deedOf(c.license);
     if (terms) {
       var a = document.createElement("a"); a.href = terms; a.target = "_blank";
       a.rel = "noreferrer"; a.textContent = "License terms";
       foot.append(" ", a);
     }
-    // P · the grouper for M, when two M report the exact same D. One reading
-    // stands on one record; when another source carries that same record it
-    // is corroboration, and a card that shows one source for a definition two
-    // sources carry is quietly under-reporting what the store holds. Pressing
-    // a corroborating source goes to how that source read it.
-    // P counts M, not rows. One provider's entry can separate into many
-    // readings on the declaration's own marks — Strong's alone splits into
-    // nineteen for one form — and every piece carries that provider's single
-    // record. Counting rows called one source eighteen; the grouper is M.
-    var D = recordPrinted(r);
-    var also = [], seenM = {};
-    seenM[r[3]] = 1;
-    for (var j = 0; j < rows.length; j += 1) {
-      if (j === idx) continue;
-      if (recordPrinted(rows[j]) !== D) continue;
-      if (seenM[rows[j][3]]) continue;
-      seenM[rows[j][3]] = 1;
-      also.push(j);
-    }
-    if (!also.length) return;
-    var P_INLINE = 3;
-    var line = document.createElement("p"); line.className = "d-also";
-    var lab = document.createElement("span"); lab.className = "d-also-lab";
-    lab.textContent = "also given by " + also.length + " more source" + (also.length === 1 ? "" : "s");
-    line.append(lab);
-    var srcBtn = function (j) {
-      var mj = (storeIndex.m_sources || {})[rows[j][3]] || {};
-      var btn = document.createElement("button"); btn.type = "button"; btn.className = "d-also-m";
-      btn.append(srcName(mj, rows[j][3]) + (rows[j][4] && rows[j][4] !== "S_NO_SOURCE_YEAR" ? " · wording " + rows[j][4] + " AD" : ""));
-      var c2 = document.createElement("span"); c2.className = "lic-chip";
-      c2.textContent = licName(mj.licensePosture); btn.append(c2);
-      var rd = document.createElement("span"); rd.className = "d-also-read";
-      rd.textContent = "reads it “" + routePrinted(rows[j]) + "”";
-      btn.append(rd);
-      btn.addEventListener("click", function (ev) { ev.stopPropagation(); paint(rows, j); });
-      return btn;
-    };
-    also.slice(0, P_INLINE).forEach(function (j) { line.append(srcBtn(j)); });
-    if (also.length > P_INLINE) {
-      var restJ = also.slice(P_INLINE);
-      var sel = document.createElement("select"); sel.className = "d-also-more";
-      var o0 = document.createElement("option"); o0.value = "";
-      o0.textContent = restJ.length + " more source" + (restJ.length === 1 ? "" : "s") + "…";
-      sel.append(o0);
-      restJ.forEach(function (j, i2) {
-        var mj = (storeIndex.m_sources || {})[rows[j][3]] || {};
-        var o = document.createElement("option"); o.value = String(i2);
-        o.textContent = srcName(mj, rows[j][3]) + (rows[j][4] && rows[j][4] !== "S_NO_SOURCE_YEAR" ? " · wording " + rows[j][4] + " AD" : "") + " · reads it “" + routePrinted(rows[j]) + "”";
-        sel.append(o);
-      });
-      sel.addEventListener("change", function (ev) {
-        ev.stopPropagation();
-        var j = restJ[Number(sel.value)];
-        if (j !== undefined) paint(rows, j);
-      });
-      line.append(sel);
-    }
-    // the body scrolls, the foot is pinned — corroboration goes in the part
-    // that can yield, so the source line beneath it never can
-    body.append(line);
   }
   // the reading the row shows, said in the card with whom its hover credits («STEP Bible · CC BY 4.0»), no pill pressed
   function rowReading(w) {
@@ -5967,74 +5876,44 @@
     wo.hidden = !book;
     var pills = wcard.querySelector(".r-pills");
     wcard.querySelector(".r-now").hidden = false;
-    wcard.querySelector(".r-now .v").textContent = "reading the records…";
+    wcard.querySelector(".r-now .v").textContent = "reading the card…";
     wcard.querySelector(".r-now .v").className = "v none";
     pills.replaceChildren();
-    wcard.querySelector(".d-body").textContent = "";
+    wcard.querySelector(".d-body").replaceChildren();
     wcard.querySelector(".d-foot").replaceChildren();
     wcard.hidden = false; wshade.hidden = false;
-    var idxP = storeIndex ? Promise.resolve(storeIndex)
-      : fetch(STORE_BASE + "index.json").then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { storeIndex = j; return j; });
-    Promise.all([idxP, shardOf(key)]).then(function (pair) {
-      var idx = pair[0], sh = pair[1];
-      if (!idx) { wcard.querySelector(".r-now .v").textContent = "the store’s index could not be read"; return null; }
-      var url = STORE_BASE + "shards/" + sh + ".bin" + (idx.store_version ? "?v=" + idx.store_version : "");
-      var shP = shardCache[sh] ? Promise.resolve(shardCache[sh])
-        : fetch(url).then(function (r) { return r.ok ? r.body.pipeThrough(new DecompressionStream("gzip")) : null; })
-          .then(function (s) { return s ? new Response(s).json() : null; })
-          .then(function (j) { shardCache[sh] = j; return j; });
-      return shP.then(function (shard) {
-        var rows = (shard && shard[key]) || [];
-        if (!rows.length) {
-          wcard.querySelector(".r-now .v").textContent = "no reading in the catalog for this form";
-          return;
-        }
-        wcard.querySelector(".r-now .v").className = "v";
-        var raw = rows;
-        // Drawn once per position: a press on the order row re-sorts the same
-        // rows and redraws, and the reading the reader had selected stays
-        // selected — it moved in the list, it did not change.
-        function draw() {
-          var ordered = sortRows(raw);
-          pills.replaceChildren();
-          ordered.forEach(function (r, i) {
-            var m = (idx.m_sources || {})[r[3]] || {};
-            var b = document.createElement("button");
-            b.type = "button"; b.textContent = routePrinted(r);
-            b.setAttribute("aria-pressed", "false");
-            b.title = (r[4] && r[4] !== "S_NO_SOURCE_YEAR" ? "wording " + r[4] + " AD · " : "") + srcName(m, r[3]);
-            b.addEventListener("click", function () { paint(ordered, i); rule(key, ordered[i]); });
-            pills.append(b);
-          });
-          // the reading this reader ruled opens selected, so the card agrees
-          // with the page instead of arguing with it
-          // and otherwise the reading the row shows under its name, from the
-          // record its hover names: the card opened on the order's first
-          // reading, another source's, and named that one's license where the
-          // row's hover had named the row's own
-          var start = -1, want = RULED[key] ? { text: RULED[key].text, mid: RULED[key].mid || "" } : shown;
-          if (want && want.text && want.mid) {
-            var hit = -1;
-            for (var q = 0; q < ordered.length; q++) {
-              if (ordered[q][1] !== want.text) continue;
-              if (hit < 0) hit = q;
-              if (want.mid && ordered[q][3] === want.mid) { hit = q; break; }
-            }
-            if (hit >= 0) start = hit;
-          }
-          // NO PILL IS PRESSED FOR A READING NO PILL GIVES (30 November 2026): under a book's name the row shows the
-          // line the reader draws at rest, which a reading of the name's letters elsewhere may not stand for (it opened
-          // on «bee» under Deuteronomy); the card says the row's reading and whom it credits, and a press shows a pill's
-          // record. A name with no reading under it opens with none pressed and none said.
-          if (start >= 0) paint(ordered, start);
-          else rowReading(want);
-        }
-        // NO STAMP UNDER THE CARD (30 November 2026): it printed the count of the readings, the order and the store's
-        // rule id («13 readings · oldest first · route-store-rule-v3-declared-reading»), our words and a machine value
-        draw();
+    // the word this card was opened for: a card opened since, for another word, is not drawn over
+    var asked = [surface, key, book || ""].join("|");
+    wcard.setAttribute("data-asked", asked);
+    loadCards().then(function (rec) {
+      if (wcard.hidden || wcard.getAttribute("data-asked") !== asked) return;
+      var w = book ? cardAt(rec, book, key) : null;
+      wcard.querySelector(".r-now .v").className = "v";
+      if (!w) {
+        // NO PLACE, NO CARD: a title that does not stand in its book's first verse, or a shelf's name, which is no word
+        // of a book's text, has no place where the reader opens a card, so the door offers none, and says so once
+        wcard.querySelector(".r-now").hidden = true;
+        var why = document.createElement("p"); why.className = "d-none";
+        why.textContent = book ? "No card: this title does not stand in its book’s first verse." : "No card: this name is no word of a book’s text.";
+        wcard.querySelector(".d-body").append(why);
+        return;
+      }
+      w.pills.forEach(function (pl, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = pl.t;
+        b.setAttribute("aria-pressed", "false");
+        if (pl.title) b.title = pl.title;
+        b.addEventListener("click", function () { paint(w, i); rule(key, pl); });
+        pills.append(b);
       });
-    }).catch(function () { wcard.querySelector(".r-now .v").textContent = "the store could not be reached"; });
+      // a reading this reader pressed on this visit opens pressed; else the one the reader's card opens pressed, the
+      // line under the word; where no pill is pressed there, the row's reading is said with whom its hover credits
+      var start = -1, q;
+      if (RULED[key]) for (q = 0; q < w.pills.length && start < 0; q++) if (w.pills[q].t === RULED[key].text) start = q;
+      for (q = 0; q < w.pills.length && start < 0; q++) if (w.pills[q].on) start = q;
+      if (start >= 0) paint(w, start);
+      else rowReading(shown);
+    }).catch(function () { if (wcard.getAttribute("data-asked") === asked) wcard.querySelector(".r-now .v").textContent = "the card could not be read"; });
   }
   document.addEventListener("click", function (e) {
     var w = e.target.closest ? e.target.closest(".fw[data-k]") : null;

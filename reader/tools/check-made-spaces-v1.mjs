@@ -97,7 +97,9 @@
 //       the store reader gives for every row that carries the slot: the
 //       route, the record, the readings
 //   M8  the front door's card carries the same functions, read out of the
-//       built door and run on the same rows
+//       built door and run on the same rows, where it prints a store row; since
+//       2 December 2026 its card is the reader's card (title-card-rule-v1) and
+//       prints none, and then it carries none of them
 //   M9  no line a zone bakes prints a made space: no reading in a zone's
 //       table, nor in a witnessed column, is a row's reading as it stood
 //       before closing, or with the provider's note inline (a line's
@@ -580,16 +582,18 @@ check("M6  by a second road: a row's route and record print as their lines' `pri
   else try {
     const html = readFileSync(doorPath, "utf8");
     const a = html.indexOf("function closed(text, places) {"), z = html.indexOf("function recordPrinted(row) {");
-    if (a < 0 || z < a || html.indexOf("function closed(text, places) {", a + 1) >= 0) throw new Error("the door does not hold the three functions once");
-    door = new Function(`${html.slice(a, html.indexOf("\n", z))}\n return { routePrinted, recordPrinted };`)();
+    // a door that prints no store row (its card the reader's, title-card-rule-v1) carries none of the three, and asks the store nothing
+    if (a < 0 && z < 0 && html.indexOf("function routePrinted(row) {") < 0 && !/data\/route-store\//u.test(html)) door = "none";
+    else if (a < 0 || z < a || html.indexOf("function closed(text, places) {", a + 1) >= 0) throw new Error("the door does not hold the three functions once");
+    else door = new Function(`${html.slice(a, html.indexOf("\n", z))}\n return { routePrinted, recordPrinted };`)();
   } catch (e) { why = e.message; }
   const faults = [];
-  if (door) for (const [k, row] of slotted) {
+  if (door && door !== "none") for (const [k, row] of slotted) {
     if (door.routePrinted(row) !== routePrinted(row)) faults.push(`${k} (${row[3]}): the route`);
     if (door.recordPrinted(row) !== recordPrinted(row)) faults.push(`${k} (${row[3]}): the record`);
   }
   check("M8  the front door's card carries the same functions, read out of the built door and run on the same rows", !!door && faults.length === 0,
-    !door ? why : faults.length ? `${faults.length} · ${first(faults)}` : `${nf(slotted.length)} rows: the route and the record agree`);
+    !door ? why : door === "none" ? "the door's card is the reader's card: it prints no store row, carries none of the three and asks the store nothing" : faults.length ? `${faults.length} · ${first(faults)}` : `${nf(slotted.length)} rows: the route and the record agree`);
 }
 
 // ---- M9: no baked line prints a made space ---------------------------------------------------
