@@ -24,3 +24,16 @@ was a good prune, and also red flags we had a bad cut on UBS by comma (maybe alr
 - The tabled older card (?rail=all&card=spelling) reads the same store rows.
 - Proposed (page lane): the title card takes UBS's pills as the reader's card does, from the entry's glosses, and
   prints the definition line in the record, not as a pill. Or the corpus lane marks each M18 row gloss or definition.
+
+### The owner's ruling (2 December 2026): «can you fix the homepage to pull from the same as regular cards»
+
+Plan (ship 33, the lead):
+- tools/build-title-cards-v1.mjs (new, a round step «titles» between chain and door): for each served book, the title
+  words' places in its first verse (titlePlacesOf: the rule titleLineAt already reads the definitions column by, now
+  one function both use); readCards (tools/card-readings-v1.mjs) reads section 0 at rest; each title word's card kept:
+  the pills in the card's order, the one pressed, the card each press shows (name), and, pressed in a second visit, the
+  row each press shows (name, license, line, credit). data/title-cards-v1.json, read_off.files fingerprints.
+- tools/build-front-door-v1.mjs: refuses a record not of this tree (whyNotOfThisTree); a title word with a card opens
+  the recorded card; a word with no place opens with no pills and one sentence why; the store fetch leaves the card.
+- Checks: check-door-word-card-v1 (and the door's others) taught; the home cards compared with the reader's.
+- Words: 67 buttons, 59 keys; 48 title-word buttons over 39 books (25 with a place); 19 shelf and filing names.
