@@ -4710,6 +4710,221 @@ index 0000000000..fcdba37a59
 +  const words = Object.values(books).reduce((a, b) => a + b.words.length, 0);
 +  console.log(`${Object.keys(books).length} books · ${words} title words with a card · ${none.length} books whose title has no place in its first verse · ${same ? "the same as kept" : `written ${TITLE_CARDS_PATH}`}`);
 +}
+diff --git a/reader/tools/check-door-word-card-v1.mjs b/reader/tools/check-door-word-card-v1.mjs
+index e52ca184a0..c7a2bea92b 100644
+--- a/reader/tools/check-door-word-card-v1.mjs
++++ b/reader/tools/check-door-word-card-v1.mjs
+@@ -2,14 +2,24 @@
+ // RUN: tree
+ // A word on the door opens its own record, and a word that titles a book
+ // carries the way into that book as a layer of the same card.
+-// GUARDS: front-door-rule-v1-the-door-lists-what-the-zones-carry, title-key-rule-v1-only-what-the-store-already-attests
++// GUARDS: front-door-rule-v1-the-door-lists-what-the-zones-carry, title-key-rule-v1-only-what-the-store-already-attests, title-card-rule-v1-a-title-word-on-the-door-opens-the-card-the-reader-opens-at-its-place
+ //
+ // The door prints corpus words — family names, and the Hebrew title of every
+-// book whose ledger records one. Every one of them is pressable and answers
+-// out of the same route store the reader reads, by the same law: the readings
+-// its sources attest, oldest first, each with the license of the record it is
+-// cited from. None of that had a check. The door's main gesture was the one
+-// thing on this site nobody was watching.
++// book whose ledger records one. Every one of them is pressable. Until 2
++// December 2026 each answered out of the route store by its letters, every
++// row the store holds, oldest first: UBS's definition lines stood there as
++// readings («woman; ◄ from Moab; …» under Ruth). The owner: «can you fix the
++// homepage to pull from the same as regular cards». So (title-card-rule-v1):
++//   1  a word of a title that stands in its book's first verse opens the card
++//      the reader opens there at rest: the record of it
++//      (data/title-cards-v1.json) is the reader's card read again off the
++//      page now, pill for pill, the one pressed the same; the door's card
++//      shows those pills in that order, the same one pressed, and under it
++//      the row of the card its press shows, with that source's license and
++//      terms; no pill or row of any door card is a definition line of UBS's
++//      (its marks ◄ ►), and opening every card asks the route store nothing
++//   1b a word with no place (a title not in its first verse, a shelf's name)
++//      opens with no pill, and says why
+ //
+ // The book layer is the newer half. A title used to be a link: press it and
+ // you were inside the book before you had read the word, which made the title
+@@ -29,8 +39,11 @@ import { createServer } from "node:http";
+ import { readFile } from "node:fs/promises";
+ import { join, dirname, extname, normalize } from "node:path";
+ import { fileURLToPath } from "node:url";
++import { readFileSync } from "node:fs";
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+ import { zonesOnDisk } from "./zones-on-disk-v1.mjs";
++import { serveTree } from "./serve-tree-v1.mjs";
++import { readCards } from "./card-readings-v1.mjs";
+ 
+ const HERE = dirname(fileURLToPath(import.meta.url));
+ const K3 = join(HERE, "..");
+@@ -58,30 +71,75 @@ const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+ await p.goto(`${B}/`, { waitUntil: "networkidle" });
+ 
+-// 1 · a printed word opens its own record
+-const rec = await p.evaluate(async () => {
+-  const w = document.querySelector(".fam-he .fw[data-k]");
+-  if (!w) return { found: false };
+-  const pressed = w.textContent;
+-  w.click();
+-  await new Promise((r) => setTimeout(r, 1500));
+-  const card = document.getElementById("wcard");
+-  return {
+-    found: true, pressed,
+-    open: !card.hidden,
+-    head: card.querySelector(".head b").textContent,
+-    reading: card.querySelector(".r-now .v").textContent.trim(),
+-    pills: card.querySelectorAll(".r-pills button").length,
+-  };
++// 1 · a title's word opens the reader's card at its place, and the record of it is the reader's card now
++const REC = JSON.parse(readFileSync(join(K3, "data", "title-cards-v1.json"), "utf8"));
++{
++  // the record against the reader, read again off the page at rest, every book's first verse
++  const tree = await serveTree(K3);
++  const off = [];
++  let words = 0;
++  try {
++    for (const [slug, bk] of Object.entries(REC.books || {})) {
++      const read = await readCards(b, tree.base, slug, "rest", { from: 0, to: 1 });
++      const cards = read.sections[0] ? read.sections[0].cards : [];
++      for (const w of bk.words) {
++        words += 1;
++        const c = cards.find((x) => x.e === w.at);
++        const now = c ? c.pills.map(([t, , , on]) => `${t}${on ? "*" : ""}`) : null;
++        const kept = w.pills.map((x) => `${x.t}${x.on ? "*" : ""}`);
++        if (JSON.stringify(now) !== JSON.stringify(kept)) off.push(`${slug} 1:1 word ${w.n}: the reader ${JSON.stringify(now)}, the record ${JSON.stringify(kept)}`);
++      }
++    }
++  } finally { await tree.close(); }
++  check("1  the record of the title cards is the reader's card at each title word's place, read again now, pill for pill and the one pressed", words > 0 && !off.length,
++    `${words} title words in ${Object.keys(REC.books || {}).length} books${off.length ? ` · ${off.length} differ: ${off.slice(0, 2).join("; ")}` : ""}`);
++}
++const asked = [];
++p.on("request", (r) => asked.push(r.url()));
++const opened = await p.evaluate(async () => {
++  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
++  const res = [], seen = new Set();
++  for (const w of [...document.querySelectorAll(".fw[data-k]")]) {
++    const id = `${w.dataset.k}|${w.dataset.book || ""}`;
++    if (seen.has(id)) continue;
++    seen.add(id);
++    w.scrollIntoView({ block: "center" });
++    w.click();
++    const t0 = performance.now();
++    const card = document.getElementById("wcard");
++    while (performance.now() - t0 < 8000 && /reading the card/u.test(card.querySelector(".r-now .v").textContent) && !card.querySelector(".r-now").hidden) await wait(50);
++    await wait(100);
++    const pills = [...card.querySelectorAll(".r-pills button")];
++    res.push({ k: w.dataset.k, book: w.dataset.book || "", pills: pills.map((x) => `${x.textContent}${x.getAttribute("aria-pressed") === "true" ? "*" : ""}`),
++      head: card.querySelector(".head b").textContent, said: card.querySelector(".d-body").textContent, lic: ((card.querySelector(".d-foot .lic-chip") || {}).textContent || "").trim(),
++      none: (card.querySelector(".d-body .d-none") || {}).textContent || "" });
++    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
++    await wait(100);
++  }
++  return res;
+ });
+-check("a word the door prints opens its own record", rec.found && rec.open,
+-  rec.found ? `pressed ${rec.pressed}` : "the door printed no pressable word");
+-check("the card is about the word that was pressed", rec.found && rec.head === rec.pressed, rec.head);
+-// (the card's stamp, which named the store by its rule id, left it on 30 November 2026: no machine id where a reader
+-// sees it; the routes are the store's, read by the card's key)
+-check("it answers out of the store, with routes to select",
+-  rec.found && rec.pills > 0,
+-  rec.found ? `${rec.pills} routes` : "");
++{
++  const off = [], marked = [];
++  let cards = 0, none = 0;
++  for (const r of opened) {
++    if (r.pills.some((x) => /\u25c4|\u25ba/u.test(x)) || /\u25c4|\u25ba/u.test(r.said)) marked.push(`${r.book || "a shelf's name"} ${r.k}`);
++    const slug = r.book.replace(/^\//u, "");
++    const w = REC.books && REC.books[slug] ? REC.books[slug].words.find((x) => x.k === r.k) : null;
++    if (!w) { none += 1; if (r.pills.length || !r.none) off.push(`${r.book || "a shelf's name"} ${r.k}: ${r.pills.length} pills, ${r.none ? "says why" : "says nothing"}`); continue; }
++    cards += 1;
++    const kept = w.pills.map((x) => `${x.t}${x.on ? "*" : ""}`);
++    const lead = w.pills.find((x) => x.on);
++    if (JSON.stringify(r.pills) !== JSON.stringify(kept)) off.push(`${slug} ${r.k}: the door ${JSON.stringify(r.pills)}, the reader ${JSON.stringify(kept)}`);
++    else if (lead && lead.card && r.lic !== lead.card.license) off.push(`${slug} ${r.k}: the card's source line wears «${r.lic}», the reader's card «${lead.card.license}»`);
++  }
++  const store = asked.filter((u) => /\/data\/route-store\//u.test(u));
++  check("1  a title's word opens the reader's card: its pills in its order, the one pressed, the license of the card its press shows", cards > 0 && !off.filter((x) => !/pills, says/u.test(x)).length,
++    `${cards} cards${off.length ? ` · ${off.slice(0, 3).join("; ")}` : ""}`);
++  check("1  no pill or row of any card on the door is a definition line of UBS's, and opening every card asked the route store nothing", !marked.length && !store.length,
++    `${opened.length} words opened${marked.length ? ` · marked: ${marked.slice(0, 3).join(", ")}` : ""}${store.length ? ` · ${store.length} request(s) to the route store: ${store[0]}` : ""}`);
++  check("1b a word with no place opens with no pill, and says why", none > 0 && !off.filter((x) => /pills, says/u.test(x)).length,
++    `${none} words with no place${off.filter((x) => /pills, says/u.test(x)).length ? ` · ${off.filter((x) => /pills, says/u.test(x)).slice(0, 3).join("; ")}` : ""}`);
++}
+ 
+ // 2 · a word that titles no book offers no way into one
+ const bare = await p.evaluate(async () => {
+@@ -117,8 +175,6 @@ const layer = await p.evaluate(async (slug) => {
+     says: a && a.textContent,
+     label: band.querySelector(".lab").textContent,
+     note: (band.querySelector(".of") || {}).textContent || "",
+-    aboveReadings: rows.indexOf(band) < rows.indexOf(card.querySelector(".r-now")),
+-    readingsStillThere: !!card.querySelector(".r-now") && card.querySelectorAll(".r-pills button").length > 0,
+   };
+ }, served);
+ check("a word that titles a book carries the way into it", layer.shown && layer.href === `/${served}`,
+@@ -149,8 +205,19 @@ const claimed = await p.evaluate(async () => {
+ check("a backed name takes the claim label with its attestation beside it",
+   /commonly read as/.test(claimed.label) && claimed.chip === "attested: the fixture's instrument witness",
+   `${claimed.label} · ${claimed.chip || "NO CHIP"}`);
+-check("the record is read first and the book entered under it", layer.aboveReadings);
+-check("and the word's own routes are still there beneath it", layer.readingsStillThere);
++// and on a title's word that has the reader's card: the way into the book stands above the card, the card beneath it
++const real = await p.evaluate(async (books) => {
++  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
++  await new Promise((r) => setTimeout(r, 200));
++  const w = [...document.querySelectorAll(".fw[data-k][data-book]")].find((x) => books.includes(x.dataset.book.replace(/^\//u, "")));
++  if (!w) return null;
++  w.click();
++  await new Promise((r) => setTimeout(r, 1500));
++  const card = document.getElementById("wcard"), band = card.querySelector(".w-open"), rows = [...card.children];
++  return { book: w.dataset.book, shown: !band.hidden, above: rows.indexOf(band) < rows.indexOf(card.querySelector(".r-now")), pills: card.querySelectorAll(".r-pills button").length };
++}, Object.keys(REC.books || {}));
++check("the record is read first and the book entered under it", !!real && real.shown && real.above, real ? real.book : "no title word with a card");
++check("and the reader's card is still there beneath it", !!real && real.pills > 0, real ? `${real.pills} pills` : "");
+ 
+ // 4 · pressing the force-read name lands in the book itself
+ await Promise.all([
+diff --git a/reader/tools/check-made-spaces-v1.mjs b/reader/tools/check-made-spaces-v1.mjs
+index 45c97f7126..9f35dd4126 100644
+--- a/reader/tools/check-made-spaces-v1.mjs
++++ b/reader/tools/check-made-spaces-v1.mjs
+@@ -97,7 +97,9 @@
+ //       the store reader gives for every row that carries the slot: the
+ //       route, the record, the readings
+ //   M8  the front door's card carries the same functions, read out of the
+-//       built door and run on the same rows
++//       built door and run on the same rows, where it prints a store row; since
++//       2 December 2026 its card is the reader's card (title-card-rule-v1) and
++//       prints none, and then it carries none of them
+ //   M9  no line a zone bakes prints a made space: no reading in a zone's
+ //       table, nor in a witnessed column, is a row's reading as it stood
+ //       before closing, or with the provider's note inline (a line's
+@@ -580,16 +582,18 @@ check("M6  by a second road: a row's route and record print as their lines' `pri
+   else try {
+     const html = readFileSync(doorPath, "utf8");
+     const a = html.indexOf("function closed(text, places) {"), z = html.indexOf("function recordPrinted(row) {");
+-    if (a < 0 || z < a || html.indexOf("function closed(text, places) {", a + 1) >= 0) throw new Error("the door does not hold the three functions once");
+-    door = new Function(`${html.slice(a, html.indexOf("\n", z))}\n return { routePrinted, recordPrinted };`)();
++    // a door that prints no store row (its card the reader's, title-card-rule-v1) carries none of the three, and asks the store nothing
++    if (a < 0 && z < 0 && html.indexOf("function routePrinted(row) {") < 0 && !/data\/route-store\//u.test(html)) door = "none";
++    else if (a < 0 || z < a || html.indexOf("function closed(text, places) {", a + 1) >= 0) throw new Error("the door does not hold the three functions once");
++    else door = new Function(`${html.slice(a, html.indexOf("\n", z))}\n return { routePrinted, recordPrinted };`)();
+   } catch (e) { why = e.message; }
+   const faults = [];
+-  if (door) for (const [k, row] of slotted) {
++  if (door && door !== "none") for (const [k, row] of slotted) {
+     if (door.routePrinted(row) !== routePrinted(row)) faults.push(`${k} (${row[3]}): the route`);
+     if (door.recordPrinted(row) !== recordPrinted(row)) faults.push(`${k} (${row[3]}): the record`);
+   }
+   check("M8  the front door's card carries the same functions, read out of the built door and run on the same rows", !!door && faults.length === 0,
+-    !door ? why : faults.length ? `${faults.length} · ${first(faults)}` : `${nf(slotted.length)} rows: the route and the record agree`);
++    !door ? why : door === "none" ? "the door's card is the reader's card: it prints no store row, carries none of the three and asks the store nothing" : faults.length ? `${faults.length} · ${first(faults)}` : `${nf(slotted.length)} rows: the route and the record agree`);
+ }
+ 
+ // ---- M9: no baked line prints a made space ---------------------------------------------------
 diff --git a/reader/tools/round-v1.sh b/reader/tools/round-v1.sh
 index 6074b3b4db..cbf3a107f1 100755
 --- a/reader/tools/round-v1.sh
