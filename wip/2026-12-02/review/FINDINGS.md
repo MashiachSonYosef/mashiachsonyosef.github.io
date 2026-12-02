@@ -41,3 +41,5 @@ Plan (ship 33, the lead):
 06:20Z: ship 33 in progress (s13 at main 71218dc602): build-title-cards-v1.mjs written and run (25 books, 26 title words, 14 books with no place; no definition marks in any pill or row); the door builder reads it (refused unless of this tree), titleLineAt by titlePlacesOf, the card client rewritten (no store fetch); round-v1.sh gains «titles». ship33-wip.patch here. Next: round steps titles,door; then the door checks.
 
 06:45Z: round steps titles,door passed (142 s). The door: 67 words opened, 26 cards the reader's pill for pill, 41 with no place (14 books' title words and the shelf names) say «No card: …», 0 definition marks, 0 page errors. Checks taught: check-door-word-card-v1 (laws 1, 1b; the record read again off the reader), check-made-spaces-v1 M8 (a door that prints no store row carries none of the three). The door's checks running alone (s33w/alone).
+
+07:15Z: every check this ship touches passes or fails as on ship 32; commit text and ship33.sh in wip/2026-12-02/ship-33/; shipping.

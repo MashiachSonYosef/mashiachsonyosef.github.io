@@ -1,0 +1,33 @@
+Ship 33: the home page's title card is the reader's card at the title's place
+
+The owner, 2 December 2026, on Jerusalem's «town», which no card offers: «if UBS says formerly then it is a specific town, so town generally doesnt fit so it was a good prune, and also red flags we had a bad cut on UBS by comma (maybe already fixed)». The comma cut was retired on 7 November 2026 (sense-split-v1, tools/gloss-store-v1.mjs). Looking for it found the home page's title card making a pill of every row the route store holds for a word's letters, UBS's definition lines among them. The owner: «can you fix the homepage to pull from the same as regular cards».
+
+No card, word or line of the reader changed. zone.html is untouched.
+
+THE FAULT
+- The route store's UBS rows (M18, declared «exact definitions and glosses») hold UBS's glosses and its definition lines alike, with nothing in a row saying which. The reader's card takes UBS's glosses alone; the definition line prints inside the entry.
+- The home page's card for a word fetched the store's rows for the word's letters, matched by spelling, and made a pill of each, oldest first. Of the 2,283 pills on the 59 words the home page prints, 90 were UBS definition lines with UBS's marks: Ruth «woman; ◄ from Moab; ► wife of Mahlon…», Amos «man; ► prophet; shepherd of Tekoa», Esther «woman whose Hebrew name was Hadassah; …». More carried no mark («supreme secular and male ruler of a nation or people…»).
+
+THE RULE (title-card-rule-v1)
+- tools/build-title-cards-v1.mjs (new; the round's «titles» step, after the chain and before the door): for each served book whose title stands in its first verse (titlePlacesOf: the rule the home page's column of readings already read the title by, now one function both use), the first verse is read at rest off the reader as the chain reads it (tools/card-readings-v1.mjs readCards), and each title word's card is kept: its pills in the card's order, each pill's title and the sources behind it by the card's names, the one pressed, and whose card its press shows. Each pill is then pressed in a visit of its own, thrown away after, and the one row of the card its press shows is read: the source's name and license as the card prints them, the row's own words with the Hebrew apart, and the source's line of the credits. data/title-cards-v1.json names the page and every file it asked for by sha256.
+- tools/build-front-door-v1.mjs refuses that record where it is not of the tree it builds from (whyNotOfThisTree), and where a book's title stands in its first verse and the record holds no card for it. The home page's card fetches the record with its first press and shows the reader's card: the same pills in the same order, the same one pressed, and under each pill the row of the card its press shows, with that source's license chip and terms. A pill pressed paints the reading under the name for the visit, as before.
+- A word with no place opens with no pill and one line: «No card: this title does not stand in its book's first verse.» or «No card: this name is no word of a book's text.» The home page no longer reads the route store at all: the store's fetch, its shards, its order of rows and the three functions that printed a store row left the page, and so did its read of data/source-corpus-v1.json, which only ordered those rows.
+
+WHAT IT CHANGES (the built home page, every one of its 67 pressable words opened)
+- 26 title words over 25 books open the reader's card, pill for pill and the same one pressed. Genesis, its title’s word: «in + beginning» (pressed, STEP Bible, CC BY 4.0), «In the beginning» (BSB), «beginning», «chief», «first: beginning», «first», «firstfruit».
+- 41 words have no place and open with no pill: the title words of the 14 books whose title does not stand in the first verse (Judges, I and II Samuel, I and II Kings, Ezekiel, Obadiah, Psalms, Ruth, Esther, Daniel, Ezra, I and II Chronicles), and the names of the shelves and of the twenty-four's filing. Their column already printed no reading (30 November 2026).
+- No pill or row on any card carries UBS's definition marks; opening every card asks the route store nothing; the page throws nothing.
+- The census page carries the same card script and no pressable word.
+
+THE CHECKS
+- check-door-word-card-v1, taught (it guards title-card-rule-v1): 1 the record is the reader's card read again off the page now, pill for pill and the one pressed (26 title words in 25 books); the home page's card shows those pills, the same one pressed, its source line wearing the license of the card its press shows (26 cards); no pill or row of any card is a UBS definition line, and opening every card asks the route store nothing (67 words); 1b a word with no place opens with no pill and says why (41). The way into the book stands above the reader's card on a real title word (Genesis, 7 pills). All twelve laws pass.
+- check-made-spaces-v1 M8: a home page that prints no store row carries none of the three functions and asks the store nothing; it passes so.
+- Run alone on this tree, as on ship 32: check-door-license-in-card-v1 (L3, the 25 cards: the card names the reading's license and links its terms), check-chapter-pages-v3, check-clean-address-v1, check-hebrew-is-red-v1, check-nothing-hand-typed-v1, check-page-fetches-v1, check-licence-names-v1, check-no-import-side-effects-v1 and thirteen more of the home page's checks pass; check-catalog-case-v1, check-door-find-v1, check-manifest-prints-unguarded-v1, check-ledger-declared-v1, check-posture-names-from-record-v1, check-audit-calls-v1 and check-citations-v1 pass under the suite's runner. check-front-door-opens-title-v1 L6, check-scope-derived-v1 and check-made-spaces-v1 M10 and M11 fail as on ship 32.
+
+THE ROUND
+The round's steps titles and door (stamp 2026-11-16): 25 books, 26 title words with a card, 14 books whose title has no place in its first verse; the door, the ledger index and the pipeline's manifest (196 rules declared, 184 named by a check, 12 unguarded) written again. tools/round-v1.sh runs «titles» between «chain» and «door».
+
+WHAT IS LEFT FOR THE OWNER
+- The 41 words with no place: whether their card should say «No card» or not open at all.
+- A rule of «the first place anywhere in the book» would give Daniel, Esther, Ezekiel, Ezra and Ruth a card at the place their title first stands (Daniel 1:6, Esther 2:7, Ezekiel 1:3, Ezra 7:1, Ruth 1:4). No such rule is written.
+- The route store's UBS rows still hold the definition lines beside the glosses; the tabled older card (?rail=all&card=spelling) reads them.
