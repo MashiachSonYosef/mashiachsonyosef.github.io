@@ -37,3 +37,5 @@ Plan (ship 33, the lead):
   the recorded card; a word with no place opens with no pills and one sentence why; the store fetch leaves the card.
 - Checks: check-door-word-card-v1 (and the door's others) taught; the home cards compared with the reader's.
 - Words: 67 buttons, 59 keys; 48 title-word buttons over 39 books (25 with a place); 19 shelf and filing names.
+
+06:20Z: ship 33 in progress (s13 at main 71218dc602): build-title-cards-v1.mjs written and run (25 books, 26 title words, 14 books with no place; no definition marks in any pill or row); the door builder reads it (refused unless of this tree), titleLineAt by titlePlacesOf, the card client rewritten (no store fetch); round-v1.sh gains «titles». ship33-wip.patch here. Next: round steps titles,door; then the door checks.
