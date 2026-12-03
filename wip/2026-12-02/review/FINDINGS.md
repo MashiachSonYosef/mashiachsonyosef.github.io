@@ -43,3 +43,17 @@ Plan (ship 33, the lead):
 06:45Z: round steps titles,door passed (142 s). The door: 67 words opened, 26 cards the reader's pill for pill, 41 with no place (14 books' title words and the shelf names) say «No card: …», 0 definition marks, 0 page errors. Checks taught: check-door-word-card-v1 (laws 1, 1b; the record read again off the reader), check-made-spaces-v1 M8 (a door that prints no store row carries none of the three). The door's checks running alone (s33w/alone).
 
 07:15Z: every check this ship touches passes or fails as on ship 32; commit text and ship33.sh in wip/2026-12-02/ship-33/; shipping.
+
+## 2. A vowel-matched card, beside the position-matched one (3 December 2026, the owner)
+
+«or maybe we end up offering both, its just more future work for /toggles/ if you want to add a one liner, but right
+now offering a specific and absolute correct product is nice as if nothing else an exploration tool, i guess the hebrew
+that doesnt match is just the definition of the card».
+- Today's card stands on the word's position: STEP's tag at the place, the dictionaries answering to its number
+  (matches nothing by letters). The Hebrew on a card that differs from the text is the dictionary's headword.
+- A second card, matched by the full pointed form (consonants and vowels), would need no key and so could serve
+  pointed texts beyond the 39. Its limits, from our data: true homonyms share vowels (כִּי «that» and כִּי «burning,
+  branding», 3,769 pills parted in ship 31 by the number alone); one word wears several vowel patterns (construct,
+  maqaf, pause). Ranked: position, then vowels, then letters (tabled).
+- To do with the next ship that touches /toggles/: one line saying the vowel-matched card is a possible second
+  card, not built (tools/build-toggle-design-v1.mjs / data/tabled-v1.json, wording kept to one plain line).
