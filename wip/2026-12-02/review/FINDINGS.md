@@ -57,3 +57,16 @@ that doesnt match is just the definition of the card».
   maqaf, pause). Ranked: position, then vowels, then letters (tabled).
 - To do with the next ship that touches /toggles/: one line saying the vowel-matched card is a possible second
   card, not built (tools/build-toggle-design-v1.mjs / data/tabled-v1.json, wording kept to one plain line).
+
+## 3. Which more dictionaries could join the place card the same way (3 December 2026, the owner)
+
+«now that we have a pattern down presumably there are more dictionarys we could add back sooner the same way as the 12 pipeline».
+Measured (tools/numbered.mjs: each store source's rows carrying the corpus lane's dictionary numbers, facts slot n):
+- Numbered whole and not on the card: M17 SDBH via HiperBiblia (14,996 rows, a second copy of UBS's work; the place
+  answers' sources.json lists it «left for now»). Also «left for now»: BiblicalTools (a web site), Davidson (85 rows
+  from page images).
+- Partly numbered: Kaikki/English Wiktionary (M25 47%, M11 40%, M13 35%, M50 38%, M69 35%), Hebrew Wiktionary (M41
+  44%, M38 40%, M74 37%, M36 33%, M29 28%, …), Classical Hebrew Words (M23 15%). Open question for the corpus lane:
+  are these numbers the source's own, or laid by matching spellings (which would be letter-matching in disguise)?
+- Not numbered: PanLex (M21, M42), MUSE (M6, M62), ConceptNet (M1, M22), Wikipedia titles (M15), Wikidata (M10, M28,
+  M48, M53), OmegaWiki (M32), WordNet (M43), DBnary (M37), Lexibank (M64): no key to a position; a vowel-matched card's.
