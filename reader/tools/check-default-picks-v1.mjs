@@ -299,7 +299,7 @@ import { linesOnPage, readRecord, recordPath } from "./resting-lines-v1.mjs";
 import { DEFAULT_PICKS_RULE_ID } from "./bake-default-picks-v1.mjs";
 import { defaultsNotAtRest } from "./bake-resting-lines-v1.mjs";
 import { openFollower, FollowFault } from "./row-strikes-follow-v1.mjs";
-import { routePrinted, signsOff, signOnly, SIGN_GAP } from "./gloss-store-v1.mjs";
+import { routePrinted, signsOff, restDrawn, signOnly, SIGN_GAP } from "./gloss-store-v1.mjs";
 import { lineOfPill } from "./card-readings-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -359,10 +359,10 @@ const drawn = (t) => String(t).trim().replace(/\.$/u, "").trim();
 // the text the page draws for STEP's own words: a reading's packing, each "/" a joint (spanJoin), as the place
 // reading's pieces are drawn, a closing stop dropped
 const packed = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/u, "");
-// STEP's words as the line draws them at rest: their packing under the signs switch at rest, a piece that is a sign
-// alone, beside pieces that carry words, drawn as the hidden sign's gap (the page's signsOffLine, which S1 of
-// check-same-product-v1 holds too): «<on>/ thousands/ his» is the gap, then «thousands + his»
-const drawnStep = (t) => signsOff(packed(t));
+// STEP's words as the line draws them at rest: their packing under the signs switch at rest (restDrawn, which S1 of
+// check-same-product-v1 holds too): since 7 December 2026 the signs as STEP printed them, «<on> + thousands + his»;
+// until then a piece that is a sign alone, beside pieces that carry words, was the hidden sign's gap
+const drawnStep = (t) => restDrawn(packed(t));
 // a line read off the page that draws no words: none, or only the hidden sign's gap
 const blank = (t) => !String(t || "").replace(/\u200b/gu, "").trim();
 // a line and a pill read alike: a "/" and a "+" both a joint, a closing stop dropped

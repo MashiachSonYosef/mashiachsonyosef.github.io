@@ -990,6 +990,14 @@
   // (forgotten where kept choices are read, ?rail=all; at rest nothing kept is read or deleted)
   const parkedFresh = (() => { try { if (!KEPT_READ || localStorage.getItem(PARKED_KEY)) return false; localStorage.setItem(PARKED_KEY, "1"); return true; } catch { return false; } })();
   const SIGNS_KEY = "fh.signs";
+  // AS PRINTED BY DEFAULT (signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them;
+  // the owner, 7 December 2026, of STEP's "of / <the face of>" at Deuteronomy
+  // 1:17, which the line drew "of" and a gap: "match them, bracket ours too,
+  // when the card is clicked state the rule plainly in purple STEP LEGEND").
+  // The line prints a source's signs as the source printed them, and a card
+  // that offers STEP's bracketed words says STEP's own key (stepLegend). The
+  // tools read the same rest (tools/gloss-store-v1.mjs: SIGNS_AT_REST,
+  // restDrawn). Off stays a position of the switch, as it rested until then:
   // OFF BY DEFAULT (the owner, 2026-10-03, on the corpus lane's source-signs
   // ledger: "preselect it off for now"). Off is the ledger's third branch: a
   // reading carrying a sign is not offered as a pill, and on the line a piece
@@ -1000,7 +1008,7 @@
   // every sign byte for byte.
   // exposed for the checks, which ask the page what it drew under rather than assume
   Object.defineProperty(window, "__signs", { get: () => signsPref });
-  let signsPref = (() => { try { if (parkedFresh) { localStorage.removeItem(SIGNS_KEY); return "off"; } const v = keptAtRest(SIGNS_KEY); return ["printed", "below", "off"].includes(v) ? v : "off"; } catch { return "off"; } })();
+  let signsPref = (() => { try { if (parkedFresh) { localStorage.removeItem(SIGNS_KEY); return "printed"; } const v = keptAtRest(SIGNS_KEY); return ["printed", "below", "off"].includes(v) ? v : "printed"; } catch { return "printed"; } })();
   let paintBlanks = null;   // no pill in the row since 2026-10-24 (the owner: "move it to /toggles/ for now"); the rail's row is the switch
   // NO NAMES (the owner, 2026-10-23: "no names and no blanks, if i flip them
   // on or off it should just change those select cells"): where a word's line
@@ -1032,6 +1040,12 @@
   // trim removes; the row keeps it a little width, its place in the line.
   // Where every piece is a sign, the signs stand.
   const SIGN_GAP = "\u200b";
+  // STEP's key to its brackets, its sentences byte for byte as the notes at the head of each TAHOT file give them
+  // (STEPBible-Data 5de0a47f, «English translation»), each with the bracket it keys (the card's stepLegend)
+  const STEP_KEY = [
+    { re: /<[^<>]*>/u, words: "Words in <angle brackets> are in the Hebrew but are best not  included in a translation." },
+    { re: /\[[^\[\]]*\]/u, words: "Words in [square brackets] aren't in the Hebrew but are implied and are best included in a translation." },
+  ];
   const trimSigns = (pieces) => (pieces.every(signOnly) ? pieces : pieces.map((x) => (signOnly(x) ? SIGN_GAP : x)));
   // A GAP TAKES NO JOINER OF ITS OWN (the owner, 14 November 2026, taking the
   // page lane's answer to the fresh readers' remark of relay v184 §5: keep the
@@ -11020,7 +11034,7 @@
         const who = hit && wits && wits.witnesses ? wits.witnesses[`english_${hit.s}`] : null;
         const whoM = who && who.m && index && index.m_sources ? index.m_sources[who.m] : null;
         if (hit && !(who && who.m && sourcesOff.has(who.m)) && !(signsPref === "off" && signOnly(hit.g) && word.pg.some((p) => p && !signOnly(p.g || "")))) {
-          const line = document.createElement("p"); line.className = "r-piece";
+          const line = document.createElement("p"); line.className = "r-piece"; line.dataset.who = piecesWho || "";
           // WHOSE PIECES THEY ARE, as their chip says (the review of 14
           // November 2026): STEP's where they are TAHOT's, MACULA's where the
           // lattice drew MACULA's (PIECE:MACULA), as the label says (piecesWho)
@@ -11935,6 +11949,24 @@
             if (!sn) { sn = document.createElement("p"); sn.className = "kq-role signs-off"; readRow.insertBefore(sn, pills.parentNode === readRow ? pills : null); }
             sn.textContent = offN ? `${offN} reading${offN === 1 ? "" : "s"} carrying a source's own sign switched off` : "every reading here carries a source's own sign, so all stand";
           } else if (sn) sn.remove(); }
+        // STEP'S KEY, IN STEP'S OWN WORDS (the rule of the signs at rest, above; the owner, 7 December 2026: "when the card is
+        // clicked state the rule plainly in purple STEP LEGEND: <> means untranslated or however youd want to word
+        // and present it"). Where a reading this card offers is STEP's aligned translation's and carries its angle or
+        // square brackets, or the card's "here STEP reads" does, the card says what those brackets mean as the notes
+        // at the head of each of STEP's TAHOT files say it (STEPBible-Data 5de0a47f, «English translation»), byte for
+        // byte, a sentence for each kind of bracket that stands here, above the pills. Another source's brackets are
+        // that source's own and draw no legend; nor do STEP's other signs, which its notes do not key there.
+        { let lg = readRow.querySelector(".step-legend");
+          const stepRow = (row) => row[3] === "PIECE:TAHOT" || ((index.m_sources || {})[row[3]] || {}).key === "stepbible_tahot_aligned_translation";
+          const texts = [...sorted.filter((r) => r.records.some(stepRow)).map((r) => spanJoin(r.text)),
+            ...[...readRow.querySelectorAll('.r-piece[data-who="tahot"] > b, .r-dflt[data-src="step"] > b')].map((x) => x.textContent)];
+          const said = STEP_KEY.filter((k) => texts.some((t) => k.re.test(t)));
+          if (said.length && signsPref !== "off") {
+            if (!lg) { lg = document.createElement("p"); lg.className = "step-legend"; }
+            lg.replaceChildren(Object.assign(document.createElement("b"), { textContent: "STEP legend" }), " ", said.map((k) => k.words).join(" "));
+            lg.title = "STEP's own key, as the notes at the head of each of its TAHOT files give it (STEPBible-Data 5de0a47f)";
+            readRow.insertBefore(lg, pills.parentNode === readRow ? pills : null);
+          } else if (lg) lg.remove(); }
         // the pool as sorted, said on the row and exposed, so a check can ask
         // the page what it offered rather than read it off the pills
         const classOf = (r) => { const own = r.records.filter((row) => OVERLAY_ROWS.get(row) !== "piece-store"); return Math.min(...(own.length ? own : r.records).map((row) => licClass((index.m_sources[row[3]] || {}).licensePosture))); };
@@ -16771,7 +16803,7 @@
   // blobs off, numbers on, concordance off"). The lines are laid again
   // through the page's one first paint, so each is the line it opened as.
   // It cannot be pressed while there is nothing to put back.
-  const SWITCHES_DEFAULT = { mode: "he", blobs: "off", nums: "on", dict: "off", signs: "off", namelead: "lead", senses: "off", kinds: "shut", defaults: "step" };
+  const SWITCHES_DEFAULT = { mode: "he", blobs: "off", nums: "on", dict: "off", signs: "printed", namelead: "lead", senses: "off", kinds: "shut", defaults: "step" };
   // the default sources at their default (the plan's table: «Reset: STEP,
   // auto second, note closed»): the line from STEP, no second chosen for any
   // first, kept or for this load, and the note closed; on a work the picks

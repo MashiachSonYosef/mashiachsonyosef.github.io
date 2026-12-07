@@ -105,7 +105,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PinFault } from "./pinned-v1.mjs";
 import { zonesOnDisk } from "./zones-on-disk-v1.mjs";
-import { printedForm, signsOff } from "./gloss-store-v1.mjs";
+import { printedForm, restDrawn } from "./gloss-store-v1.mjs";
 import { EXEMPTION_RULE_ID } from "./zone-post-build-v1.mjs";
 import { linesOnPage, readRecord, RESTING_DIR } from "./resting-lines-v1.mjs";
 import { readCards } from "./card-readings-v1.mjs";
@@ -127,7 +127,7 @@ const nf = (x) => Number(x).toLocaleString("en-US");
 const first = (xs, k = 3) => xs.slice(0, k).join(" · ") + (xs.length > k ? ` · and ${xs.length - k} more` : "");
 const gz = (path) => JSON.parse(gunzipSync(readFileSync(path)).toString("utf8"));
 // a place's pieces as the page draws its line with the signs at rest, and who it credits
-const drawn = (place) => signsOff(printedForm(place.pieces.map((x) => String(x.g).trim()).join("/")));
+const drawn = (place) => restDrawn(printedForm(place.pieces.map((x) => String(x.g).trim()).join("/")));
 const CREDIT = `PIECE:${PIECE_SOURCE.toUpperCase()}`;
 // WHERE STEP'S OWN READING STANDS (steps-reading-stands-rule-v1; ship 17, 22 November 2026). The page asks the default
 // source's layer before the place's pieces (zone.html, lineUnder), and at a place call 4 of relay v189 marks, STEP's own
@@ -259,7 +259,7 @@ const NAMED = namedReadings(bridge.pin);
 // the place's pieces drawn under the pieces' credit elsewhere (WHERE STEP'S OWN READING STANDS, above)
 const owedAtRest = (x) => {
   const pieces = drawn(x.place), w = standsOf(x.place.book).get(placeN(readZone(x.place.book), x.found.si, x.found.at));
-  return w === undefined ? { text: pieces, credit: CREDIT, stands: false, pieces } : { text: signsOff(printedForm(w)), credit: STEP_CREDIT, stands: true, pieces };
+  return w === undefined ? { text: pieces, credit: CREDIT, stands: false, pieces } : { text: restDrawn(printedForm(w)), credit: STEP_CREDIT, stands: true, pieces };
 };
 {
   const faults = [], named = [];

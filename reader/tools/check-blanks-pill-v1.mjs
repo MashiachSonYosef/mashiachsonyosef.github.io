@@ -5,14 +5,20 @@
 // 2026-10-23: "our next 2 toggles for easy wins could be: 'no names' and
 // 'no blanks'"); it is off the row now and stays on the rail (?rail=all) and
 // on /toggles/, where a reader can still fill the gaps a sign-only piece
-// leaves (the object marker's "<obj.>", a preposition's "<to>").
+// leaves (the object marker's "<obj.>", a preposition's "<to>"). Since
+// 7 December 2026 the switch rests at "as printed" (the owner, of STEP's
+// "<the face of>" hidden at Deuteronomy 1:17: "match them, bracket ours
+// too"; signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them), and
+// "off" is the position a reader chooses to hide them.
 //   P1  nothing on the book page offers it: no pill in the row, no entry in
-//       the bottom Menu; the rail's row stands at "off" on a fresh visit
-//   P2  pressed to "as printed" on the rail, no piece on the page stands as
-//       a gap: every sign-only piece prints its sign as the source printed it
-//   P3  pressed back to "off", the gaps stand as before, as many as before
-//   P4  the choice is kept on the device: a reload opens with no gaps
-//   P5  reset puts the switch off, the gaps back, and says "default"
+//       the bottom Menu; the rail's row stands at "as printed" on a fresh
+//       visit, and no piece stands as a gap
+//   P2  pressed to "off" on the rail, a sign-only piece beside a piece that
+//       prints stands as a gap
+//   P3  pressed back to "as printed", the signs print as before, as many as
+//       before, and no gap stands
+//   P4  the choice is kept on the device: a reload opens with the gaps
+//   P5  reset puts the switch at "as printed", the gaps gone, and says "default"
 //   P6  /toggles/ lists the switch among the rail's, drawn only with the
 //       switches, never on every book page
 // The page is the first served zone, never named here (check-scope-derived
@@ -78,22 +84,22 @@ await open(RAIL);
 const s0 = await state(); SECS = s0.built;
 const m0 = await menuHas();
 const railAt = (x) => (x.rail ? x.rail.find((y) => y.endsWith("*")) : null);
-check("P1 nothing on the book page offers it: no pill in the row, no entry in the Menu; the rail's row stands at \"off\"", !s0.inRow && s0.pressed === null && !m0 && !!s0.rail && railAt(s0) === "off*",
+check("P1 nothing on the book page offers it: no pill in the row, no entry in the Menu; the rail's row stands at \"as printed\", no piece a gap", !s0.inRow && s0.pressed === null && !m0 && !!s0.rail && railAt(s0) === "as printed*" && s0.gaps === 0 && s0.signs > 0,
   `pill ${s0.inRow ? "in the row" : "absent"} \u00B7 menu ${m0 ? `"${m0.text}"` : "absent"} \u00B7 rail ${s0.rail ? s0.rail.join(" | ") : "no row"} \u00B7 ${s0.gaps} gaps, ${s0.signs} signs printed`);
-await railPress("as printed");
-const s1 = await state();
-check("P2 pressed to \"as printed\" on the rail, no piece stands as a gap and the signs print as the source printed them", s0.gaps > 0 && railAt(s1) === "as printed*" && s1.gaps === 0 && s1.signs > s0.signs,
-  `${s0.gaps} gaps before \u00B7 ${s1.gaps} after \u00B7 ${s1.signs} lines with a sign printed (${s0.signs} before) \u00B7 stored "${s1.stored}"`);
 await railPress("off");
-const s2 = await state();
-check("P3 pressed back to \"off\", the gaps stand as before", railAt(s2) === "off*" && s2.gaps === s0.gaps && s2.signs === s0.signs, `${s2.gaps} gaps (${s0.gaps} before) \u00B7 ${s2.signs} lines with a sign (${s0.signs} before)`);
+const s1 = await state();
+check("P2 pressed to \"off\" on the rail, a sign-only piece beside a piece that prints stands as a gap", railAt(s1) === "off*" && s1.gaps > 0 && s1.signs < s0.signs,
+  `${s0.gaps} gaps before \u00B7 ${s1.gaps} after \u00B7 ${s1.signs} lines with a sign printed (${s0.signs} before) \u00B7 stored "${s1.stored}"`);
 await railPress("as printed");
+const s2 = await state();
+check("P3 pressed back to \"as printed\", the signs print as before and no gap stands", railAt(s2) === "as printed*" && s2.gaps === 0 && s2.signs === s0.signs, `${s2.gaps} gaps (${s0.gaps} before) \u00B7 ${s2.signs} lines with a sign (${s0.signs} before)`);
+await railPress("off");
 await open(RAIL);
 const s3 = await state();
-check("P4 the choice is kept on the device over a reload", railAt(s3) === "as printed*" && s3.gaps === 0 && s3.stored === "printed", `rail ${railAt(s3)} \u00B7 ${s3.gaps} gaps \u00B7 stored "${s3.stored}"`);
+check("P4 the choice is kept on the device over a reload", railAt(s3) === "off*" && s3.gaps === s1.gaps && s3.stored === "off", `rail ${railAt(s3)} \u00B7 ${s3.gaps} gaps (${s1.gaps} when pressed) \u00B7 stored "${s3.stored}"`);
 await p.click("#resetPill"); await settled();
 const s4 = await state();
-check("P5 reset puts the switch off, the gaps back, and says default", railAt(s4) === "off*" && s4.gaps === s0.gaps && s4.resetSays === "default", `rail ${railAt(s4)} \u00B7 ${s4.gaps} gaps \u00B7 reset says "${s4.resetSays}"`);
+check("P5 reset puts the switch at \"as printed\", the gaps gone, and says default", railAt(s4) === "as printed*" && s4.gaps === 0 && s4.signs === s0.signs && s4.resetSays === "default", `rail ${railAt(s4)} \u00B7 ${s4.gaps} gaps \u00B7 ${s4.signs} lines with a sign \u00B7 reset says "${s4.resetSays}"`);
 // P6: /toggles/ lists it, as the rail's switch, not the book page's
 const togglesPage = (() => { try { return readFileSync(new URL("../../toggles/index.html", import.meta.url), "utf8"); } catch { return null; } })();
 const section = togglesPage ? (togglesPage.split(/id="signs"/u)[1] || "").split("</section>")[0] : "";

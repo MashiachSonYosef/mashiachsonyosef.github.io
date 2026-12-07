@@ -287,7 +287,7 @@ import { readPinned, readPinnedLines, sha256Of, PinFault } from "./pinned-v1.mjs
 import { startedAs } from "./main-guard-v1.mjs";
 import { readRecord, RESTING_DIR } from "./resting-lines-v1.mjs";
 import { openFollower, followedRecord, followedSaid, FollowFault } from "./row-strikes-follow-v1.mjs";
-import { printedForm, routePrinted, signsOff } from "./gloss-store-v1.mjs";
+import { printedForm, routePrinted, restDrawn } from "./gloss-store-v1.mjs";
 import { readDefaultSpans, unitsOfBook, SPAN_SOURCES, DEFAULT_SPANS_RULE_ID, DEFAULT_SPANS_HOME } from "./default-spans-v1.mjs";
 
 export const DEFAULT_PICKS_RULE_ID = "default-picks-rule-v1-each-source-prints-its-own-pick-and-the-source-that-fills-most-of-what-it-leaves-is-its-second";
@@ -355,8 +355,9 @@ const samePill = (a, b) => { const [x1, x2] = pillKeys(a), [y1, y2] = pillKeys(b
 // words, credited to it)
 const PRINTED = ["names_a_row_of_its_own_source", "names_another_sources_row_only", "names_no_row", "printed_whole_by_a_row_it_names", "made"];
 // STEP's words as the line draws them at rest: the reading's printed form, its "/" a joint, under the signs switch at
-// rest (signsOff: a piece that is a sign alone, beside pieces that carry words, is the hidden sign's gap)
-const drawnStep = (t) => signsOff(printedForm(t));
+// rest (restDrawn: the signs printed as the source printed them, since 7 December 2026; until then signsOff, a piece
+// that is a sign alone, beside pieces that carry words, drawn as the hidden sign's gap)
+const drawnStep = (t) => restDrawn(printedForm(t));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const chars = (s) => [...s].length;
 // numbers grouped by threes, the same on every machine (no locale)

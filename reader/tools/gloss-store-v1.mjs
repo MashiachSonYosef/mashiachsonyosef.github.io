@@ -128,6 +128,13 @@ export const opensWithStrongSign = (t) => { const s = String(t ?? ""); return ST
 export const isGap = (x) => String(x ?? "").trim() === SIGN_GAP;
 export const joinDrawn = (pieces) => pieces.map((x, i) => `${i && !isGap(x) && pieces.slice(0, i).some((y) => !isGap(y)) ? " + " : ""}${x}`).join("");
 export const signsOff = (text) => { const pieces = String(text).split(" + "); return joinDrawn(pieces.every(signOnly) ? pieces : pieces.map((x) => (signOnly(x) ? SIGN_GAP : x))); };
+// THE SIGNS AT REST ARE PRINTED (signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them;
+// the owner, 7 December 2026, of STEP's «of / <the face of>» at Deuteronomy 1:17, which the line drew «of» and a
+// gap: «match them, bracket ours too»). Until then the switch rested off (2026-10-03, «preselect it off for now»).
+// The page's SWITCHES_DEFAULT.signs says the same; a tool that reads a line as the page draws it at rest draws it
+// by restDrawn, so the two never part. Off stays a position of the switch, and signsOff is still its drawing.
+export const SIGNS_AT_REST = "printed";
+export const restDrawn = (text) => (SIGNS_AT_REST === "off" ? signsOff(text) : String(text));
 // MADE SPACES CLOSE AT PRINT (made-spaces-rule-v1, 13 November 2026). Our own
 // build put one space where each tag of a provider's XML stood, so the store
 // serves «Amos , an Israelite prophet» where the provider wrote «Amos, an

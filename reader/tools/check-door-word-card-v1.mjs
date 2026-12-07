@@ -16,7 +16,8 @@
 //      page now, pill for pill, the one pressed the same; the door's card
 //      shows those pills in that order, the same one pressed, and under it
 //      the row of the card its press shows, with that source's license and
-//      terms; no pill or row of any door card is a definition line of UBS's
+//      terms, and above the pills STEP's key in the record's words where the
+//      reader's card says it (7 December 2026); no pill or row of any door card is a definition line of UBS's
 //      (its marks ◄ ►), and opening every card asks the route store nothing
 //   1b a word with no place (a title not in its first verse, a shelf's name)
 //      opens with no pill, and says why
@@ -112,7 +113,7 @@ const opened = await p.evaluate(async () => {
     const pills = [...card.querySelectorAll(".r-pills button")];
     res.push({ k: w.dataset.k, book: w.dataset.book || "", pills: pills.map((x) => `${x.textContent}${x.getAttribute("aria-pressed") === "true" ? "*" : ""}`),
       head: card.querySelector(".head b").textContent, said: card.querySelector(".d-body").textContent, lic: ((card.querySelector(".d-foot .lic-chip") || {}).textContent || "").trim(),
-      none: (card.querySelector(".d-body .d-none") || {}).textContent || "" });
+      none: (card.querySelector(".d-body .d-none") || {}).textContent || "", legend: (card.querySelector(".d-legend") || {}).textContent || "" });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await wait(100);
   }
@@ -131,9 +132,11 @@ const opened = await p.evaluate(async () => {
     const lead = w.pills.find((x) => x.on);
     if (JSON.stringify(r.pills) !== JSON.stringify(kept)) off.push(`${slug} ${r.k}: the door ${JSON.stringify(r.pills)}, the reader ${JSON.stringify(kept)}`);
     else if (lead && lead.card && r.lic !== lead.card.license) off.push(`${slug} ${r.k}: the card's source line wears «${r.lic}», the reader's card «${lead.card.license}»`);
+    // STEP's key where the reader's card says it, in its words (the owner, 7 December 2026), and nowhere else
+    else if (r.legend !== (w.legend ? `${w.legend.lab} ${w.legend.words}` : "")) off.push(`${slug} ${r.k}: the card says STEP's key «${r.legend}», the reader's card «${w.legend ? `${w.legend.lab} ${w.legend.words}` : ""}»`);
   }
   const store = asked.filter((u) => /\/data\/route-store\//u.test(u));
-  check("1  a title's word opens the reader's card: its pills in its order, the one pressed, the license of the card its press shows", cards > 0 && !off.filter((x) => !/pills, says/u.test(x)).length,
+  check("1  a title's word opens the reader's card: its pills in its order, the one pressed, the license of the card its press shows, and STEP's key where the reader's card says it", cards > 0 && !off.filter((x) => !/pills, says/u.test(x)).length,
     `${cards} cards${off.length ? ` · ${off.slice(0, 3).join("; ")}` : ""}`);
   check("1  no pill or row of any card on the door is a definition line of UBS's, and opening every card asked the route store nothing", !marked.length && !store.length,
     `${opened.length} words opened${marked.length ? ` · marked: ${marked.slice(0, 3).join(", ")}` : ""}${store.length ? ` · ${store.length} request(s) to the route store: ${store[0]}` : ""}`);

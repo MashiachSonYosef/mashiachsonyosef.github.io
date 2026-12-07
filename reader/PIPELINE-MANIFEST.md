@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-11-16.
 
-**196 rules declared · 184 named by a check · 12 unguarded.**
+**197 rules declared · 185 named by a check · 12 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -159,6 +159,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `served-line-rule-v1-the-zones-gloss-field-is-the-line-the-page-draws-and-no-lane-need-model-the-sort` | tools/regloss-zone.mjs | check-disk-gloss-is-the-line-v1 |
 | `sign-gap-joiner-rule-v1-a-joiner-stands-between-two-pieces-that-print-and-never-beside-a-hidden-signs-gap` | tools/gloss-store-v1.mjs, zone.html | check-line-reads-the-place-v1, check-sign-gap-joiner-v1, check-line-follows-card-v1 |
 | `signed-rendering-rule-v1-on-the-books-the-kinds-record-reaches-a-rendering-that-opens-with-strongs-sign-follows-every-plain-one-in-every-order` | zone.html | check-sign-does-not-lead-v1 |
+| `signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them` | tools/gloss-store-v1.mjs, zone.html | check-blanks-pill-v1, check-card-numbering-v1, check-compspan-coverage-v1, check-sign-gap-joiner-v1, check-words-stand-alone-v1 |
 | `source-corpus-rule-v1-a-witness-names-the-body-it-describes-or-is-not-sorted-by-one` | tools/emit-source-corpus-v1.mjs | check-source-corpus-v1 |
 | `source-defaults-rule-v1-a-source-may-rest-off-by-the-owners-ruling-and-the-reader-may-turn-it-on` | zone.html | check-overlays-v1, check-source-switch-v1 |
 | `source-short-names-rule-v1-a-shelf-chip-wears-a-short-name-this-record-keeps-and-the-full-name-on-press` | tools/check-source-switch-v1.mjs | check-source-switch-v1 |
