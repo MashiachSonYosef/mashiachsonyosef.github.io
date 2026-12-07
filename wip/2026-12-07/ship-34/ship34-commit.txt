@@ -1,0 +1,51 @@
+Ship 34: the line prints STEP's signs as STEP printed them, and the card says STEP's key in purple
+
+The owner, 7 December 2026, of a screenshot where the line under Deuteronomy 1:17 word 10 read «of» while STEP reads «of / <the face of>»: «is this a mistake». It was the signs switch resting off (2026-10-03, «preselect it off for now»), which drew a piece that is only a sign as a gap. The owner: «my take would be match them, bracket ours too, when the card is clicked state the rule plainly in purple STEP LEGEND: <> means untranslated or however youd want to word and present it».
+
+No source's words were edited. Every sign prints byte for byte as its source printed it.
+
+THE RULE (signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them)
+- reader/zone.html: the signs switch rests at «as printed» (SWITCHES_DEFAULT.signs, and the switch's own default on a fresh or parked visit). «Off» stays a position on the rail (?rail=all) and hides a sign-only piece as before; a device that chose it keeps it under ?rail=all.
+- tools/gloss-store-v1.mjs: SIGNS_AT_REST and restDrawn, the line as the page draws it at rest, which the default picks' bake and the checks that mirror the resting line now read (bake-default-picks-v1, check-default-picks-v1, check-same-product-v1, check-spelling-bridge-v1). signsOff stays the drawing of «off».
+
+STEP'S KEY ON THE CARD
+- Where a reading the card offers is STEP's aligned translation's (TAHOT) and holds an angle or square bracket, or the card's «here STEP reads» does, the card says above its pills, in the regular purple, its label bold: «STEP legend» and STEP's own sentence for each kind of bracket that stands there, byte for byte as the notes at the head of each TAHOT file give them (STEPBible-Data 5de0a47f, «English translation»):
+  «Words in <angle brackets> are in the Hebrew but are best not  included in a translation.»
+  «Words in [square brackets] aren't in the Hebrew but are implied and are best included in a translation.»
+- Another source's brackets (STEP's brief lexicon «[Obj.]», the BSB's) are that source's own and draw no legend; nor does STEP's «¿», which those notes do not key.
+- The home page's title cards carry it where the reader's card at the title's place says it (data/title-cards-v1.json, legend; tools/build-front-door-v1.mjs draws it above the pills).
+
+WHAT IT CHANGES
+- The resting lines of all 39 books: 20,829 lines read again, text only. Each is a line that held a gap where a sign stood; it now prints the sign (Genesis 1:1 word 6, «and» before, now «and + <obj.>»; Deuteronomy 1:17 word 10, «of» before, now «of + <the face of>»). No line moved that held no gap; a line that is only a sign printed it already (Genesis 1:1 word 4, «<obj.>»).
+- With the signs at rest, no sign's cell stands at rest: the object marker and the word its stroke joins it to rest each in its own cell, as every other chain does. The cells come back with the signs turned off on the rail, as before.
+- A card can offer STEP's brief lexicon's «[Obj.]» (M19) where the gap hid it before (Genesis 1:1 word 4: seven readings).
+- Six of the home page's title cards say STEP's key (Deuteronomy, Exodus, Job, Numbers, Proverbs, Song of Songs: the square brackets).
+- reader/data/tabled-v1.json, planned: the title cards come off the list (built in ship 33), and the second card the owner described on 29 November and 3 December goes on it, matched by the word's full pointed form.
+
+THE CHECKS
+- Taught that the signs print at rest, each naming the rule:
+  - check-blanks-pill-v1: the switch rests at «as printed»; off gaps a sign-only piece; off is kept over a reload; reset brings back «as printed» (6 pass).
+  - check-sign-gap-joiner-v1: a new G0 holds the resting lines to the sign as printed; its gap laws are judged on pages opened with the signs off (5 pass).
+  - check-door-word-card-v1: the home page's title card says STEP's key where the reader's card does (12 pass).
+- Three more relied on cells that stand only with the signs off:
+  - check-card-numbering-v1 opens its pages with the license runs at «the entry's own», kept and read under ?rail=all. At rest Amos holds no cell of two words; until now its «runs» were the signs' cells (12 pass).
+  - check-compspan-coverage-v1 C4 finds a chain's word by its record's stroke, not by its cell (C4 passes, 4 chain words).
+  - check-words-stand-alone-v1 A7 turns the signs off on its own visit before it seeks a sign's cell (A7 passes).
+- The whole suite, 210 checks in two lanes, gave 59 red:
+  - 5 failed only beside other checks and pass alone: check-blob-precision-v1, check-search-v1, check-selection-v1, check-blanks-pill-v1, check-reading-rows-v1. check-piece-store-v1's run lost its server; run alone, it fails as live does.
+  - 3 were the premises above, now taught.
+  - Every other red check fails the same laws on ship 32's suite or on live main.
+  - Run beside live main: check-proper-name-v1, check-compspan-coverage-v1 (C2), check-words-stand-alone-v1 (A2 A3 A4 A6 A8 A9), check-piece-store-v1, check-default-picks-v1 and check-spelling-bridge-v1 fail the same laws, or fewer.
+  - check-default-picks-v1 D10 and D12 pass now: live main drew a gap where STEP prints «<thus>» and «<the>».
+- Ten that were red in ship 32's suite are green: check-color-channels-v1, check-commentary-in-line-v1, check-kq-lead-follows-switch-v1, check-levels-v1, check-licence-leaves-v1, check-line-reads-the-place-v1, check-live-line-asks-its-own-word-v1, check-parts-read-right-to-left-v1, check-readers-faults-pairs-v1, check-run-cards-v1.
+- PIPELINE-MANIFEST.md: 197 rules declared, 185 named by a check, 12 unguarded, as before.
+
+THE ROUND
+- tools/round-v1.sh --stamp 2026-11-16, steps lines, chain, titles, door: 39 resting-lines records; the chain pages of the twelve books that have them; the title cards (26 words, 6 with STEP's key); the door, the book and chapter pages (929 chapter pages, their engine renamed engine-a2c3e490dbe7.js and engine-1e881035ca44.css), the census, the demonstrations; the lane state, ledger index and pipeline manifest.
+- The default picks stand as they are: their bake reads the corpus ledger, which is not on this machine. bake-default-picks-v1 now draws STEP's line as the page draws it at rest, so the next bake prints the signs too.
+
+/TOGGLES/
+- tools/build-toggle-design-v1.mjs: the signs row's shot shows «as printed» pressed (toggles/shots/row-signs.png), and the planned line follows tabled-v1.json.
+
+WHAT IS LEFT
+- The trial page reader/place.html (linked from nowhere) still draws its lines with the signs hidden: its files are projected from the place answers (tools/project-place-answers-page-v1.mjs), whose sources are not on this machine. They follow at its next projection.
