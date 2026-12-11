@@ -1991,6 +1991,10 @@
   /* a band's own note — what a switch withheld, what the pointing withheld —
      is the band's small print, not a heading over its pills */
   #hud .rows .band > .kq-role { margin: 0.05rem 0 0.3rem; font-size: 0.66rem; line-height: 1.35; color: var(--faint); }
+  /* STEP'S KEY ON THE CARD, IN PURPLE (the owner, 7 December 2026): the regular purple, its label bold, said on a
+     tight card as on any other, since the pills it keys stand there too */
+  #hud .step-legend { margin: 0.1rem 0 0.35rem; font-size: 0.72rem; line-height: 1.4; color: var(--argaman); }
+  #hud .step-legend > b { font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.66rem; margin-right: 0.2rem; }
   #hud .withheld-line .senses-switch { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.2em; }
   /* the dictionaries that rest shut (dictionary-kinds-rule-v1): the card's count is its press, as the word
      senses' is, on the withheld line and on a card they emptied; a pill a dictionary opened from rest brought
@@ -3248,6 +3252,14 @@
   // what it pressed
   const KEPT_READ = QUERY.get("rail") === "all";
   const keptAtRest = (key) => (KEPT_READ ? localStorage.getItem(key) : null);
+  // WHAT IS KEPT FOR THE READER'S EASE IS READ AT REST AGAIN
+  // (conveniences-at-rest-rule-v1-where-the-reader-was-the-english-reader-the-numbers-the-way-back-and-the-shelving-are-read-at-rest;
+  // the owner, 10 December 2026: «can we add caching back in?», and 11 December, of which: «conveniences only»): where the reader
+  // was in each book, the English reader, the card numbering, the way back from a dictionary's page and the strip's
+  // shelving. None of them changes what a line or a card reads. Every kept choice that does (the sources off, the
+  // pointing, the signs, the defaults, the dictionaries that rest shut, framed and the rest) is still read under
+  // ?rail=all alone, as above
+  const keptForEase = (key) => localStorage.getItem(key);
   const SOURCES_KEY = "fh.sources.off";
   let sourcesOff = new Set((() => { try { const v = JSON.parse(keptAtRest(SOURCES_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } })());
   // HOW THE STRIP IS SHELVED. One strip of every source; three ways to read
@@ -3257,7 +3269,7 @@
   // next. The chooser remembers, per reader, like every other switch.
   const SHELVE_KEY = "fh.sources.shelve";
   const SHELVINGS_IDS = ["century", "language", "license"];
-  let shelveBy = (() => { try { const v = keptAtRest(SHELVE_KEY); return SHELVINGS_IDS.includes(v) ? v : "century"; } catch { return "century"; } })();
+  let shelveBy = (() => { try { const v = keptForEase(SHELVE_KEY); return SHELVINGS_IDS.includes(v) ? v : "century"; } catch { return "century"; } })();
   window.__sourcesOff = [...sourcesOff];
   const MASORAH_KEY = "fh.masorah";
   const MASORAH_POS = ["keep", "only", "letters"];
@@ -3750,6 +3762,14 @@
   // (forgotten where kept choices are read, ?rail=all; at rest nothing kept is read or deleted)
   const parkedFresh = (() => { try { if (!KEPT_READ || localStorage.getItem(PARKED_KEY)) return false; localStorage.setItem(PARKED_KEY, "1"); return true; } catch { return false; } })();
   const SIGNS_KEY = "fh.signs";
+  // AS PRINTED BY DEFAULT (signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them;
+  // the owner, 7 December 2026, of STEP's "of / <the face of>" at Deuteronomy
+  // 1:17, which the line drew "of" and a gap: "match them, bracket ours too,
+  // when the card is clicked state the rule plainly in purple STEP LEGEND").
+  // The line prints a source's signs as the source printed them, and a card
+  // that offers STEP's bracketed words says STEP's own key (stepLegend). The
+  // tools read the same rest (tools/gloss-store-v1.mjs: SIGNS_AT_REST,
+  // restDrawn). Off stays a position of the switch, as it rested until then:
   // OFF BY DEFAULT (the owner, 2026-10-03, on the corpus lane's source-signs
   // ledger: "preselect it off for now"). Off is the ledger's third branch: a
   // reading carrying a sign is not offered as a pill, and on the line a piece
@@ -3760,7 +3780,7 @@
   // every sign byte for byte.
   // exposed for the checks, which ask the page what it drew under rather than assume
   Object.defineProperty(window, "__signs", { get: () => signsPref });
-  let signsPref = (() => { try { if (parkedFresh) { localStorage.removeItem(SIGNS_KEY); return "off"; } const v = keptAtRest(SIGNS_KEY); return ["printed", "below", "off"].includes(v) ? v : "off"; } catch { return "off"; } })();
+  let signsPref = (() => { try { if (parkedFresh) { localStorage.removeItem(SIGNS_KEY); return "printed"; } const v = keptAtRest(SIGNS_KEY); return ["printed", "below", "off"].includes(v) ? v : "printed"; } catch { return "printed"; } })();
   let paintBlanks = null;   // no pill in the row since 2026-10-24 (the owner: "move it to /toggles/ for now"); the rail's row is the switch
   // NO NAMES (the owner, 2026-10-23: "no names and no blanks, if i flip them
   // on or off it should just change those select cells"): where a word's line
@@ -3792,6 +3812,12 @@
   // trim removes; the row keeps it a little width, its place in the line.
   // Where every piece is a sign, the signs stand.
   const SIGN_GAP = "\u200b";
+  // STEP's key to its brackets, its sentences byte for byte as the notes at the head of each TAHOT file give them
+  // (STEPBible-Data 5de0a47f, «English translation»), each with the bracket it keys (the card's stepLegend)
+  const STEP_KEY = [
+    { re: /<[^<>]*>/u, words: "Words in <angle brackets> are in the Hebrew but are best not  included in a translation." },
+    { re: /\[[^\[\]]*\]/u, words: "Words in [square brackets] aren't in the Hebrew but are implied and are best included in a translation." },
+  ];
   const trimSigns = (pieces) => (pieces.every(signOnly) ? pieces : pieces.map((x) => (signOnly(x) ? SIGN_GAP : x)));
   // A GAP TAKES NO JOINER OF ITS OWN (the owner, 14 November 2026, taking the
   // page lane's answer to the fresh readers' remark of relay v184 §5: keep the
@@ -13780,7 +13806,7 @@
         const who = hit && wits && wits.witnesses ? wits.witnesses[`english_${hit.s}`] : null;
         const whoM = who && who.m && index && index.m_sources ? index.m_sources[who.m] : null;
         if (hit && !(who && who.m && sourcesOff.has(who.m)) && !(signsPref === "off" && signOnly(hit.g) && word.pg.some((p) => p && !signOnly(p.g || "")))) {
-          const line = document.createElement("p"); line.className = "r-piece";
+          const line = document.createElement("p"); line.className = "r-piece"; line.dataset.who = piecesWho || "";
           // WHOSE PIECES THEY ARE, as their chip says (the review of 14
           // November 2026): STEP's where they are TAHOT's, MACULA's where the
           // lattice drew MACULA's (PIECE:MACULA), as the label says (piecesWho)
@@ -14695,6 +14721,24 @@
             if (!sn) { sn = document.createElement("p"); sn.className = "kq-role signs-off"; readRow.insertBefore(sn, pills.parentNode === readRow ? pills : null); }
             sn.textContent = offN ? `${offN} reading${offN === 1 ? "" : "s"} carrying a source's own sign switched off` : "every reading here carries a source's own sign, so all stand";
           } else if (sn) sn.remove(); }
+        // STEP'S KEY, IN STEP'S OWN WORDS (the rule of the signs at rest, above; the owner, 7 December 2026: "when the card is
+        // clicked state the rule plainly in purple STEP LEGEND: <> means untranslated or however youd want to word
+        // and present it"). Where a reading this card offers is STEP's aligned translation's and carries its angle or
+        // square brackets, or the card's "here STEP reads" does, the card says what those brackets mean as the notes
+        // at the head of each of STEP's TAHOT files say it (STEPBible-Data 5de0a47f, «English translation»), byte for
+        // byte, a sentence for each kind of bracket that stands here, above the pills. Another source's brackets are
+        // that source's own and draw no legend; nor do STEP's other signs, which its notes do not key there.
+        { let lg = readRow.querySelector(".step-legend");
+          const stepRow = (row) => row[3] === "PIECE:TAHOT" || ((index.m_sources || {})[row[3]] || {}).key === "stepbible_tahot_aligned_translation";
+          const texts = [...sorted.filter((r) => r.records.some(stepRow)).map((r) => spanJoin(r.text)),
+            ...[...readRow.querySelectorAll('.r-piece[data-who="tahot"] > b, .r-dflt[data-src="step"] > b')].map((x) => x.textContent)];
+          const said = STEP_KEY.filter((k) => texts.some((t) => k.re.test(t)));
+          if (said.length && signsPref !== "off") {
+            if (!lg) { lg = document.createElement("p"); lg.className = "step-legend"; }
+            lg.replaceChildren(Object.assign(document.createElement("b"), { textContent: "STEP legend" }), " ", said.map((k) => k.words).join(" "));
+            lg.title = "STEP's own key, as the notes at the head of each of its TAHOT files give it (STEPBible-Data 5de0a47f)";
+            readRow.insertBefore(lg, pills.parentNode === readRow ? pills : null);
+          } else if (lg) lg.remove(); }
         // the pool as sorted, said on the row and exposed, so a check can ask
         // the page what it offered rather than read it off the pills
         const classOf = (r) => { const own = r.records.filter((row) => OVERLAY_ROWS.get(row) !== "piece-store"); return Math.min(...(own.length ? own : r.records).map((row) => licClass((index.m_sources[row[3]] || {}).licensePosture))); };
@@ -19207,7 +19251,7 @@
   // drawn on the page's cards with the arrow the way this reader reads (the
   // sheet), and kept on this device; ?nums= sets the load alone
   const NUMS_KEY = "fh.nums";
-  let numsPref = (() => { const q = QUERY.get("nums"); if (q === "on" || q === "off") return q; try { return keptAtRest(NUMS_KEY) === "on" ? "on" : "off"; } catch { return "off"; } })();
+  let numsPref = (() => { const q = QUERY.get("nums"); if (q === "on" || q === "off") return q; try { return keptForEase(NUMS_KEY) === "on" ? "on" : "off"; } catch { return "off"; } })();
   const numberCells = (root) => {
     const secs = root.matches && root.matches("section.seg") ? [root] : root.querySelectorAll("section.seg");
     for (const sec of secs) sec.querySelectorAll(".he-text .wb:not(.mark)").forEach((wb, i) => {
@@ -19531,7 +19575,7 @@
   // blobs off, numbers on, concordance off"). The lines are laid again
   // through the page's one first paint, so each is the line it opened as.
   // It cannot be pressed while there is nothing to put back.
-  const SWITCHES_DEFAULT = { mode: "he", blobs: "off", nums: "on", dict: "off", signs: "off", namelead: "lead", senses: "off", kinds: "shut", defaults: "step" };
+  const SWITCHES_DEFAULT = { mode: "he", blobs: "off", nums: "on", dict: "off", signs: "printed", namelead: "lead", senses: "off", kinds: "shut", defaults: "step" };
   // the default sources at their default (the plan's table: «Reset: STEP,
   // auto second, note closed»): the line from STEP, no second chosen for any
   // first, kept or for this load, and the note closed; on a work the picks
@@ -19849,7 +19893,7 @@
     if (box.value.trim()) run();
   }
   if (QUERY.get("mode") === "en") setMode("en");
-  else if (!QUERY.has("mode")) { try { if (keptAtRest(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
+  else if (!QUERY.has("mode")) { try { if (keptForEase(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
   if (QUERY.get("chain") === "ltr") document.body.dataset.chain = "ltr";   // the preview above
 
   // Copying is the reader's act. There is no control on this page that writes
@@ -20408,7 +20452,7 @@
   // what the device keeps, and the way back (THE READING PLACE, below) has to
   // offer the place the reader left, not the one they are reading now.
   const SPOT_KEY = BOOK ? `fh.at.${BOOK}` : "";
-  const spotKept = (() => { try { return SPOT_KEY ? String(keptAtRest(SPOT_KEY) || "") : ""; } catch { return ""; } })();
+  const spotKept = (() => { try { return SPOT_KEY ? String(keptForEase(SPOT_KEY) || "") : ""; } catch { return ""; } })();
   // A verse label's chapter is what stands before its colon ("7:14" is
   // chapter "7"). That is the door build's cut for the chapter addresses
   // wherever a label has a colon. A label with no colon, which the build
@@ -22591,7 +22635,7 @@
       if (old) old.remove();
       if (mo) { mo.disconnect(); mo = null; }
       let back = null;
-      try { back = JSON.parse(keptAtRest("fh.dict.back") || "null"); } catch { back = null; }
+      try { back = JSON.parse(keptForEase("fh.dict.back") || "null"); } catch { back = null; }
       const atOrigin = back && back.href && (() => { try { const u = new URL(back.href, location.href); return u.pathname === location.pathname && u.search === location.search && u.hash === location.hash; } catch { return false; } })();
       if (!(back && back.href && back.label && !atOrigin)) return;
       const b = document.createElement("button"); b.type = "button"; b.id = "dictBack";

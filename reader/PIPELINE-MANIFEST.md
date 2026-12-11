@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-11-16.
 
-**196 rules declared · 184 named by a check · 12 unguarded.**
+**198 rules declared · 186 named by a check · 12 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -36,6 +36,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `commentary-scope-rule-v2` | zone.html | check-commentary-in-line-v1 |
 | `commentary-words-rule-v1-separate-at-the-spaces-the-author-typed` | tools/build-commentary-sidecar-v1.mjs | check-commentary-in-line-v1 |
 | `compspan-coverage-rule-v1-a-word-its-source-divides-opens-with-its-divisions` | tools/check-compspan-coverage-v1.mjs | check-compspan-coverage-v1 |
+| `conveniences-at-rest-rule-v1-where-the-reader-was-the-english-reader-the-numbers-the-way-back-and-the-shelving-are-read-at-rest` | zone.html | check-conveniences-at-rest-v1 |
 | `core-block-rule-v1-a-card-whose-one-pill-is-the-places-set-opens-on-its-core-block-the-set-still-on-top` | zone.html | check-card-opens-on-the-line-v1, check-citations-v1, check-compspan-coverage-v1, check-dictionary-toggle-v1, check-line-follows-card-v1, check-line-reads-the-place-v1, check-piece-store-v1, check-reading-language-v1, check-ruled-equals-first-paint-v1, check-spelling-bridge-v1 |
 | `count-gate-rule-v1` | tools/check-clean-address-v1.mjs | check-clean-address-v1, check-front-door-three-counts-v1, check-nothing-hand-typed-v1 |
 | `count-stamp-rule-v1-the-count-is-stamped-beside-the-witnesses-that-published-one` | tools/build-zone.mjs, tools/count-stamp-v1.mjs, tools/emit-masorah-witnesses-v1.mjs, tools/restamp-zone-v1.mjs | check-bookword-count-v1, check-c0-refusals-v1 |
@@ -159,6 +160,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `served-line-rule-v1-the-zones-gloss-field-is-the-line-the-page-draws-and-no-lane-need-model-the-sort` | tools/regloss-zone.mjs | check-disk-gloss-is-the-line-v1 |
 | `sign-gap-joiner-rule-v1-a-joiner-stands-between-two-pieces-that-print-and-never-beside-a-hidden-signs-gap` | tools/gloss-store-v1.mjs, zone.html | check-line-reads-the-place-v1, check-sign-gap-joiner-v1, check-line-follows-card-v1 |
 | `signed-rendering-rule-v1-on-the-books-the-kinds-record-reaches-a-rendering-that-opens-with-strongs-sign-follows-every-plain-one-in-every-order` | zone.html | check-sign-does-not-lead-v1 |
+| `signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them` | tools/gloss-store-v1.mjs, zone.html | check-blanks-pill-v1, check-card-numbering-v1, check-compspan-coverage-v1, check-sign-gap-joiner-v1, check-words-stand-alone-v1 |
 | `source-corpus-rule-v1-a-witness-names-the-body-it-describes-or-is-not-sorted-by-one` | tools/emit-source-corpus-v1.mjs | check-source-corpus-v1 |
 | `source-defaults-rule-v1-a-source-may-rest-off-by-the-owners-ruling-and-the-reader-may-turn-it-on` | zone.html | check-overlays-v1, check-source-switch-v1 |
 | `source-short-names-rule-v1-a-shelf-chip-wears-a-short-name-this-record-keeps-and-the-full-name-on-press` | tools/check-source-switch-v1.mjs | check-source-switch-v1 |

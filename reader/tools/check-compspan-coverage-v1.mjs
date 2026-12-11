@@ -107,7 +107,14 @@ const picks = await p.evaluate(async (per) => {
       // reading a whole rung opens the chain's card and is not this claim
       const chainEl = wbs[wi].closest(".wjoin");
       if (chainEl && !chainEl.querySelector(":scope > .g.parts")) return;
-      const chain = !!chainEl;
+      // a word of a chain: the text joins it to its neighbor with a stroke
+      // (its record's presentation_join), whether or not a cell gathers it at
+      // rest. Until 7 December 2026 the chains this found at rest were the
+      // signs' cells, laid only with the signs off; since then the signs
+      // print at rest (signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them)
+      // and a chain's words rest each in its own cell
+      const pj = w.presentation_join || {};
+      const chain = !!chainEl || !!(pj.join_next_without_separator || pj.join_previous_without_separator);
       if (chain && (want.get("chain") || 0) >= per) return;
       if (w.pg.map((x) => x.k).join("") !== w.k || !w.pg.every((x) => x.g && x.s === w.pg[0].s)) return;
       const row = !!(z.spans && z.spans[w.k]);

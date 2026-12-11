@@ -124,6 +124,7 @@ const cardsOfBook = async (browser, base, slug, places, zone) => {
     const pills = card.pills.map(([t, title, by, on, shows]) => ({ t, title, by: shows && shows !== "wait" ? shows.by : [], on, shows: shows && shows !== "wait" ? shows.name : null }));
     // the rows each press shows, in a visit of its own (a press rules the line; this visit is thrown away)
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+    let legend = null;
     try {
       const p = await ctx.newPage();
       const errors = [];
@@ -141,12 +142,21 @@ const cardsOfBook = async (browser, base, slug, places, zone) => {
         return JSON.stringify(bs.map((x) => x.textContent)) === JSON.stringify(want);
       }, pills.map((x) => x.t), { timeout: 60000, polling: 100 }).then(() => true, () => false);
       if (!same) throw new Error(`${slug} 1:1 word ${n}: the card its address opens does not hold the pills read at rest`);
+      // STEP's key, where the card says it (zone.html stepLegend; the owner, 7 December 2026): its label and STEP's
+      // own words, as the card prints them, read before any press
+      legend = await p.evaluate(() => {
+        const l = document.querySelector("#hud > .rows > .b-read > .step-legend");
+        if (!l || l.hidden) return null;
+        const lab = l.querySelector(":scope > b");
+        const all = l.textContent, head = lab ? lab.textContent : "";
+        return { lab: head, words: (head && all.startsWith(head) ? all.slice(head.length) : all).trim() };
+      });
       const got = await p.evaluate(rowsInPage, [pills.map((x) => x.t), 15000]);
       if (got.fault) throw new Error(`${slug} 1:1 word ${n}: ${got.fault}`);
       if (errors.length) throw new Error(`${slug} 1:1 word ${n}: the page threw: ${errors[0]}`);
       got.rows.forEach((row, i) => { pills[i].card = row; });
     } finally { await ctx.close(); }
-    words.push({ k, at, n, line: card.line, pills });
+    words.push({ k, at, n, line: card.line, pills, ...(legend ? { legend } : {}) });
   }
   return { state: read.state, label: sec.label, words };
 };
@@ -182,7 +192,7 @@ if (startedAs(import.meta.url)) {
   for (const rel of [...tree.asked].sort()) files[rel] = sha256Of(join(READER, rel));
   const record = {
     schema_version: TITLE_CARDS_SCHEMA, rule_id: TITLE_CARDS_RULE_ID, generated_by: "tools/build-title-cards-v1.mjs",
-    what_this_is: "each word of a book's title that stands in its first verse, and the card the reader opens when that word is pressed there, at rest: its pills in the card's order (t, the pill's title, the sources behind it by the card's names, on: the one pressed, shows: whose card its press shows) and the row of the card each press shows (its source, name and license as the card prints them, its own words, the Hebrew apart, and its line of the credits)",
+    what_this_is: "each word of a book's title that stands in its first verse, and the card the reader opens when that word is pressed there, at rest: its pills in the card's order (t, the pill's title, the sources behind it by the card's names, on: the one pressed, shows: whose card its press shows) and the row of the card each press shows (its source, name and license as the card prints them, its own words, the Hebrew apart, and its line of the credits); and, where the card says it, STEP's key to its brackets (legend: the card's label and STEP's own words)",
     read_off: {
       address: "zone.html?b=<book>",
       how: "the first verse read at rest as the chain reads a book (tools/card-readings-v1.mjs readCards); then each title word's card opened by its address in a visit of its own, each pill pressed by its text, and the one row its press shows read",

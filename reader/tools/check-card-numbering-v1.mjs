@@ -61,7 +61,13 @@
 //       color, with numbers on and off (a number drawn in a leaf's ::before
 //       once turned every word gold)
 // Run it on a page with a run card (exodus has one at 1:1, words 3-4), in
-// each reader: zone.html?b=exodus and zone.html?b=exodus&mode=en. The words
+// each reader: zone.html?b=exodus and zone.html?b=exodus&mode=en. The page is
+// opened with the license runs at «the entry's own» (fh.runs, read under
+// ?rail=all): at rest the runs are off, and since the signs print at rest
+// (signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them,
+// 7 December 2026) no sign's cell stands either, so a page at rest may hold
+// no cell of two words at all. Until then the cells this check found were
+// the signs' (Amos 1:3, the object marker beside the word after it). The words
 // are found on the page, never named here (check-scope-derived S1).
 // Usage: node tools/check-card-numbering-v1.mjs [url]
 import { gunzipSync } from "node:zlib";
@@ -81,7 +87,9 @@ const META = await (async () => {
   } catch { return { book: "", home: "" }; }
 })();
 const BOOK = zoneIdOf(URL0) || META.book;
-const withParams = (u, kv) => { const x = new URL(u); for (const [k, v] of Object.entries(kv)) x.searchParams.set(k, v); return x.href; };
+// every page is opened reading the choices kept on the device (?rail=all), where the runs are set to the entry's own
+const withParams = (u, kv) => { const x = new URL(u); for (const [k, v] of Object.entries({ rail: "all", ...kv })) x.searchParams.set(k, v); return x.href; };
+const RUNS_KEPT = ["fh.runs", "own"];
 const ARROW_HE = String.fromCodePoint(0x25c2), ARROW_EN = String.fromCodePoint(0x25b8), DASH = String.fromCodePoint(0x2013);
 const isLetter = (n) => n >= 0x5d0 && n <= 0x5ea;
 const letters = (s) => [...String(s || "").normalize("NFD")].filter((c) => isLetter(c.codePointAt(0))).join("");
@@ -131,7 +139,7 @@ const ties = async (p) => {
     await p.waitForFunction(() => (window.__tiePending || 0) === 0, null, { timeout: 120000 }).catch(() => null);
   }
 };
-await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("fresh")) { localStorage.clear(); sessionStorage.setItem("fresh", "1"); } } catch { /* fresh reader */ } });
+await ctx.addInitScript(([k, v]) => { try { if (!sessionStorage.getItem("fresh")) { localStorage.clear(); localStorage.setItem(k, v); sessionStorage.setItem("fresh", "1"); } } catch { /* fresh reader */ } }, RUNS_KEPT);
 
 const p = await open(withParams(URL0, { nums: "on" }));
 // walk down the page, so sections are built after it opened, on until a run
@@ -245,7 +253,7 @@ check(`N5  each number stands on its card, at the edge its letters stand at (${n
 // ink's where it lies on the line from the linen to that ink.
 const n12 = await (async () => {
   const c2 = await b.newContext({ viewport: { width: 412, height: 2600 }, deviceScaleFactor: 2 });
-  await c2.addInitScript(() => { try { localStorage.clear(); } catch { /* fresh reader */ } });
+  await c2.addInitScript(([k, v]) => { try { localStorage.clear(); localStorage.setItem(k, v); } catch { /* fresh reader */ } }, RUNS_KEPT);
   const q = await c2.newPage();
   q.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); errors.push(e.message); });
   await q.goto(withParams(URL0, { nums: "on" }), { waitUntil: "networkidle" });

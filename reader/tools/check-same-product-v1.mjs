@@ -205,7 +205,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { autoSecond } from "./bake-default-picks-v1.mjs";
-import { SIGN_GAP, signOnly, signsOff, opensWithStrongSign, GLOSS_RULE_ID } from "./gloss-store-v1.mjs";
+import { SIGN_GAP, signOnly, signsOff, restDrawn, opensWithStrongSign, GLOSS_RULE_ID } from "./gloss-store-v1.mjs";
 import { readPinnedLines, PinFault } from "./pinned-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
@@ -420,11 +420,11 @@ const M_OF = new Map();
 const packed = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/u, "");
 // a line that draws no words: none, or only the hidden sign's gap
 const blank = (t) => !String(t || "").replace(/\u200b/gu, "").trim();
-// THE SIGNS AT REST (the page's signsOffLine) are gloss-store-v1's SIGN_GAP, signOnly and signsOff, imported above, the
+// THE SIGNS AT REST (the page's signsOffLine at its rest) are gloss-store-v1's restDrawn (signsOff while they rested off), imported above, the
 // rule the page and the default picks' bake and check read: one rule in one place (the review of the toggles fixes, 15
 // November 2026: this file kept its own copy of the five helpers)
 // STEP's words as the line draws them at rest
-const drawnStep = (t) => signsOff(packed(t));
+const drawnStep = (t) => restDrawn(packed(t));
 const EXPECT_IX = EXPECT ? JSON.parse(readFileSync(EXPECT, "utf8")) : null;
 if (EXPECT) {
   const ix = EXPECT_IX;
@@ -483,7 +483,7 @@ const bridgeIn = (z) => {
     for (const place of BRIDGE.laid) {
       if (place.book !== z || !zone) continue;
       const found = findBridgePlace(zone, place);
-      if (!found.fault) m.set(`s${found.si}\u0001${found.at}`, signsOff(printedForm(place.pieces.map((x) => String(x.g).trim()).join("/"))));
+      if (!found.fault) m.set(`s${found.si}\u0001${found.at}`, restDrawn(printedForm(place.pieces.map((x) => String(x.g).trim()).join("/"))));
     }
     BRIDGE.byBook.set(z, m);
   }

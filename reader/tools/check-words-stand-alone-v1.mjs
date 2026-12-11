@@ -52,7 +52,11 @@
 //       its top and wears the word's own address, never the cell's first to
 //       last (the independent review of 20 November 2026: the landing opened
 //       a chain's card whose rungs had no key, and both words of 6,586 cells
-//       wore a two-word address)
+//       wore a two-word address). The signs print at rest since 7 December
+//       2026 (signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them),
+//       and a sign's cell is laid only with them off: A7 turns them off on
+//       its own visit, as a reader does on the rail, the choice kept and read
+//       under ?rail=all
 //   A8  nothing is laid under an open card, and what a switch moved is paid
 //       when the card closes by any road: the dictionaries opened from a
 //       card, the card closed by the English pill, and the places set aside
@@ -342,9 +346,16 @@ await ctx.close();
   await open(p3, urlFor());
   await p3.waitForFunction(() => !!window.__hudToggles, null, { timeout: 60000 });
   await p3.waitForTimeout(1000);
-  // A7
+  // A7, on a visit with the signs off (a sign's cell is laid only so)
   const a7 = [];
-  const cellWords = await p3.evaluate(async () => {
+  const p7 = await ctx3.newPage();
+  p7.on("pageerror", (e) => errs.push(e.message));
+  await open(p7, urlFor("&rail=all"));
+  await p7.evaluate(() => localStorage.setItem("fh.signs", "off"));
+  await open(p7, urlFor("&rail=all"));
+  await p7.waitForFunction(() => !!window.__hudToggles, null, { timeout: 60000 });
+  await p7.waitForTimeout(1000);
+  const cellWords = await p7.evaluate(async () => {
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const cell = [...document.querySelectorAll("section.seg .he-text .wjoin")].find((j) => !j.__key && j.__ink);
     if (!cell) return null;
@@ -370,6 +381,8 @@ await ctx.close();
     else if (!w.wn.startsWith(`${w.label}:${w.n} `)) a7.push(`${w.label}:${w.n} ${w.how}: its card wears the address «${w.wn}»`);
   }
   check("A7  a word of a sign's cell, landed on or pressed, opens its own card under its own address", a7.length === 0, a7.length ? few(a7) : `${cellWords.length / 2} words of the cell at ${cellWords[0].label}, each landed on and pressed`);
+  await p7.evaluate(() => localStorage.removeItem("fh.signs"));
+  await p7.close();
   // A8
   const a8 = [];
   const cellsNow = () => p3.evaluate(() => ({ rested: window.__spanStore ? window.__spanStore.rested : null, cells: [...document.querySelectorAll("section.seg .he-text .wjoin")].filter((j) => j.__run && j.__run.spanKey).length, open: !document.getElementById("hud").hidden, kinds: window.__kinds }));

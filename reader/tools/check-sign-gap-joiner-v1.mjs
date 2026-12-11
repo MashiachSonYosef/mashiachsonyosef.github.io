@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
-// GUARDS: sign-gap-joiner-rule-v1-a-joiner-stands-between-two-pieces-that-print-and-never-beside-a-hidden-signs-gap, gap-blob-rule-v1-a-hidden-signs-letters-wear-a-blob-of-their-own-ink-and-tie-to-nothing
+// GUARDS: signs-at-rest-rule-v1-the-line-at-rest-prints-a-sources-signs-as-the-source-printed-them, sign-gap-joiner-rule-v1-a-joiner-stands-between-two-pieces-that-print-and-never-beside-a-hidden-signs-gap, gap-blob-rule-v1-a-hidden-signs-letters-wear-a-blob-of-their-own-ink-and-tie-to-nothing
 // LEDGER: -
 // no frame letter. A check reads the resting lines the reader drew, and the page itself, and judges them; it is not the
 // ledger for one.
@@ -12,13 +12,20 @@
 // printed a "+" with nothing on one side of it («and +» under the vav and the object marker at Genesis 1:1).
 // A joiner now stands between two pieces that print and nowhere else.
 //
-//   G1  every line at rest that holds a gap, in every served work, reads back into its pieces (by its joiners
+// THE SIGNS AT REST ARE PRINTED (the owner, 7 December 2026: «match them, bracket ours too»).
+// Since then no line at rest hides a sign, and the gap stands only where a reader sets the switch off; so the laws
+// of the gap are judged on the pages G3 opens with the switch off (under ?rail=all, where a device's choice is read),
+// and G0 holds the rest.
+//
+//   G0  at rest the line prints a source's signs as the source printed them: no line recorded at rest, in any
+//       served work, holds a hidden sign's gap, and lines that hold a sign beside pieces that carry words stand
+//   G1  under the switch off, every line that holds a gap, on every page G3 opens, reads back into its pieces (by its joiners
 //       and by the gap) and draws again to the same text: no joiner at either end beside a gap, none on both
 //       sides of one, and one between any two pieces that print. A gap is read as a piece of its own wherever it
 //       stands, so a joiner left out between two pieces that print fails here too; no reading holds a zero-width
 //       space of its own (none of 22,063 lines with a gap did on 14 November 2026), so one inside a stretch
 //       between joiners is a joiner missing, or a source's own character taken for a gap, and either is a fault
-//   G2  the rule is met where it matters: the recordings hold each shape a gap takes, a maqaf run's cell that is
+//   G2  the rule is met where it matters: the lines G1 reads hold each shape a gap takes, a maqaf run's cell that is
 //       a gap and nothing else, a gap at an end of a line beside a piece that prints, and a gap between two pieces
 //       that print
 //   G3  the joiners no recording holds, read on the page itself. A maqaf run laid in cells is recorded cell by
@@ -42,9 +49,10 @@
 //       gap's blob ran down to its empty slot, a stalk pressed against the blob beside it, crossing it in the
 //       English reader
 //
-// The recordings are read off the page by the round (data/resting-lines), so G1 holds the page's drawing at every
-// line of every work at rest, and G3 the joiners between the pieces of the lines it lays. The words are found in
-// the data, never named.
+// The recordings are read off the page by the round (data/resting-lines), so G0 holds the page's drawing at every
+// line of every work at rest; the works G3 opens with the switch off are the shortest whose recordings hold a sign
+// beside a piece that prints, and G1 holds the page's drawing at every line of them, G3 the joiners between the
+// pieces of the lines it lays. The words are found in the data, never named.
 //
 // Run: node tools/check-sign-gap-joiner-v1.mjs
 import { readdirSync, existsSync } from "node:fs";
@@ -53,6 +61,7 @@ import { fileURLToPath } from "node:url";
 import { RESTING_DIR, readRecord, linesOnPage } from "./resting-lines-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
+import { signOnly } from "./gloss-store-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
@@ -74,35 +83,54 @@ const shown = (t) => String(t).split(GAP).join("[gap]");
 
 const dir = join(K3, RESTING_DIR);
 if (!existsSync(dir)) { console.log("SKIPPED — no resting lines on this disk (data/resting-lines)"); process.exit(3); }
-const g1 = { works: 0, lines: 0, withGap: 0, faults: [] };
-const g2 = { cell: 0, atEnd: 0, between: 0 };
-const shapes = [];   // per work: its lines at rest, and how many of each shape its recording holds
+const g0 = { works: 0, lines: 0, withGap: 0, gapAt: [], signed: 0 };
+const shapes = [];   // per work: its lines at rest, and how many of them hold a sign beside a piece that prints
 for (const f of readdirSync(dir).filter((x) => x.endsWith(".json.gz")).sort()) {
   const rec = readRecord(join(dir, f));
   if (!rec || !Array.isArray(rec.sections)) continue;
-  g1.works += 1;
+  g0.works += 1;
   const work = f.slice(0, -".json.gz".length);
-  const mine = { work, lines: 0, cell: 0, atEnd: 0, between: 0 };
+  const mine = { work, lines: 0, signed: 0 };
   for (const [label, lines] of rec.sections) for (const line of lines || []) {
-    g1.lines += 1; mine.lines += 1;
+    g0.lines += 1; mine.lines += 1;
     const text = String(line[2] ?? "");
+    if (text.includes(GAP)) { g0.withGap += 1; if (g0.gapAt.length < 3) g0.gapAt.push(`${work} ${label}: «${shown(text)}»`); }
+    const pieces = text.split(JOINER);
+    if (pieces.some(signOnly) && !pieces.every(signOnly)) { g0.signed += 1; mine.signed += 1; }
+  }
+  shapes.push(mine);
+}
+check("G0  at rest the line prints a source's signs as the source printed them: no line recorded at rest holds a hidden sign's gap",
+  g0.works > 0 && g0.withGap === 0 && g0.signed > 0,
+  g0.withGap ? `${nf(g0.withGap)} lines at rest hold a gap · ${first(g0.gapAt)}` : `${g0.works} works · ${nf(g0.lines)} lines at rest · none holds a gap · ${nf(g0.signed)} print a sign beside a piece that prints`);
+// the lines a page draws under the switch off, judged by the rule (G1) and counted by shape (G2)
+const g1 = { works: 0, lines: 0, withGap: 0, faults: [] };
+const g2 = { cell: 0, atEnd: 0, between: 0 };
+const judgeLines = (work, got) => {
+  g1.works += 1;
+  for (const sec of got.sections) for (const u of sec.units || []) {
+    g1.lines += 1;
+    const text = String(u[2] ?? "");
     if (!text.includes(GAP)) continue;
     g1.withGap += 1;
     const pieces = piecesOf(text);
-    if (drawn(pieces) !== text && g1.faults.length < 40) g1.faults.push(`${work} ${label}: «${shown(text)}» draws «${shown(drawn(pieces))}»`);
-    if (pieces.every(isGap)) { mine.cell += 1; continue; }
+    if (drawn(pieces) !== text && g1.faults.length < 40) g1.faults.push(`${work} ${sec.label}: «${shown(text)}» draws «${shown(drawn(pieces))}»`);
+    if (pieces.every(isGap)) { g2.cell += 1; continue; }
     const at = pieces.map((x, i) => (isGap(x) ? i : -1)).filter((i) => i >= 0);
-    if (at.some((i) => i === 0 || i === pieces.length - 1)) mine.atEnd += 1;
-    if (at.some((i) => pieces.slice(0, i).some((y) => !isGap(y)) && pieces.slice(i + 1).some((y) => !isGap(y)))) mine.between += 1;
+    if (at.some((i) => i === 0 || i === pieces.length - 1)) g2.atEnd += 1;
+    if (at.some((i) => pieces.slice(0, i).some((y) => !isGap(y)) && pieces.slice(i + 1).some((y) => !isGap(y)))) g2.between += 1;
   }
-  for (const k of ["cell", "atEnd", "between"]) g2[k] += mine[k];
-  shapes.push(mine);
-}
-
-check("G1  every line at rest that holds a gap draws a joiner only between two pieces that print, never beside the gap", g1.withGap > 0 && g1.faults.length === 0,
-  g1.faults.length ? `${nf(g1.faults.length)}${g1.faults.length >= 40 ? " or more" : ""} · ${first(g1.faults)}` : `${g1.works} works · ${nf(g1.lines)} lines at rest · ${nf(g1.withGap)} hold a gap, each drawn so`);
-check("G2  the rule is met where it matters: a run's cell that is a gap, a gap at an end of a line, a gap between two pieces that print", g2.cell > 0 && g2.atEnd > 0 && g2.between > 0,
-  `${nf(g2.cell)} cells that are a gap · ${nf(g2.atEnd)} lines with a gap at an end beside a piece that prints · ${nf(g2.between)} with a gap between two pieces that print`);
+};
+// a work opened as a reader who set the switch off opens it: under ?rail=all, where a device's choice is read, the
+// first visit stamps the resting switches and the reload reads «off»
+const openOff = async (ctx, url) => {
+  const p = await ctx.newPage();
+  await p.goto(url, { waitUntil: "networkidle", timeout: 120000 });
+  await p.evaluate(() => localStorage.setItem("fh.signs", "off"));
+  await p.reload({ waitUntil: "networkidle", timeout: 120000 });
+  await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+  return p;
+};
 
 // ---- G3: the joiners between the pieces the page lays, read on the page ----------------------------------------
 /** IN THE PAGE. Every separator of every maqaf run laid in cells and of every line laid in its pieces, judged by the
@@ -184,18 +212,16 @@ const blobsDrawn = async (p) => {
 const g3 = { opened: [], runs: 0, runsWithGap: 0, laid: 0, laidWithGap: 0, separators: 0, gapsWithSlot: 0, faults: [], notOff: [], refitted: 0, noRedraw: [] };
 /** IN THE PAGE. Every run's line, where it stands and the size it is drawn at. */
 const runSizes = () => [...document.querySelectorAll(".he-text .wjoin > .g.parts")].map((g) => { const sec = g.closest("section.seg"); return [(sec && sec.querySelector(".vnum") || {}).textContent || "?", getComputedStyle(g).fontSize]; });
-const candidates = shapes.filter((x) => x.cell > 0 && x.atEnd > 0 && x.between > 0).sort((a, b) => a.lines - b.lines || (a.work < b.work ? -1 : 1));
+const candidates = shapes.filter((x) => x.signed > 0).sort((a, b) => a.lines - b.lines || (a.work < b.work ? -1 : 1));
 const tree = await serveTree(K3);
 const browser = await (await loadPlaywright()).chromium.launch(launchOptions());
 try {
   for (const { work } of candidates) {
-    if (g3.opened.length >= 6 || (g3.opened.length >= 2 && g3.runsWithGap > 0 && g3.laidWithGap > 0)) break;
+    if (g3.opened.length >= 6 || (g3.opened.length >= 2 && g3.runsWithGap > 0 && g3.laidWithGap > 0 && g2.cell > 0 && g2.atEnd > 0 && g2.between > 0)) break;
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
     try {
-      const p = await ctx.newPage();
-      await p.goto(`${tree.base}/zone.html?b=${work}`, { waitUntil: "networkidle", timeout: 120000 });
-      await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
-      await linesOnPage(p);
+      const p = await openOff(ctx, `${tree.base}/zone.html?b=${work}&rail=all`);
+      judgeLines(work, await linesOnPage(p));
       // the lines are at rest; the pieces are read until two readings agree
       let last = "", got = null;
       for (let i = 0; i < 20; i += 1) { got = await p.evaluate(joinersInPage); const now = JSON.stringify(got); if (now === last) break; last = now; await p.waitForTimeout(350); }
@@ -227,17 +253,19 @@ try {
   if (g3.opened.length && !g3.noRedraw.length) {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
     try {
-      const p = await ctx.newPage();
-      await p.goto(`${tree.base}/zone.html?b=${g3.opened[0]}&mode=en`, { waitUntil: "networkidle", timeout: 120000 });
-      await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+      const p = await openOff(ctx, `${tree.base}/zone.html?b=${g3.opened[0]}&mode=en&rail=all`);
       await linesOnPage(p);
       addBlobs(await blobsDrawn(p), g3.opened[0]);
     } finally { await ctx.close(); }
   }
 } finally { await browser.close(); await tree.close(); }
+check("G1  under the switch off, every line that holds a gap draws a joiner only between two pieces that print, never beside the gap", g1.withGap > 0 && g1.faults.length === 0,
+  g1.faults.length ? `${nf(g1.faults.length)}${g1.faults.length >= 40 ? " or more" : ""} · ${first(g1.faults)}` : `${g1.works} works opened with the switch off · ${nf(g1.lines)} lines · ${nf(g1.withGap)} hold a gap, each drawn so`);
+check("G2  the rule is met where it matters: a run's cell that is a gap, a gap at an end of a line, a gap between two pieces that print", g2.cell > 0 && g2.atEnd > 0 && g2.between > 0,
+  `${nf(g2.cell)} cells that are a gap · ${nf(g2.atEnd)} lines with a gap at an end beside a piece that prints · ${nf(g2.between)} with a gap between two pieces that print`);
 check("G3  on the page, each separator between the pieces of a run or a laid line shows only between two pieces that print, every gap stays in its row and takes no width there, and a hidden joiner moves nothing drawn",
   g3.opened.length > 0 && !g3.notOff.length && !g3.noRedraw.length && g3.runsWithGap > 0 && g3.laidWithGap > 0 && g3.refitted > 0 && !g3.faults.length && !g3.gapsWithSlot,
-  !g3.opened.length ? "no work's recording holds all three shapes of a gap, so no page was opened"
+  !g3.opened.length ? "no work's recording holds a sign beside a piece that prints, so no page was opened"
     : g3.notOff.length ? `the signs switch was not off: ${first(g3.notOff)}`
     : g3.noRedraw.length ? `the page offers no __drawAllTies to fit its runs again: ${first(g3.noRedraw)}`
     : g3.faults.length ? `${g3.faults.length}${g3.faults.length >= 12 ? " or more" : ""} · ${first(g3.faults, 3).split(GAP).join("[gap]")}`

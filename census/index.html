@@ -856,6 +856,10 @@
   #wcard .w-open { display:flex; align-items:baseline; gap:.55rem; flex-wrap:wrap; margin:.1rem 0 .45rem;
     padding-bottom:.4rem; border-bottom:1px solid var(--line); }
   #wcard .w-open[hidden] { display:none; }
+  /* STEP'S KEY ON A TITLE WORD'S CARD, IN PURPLE, as the reader's card says it above its pills (the owner, 7 December
+     2026: "when the card is clicked state the rule plainly in purple STEP LEGEND") */
+  #wcard .d-legend { margin:.1rem 0 .4rem; font-size:.74rem; line-height:1.4; color:var(--argaman); }
+  #wcard .d-legend > b { font-weight:700; letter-spacing:.04em; text-transform:uppercase; font-size:.66rem; margin-right:.2rem; }
   #wcard .w-open .lab { flex:0 0 auto; font-size:.6rem; letter-spacing:.18em; text-transform:uppercase; color:var(--faint); }
   #wcard .w-open .wo-link { font-size:.92rem; font-variant:small-caps; letter-spacing:.1em; color:var(--ink-strong); }
   /* the slot holds a name and then what is said about it, and the two are one
@@ -5600,7 +5604,7 @@
   // the same pills in the same order, the same one pressed, and under each the one row of the card its press shows.
   // A word with no place in the text opens with none. The record comes with the first card, as the attribution table
   // does, and by an address that changes with its bytes.
-  var CARDS_URL = "/reader/data/title-cards-v1.json?v=43246bc1053a";
+  var CARDS_URL = "/reader/data/title-cards-v1.json?v=4ef2176b51fc";
   var CARDS_P = null;
   function loadCards() {
     if (!CARDS_P) CARDS_P = fetch(CARDS_URL)
@@ -5879,6 +5883,7 @@
     wcard.querySelector(".r-now .v").textContent = "reading the card…";
     wcard.querySelector(".r-now .v").className = "v none";
     pills.replaceChildren();
+    var lgWas = wcard.querySelector(".d-legend"); if (lgWas) lgWas.remove();
     wcard.querySelector(".d-body").replaceChildren();
     wcard.querySelector(".d-foot").replaceChildren();
     wcard.hidden = false; wshade.hidden = false;
@@ -5906,6 +5911,14 @@
         b.addEventListener("click", function () { paint(w, i); rule(key, pl); });
         pills.append(b);
       });
+      // STEP'S KEY, AS THE READER'S CARD SAYS IT (the owner, 7 December 2026): where the reader's card at this place says
+      // STEP's key to its brackets above its pills, the door's card says it there in the same words (the record's legend)
+      if (w.legend) {
+        var lg = document.createElement("p"); lg.className = "d-legend";
+        var lb = document.createElement("b"); lb.textContent = w.legend.lab;
+        lg.append(lb, " " + w.legend.words);
+        pills.parentNode.insertBefore(lg, pills);
+      }
       // a reading this reader pressed on this visit opens pressed; else the one the reader's card opens pressed, the
       // line under the word; where no pill is pressed there, the row's reading is said with whom its hover credits
       var start = -1, q;
