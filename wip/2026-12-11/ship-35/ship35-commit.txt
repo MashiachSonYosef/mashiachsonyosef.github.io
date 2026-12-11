@@ -1,0 +1,29 @@
+Ship 35: the page reads again what a device keeps for the reader's ease: where they were, the English reader, the numbers, the way back, the shelving
+
+The owner, 10 December 2026: «can we add caching back in?». Asked which, on 11 December: «conveniences only». Since 29 November the page at rest read nothing a device kept. The owner's words then: «we want our real website to be served accurately right now then add slowly». A choice was still kept when pressed, and read only under ?rail=all.
+
+THE RULE (conveniences-at-rest-rule-v1-where-the-reader-was-the-english-reader-the-numbers-the-way-back-and-the-shelving-are-read-at-rest)
+- reader/zone.html reads five kept things at rest again:
+  - where the reader was in each book (fh.at.<book>), which opens the book there when the address names no place;
+  - the English reader (fh.mode), which the owner asked in October to be remembered;
+  - the card numbering (fh.nums);
+  - the way back from a dictionary's page (fh.dict.back);
+  - the strip's shelving (fh.sources.shelve).
+- None of them changes what a line or a card reads.
+- Every kept choice that does is still read under ?rail=all alone: the sources off, the pointing, the signs, the defaults, the dictionaries that rest shut, framed and the rest.
+
+THE CHECKS
+- New: check-conveniences-at-rest-v1 guards the rule.
+  - K1: a fresh visit opens the Hebrew reader, numbers off, at the book's first verse, with no way back, shelved by century.
+  - K2: with the five kept, a visit at rest opens the English reader, numbers on, at the kept verse, with the way back offered under its label, shelved as kept.
+  - K3: a source kept switched off stands on at rest and is off under ?rail=all.
+  - K4: no page errors.
+  - It passes here (4 of 4). On live main, K2 fails: the page opened in Hebrew, numbers off, at 1:1.
+- The 31 checks that touch these keys were run alone on this tree. Every red one fails the same laws as in ship 34's suite or on live main: check-choice-memory-v1, check-dictionary-toggle-v1 and check-reset-pill-v1 time out at the same step on live main.
+- After the round, 25 checks that hold the pages to their records, the door and the manifest pass. The exception is check-front-door-opens-title-v1 L6, red in ships 32 and 34 as well.
+- PIPELINE-MANIFEST.md: 198 rules declared, 186 named by a check, 12 unguarded, as before.
+
+THE ROUND
+- tools/round-v1.sh --stamp 2026-11-16, steps lines, chain, titles, door.
+- No resting line moved (305,425 lines, 39 works). The records name the new zone.html.
+- The engine is renamed engine-c3a12d3e4721.js, in every book and chapter page, the demonstrations and the door. Its stylesheet is unchanged.

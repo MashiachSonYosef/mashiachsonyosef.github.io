@@ -1,0 +1,168 @@
+diff --git a/reader/tools/check-conveniences-at-rest-v1.mjs b/reader/tools/check-conveniences-at-rest-v1.mjs
+new file mode 100644
+index 0000000000..4ad55a61b3
+--- /dev/null
++++ b/reader/tools/check-conveniences-at-rest-v1.mjs
+@@ -0,0 +1,98 @@
++#!/usr/bin/env node
++// RUN: page
++// GUARDS: conveniences-at-rest-rule-v1-where-the-reader-was-the-english-reader-the-numbers-the-way-back-and-the-shelving-are-read-at-rest
++// LEDGER: -
++// no frame letter. A check reads the page and judges it; it is not the
++// ledger for one.
++//
++// WHAT IS KEPT FOR THE READER'S EASE IS READ AT REST AGAIN (the owner, 10
++// December 2026: «can we add caching back in?», and 11 December, of which:
++// «conveniences only»). Since 29 November the page at rest read nothing a
++// device kept («we want our real website to be served accurately right now
++// then add slowly»). Five things kept for the reader's ease come back: where
++// the reader was in each book, the English reader, the card numbering, the
++// way back from a dictionary's page and the strip's shelving. None of them
++// changes what a line or a card reads. A kept choice that does stays read
++// under ?rail=all alone.
++//
++//   K1  a fresh visit: the Hebrew reader, the numbers off, the book open at
++//       its first verse, no way back offered, the strip shelved by century
++//   K2  with the five kept on the device, a visit at rest opens the English
++//       reader, the numbers on, the book at the verse kept for it, the way
++//       back offered under its label, the strip shelved as kept
++//   K3  a kept choice that changes what a line reads is not read at rest: a
++//       source kept switched off stands on at rest, and is off under ?rail=all
++//   K4  no page errors
++//
++// The book is the first served zone and the kept verse a section found on
++// its page, never named here (check-scope-derived S1); the source is the
++// first the route store's index names.
++//
++// Usage: node tools/check-conveniences-at-rest-v1.mjs [url]
++import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
++import { defaultZoneUrl, zoneIdOf } from "./zones-on-disk-v1.mjs";
++
++let bad = 0;
++const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
++const URL0 = defaultZoneUrl(/^https?:/u.test(process.argv[2] || "") ? process.argv[2] : "");
++const BASE = URL0.split("?")[0];
++const BOOK = zoneIdOf(URL0);
++const errors = [];
++
++const pw = await loadPlaywright();
++const b = await pw.chromium.launch(launchOptions());
++// a visit with these kept on the device, written once before the page first loads
++const visit = async (kept, query = "") => {
++  const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
++  await ctx.addInitScript((k) => { try { if (!sessionStorage.getItem("check")) { localStorage.clear(); for (const [a, v] of Object.entries(k)) localStorage.setItem(a, v); sessionStorage.setItem("check", "1"); } } catch { /* a device that remembers nothing still reads */ } }, kept);
++  const p = await ctx.newPage();
++  p.on("pageerror", (e) => errors.push(e.message));
++  await p.goto(`${BASE}?b=${BOOK}${query}`, { waitUntil: "networkidle" });
++  await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
++  await p.waitForTimeout(1500);
++  const said = await p.evaluate(() => {
++    const top = [...document.querySelectorAll("section.seg")].find((s) => s.getBoundingClientRect().bottom > 80);
++    const secs = [...document.querySelectorAll("section.seg")].map((s) => (s.__sec ? String(s.__sec.label) : ""));
++    return { en: document.body.classList.contains("en"), nums: (document.getElementById("numsPill") || { getAttribute: () => null }).getAttribute("aria-pressed") === "true",
++      top: top && top.__sec ? String(top.__sec.label) : "", first: secs.find(Boolean) || "", later: secs.filter(Boolean)[Math.min(9, secs.filter(Boolean).length - 1)] || "",
++      back: ((document.getElementById("dictBack") || {}).textContent || "").trim(), shelve: window.__shelveBy || "", off: Array.isArray(window.__sourcesOff) ? [...window.__sourcesOff] : null };
++  });
++  await ctx.close();
++  return said;
++};
++
++// K1
++const fresh = await visit({});
++check("K1  a fresh visit: the Hebrew reader, the numbers off, the book at its first verse, no way back, the strip shelved by century",
++  !fresh.en && !fresh.nums && !!fresh.first && fresh.top === fresh.first && !fresh.back && fresh.shelve === "century",
++  `reader ${fresh.en ? "English" : "Hebrew"} · numbers ${fresh.nums ? "on" : "off"} · at ${fresh.top} (first ${fresh.first}) · way back ${fresh.back ? `«${fresh.back}»` : "none"} · shelved by ${fresh.shelve}`);
++
++// K2
++const label = `the verse kept for ${BOOK}`;
++const at = fresh.later;
++const eased = await visit({
++  "fh.mode": "en", "fh.nums": "on", [`fh.at.${BOOK}`]: at,
++  "fh.dict.back": JSON.stringify({ href: `${BASE}?b=${BOOK}#${fresh.first}`, label }),
++  "fh.sources.shelve": "language",
++});
++check("K2  the five kept, a visit at rest opens the English reader, the numbers on, the book at its kept verse, the way back offered, the strip shelved as kept",
++  !!at && at !== fresh.first && eased.en && eased.nums && eased.top === at && eased.back === `Back to ${label}` && eased.shelve === "language",
++  `reader ${eased.en ? "English" : "Hebrew"} · numbers ${eased.nums ? "on" : "off"} · at ${eased.top} (kept ${at}) · way back ${eased.back ? `«${eased.back}»` : "none"} · shelved by ${eased.shelve}`);
++
++// K3
++const ROOT = BASE.replace(/zone\.html$/u, "");
++const msrc = await (async () => { try { return (await (await fetch(`${ROOT}data/route-store/index.json`)).json()).m_sources || {}; } catch { return {}; } })();
++const source = Object.values(msrc).map((v) => v && v.key).find((k) => typeof k === "string" && k && !(fresh.off || []).includes(k)) || "";
++const kept = { "fh.sources.off": JSON.stringify([source]) };
++const atRest = await visit(kept);
++const onRail = await visit(kept, "&rail=all");
++check("K3  a source kept switched off stands on at rest and is off under ?rail=all",
++  !!source && Array.isArray(atRest.off) && !atRest.off.includes(source) && Array.isArray(onRail.off) && onRail.off.includes(source),
++  source ? `${source}: at rest ${atRest.off && atRest.off.includes(source) ? "off" : "on"} · under ?rail=all ${onRail.off && onRail.off.includes(source) ? "off" : "on"}` : "the route store's index names no source");
++
++// K4
++check("K4  no page errors", errors.length === 0, errors.length ? errors[0].slice(0, 160) : `${BOOK}, five visits`);
++
++await b.close();
++console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
++process.exit(bad ? 1 : 0);
+diff --git a/reader/zone.html b/reader/zone.html
+index 20d0cb9307..4b5f7033f5 100644
+--- a/reader/zone.html
++++ b/reader/zone.html
+@@ -3252,6 +3252,14 @@
+   // what it pressed
+   const KEPT_READ = QUERY.get("rail") === "all";
+   const keptAtRest = (key) => (KEPT_READ ? localStorage.getItem(key) : null);
++  // WHAT IS KEPT FOR THE READER'S EASE IS READ AT REST AGAIN
++  // (conveniences-at-rest-rule-v1-where-the-reader-was-the-english-reader-the-numbers-the-way-back-and-the-shelving-are-read-at-rest;
++  // the owner, 10 December 2026: «can we add caching back in?», and 11 December, of which: «conveniences only»): where the reader
++  // was in each book, the English reader, the card numbering, the way back from a dictionary's page and the strip's
++  // shelving. None of them changes what a line or a card reads. Every kept choice that does (the sources off, the
++  // pointing, the signs, the defaults, the dictionaries that rest shut, framed and the rest) is still read under
++  // ?rail=all alone, as above
++  const keptForEase = (key) => localStorage.getItem(key);
+   const SOURCES_KEY = "fh.sources.off";
+   let sourcesOff = new Set((() => { try { const v = JSON.parse(keptAtRest(SOURCES_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } })());
+   // HOW THE STRIP IS SHELVED. One strip of every source; three ways to read
+@@ -3261,7 +3269,7 @@
+   // next. The chooser remembers, per reader, like every other switch.
+   const SHELVE_KEY = "fh.sources.shelve";
+   const SHELVINGS_IDS = ["century", "language", "license"];
+-  let shelveBy = (() => { try { const v = keptAtRest(SHELVE_KEY); return SHELVINGS_IDS.includes(v) ? v : "century"; } catch { return "century"; } })();
++  let shelveBy = (() => { try { const v = keptForEase(SHELVE_KEY); return SHELVINGS_IDS.includes(v) ? v : "century"; } catch { return "century"; } })();
+   window.__sourcesOff = [...sourcesOff];
+   const MASORAH_KEY = "fh.masorah";
+   const MASORAH_POS = ["keep", "only", "letters"];
+@@ -19243,7 +19251,7 @@
+   // drawn on the page's cards with the arrow the way this reader reads (the
+   // sheet), and kept on this device; ?nums= sets the load alone
+   const NUMS_KEY = "fh.nums";
+-  let numsPref = (() => { const q = QUERY.get("nums"); if (q === "on" || q === "off") return q; try { return keptAtRest(NUMS_KEY) === "on" ? "on" : "off"; } catch { return "off"; } })();
++  let numsPref = (() => { const q = QUERY.get("nums"); if (q === "on" || q === "off") return q; try { return keptForEase(NUMS_KEY) === "on" ? "on" : "off"; } catch { return "off"; } })();
+   const numberCells = (root) => {
+     const secs = root.matches && root.matches("section.seg") ? [root] : root.querySelectorAll("section.seg");
+     for (const sec of secs) sec.querySelectorAll(".he-text .wb:not(.mark)").forEach((wb, i) => {
+@@ -19885,7 +19893,7 @@
+     if (box.value.trim()) run();
+   }
+   if (QUERY.get("mode") === "en") setMode("en");
+-  else if (!QUERY.has("mode")) { try { if (keptAtRest(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
++  else if (!QUERY.has("mode")) { try { if (keptForEase(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
+   if (QUERY.get("chain") === "ltr") document.body.dataset.chain = "ltr";   // the preview above
+ 
+   // Copying is the reader's act. There is no control on this page that writes
+@@ -20444,7 +20452,7 @@
+   // what the device keeps, and the way back (THE READING PLACE, below) has to
+   // offer the place the reader left, not the one they are reading now.
+   const SPOT_KEY = BOOK ? `fh.at.${BOOK}` : "";
+-  const spotKept = (() => { try { return SPOT_KEY ? String(keptAtRest(SPOT_KEY) || "") : ""; } catch { return ""; } })();
++  const spotKept = (() => { try { return SPOT_KEY ? String(keptForEase(SPOT_KEY) || "") : ""; } catch { return ""; } })();
+   // A verse label's chapter is what stands before its colon ("7:14" is
+   // chapter "7"). That is the door build's cut for the chapter addresses
+   // wherever a label has a colon. A label with no colon, which the build
+@@ -22627,7 +22635,7 @@
+       if (old) old.remove();
+       if (mo) { mo.disconnect(); mo = null; }
+       let back = null;
+-      try { back = JSON.parse(keptAtRest("fh.dict.back") || "null"); } catch { back = null; }
++      try { back = JSON.parse(keptForEase("fh.dict.back") || "null"); } catch { back = null; }
+       const atOrigin = back && back.href && (() => { try { const u = new URL(back.href, location.href); return u.pathname === location.pathname && u.search === location.search && u.hash === location.hash; } catch { return false; } })();
+       if (!(back && back.href && back.label && !atOrigin)) return;
+       const b = document.createElement("button"); b.type = "button"; b.id = "dictBack";
