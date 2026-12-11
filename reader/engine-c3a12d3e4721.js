@@ -488,6 +488,14 @@
   // what it pressed
   const KEPT_READ = QUERY.get("rail") === "all";
   const keptAtRest = (key) => (KEPT_READ ? localStorage.getItem(key) : null);
+  // WHAT IS KEPT FOR THE READER'S EASE IS READ AT REST AGAIN
+  // (conveniences-at-rest-rule-v1-where-the-reader-was-the-english-reader-the-numbers-the-way-back-and-the-shelving-are-read-at-rest;
+  // the owner, 10 December 2026: «can we add caching back in?», and 11 December, of which: «conveniences only»): where the reader
+  // was in each book, the English reader, the card numbering, the way back from a dictionary's page and the strip's
+  // shelving. None of them changes what a line or a card reads. Every kept choice that does (the sources off, the
+  // pointing, the signs, the defaults, the dictionaries that rest shut, framed and the rest) is still read under
+  // ?rail=all alone, as above
+  const keptForEase = (key) => localStorage.getItem(key);
   const SOURCES_KEY = "fh.sources.off";
   let sourcesOff = new Set((() => { try { const v = JSON.parse(keptAtRest(SOURCES_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } })());
   // HOW THE STRIP IS SHELVED. One strip of every source; three ways to read
@@ -497,7 +505,7 @@
   // next. The chooser remembers, per reader, like every other switch.
   const SHELVE_KEY = "fh.sources.shelve";
   const SHELVINGS_IDS = ["century", "language", "license"];
-  let shelveBy = (() => { try { const v = keptAtRest(SHELVE_KEY); return SHELVINGS_IDS.includes(v) ? v : "century"; } catch { return "century"; } })();
+  let shelveBy = (() => { try { const v = keptForEase(SHELVE_KEY); return SHELVINGS_IDS.includes(v) ? v : "century"; } catch { return "century"; } })();
   window.__sourcesOff = [...sourcesOff];
   const MASORAH_KEY = "fh.masorah";
   const MASORAH_POS = ["keep", "only", "letters"];
@@ -16479,7 +16487,7 @@
   // drawn on the page's cards with the arrow the way this reader reads (the
   // sheet), and kept on this device; ?nums= sets the load alone
   const NUMS_KEY = "fh.nums";
-  let numsPref = (() => { const q = QUERY.get("nums"); if (q === "on" || q === "off") return q; try { return keptAtRest(NUMS_KEY) === "on" ? "on" : "off"; } catch { return "off"; } })();
+  let numsPref = (() => { const q = QUERY.get("nums"); if (q === "on" || q === "off") return q; try { return keptForEase(NUMS_KEY) === "on" ? "on" : "off"; } catch { return "off"; } })();
   const numberCells = (root) => {
     const secs = root.matches && root.matches("section.seg") ? [root] : root.querySelectorAll("section.seg");
     for (const sec of secs) sec.querySelectorAll(".he-text .wb:not(.mark)").forEach((wb, i) => {
@@ -17121,7 +17129,7 @@
     if (box.value.trim()) run();
   }
   if (QUERY.get("mode") === "en") setMode("en");
-  else if (!QUERY.has("mode")) { try { if (keptAtRest(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
+  else if (!QUERY.has("mode")) { try { if (keptForEase(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
   if (QUERY.get("chain") === "ltr") document.body.dataset.chain = "ltr";   // the preview above
 
   // Copying is the reader's act. There is no control on this page that writes
@@ -17680,7 +17688,7 @@
   // what the device keeps, and the way back (THE READING PLACE, below) has to
   // offer the place the reader left, not the one they are reading now.
   const SPOT_KEY = BOOK ? `fh.at.${BOOK}` : "";
-  const spotKept = (() => { try { return SPOT_KEY ? String(keptAtRest(SPOT_KEY) || "") : ""; } catch { return ""; } })();
+  const spotKept = (() => { try { return SPOT_KEY ? String(keptForEase(SPOT_KEY) || "") : ""; } catch { return ""; } })();
   // A verse label's chapter is what stands before its colon ("7:14" is
   // chapter "7"). That is the door build's cut for the chapter addresses
   // wherever a label has a colon. A label with no colon, which the build
@@ -19863,7 +19871,7 @@
       if (old) old.remove();
       if (mo) { mo.disconnect(); mo = null; }
       let back = null;
-      try { back = JSON.parse(keptAtRest("fh.dict.back") || "null"); } catch { back = null; }
+      try { back = JSON.parse(keptForEase("fh.dict.back") || "null"); } catch { back = null; }
       const atOrigin = back && back.href && (() => { try { const u = new URL(back.href, location.href); return u.pathname === location.pathname && u.search === location.search && u.hash === location.hash; } catch { return false; } })();
       if (!(back && back.href && back.label && !atOrigin)) return;
       const b = document.createElement("button"); b.type = "button"; b.id = "dictBack";
