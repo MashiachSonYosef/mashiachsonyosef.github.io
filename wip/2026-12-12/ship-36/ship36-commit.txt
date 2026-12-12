@@ -1,0 +1,52 @@
+Ship 36: each word's Hebrew, STEP's transliteration and its English, each on or off; every visit opens on the Hebrew and the English
+
+The owner, 12 December 2026: «i would also find it very helpful to have transliterations, does step already provide this for example?». Then: «make all 3 toggleable: hebrew on/off, english on/off, transliteration on/off, but default to hebrew english each time you open the website so no cache because i dont want people stuck on a stupid UI. that way you can read raw english too». Then: «if hebrew is off dont even allow right to left as a selection just "grey it out"/unclickable», and «add it to the bar at the bottom somehow».
+
+THE TRANSLITERATION (transliteration-rule-v1-a-words-transliteration-is-steps-own-at-its-place-laid-only-where-steps-letters-are-the-words)
+- STEP's Translators Amalgamated Hebrew OT (TAHOT) gives each word of the Leningrad codex a transliteration of its own, in the same files whose readings the line prints (CC BY 4.0). It is laid here byte for byte, as STEP writes it: a dot parts the syllables, the capital marks the stressed one, a slash parts the pieces. Genesis 1:1 reads «be./re.Shit ba.Ra' 'E.lo.Him 'et ha./sha.Ma.yim ve./'Et ha./'A.retz».
+- tools/bake-transliteration-v1.mjs reads STEP's four TAHOT files at commit 5de0a47f (each refused unless its sha256 is that commit's). It writes data/transliteration/<work>.json.gz, one record per served work, naming STEP's files and the zone it was laid on by their sha256.
+- A row of STEP's names its verse by the Hebrew count where the English differs, and its word by number, as the page numbers a verse's words. That is the place the piece store already reads STEP's lines at: 302,250 of STEP's 303,853 Leningrad rows carry the same Hebrew there.
+- A row's transliteration is laid on the word at its place only where STEP's letters are the word's letters (the written or the read form of a pair). 303,257 of the 39 books' 305,431 words carry one.
+- The other 2,174 carry none:
+  - 1,999 are places where STEP's letters differ from ours: a spelling the Leningrad codex writes otherwise, a ketiv the text prints without its qere, or a verse STEP divides or numbers otherwise (Isaiah 9:5 «Avi ad» written as one word; the Ten Words).
+  - The other 175 have no row of STEP's at their place.
+  - STEP's 152 words from other witnesses stand at no place of this text.
+
+THE THREE LINES OF A WORD (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english)
+- reader/zone.html: three pills open the row, «Hebrew», «transliteration», «English», each on or off. The bar's Menu holds them first, as it holds every pill of the row. Where the bar has room (480 pixels wide and more), the bar carries them itself too, «Heb», «Tr», «Eng»; on a phone's width the bar is already full.
+- Nothing is kept on the device. Every visit opens on the Hebrew and the English, the transliteration off. An address may ask otherwise (?he=off, ?en=off, ?tr=on); that isn't kept either.
+- The transliteration stands on the Hebrew's outer side, clear of the frames that tie each piece of the Hebrew to its English: above the Hebrew in the Hebrew reader, below it in the English reader. It is asked for the first time it is turned on, and laid on each word as its section is built.
+- It is drawn in the regular silver, the ink of the card numbers. The owner: «i think we should actually make the transliterations silver». The frames stay as they are; the owner is thinking about them. data/color-contract-v1.json (our_layering.reads_as), check-color-channels-v1 (silver ink on the numbers and the transliteration alone) and the door's palette words say so.
+- The Hebrew off takes the letters and the scribes' marks out of the line. The words run left to right, and the English reader's pill stands pressed and greyed. The Hebrew on again gives back the reader that stood before.
+- With the Hebrew off, a press on a word's English or its transliteration opens its card. A pair or a chain's word opens from the form its English reads.
+- Either the Hebrew or the English off, the frames go too: they tie the one to the other.
+- One line at least stays on: the last one on cannot be pressed off.
+- The reset pill puts the three back.
+
+THE ENGLISH READER IS NOT REMEMBERED AGAIN (conveniences-at-rest-rule-v2-where-the-reader-was-the-numbers-the-way-back-and-the-shelving-are-read-at-rest)
+- Ship 35 read five kept things at rest again. The English reader was one of them; by the same words («default to hebrew english each time you open the website so no cache») it is read under ?rail=all alone again.
+- Four stay: where the reader was in each book, the card numbering, the way back from a dictionary's page, the strip's shelving.
+- check-conveniences-at-rest-v1 is taught: K2 the four, K3 the English reader kept is not read at rest.
+
+THE CHECKS
+- New: check-lines-of-a-word-v1 guards both rules, on Amos. It passes here (8 of 8).
+  - T1: the record is of this tree: the zone by its sha256 now, STEP's commit and files, its counts its entries.
+  - L1: a fresh visit opens on the Hebrew and the English, the transliteration off and its file not asked for; the three pills stand in the row and in the bar's Menu.
+  - L2: the transliteration on asks for its file once; every built word wears the record's string for its place.
+  - L3: the Hebrew off reads left to right, the English reader's pill pressed and greyed, no letter or mark shown; a press on the English opens its card; on again, the reader before.
+  - L4: the last line on cannot be pressed off.
+  - L5: nothing kept: opened again, the Hebrew and the English; ?he=off&tr=on is a visit of its own, not kept.
+  - L6: the reset pill puts the three back.
+  - L7: no page errors.
+- round-v1.sh gains the step translit: with --tahot <folder> it bakes the records from STEP's files; without it, it verifies every served work has a record of this tree (39 works here).
+- The whole suite ran here in two lanes: 212 checks, 54 red. Four were new against ship 34's suite:
+  - check-nothing-hand-typed-v1 found two Hebrew letters typed in the new bake tool. They are written as escapes now; it passes alone.
+  - check-commentary-in-line-v1, check-conveniences-at-rest-v1 and check-nothing-overlaps-v1 lost their server midway (connection refused). Each passes alone.
+- check-piece-class-v1 and check-span-store-v1 lost their server too; alone, each fails the same laws as in ship 34's suite.
+- The other 48 red fail the same laws as in ship 34's suite. check-piece-store-v1, whose run there lost its server, fails the same laws as on live main.
+- PIPELINE-MANIFEST.md: 200 rules declared, 188 named by a check, 12 unguarded, as before.
+
+THE ROUND
+- tools/round-v1.sh --stamp 2026-11-16, steps translit, lines, chain, titles, door.
+- No resting line moved (305,425 lines, 39 works). The records name the new zone.html; the 12 chain books are read again (14,354 words, 127,750 readings).
+- The engine is renamed engine-da6000d1c070.js and engine-8b0b90402e8e.css, in every book and chapter page, the demonstrations and the door.
