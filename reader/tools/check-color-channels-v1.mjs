@@ -620,9 +620,11 @@ if (commentaryHere) {
     // regular silver, our own mark, and so are the figures this project
     // counted on the page, in the count (the owner, 19 November 2026: «silver
     // is our language so id use that for the counted words on the page by
-    // us»), and nothing else is: the places a metal other than the marks'
-    // gold is ink (color-channel-rule-v3, our_layering.reads_as)
-    const NUMBERS = "#hud .head .wn, #stamp .toc-n .ours, #stamp .desk .v, #stamp td.num.ours";
+    // us»), and STEP's transliteration of each word (the owner, 12 December
+    // 2026: «i think we should actually make the transliterations silver»),
+    // and nothing else is: the places a metal other than the marks' gold is
+    // ink (color-channel-rule-v3, our_layering.reads_as)
+    const NUMBERS = "#hud .head .wn, #stamp .toc-n .ours, #stamp .desk .v, #stamp td.num.ours, section.seg .he-text .wb > .tr";
     const numberInk = as("color", "var(--silver)");
     const ground = { bg: as("backgroundColor", "var(--bg)"), cell: as("backgroundColor", "var(--cell-wash)"), press: as("backgroundColor", "var(--press-wash)") };
     probe.remove();
@@ -659,7 +661,7 @@ if (commentaryHere) {
     const pressed = on ? { on: getComputedStyle(on).color, weight: Number(getComputedStyle(on).fontWeight), off: off ? getComputedStyle(off).color : null, reading: inks[getComputedStyle(on).color] || null } : null;
     return { glyphs, grounds, strayInk, strayGround, pressed, card: !!document.querySelector("#hud:not([hidden])") };
   });
-  check("every glyph is one of the eight inks: a regular and a dim of each of the three dyes, the marks' gold, and the numbers' silver on the numbers alone",
+  check("every glyph is one of the eight inks: a regular and a dim of each of the three dyes, the marks' gold, and the silver on the numbers and the transliteration alone",
     got.glyphs > 0 && got.strayInk.length === 0,
     got.strayInk.length ? `off the palette: ${got.strayInk.join(" · ")}` : `${got.glyphs} glyphs read, a card ${got.card ? "open" : "not open"}`);
   check("every ground is one of the three linens: the ground (or a veil of it), the cell, the pressed linen",

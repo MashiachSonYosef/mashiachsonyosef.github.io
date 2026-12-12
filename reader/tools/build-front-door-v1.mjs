@@ -1709,7 +1709,7 @@ const CC_WEARS = {
   our_own_voice: "what this page says about itself: titles and values in the regular; counting notes, rule statements, labels, and every line saying a record holds nothing here, in the dim",
   masoretic_marks: "the vowel points and the accents over the Hebrew, in the real gold, and nothing else",
   structure: "verse numbers, the frame of a card and its lines to a held word, the edges of buttons, pills and switches, the rules between parts: the dim bronze at rest, the regular under the hand",
-  our_layering: "the line of every blob and of every frame drawn round words joined into one card, in the dim silver; the card numbers, in the regular",
+  our_layering: "the line of every blob and of every frame drawn round words joined into one card, in the dim silver; the card numbers and STEP's transliteration of each word, in the regular",
   reader_selection: "whatever the reader is holding, and only while they hold it",
 };
 // THE DEMONSTRATIONS PAGE IS RETIRED. It showed one rule per passage, apart

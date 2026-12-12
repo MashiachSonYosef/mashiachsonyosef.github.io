@@ -114,6 +114,33 @@
   } }
   const unpack = async (res) =>
     JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text());
+  // THE THREE LINES OF A WORD (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english,
+  // at the pills below): which of a word's lines show, from the address alone, never from the device; and STEP's
+  // transliteration, asked for the first time it is shown and laid on each word the page builds
+  const LINES = (() => { const l = { he: QUERY.get("he") !== "off", en: QUERY.get("en") !== "off", tr: QUERY.get("tr") === "on" }; if (!l.he && !l.en && !l.tr) l.he = true; return l; })();
+  let TR = null, TR_FAILED = false, trWait = null;
+  const trLoad = () => {
+    if (TR) return Promise.resolve(TR);
+    if (!trWait) trWait = fetch(`${ROOT}data/transliteration/${BOOK}.json.gz`)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return unpack(r); })
+      .then((f) => { if (!f || f.work !== BOOK || !Array.isArray(f.sections)) throw new Error("not this book's"); TR = new Map(f.sections); TR_FAILED = false; return TR; })
+      // (a fetch that failed is let go, and the next press asks again: A FAULT IS NOT AN ABSENCE)
+      .catch(() => { TR_FAILED = true; trWait = null; return null; });
+    return trWait;
+  };
+  const paintTrIn = (root) => {
+    if (!TR) return;
+    for (const wb of root.querySelectorAll("section.seg .he-text .wb")) {
+      if (wb.__entry == null || wb.classList.contains("mark") || wb.querySelector(":scope > .tr")) continue;
+      const sec = wb.closest("section.seg"), at = sec && sec.__sec ? TR.get(String(sec.__sec.label)) : null;
+      const t = at ? at[wb.__entry] : null;
+      const el = document.createElement("span"); el.className = t ? "tr" : "tr bare"; el.lang = "he-Latn";
+      el.textContent = t || "\u00a0";
+      el.title = t ? "STEP's transliteration (TAHOT, CC BY 4.0)" : "no transliteration here: STEP's letters at this place are not this word's";
+      const g = wb.querySelector(":scope > .g");
+      if (g) wb.insertBefore(el, g); else wb.append(el);
+    }
+  };
   // The door keeps the seals; the shelf keeps the weight. A zone bin may be
   // served from another host — the store record beside this reader names it —
   // and a bin that crosses a host boundary is past a border, which is where
@@ -489,10 +516,12 @@
   const KEPT_READ = QUERY.get("rail") === "all";
   const keptAtRest = (key) => (KEPT_READ ? localStorage.getItem(key) : null);
   // WHAT IS KEPT FOR THE READER'S EASE IS READ AT REST AGAIN
-  // (conveniences-at-rest-rule-v1-where-the-reader-was-the-english-reader-the-numbers-the-way-back-and-the-shelving-are-read-at-rest;
+  // (conveniences-at-rest-rule-v2-where-the-reader-was-the-numbers-the-way-back-and-the-shelving-are-read-at-rest;
   // the owner, 10 December 2026: «can we add caching back in?», and 11 December, of which: «conveniences only»): where the reader
-  // was in each book, the English reader, the card numbering, the way back from a dictionary's page and the strip's
-  // shelving. None of them changes what a line or a card reads. Every kept choice that does (the sources off, the
+  // was in each book, the card numbering, the way back from a dictionary's page and the strip's shelving. None of
+  // them changes what a line or a card reads. The English reader was the fifth, for a day: the owner, 12 December,
+  // of the lines of a word, «default to hebrew english each time you open the website so no cache because i dont
+  // want people stuck on a stupid UI», and the reader the words run in is read under ?rail=all alone again. Every kept choice that does (the sources off, the
   // pointing, the signs, the defaults, the dictionaries that rest shut, framed and the rest) is still read under
   // ?rail=all alone, as above
   const keptForEase = (key) => localStorage.getItem(key);
@@ -14834,6 +14863,7 @@
     else if (word.k) standAt(word.k, { wb, glossEl: ge, glossParts: null, partIndex: -1 });
     joined.forEach((r) => standAt(r.k, { wb, glossEl: ge, glossParts: null, partIndex: -1 }));
     if (wasRuled) wb.classList.add("chosen");
+    wb.__regionEls = regionEls;
     return { wb, regionEls, markEls, joined, glossParts: parts, strokeEl,
       // the place's own reading is a sign and nothing else, every piece of it (appendWord: such a word stays beside
       // the word its stroke joins it to). Read from the zone's pieces, never from the line as it now stands: a
@@ -16452,13 +16482,16 @@
     // stands in that strip)
     defSwitch(); pairSwitch(); sourceSwitch();
   };
-  // THE READER IS REMEMBERED (the owner, 2026-10-14: "the cache should carry
-  // the english toggle too"): the last reader chosen on this device opens
-  // next time; an address that says ?mode= wins over it.
+  // THE READER WAS REMEMBERED (the owner, 2026-10-14: "the cache should carry
+  // the english toggle too"): the last reader chosen on this device opened
+  // next time. Since 29 November it is read under ?rail=all alone, as every
+  // kept choice is, and so again since 12 December (the owner, of the lines of
+  // a word: «default to hebrew english each time you open the website so no
+  // cache»); a press still keeps it, and an address that says ?mode= wins.
   const MODE_KEY = "fh.mode";
-  const setMode = (m) => {
+  const setMode = (m, keep = true) => {
     closeHud();
-    try { localStorage.setItem(MODE_KEY, m === "en" ? "en" : "he"); } catch { /* the choice still stands on this page */ }
+    if (keep) try { localStorage.setItem(MODE_KEY, m === "en" ? "en" : "he"); } catch { /* the choice still stands on this page */ }
     // a box fixed at one reader's size is not the other reader's box
     document.querySelectorAll(".he-text .wb .g[style]").forEach((g) => { g.removeAttribute("style"); });
     document.querySelectorAll(".he-text .wb[style]").forEach((w) => { w.style.width = ""; });
@@ -16473,6 +16506,74 @@
   };
   // the one pill flips the reader: English on, or off, the Hebrew reader
   btnEn.addEventListener("click", () => setMode(document.body.classList.contains("en") ? "he" : "en"));
+  // THE THREE LINES OF A WORD (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english; the owner,
+  // 12 December 2026). The Hebrew, STEP's transliteration and the English, each on or off. Nothing is kept on the
+  // device (the owner: «default to hebrew english each time you open the website so no cache because i dont want
+  // people stuck on a stupid UI»): every visit opens on the Hebrew and the English, the transliteration off; an
+  // address may ask otherwise (?he=off, ?en=off, ?tr=on) and is not kept either. One line at least stays on: the
+  // last one on cannot be pressed off. THE HEBREW OFF RUNS LEFT TO RIGHT (the owner: «if hebrew is off dont even allow
+  // right to left as a selection just "grey it out"/unclickable»): the words are laid as the English reader lays
+  // them, the English reader's pill stands pressed and cannot be pressed, and the Hebrew on again gives back the
+  // reader that stood before. The transliteration is STEP's own, byte for byte, at the word's place
+  // (tools/bake-transliteration-v1.mjs), and asked for the first time it is turned on.
+  const lineHe = document.getElementById("lineHe"), lineTr = document.getElementById("lineTr"), lineEn = document.getElementById("lineEn");
+  const lineSaid = { he: document.getElementById("lineHeState"), tr: document.getElementById("lineTrState"), en: document.getElementById("lineEnState") };
+  let readerBeforeHe = null;   // the reader that stood when the Hebrew went off
+  const paintLines = () => {
+    document.body.classList.toggle("no-he", !LINES.he);
+    document.body.classList.toggle("no-en", !LINES.en);
+    document.body.classList.toggle("tr-on", LINES.tr);
+    const ons = ["he", "tr", "en"].filter((k) => LINES[k]).length;
+    for (const [k, b] of [["he", lineHe], ["tr", lineTr], ["en", lineEn]]) {
+      b.classList.toggle("on", LINES[k]); b.setAttribute("aria-pressed", String(LINES[k]));
+      b.disabled = LINES[k] && ons === 1;
+    }
+    lineSaid.tr.textContent = LINES.tr && trWait && !TR ? "asking STEP's file" : LINES.tr && TR_FAILED ? "not here" : "";
+    for (const m of document.querySelectorAll("#navLines button")) {
+      const k = { lineHe: "he", lineTr: "tr", lineEn: "en" }[m.dataset.for], pill = document.getElementById(m.dataset.for);
+      m.classList.toggle("on", LINES[k]); m.setAttribute("aria-pressed", String(LINES[k])); m.disabled = pill.disabled;
+    }
+    btnEn.disabled = !LINES.he;
+    if (!LINES.he) dirEn.textContent = "left to right: the Hebrew is off";
+    else dirEn.textContent = document.body.classList.contains("en") ? "positioning layer, left to right" : "right to left";
+    window.__lines = { ...LINES };
+  };
+  const relayLines = () => {
+    // a box fixed at one line's size is not the other's (as setMode clears them)
+    document.querySelectorAll(".he-text .wb .g[style]").forEach((g) => { g.removeAttribute("style"); });
+    document.querySelectorAll(".he-text .wb[style]").forEach((w) => { w.style.width = ""; });
+    drawAllTies();
+  };
+  const chooseLine = (k, on) => {
+    if (LINES[k] === on) return;
+    if (!on && ["he", "tr", "en"].filter((x) => LINES[x]).length === 1) return;
+    LINES[k] = on;
+    if (k === "he") {
+      if (!on) { readerBeforeHe = document.body.classList.contains("en") ? "en" : "he"; if (readerBeforeHe !== "en") setMode("en", false); }
+      else if (readerBeforeHe && readerBeforeHe !== (document.body.classList.contains("en") ? "en" : "he")) setMode(readerBeforeHe, false);
+      if (on) readerBeforeHe = null;
+    }
+    if (k === "tr" && on && !TR) trLoad().then(() => { paintTrIn(document); paintLines(); relayLines(); });
+    paintLines(); relayLines();
+  };
+  lineHe.addEventListener("click", () => chooseLine("he", !LINES.he));
+  lineTr.addEventListener("click", () => chooseLine("tr", !LINES.tr));
+  lineEn.addEventListener("click", () => chooseLine("en", !LINES.en));
+  for (const m of document.querySelectorAll("#navLines button")) m.addEventListener("click", () => document.getElementById(m.dataset.for).click());
+  // a press on a word's English or its transliteration, the Hebrew off, opens the word's card: a word with forms of
+  // its own (a pair, a chain's) opens from the form its English reads, as a press on its letters would
+  document.addEventListener("click", (e) => {
+    if (LINES.he) return;
+    const line = e.target && e.target.closest ? e.target.closest(".he-text .wb > .g, .he-text .wb > .tr") : null;
+    if (!line) return;
+    const wb = line.parentNode, regs = wb.__regionEls || [];
+    if (!regs.length) return;   // a word of one form opens from its whole cell
+    e.stopPropagation();
+    (wb.querySelector(":scope > .w .backs-en") || regs[0]).click();
+  }, true);
+  if (!LINES.he) { readerBeforeHe = document.body.classList.contains("en") ? "en" : "he"; if (readerBeforeHe !== "en") setMode("en", false); }
+  if (LINES.tr) trLoad().then(() => { paintTrIn(document); paintLines(); relayLines(); });
+  paintLines();
   // the blob pill: on or off, like the readers' pills, and it says which
   const blobPill = document.getElementById("blobPill"), blobState = document.getElementById("blobState");
   const paintBlobPill = () => {
@@ -16819,7 +16920,7 @@
   const dfltAtDefault = () => !DFLT_BOOK || (dfltFirst === SWITCHES_DEFAULT.defaults && !Object.keys(dfltChosen).length && !Object.keys(dfltChosenKept).length && !dfltNote);
   const resetPill = document.getElementById("resetPill"), resetState = document.getElementById("resetState");
   const picksNow = () => [...pickedByForm.values()].filter((m) => m.cut || m.cells.size).length + pickedQForm.size;
-  const switchesAtDefault = () => (document.body.classList.contains("en") ? "en" : "he") === SWITCHES_DEFAULT.mode
+  const switchesAtDefault = () => LINES.he && LINES.en && !LINES.tr && (document.body.classList.contains("en") ? "en" : "he") === SWITCHES_DEFAULT.mode
     && blobsPref === SWITCHES_DEFAULT.blobs && numsPref === SWITCHES_DEFAULT.nums && DICT.pref === SWITCHES_DEFAULT.dict && signsPref === SWITCHES_DEFAULT.signs && nonamesPref === SWITCHES_DEFAULT.namelead && sensesPref === SWITCHES_DEFAULT.senses
     // the dictionaries that rest shut, on a book where they do (dictionary-kinds-rule-v1); the reader's own source switches are theirs, and reset leaves them
     && (!kindsHere || kindsPref === SWITCHES_DEFAULT.kinds)
@@ -16877,6 +16978,10 @@
       repaintGlossOrder();
     }
     if (!hud.hidden) closeHud();
+    // the three lines of a word back to the Hebrew and the English (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english)
+    if (!LINES.he) chooseLine("he", true);
+    if (!LINES.en) chooseLine("en", true);
+    if (LINES.tr) chooseLine("tr", false);
     if ((document.body.classList.contains("en") ? "en" : "he") !== SWITCHES_DEFAULT.mode) setMode(SWITCHES_DEFAULT.mode);
     if (blobsPref !== SWITCHES_DEFAULT.blobs) chooseBlobs(SWITCHES_DEFAULT.blobs);
     if (numsPref !== SWITCHES_DEFAULT.nums) { numsPref = SWITCHES_DEFAULT.nums; try { localStorage.setItem(NUMS_KEY, numsPref); } catch { /* the choice still stands on this page */ } paintNums(true); }
@@ -17129,7 +17234,7 @@
     if (box.value.trim()) run();
   }
   if (QUERY.get("mode") === "en") setMode("en");
-  else if (!QUERY.has("mode")) { try { if (keptForEase(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
+  else if (!QUERY.has("mode")) { try { if (keptAtRest(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
   if (QUERY.get("chain") === "ltr") document.body.dataset.chain = "ltr";   // the preview above
 
   // Copying is the reader's act. There is no control on this page that writes
@@ -18805,6 +18910,7 @@
       goldMarks(built.wb, word);
       const myIdx = wIdx; wIdx += 1;
       wireWord(built, word, zone, sec.unit, myIdx);
+      built.wb.__entry = myIdx;
       const rc = runAt(sec.unit, myIdx);
       // a run's words are one cell (appendWord): this word joins the one
       // before it and the one after it where one run holds both — its own,
@@ -18843,6 +18949,7 @@
     // the section's other text where it opens.
     if (cbar) { const row = document.createElement("div"); row.className = "c-barrow"; row.append(cbar, cworksBtn); s.append(he, row, cworks, cSlot); }
     else s.append(he);
+    if (LINES.tr) paintTrIn(s);
     };
     // The number is here from the start: it is what the section is called and
     // what an anchor lands on, and it costs almost nothing. Everything else

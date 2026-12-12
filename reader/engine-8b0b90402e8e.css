@@ -127,7 +127,9 @@
        SILVER is our layering: the line of every blob and of every frame drawn
        round a run's words (window.__tie's stroke), and the card numbers, our
        own mark on every word (the owner, 2026-11-15: "i would do card numbers
-       silver that was our mark"). Two silvers, as every color keeps a pair:
+       silver that was our mark"), and STEP's transliteration of each word
+       (the owner, 2026-12-12: "i think we should actually make the
+       transliterations silver"). Two silvers, as every color keeps a pair:
        the dim is the line, the swatch #7c8187 made a step darker at its own
        hue, because a frame's line also sits on the blob's pressed linen, where
        the swatch read 2.5:1 and a line a reader needs must reach 3:1: it reads
@@ -648,6 +650,12 @@
     padding: 0.24rem 0.7rem; white-space: nowrap; text-decoration: none; }
   #nav a:hover { color: var(--ink-strong); background: var(--cell-wash); }
   #nav .nav-gap { flex: 1 0 0; min-width: 0.2rem; }
+  /* the bar's own three, where the bar has room for them: on a phone's width the bar's Home, Menu, Top, the chapter
+     and its arrows already fill it (about 340 of a 412-wide phone's 383), and the three stand first in its Menu */
+  #navLines { display: none; gap: 0; border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem; }
+  @media (min-width: 480px) { #navLines { display: flex; } }
+  #nav #navLines button { padding: 0.19rem 0.42rem; letter-spacing: 0.04em; }
+  #nav #navLines button.on { color: var(--sel); background: var(--press-wash); font-weight: 700; }
   /* the reader, one press from the bar's left */
   #menuPick { position: fixed; z-index: 61; left: 0.9rem; bottom: 3.3rem; width: min(16rem, calc(100vw - 1.8rem));
     background: var(--bg); border: 1px solid var(--line); border-radius: 0.7rem; padding: 0.55rem;
@@ -1330,6 +1338,29 @@
      from its own word, so what belongs to what stays plain by nearness. */
   body.en .wb, body.en .wjoin { vertical-align: bottom; }
   body.en .wb.active .g { background: none; }
+  /* THE THREE LINES OF A WORD (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english):
+     the transliteration stands on the Hebrew's outer side, clear of the frames that tie each piece of the Hebrew to
+     its English (the Hebrew reader: it, the Hebrew, the English; the English reader: the English, the Hebrew, it).
+     The Hebrew off takes the letters and the scribes' marks out of the line's flow, the cells sized by what still
+     shows; the English off, the line under each word; either off, the frames, which tie the one to the other.
+     IN SILVER (the owner, 12 December 2026: «i think we should actually make the transliterations silver»; it stood in the
+     reading's blue for an hour before): the regular silver, the ink of our own marks on every word, the card numbers
+     (color-channel-rule-v3-the-materials-are-the-ledgers-the-channels-are-the-owners-ruling-and-the-values-are-ours,
+     our_layering.reads_as); the corpus's red is the letters' own, and the blue the English's. */
+  .he-text .wb > .tr { display: none; order: 0; direction: ltr; unicode-bidi: isolate; text-align: center;
+    font-family: 'reading', system-ui, sans-serif; font-size: 0.6rem; line-height: 1.3; letter-spacing: 0.01em;
+    color: var(--silver); white-space: nowrap; margin: 0.02rem 0 0.06rem; }
+  body.tr-on .he-text .wb:not(.mark) > .tr { display: block; }
+  body.en .he-text .wb > .tr { order: 3; margin: 0.06rem 0 0.02rem; }
+  body.no-he .he-text .wb > .w { position: absolute !important; visibility: hidden !important; pointer-events: none; }
+  body.no-he .he-text .wb.mark:not([data-mark="EMPTY_VERSE"]) { display: none !important; }
+  body.no-he.tr-on .he-text .wb > .tr { font-size: 0.68rem; }
+  body.no-he.no-en .he-text { line-height: 1; }
+  body.no-he.no-en .he-text .wb { margin-bottom: 0.35rem; }
+  body.no-en .he-text .wb > .g, body.no-en .he-text .wjoin > .g { display: none !important; }
+  body.no-he .he-text svg.wj-tie, body.no-en .he-text svg.wj-tie { display: none !important; }
+  .line-btn:disabled { opacity: 0.45; cursor: default; }
+  #modeEn:disabled { opacity: 0.45; cursor: default; }
 
   #searchBox { margin-top: 0.75rem; }
   #searchIn { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 0.5rem 0.9rem; border: 1px solid var(--bronze); border-radius: 1.4rem; background: var(--bg); color: var(--ink); }

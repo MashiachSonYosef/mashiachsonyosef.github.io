@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-11-16.
 
-**198 rules declared · 186 named by a check · 12 unguarded.**
+**200 rules declared · 188 named by a check · 12 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -29,14 +29,14 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `chapter-page-rule-v3-the-chapters-address-is-the-reader-opened-at-the-chapter-and-the-lines-it-draws-stand-under-it-in-plain-text-credited-and-no-ink` | tools/build-front-door-v1.mjs, zone.html | check-chapter-pages-v3 |
 | `check-variant-class-one-rule-v1` | tools/check-variant-class-one-rule-v1.mjs | check-variant-class-one-rule-v1 |
 | `color-channel-rule-v2-the-materials-are-the-ledgers-the-channels-are-the-owners-ruling-and-the-values-are-ours` | tools/check-page-agrees-with-its-record-v1.mjs | check-page-agrees-with-its-record-v1, check-color-channels-v1 |
-| `color-channel-rule-v3-the-materials-are-the-ledgers-the-channels-are-the-owners-ruling-and-the-values-are-ours` | tools/build-front-door-v1.mjs, zone.html | check-color-channels-v1, check-card-numbering-v1 |
+| `color-channel-rule-v3-the-materials-are-the-ledgers-the-channels-are-the-owners-ruling-and-the-values-are-ours` | zone.html, tools/build-front-door-v1.mjs | check-color-channels-v1, check-card-numbering-v1 |
 | `colour-role-rule-v1` | zone.html | **UNGUARDED** |
 | `commentary-chooser-rule-v1-twelve-on-the-first-screen-then-a-press` | zone.html | check-commentary-in-line-v1 |
 | `commentary-order-rule-v2-oldest-first-on-the-earliest-date-recorded` | zone.html | check-commentary-in-line-v1 |
 | `commentary-scope-rule-v2` | zone.html | check-commentary-in-line-v1 |
 | `commentary-words-rule-v1-separate-at-the-spaces-the-author-typed` | tools/build-commentary-sidecar-v1.mjs | check-commentary-in-line-v1 |
 | `compspan-coverage-rule-v1-a-word-its-source-divides-opens-with-its-divisions` | tools/check-compspan-coverage-v1.mjs | check-compspan-coverage-v1 |
-| `conveniences-at-rest-rule-v1-where-the-reader-was-the-english-reader-the-numbers-the-way-back-and-the-shelving-are-read-at-rest` | zone.html | check-conveniences-at-rest-v1 |
+| `conveniences-at-rest-rule-v2-where-the-reader-was-the-numbers-the-way-back-and-the-shelving-are-read-at-rest` | zone.html | check-conveniences-at-rest-v1 |
 | `core-block-rule-v1-a-card-whose-one-pill-is-the-places-set-opens-on-its-core-block-the-set-still-on-top` | zone.html | check-card-opens-on-the-line-v1, check-citations-v1, check-compspan-coverage-v1, check-dictionary-toggle-v1, check-line-follows-card-v1, check-line-reads-the-place-v1, check-piece-store-v1, check-reading-language-v1, check-ruled-equals-first-paint-v1, check-spelling-bridge-v1 |
 | `count-gate-rule-v1` | tools/check-clean-address-v1.mjs | check-clean-address-v1, check-front-door-three-counts-v1, check-nothing-hand-typed-v1 |
 | `count-stamp-rule-v1-the-count-is-stamped-beside-the-witnesses-that-published-one` | tools/build-zone.mjs, tools/count-stamp-v1.mjs, tools/emit-masorah-witnesses-v1.mjs, tools/restamp-zone-v1.mjs | check-bookword-count-v1, check-c0-refusals-v1 |
@@ -94,6 +94,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `licence-name-rule-v1-the-record-names-the-licence` | tools/check-licence-names-v1.mjs | check-licence-names-v1 |
 | `licence-posture-name-rule-v1-the-record-names-the-licence` | tools/emit-license-postures-v1.mjs | check-posture-names-from-record-v1 |
 | `licence-wording-rule-v1-the-summary-is-ours-and-the-licence-governs` | zone.html | check-licence-leaves-v1 |
+| `lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english` | zone.html | check-lines-of-a-word-v1 |
 | `lone-letter-rule-v1-a-letter-the-print-leaves-standing-alone-is-printed-as-printed-and-marked-by-the-record-that-names-it` | tools/apply-lone-letters-v1.mjs | check-lone-letters-v1 |
 | `made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it` | tools/apply-made-spaces-v1.mjs, tools/gloss-store-v1.mjs, tools/bake-search-index-v1.mjs, tools/bake-witnessed-order-v1.mjs, zone.html | check-made-spaces-v1, check-ledger-divisions-v1, check-provider-characters-v1, check-search-v1 |
 | `mam-restore-v5-rights-rule-v1-one-record-for-the-edition-the-credit-on-every-page` | tools/emit-mam-restore-v5-rights-v1.mjs | check-restore-serve-v1 |
@@ -191,6 +192,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `toggle-projection-rule-v1-a-toggle-is-a-ledger-projected-over-a-zones-own-positions` | tools/project-toggle-headword-v1.mjs | check-toggle-projection-v1 |
 | `toggle-push-rule-v1-the-driver-proposes-and-prints-and-never-chooses` | tools/push-toggles-v1.mjs | **UNGUARDED** |
 | `toggle-queue-rule-v1-a-delivery-is-named-in-the-open-until-a-receipt-can-name-it` | tools/push-toggles-v1.mjs | **UNGUARDED** |
+| `transliteration-rule-v1-a-words-transliteration-is-steps-own-at-its-place-laid-only-where-steps-letters-are-the-words` | tools/bake-transliteration-v1.mjs, tools/round-v1.sh | check-lines-of-a-word-v1 |
 | `ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it` | tools/apply-ubs-collocations-v1.mjs, tools/derive-ubs-collocations-v1.mjs, zone.html | check-audit-calls-v1, check-dictionary-kinds-v1, check-same-product-v1 |
 | `unpointed-row-rule-v1-a-row-its-source-does-not-point-qualifies-for-no-pointing-and-rests-held-back-where-the-gate-acts` | tools/pointing-grade-v1.mjs, tools/project-lattice-v12-v1.mjs, tools/rows-beside-the-store-v1.mjs, zone.html | check-pointing-gate-v1, check-pointing-grade-v1, check-entry-gate-v1, check-lattice-projection-v1, check-masorah-toggle-v1, check-own-pointing-v1, check-sign-does-not-lead-v1, check-source-switch-v1 |
 | `v-ledger-counter-verification-rule-v1-an-anchor-is-checked-against-the-word-this-lane-draws` | tools/verify-v-ledger-v2-v1.mjs | **UNGUARDED** |
@@ -231,7 +233,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 48 of the 195 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 49 of the 196 tools that are not checks.
 
 Not called by any build stage:
 
