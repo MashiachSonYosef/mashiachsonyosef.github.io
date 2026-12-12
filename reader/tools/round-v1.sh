@@ -110,14 +110,15 @@
 #             [--stems <folder holding place-stems-v2.jsonl and row-stems-v2.jsonl>]
 #             [--stems-extension <the corpus lane's row-stems-extension-v1.jsonl>]
 #             [--default-picks <folder holding default-picks-v1/, default-picks-v1.1/ and default-picks-v1.2/, and spans-v1/ where the tree pins the spans>]
-#             [--steps zones,stamps,search,defaults,records,lines,chain,titles,door]   (default: all, in that order)
+#             [--tahot <folder holding STEP's four TAHOT files, as STEP's repository names them>]
+#             [--steps zones,stamps,search,defaults,translit,records,lines,chain,titles,door]   (default: all, in that order)
 #
 # A step that fails stops the round. Nothing is copied over the site's root
 # until the door has been built whole.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-STAMP=""; LATTICE=""; LATTICE_DELTA=""; STEMS=""; EXTENSION=""; DEFAULT_PICKS=""; STEPS="zones,stamps,search,defaults,records,lines,chain,titles,door"
+STAMP=""; LATTICE=""; LATTICE_DELTA=""; STEMS=""; EXTENSION=""; DEFAULT_PICKS=""; TAHOT=""; STEPS="zones,stamps,search,defaults,translit,records,lines,chain,titles,door"
 while [ $# -gt 0 ]; do
   case "$1" in
     --stamp) STAMP="${2:?--stamp needs a date}"; shift 2 ;;
@@ -126,6 +127,7 @@ while [ $# -gt 0 ]; do
     --stems) STEMS="${2:?--stems needs a folder}"; shift 2 ;;
     --stems-extension) EXTENSION="${2:?--stems-extension needs a file}"; shift 2 ;;
     --default-picks) DEFAULT_PICKS="${2:?--default-picks needs a folder}"; shift 2 ;;
+    --tahot) TAHOT="${2:?--tahot needs a folder}"; shift 2 ;;
     --steps) STEPS="${2:?--steps needs a list}"; shift 2 ;;
     *) echo "round-v1: unknown argument $1" >&2; exit 2 ;;
   esac
@@ -269,6 +271,17 @@ if has defaults; then
   if [ "$code" = "3" ]; then sed -n 's/^SKIPPED/   skipped/p' "$WORK/defaults-spans-check.log"
   elif [ "$code" != "0" ]; then echo "round-v1: the default picks' spans do not hold" >&2; grep -E "^FAIL" "$WORK/defaults-spans-check.log" >&2 || true; tail -2 "$WORK/defaults-spans-check.log" >&2; exit 1
   else echo "   $(grep -cE '^  ok  ' "$WORK/defaults-spans-check.log") node laws held (tools/check-default-spans-v1.mjs --node)"; fi
+fi
+
+if has translit; then
+  echo "── translit · STEP's transliteration of each word, at its place ────────"
+  # After the zones, whose words it is laid on, and before the door, which
+  # copies the reader whole. Each record names the zone it was laid on by its
+  # sha256: with STEP's files given it is laid again, without them every
+  # record is asked whether it is still of this tree, and the round stops
+  # where one is not (transliteration-rule-v1-a-words-transliteration-is-steps-own-at-its-place-laid-only-where-steps-letters-are-the-words)
+  if [ -n "$TAHOT" ]; then node tools/bake-transliteration-v1.mjs --step "$TAHOT" | tail -1
+  else node tools/bake-transliteration-v1.mjs --verify; fi
 fi
 
 if has records; then
