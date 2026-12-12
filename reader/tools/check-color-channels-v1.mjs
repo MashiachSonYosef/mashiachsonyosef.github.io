@@ -10,7 +10,10 @@
 // because a dictionary said it and not the source, and this project speaks in
 // argaman. The metals carry no voice (the owner, 2026-11-15): gold is only
 // ever a Masoretic mark, bronze is the frame that holds the page, and silver
-// is the layer this project draws over the text.
+// is the layer this project lays over the text. Since 2026-12-12 the line of
+// every blob and of every frame round joined words is the frame's bronze, and
+// silver our layering's ink alone: the card numbers, the counted figures and
+// STEP's transliteration (structure.took_the_blobs).
 //
 // WHAT THIS CHECK STOPPED ASSERTING, AND WHY.
 // Under v1 the load-bearing assertion was that structure and reader selection
@@ -101,8 +104,10 @@ const FAMILY = {
   // bronze, a brown and not an orange ("bronze is distinctly not orange"):
   // #7f6044 is hue 28 at 0.30; made darker or lighter it keeps both
   "bronze": { hue: [22, 34], minSat: 0.15, maxSat: 0.40, light: [0.25, 0.55] },
-  // silver, a cool gray ("silver is distinct too"): #7c8187 is hue 213 at 0.04
-  "silver": { hue: [180, 260], minSat: 0, maxSat: 0.12, light: [0.35, 0.80] },
+  // silver, a cool gray ("silver is distinct too"): #7c8187 is hue 213 at 0.04;
+  // the regular, the numbers' ink #53575b, is hue 210 at lightness 0.34, and
+  // is what our layering is measured by since its lines went to bronze
+  "silver": { hue: [180, 260], minSat: 0, maxSat: 0.12, light: [0.30, 0.80] },
   // (gold at its amber value was measured here while a selection was amber;
   // it has been purple since 2026-10-03 and the amber was folded away on
   // 2026-10-10, so no channel names it)
@@ -205,8 +210,12 @@ const SAMPLE = {
   structure: [".vnum", "borderColor"],
   // the marks' gold, where the page draws the marks (data-mark-ink="gold")
   masoretic_marks: ["section.seg .he-text .mg, section.seg .he-text .mg-all", "webkitTextFillColor"],
-  // our layering: the line round a blob and the frame round joined words
-  our_layering: ["section.seg .he-text svg.wj-tie path.wj-line", "stroke"],
+  // our layering: its ink, since 2026-12-12 (structure.took_the_blobs); the
+  // verses of our own count on the shut line stand on every page at rest, the
+  // card numbers and the transliteration only once the reader turns them on
+  our_layering: ["#stamp .toc-n .ours, #stamp .desk .v, #stamp td.num.ours", "color"],
+  // the line round a blob and the frame round joined words: the frame's metal
+  tie_line: ["section.seg .he-text svg.wj-tie path.wj-line", "stroke"],
   reader_selection: [".mode-btn.on, .blob-btn.on", "color"],
 };
 const FINAL = Object.entries(channels).filter(([k, d]) => k !== "rule" && d && d.final).map(([k]) => k);
@@ -252,6 +261,7 @@ const painted = await p.evaluate((sample) => {
   out.base_surface = cs("body", "backgroundColor");
   out.markInk = document.documentElement.dataset.markInk || "";
   out.anyTie = !!document.querySelector("section.seg .he-text svg.wj-tie path.wj-line");
+  out.tieLines = [...new Set([...document.querySelectorAll("section.seg .he-text svg.wj-tie path.wj-line")].map((x) => getComputedStyle(x).stroke))];
   // a word's commentary opens in a slot, a section's in its own line; either is the surface
   const cEl = ["section.seg .c-mark-slot:not(.c-choose)", "section.seg .c-inline:not([hidden])", "#cIndex"].map((s) => document.querySelector(s)).find(Boolean);
   out.commentary_surface = cEl ? getComputedStyle(cEl).backgroundColor : null;
@@ -265,7 +275,7 @@ for (const [key, decl] of Object.entries(channels)) {
   if (key === "rule") continue;
   const got = painted[key];
   if (!got && key === "masoretic_marks" && painted.markInk !== "gold") { console.log(`  --    masoretic marks: this work draws no mark in gold (data-mark-ink="${painted.markInk || ""}"), so the channel is absent here, not judged`); continue; }
-  if (!got && key === "our_layering" && !painted.anyTie) { console.log("  --    our layering: no blob or frame is drawn on this page, so the channel is absent here, not judged"); continue; }
+  if (!got && key === "our_layering") { console.log("  --    our layering: no figure of our own count stands on this page, so the channel is absent here, not judged"); continue; }
   if (!got) { check(`  ${key.replace(/_/gu, " ")} is painted at all`, false, "nothing on this page carries it"); continue; }
   // a channel borne as a WASH is its material at a tint: the same hue, held
   // pale so the one ink reads over it. It is judged on hue and on being a
@@ -274,6 +284,19 @@ for (const [key, decl] of Object.entries(channels)) {
   // over warm linen composites to grey and nobody could name it)
   const r = decl.borne_as === "wash" ? inFamilyAsWash(got, decl.material) : inFamily(got, decl.material);
   check(`  ${key.replace(/_/gu, " ")} is ${decl.material}${decl.borne_as === "wash" ? ", as a tint" : ""}`, r.ok, `${got} · ${r.why}`);
+}
+// the blobs' and frames' lines are the frame's metal: the owner gave them to
+// bronze on 2026-12-12 («the bronze frame is to simply notify per the rule of
+// the license same as holding a pill»; structure.took_the_blobs), every one
+// of them, not the first alone
+{
+  const mat = (channels.structure || {}).material || "bronze";
+  if (!painted.anyTie) console.log("  --    the blobs' lines: no blob or frame is drawn on this page, so they are absent here, not judged");
+  else {
+    const off = painted.tieLines.filter((c) => !inFamily(c, mat).ok);
+    check(`  every blob's and frame's line is ${mat}, the frame's metal`, off.length === 0,
+      `${painted.tieLines.join(", ")}${off.length ? ` · not ${mat}: ${off.map((c) => `${c} (${inFamily(c, mat).why})`).join(", ")}` : ""}`);
+  }
 }
 // the two grounds
 for (const [key, name] of [["base_surface", contract.faces[face].base_surface], ["commentary_surface", contract.faces[face].commentary_surface]]) {
@@ -362,9 +385,10 @@ for (let i = 0; i < FINAL.length; i += 1) for (let j = i + 1; j < FINAL.length; 
     // be read. It got brighter when it stopped being text, and this is the
     // number that says brighter was allowed.
     ["structure, as a rule on the ground", painted.structure, 3],
-    // our layering is line work as the frame is, so it is held to the same
-    // floor a rule has to clear to be seen
-    ["our layering, as a line on the ground", painted.our_layering, 3],
+    // the blobs' line is the frame's line work, held to the floor a rule has
+    // to clear to be seen; our layering is ink now, a number read as text
+    ["the blobs' and frames' line on the ground", painted.tie_line, 3],
+    ["our layering's ink on the ground", painted.our_layering, 4.5],
     // the marks are read with their letters, and the owner chose their gold
     // at 2.6:1 (2026-11-15); the floor keeps the pale gold of the name, 1.6:1,
     // off the line
@@ -477,8 +501,9 @@ if (commentaryHere) {
   });
   check("no glyph but a Masoretic mark is gold",
     goldInk.length === 0, goldInk.length ? `${goldInk.length} in gold: ${goldInk.slice(0, 4).map((x) => x.where + " " + x.c).join(" / ")}` : "checked every text-bearing element at rest");
-  // and no line: since 2026-11-15 the frame is bronze and our layering silver,
-  // so a gold border, outline or stroke is a frame left on the old metal
+  // and no line: since 2026-11-15 the frame is bronze, and since 2026-12-12
+  // the blobs' lines with it, so a gold border, outline or stroke is a frame
+  // left on the old metal
   const goldLines = await p.evaluate(() => {
     const out = [];
     const nm = (e) => e.tagName.toLowerCase() + (e.id ? `#${e.id}` : "") + (typeof e.className === "string" && e.className.trim() ? `.${e.className.trim().split(/\s+/u).join(".")}` : "");
@@ -493,7 +518,7 @@ if (commentaryHere) {
     return out;
   });
   const goldLine = goldLines.filter(([, c]) => { const m = String(c).match(/(\d+(?:\.\d+)?)/gu); if (!m || m.length < 3 || (m.length > 3 && Number(m[3]) < 0.02)) return false; const { h, s: sat, l } = hsl([+m[0], +m[1], +m[2]]); return h >= 30 && h <= 62 && sat >= 0.45 && l >= 0.20 && l <= 0.80; });
-  check("and no border, outline or line is gold: the frame is bronze and our layering silver",
+  check("and no border, outline or line is gold: the frame and the blobs' lines are bronze",
     goldLine.length === 0, goldLine.length ? `${goldLine.length} in gold: ${[...new Set(goldLine.map(([w, c]) => `${w} ${c}`))].slice(0, 5).join(" / ")}` : `${goldLines.length} lines read`);
 
   // EVERY TOKEN A RULE ASKS FOR IS DECLARED. On 2026-09-10 the night block was
