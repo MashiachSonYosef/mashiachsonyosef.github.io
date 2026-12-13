@@ -29,7 +29,7 @@
   try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
-<link rel="stylesheet" href="/reader/engine-b6414cbaac9d.css">
+<link rel="stylesheet" href="/reader/engine-a8aa9d318afc.css">
 </head>
 <body>
 <header class="top">
@@ -102,9 +102,10 @@
          want people stuck on a stupid UI. that way you can read raw english too»). Each word's Hebrew, STEP's
          transliteration of it and its English, each on or off; nothing is kept on the device, and every visit opens on
          the Hebrew and the English. -->
-    <span class="mode-pick"><button type="button" class="blob-btn line-btn on" id="lineHe" aria-pressed="true" aria-describedby="lineHeState" title="each word's Hebrew; off, the words run left to right">Hebrew</button><span class="mode-dir" id="lineHeState"></span></span>
-    <span class="mode-pick"><button type="button" class="blob-btn line-btn" id="lineTr" aria-pressed="false" aria-describedby="lineTrState" title="STEP's transliteration of each word (TAHOT, CC BY 4.0): a dot parts the syllables, the capital marks the stressed one, a slash parts the pieces">transliteration</button><span class="mode-dir" id="lineTrState"></span></span>
-    <span class="mode-pick"><button type="button" class="blob-btn line-btn on" id="lineEn" aria-pressed="true" aria-describedby="lineEnState" title="each word's English: the line under it">English</button><span class="mode-dir" id="lineEnState"></span></span>
+    <!-- ONE BOX, THREE CHECKBOXES (the owner, 13 December 2026: «i think we should just make it 1 button with all 3
+         listed and a checkbox next to them, 3 separate toggles is hard to understand»): the three lines of a word in
+         one box, each name with its checkbox beside it, any of them checked and at least one. -->
+    <span class="mode-pick line-pick"><span class="line-box" id="lineBox" role="group" aria-label="the lines of a word" aria-describedby="lineState" title="what each word shows: check any of the three, at least one"><button type="button" class="line-btn on" id="lineHe" role="checkbox" aria-checked="true" title="each word's Hebrew; unchecked, the words run left to right">Hebrew</button><button type="button" class="line-btn" id="lineTr" role="checkbox" aria-checked="false" title="STEP's transliteration of each word (TAHOT, CC BY 4.0): a dot parts the syllables, the capital marks the stressed one, a slash parts the pieces">transliteration</button><button type="button" class="line-btn on" id="lineEn" role="checkbox" aria-checked="true" title="each word's English: the line under it">English</button></span><span class="mode-dir" id="lineState"></span></span>
     <!-- ONE PILL FOR THE READER (the owner, 2026-10-16: "if its just 1 shade
          and flips from hebrew to english that works too. you could call it on
          and off still where english is on"): the English reader on, or off,
@@ -238,8 +239,8 @@
   <a id="navHome" href="/" title="Home: choose a book">Home</a>
   <button id="navMenu" type="button" title="The switches" aria-haspopup="true" aria-expanded="false" aria-controls="menuPick">Menu</button>
   <!-- THE THREE LINES OF A WORD ON THE BAR (the owner, 12 December 2026: «and dont forget if we do that add it to the
-       bar at the bottom somehow»): one press each, mirrors of the row's three pills, which they press. -->
-  <span id="navLines" role="group" aria-label="the lines of a word"><button type="button" data-for="lineHe" title="each word's Hebrew">Heb</button><button type="button" data-for="lineTr" title="STEP's transliteration of each word">Tr</button><button type="button" data-for="lineEn" title="each word's English">Eng</button></span>
+       bar at the bottom somehow»): the row's box, small, its checkboxes mirrors of the row's, which they press. -->
+  <span id="navLines" role="group" aria-label="the lines of a word"><button type="button" class="line-btn" role="checkbox" aria-checked="true" data-for="lineHe" title="each word's Hebrew">Heb</button><button type="button" class="line-btn" role="checkbox" aria-checked="false" data-for="lineTr" title="STEP's transliteration of each word">Tr</button><button type="button" class="line-btn" role="checkbox" aria-checked="true" data-for="lineEn" title="each word's English">Eng</button></span>
   <span class="nav-gap" aria-hidden="true"></span>
   <button id="navTop" type="button" title="Back to the top of the page">Top</button>
   <button id="navChapter" type="button" title="Choose a chapter" aria-haspopup="true" aria-expanded="false" aria-controls="chPick">Chapter</button>
@@ -406,6 +407,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-35ce968c9450.js"></script>
+<script src="/reader/engine-fbd00bb7dc97.js"></script>
 </body>
 </html>

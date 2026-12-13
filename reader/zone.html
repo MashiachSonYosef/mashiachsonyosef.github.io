@@ -676,10 +676,31 @@
   #nav .nav-gap { flex: 1 0 0; min-width: 0.2rem; }
   /* the bar's own three, where the bar has room for them: on a phone's width the bar's Home, Menu, Top, the chapter
      and its arrows already fill it (about 340 of a 412-wide phone's 383), and the three stand first in its Menu */
-  #navLines { display: none; gap: 0; border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem; }
+  #navLines { display: none; gap: 0.05rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.3rem; }
   @media (min-width: 480px) { #navLines { display: flex; } }
-  #nav #navLines button { padding: 0.19rem 0.42rem; letter-spacing: 0.04em; }
-  #nav #navLines button.on { color: var(--sel); background: var(--press-wash); font-weight: 700; }
+  #nav #navLines button { padding: 0.19rem 0.3rem; letter-spacing: 0.04em; }
+  #nav #navLines button.on { color: var(--sel); background: none; }
+  /* ONE BOX, THREE CHECKBOXES (the owner, 13 December 2026: «i think we should just make it 1 button with all 3 listed
+     and a checkbox next to them, 3 separate toggles is hard to understand»): the three lines of a word in one box of
+     the row's own pill, each name with its checkbox beside it; checked, the box wears the selection's mark and the
+     name is worn bold, as a pressed pill's is; the last one checked is grayed and cannot be unchecked. The bar holds
+     the box small, and the menu holds it first, as the row does */
+  .line-box { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.15rem 0.85rem;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--bg); padding: 0.32rem 1.05rem; font-size: 0.86rem; }
+  .line-btn { display: inline-flex; align-items: center; gap: 0.38em; border: 0; background: none; padding: 0; margin: 0;
+    font: inherit; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .line-btn::before { content: ""; display: inline-grid; place-items: center; flex: none; box-sizing: border-box;
+    width: 0.92em; height: 0.92em; border: 1px solid var(--bronze-dim); border-radius: 0.2em; background: var(--bg);
+    font-size: 1em; line-height: 1; color: var(--sel); font-weight: 700; }
+  .line-btn[aria-checked="true"] { color: var(--sel); font-weight: 700; }
+  .line-btn[aria-checked="true"]::before { content: "\2713"; border-color: var(--bronze); background: var(--press-wash); }
+  .line-btn:hover:not(:disabled)::before { border-color: var(--bronze); }
+  #menuPick .menu-lines { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem;
+    border: 1px solid var(--line); border-radius: 0.4rem; padding: 0.5rem 0.6rem; font-size: 0.85rem; }
+  #menuPick .menu-lines button.line-btn { min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0;
+    font-size: inherit; color: var(--muted); }
+  #menuPick .menu-lines button.line-btn[aria-checked="true"] { color: var(--sel); }
+  #menuPick .menu-lines .mode-dir { display: none; }
   /* the reader, one press from the bar's left */
   #menuPick { position: fixed; z-index: 61; left: 0.9rem; bottom: 3.3rem; width: min(16rem, calc(100vw - 1.8rem));
     background: var(--bg); border: 1px solid var(--line); border-radius: 0.7rem; padding: 0.55rem;
@@ -1377,6 +1398,10 @@
   body.tr-on .he-text .wb:not(.mark) > .tr { display: block; }
   body.en .he-text .wb > .tr { order: 3; margin: 0.06rem 0 0.02rem; }
   body.no-he .he-text .wb > .w { position: absolute !important; visibility: hidden !important; pointer-events: none; }
+  /* a run's words, the Hebrew off: the spacers between them keep the letters' height, so they go, and what still
+     shows of each word (its transliteration) reads left to right as the English does, a space apart */
+  body.no-he .he-text .wjoin .wj-ink .wj-sp { display: none; }
+  body.no-he .he-text .wjoin .wj-ink { direction: ltr; column-gap: 0.5em; }
   body.no-he .he-text .wb.mark:not([data-mark="EMPTY_VERSE"]) { display: none !important; }
   body.no-he.tr-on .he-text .wb > .tr { font-size: 0.68rem; }
   body.no-he.no-en .he-text { line-height: 1; }
@@ -1943,6 +1968,22 @@
   #hud .r-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; direction: ltr; }
   #hud .head .wn { font-size: 0.82rem; font-weight: 600; color: var(--silver); letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
     margin-inline-end: 0.55em; align-self: center; white-space: nowrap; }
+  /* STEP'S TRANSLITERATION UNDER THE CARD'S HEBREW (lines-rule-v1; the owner, 13 December 2026: «id add
+     transliteration to the top of every card right under hebrew»): the head's first row stays the number, the
+     Hebrew and the close, the Hebrew in the middle of the room between them as before, and the transliteration
+     stands centered under it, in the silver the line's own transliteration wears; every other line of the head
+     runs the head's whole width under them, as it did. It costs the card three pixels, not a line: it stands in
+     the foot of the Hebrew's own line box, under its points, and the head's rows keep the one gap they had (a head
+     a line taller put the card under the floor and took the readings' notes off it, fitBands) */
+  #hud .head.has-tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.6rem; row-gap: 0; align-items: baseline; }
+  #hud .head.has-tr > .wn { grid-column: 1; grid-row: 1; }
+  #hud .head.has-tr > b { grid-column: 2; grid-row: 1; justify-self: center; }
+  #hud .head.has-tr > button { grid-column: 3; grid-row: 1; }
+  #hud .head.has-tr > .tr-head { grid-column: 2; grid-row: 2; justify-self: center; }
+  #hud .head.has-tr > :not(.wn):not(b):not(button):not(.tr-head) { grid-column: 1 / -1; margin-top: 0.45rem; }
+  #hud .head .tr-head { direction: ltr; unicode-bidi: isolate; text-align: center; color: var(--silver);
+    font-family: 'reading', system-ui, sans-serif; font-size: 0.78rem; line-height: 1.2; letter-spacing: 0.01em;
+    margin: -0.35rem 0 0; overflow-wrap: anywhere; }
   /* A pill shows its whole reading. It used to clamp at two lines, which made
      the card claim a reading it was not showing — the code beneath says R is
      "never truncated away" and the clamp was quietly making that false. A long
@@ -2642,9 +2683,10 @@
          want people stuck on a stupid UI. that way you can read raw english too»). Each word's Hebrew, STEP's
          transliteration of it and its English, each on or off; nothing is kept on the device, and every visit opens on
          the Hebrew and the English. -->
-    <span class="mode-pick"><button type="button" class="blob-btn line-btn on" id="lineHe" aria-pressed="true" aria-describedby="lineHeState" title="each word's Hebrew; off, the words run left to right">Hebrew</button><span class="mode-dir" id="lineHeState"></span></span>
-    <span class="mode-pick"><button type="button" class="blob-btn line-btn" id="lineTr" aria-pressed="false" aria-describedby="lineTrState" title="STEP's transliteration of each word (TAHOT, CC BY 4.0): a dot parts the syllables, the capital marks the stressed one, a slash parts the pieces">transliteration</button><span class="mode-dir" id="lineTrState"></span></span>
-    <span class="mode-pick"><button type="button" class="blob-btn line-btn on" id="lineEn" aria-pressed="true" aria-describedby="lineEnState" title="each word's English: the line under it">English</button><span class="mode-dir" id="lineEnState"></span></span>
+    <!-- ONE BOX, THREE CHECKBOXES (the owner, 13 December 2026: «i think we should just make it 1 button with all 3
+         listed and a checkbox next to them, 3 separate toggles is hard to understand»): the three lines of a word in
+         one box, each name with its checkbox beside it, any of them checked and at least one. -->
+    <span class="mode-pick line-pick"><span class="line-box" id="lineBox" role="group" aria-label="the lines of a word" aria-describedby="lineState" title="what each word shows: check any of the three, at least one"><button type="button" class="line-btn on" id="lineHe" role="checkbox" aria-checked="true" title="each word's Hebrew; unchecked, the words run left to right">Hebrew</button><button type="button" class="line-btn" id="lineTr" role="checkbox" aria-checked="false" title="STEP's transliteration of each word (TAHOT, CC BY 4.0): a dot parts the syllables, the capital marks the stressed one, a slash parts the pieces">transliteration</button><button type="button" class="line-btn on" id="lineEn" role="checkbox" aria-checked="true" title="each word's English: the line under it">English</button></span><span class="mode-dir" id="lineState"></span></span>
     <!-- ONE PILL FOR THE READER (the owner, 2026-10-16: "if its just 1 shade
          and flips from hebrew to english that works too. you could call it on
          and off still where english is on"): the English reader on, or off,
@@ -2778,8 +2820,8 @@
   <a id="navHome" href="/" title="Home: choose a book">Home</a>
   <button id="navMenu" type="button" title="The switches" aria-haspopup="true" aria-expanded="false" aria-controls="menuPick">Menu</button>
   <!-- THE THREE LINES OF A WORD ON THE BAR (the owner, 12 December 2026: «and dont forget if we do that add it to the
-       bar at the bottom somehow»): one press each, mirrors of the row's three pills, which they press. -->
-  <span id="navLines" role="group" aria-label="the lines of a word"><button type="button" data-for="lineHe" title="each word's Hebrew">Heb</button><button type="button" data-for="lineTr" title="STEP's transliteration of each word">Tr</button><button type="button" data-for="lineEn" title="each word's English">Eng</button></span>
+       bar at the bottom somehow»): the row's box, small, its checkboxes mirrors of the row's, which they press. -->
+  <span id="navLines" role="group" aria-label="the lines of a word"><button type="button" class="line-btn" role="checkbox" aria-checked="true" data-for="lineHe" title="each word's Hebrew">Heb</button><button type="button" class="line-btn" role="checkbox" aria-checked="false" data-for="lineTr" title="STEP's transliteration of each word">Tr</button><button type="button" class="line-btn" role="checkbox" aria-checked="true" data-for="lineEn" title="each word's English">Eng</button></span>
   <span class="nav-gap" aria-hidden="true"></span>
   <button id="navTop" type="button" title="Back to the top of the page">Top</button>
   <button id="navChapter" type="button" title="Choose a chapter" aria-haspopup="true" aria-expanded="false" aria-controls="chPick">Chapter</button>
@@ -12226,6 +12268,7 @@
     // the way the open reader reads; a chain's card counts its first word to
     // its last. Gold alone: "the red and gold together looks a bit
     // orangeish".
+    let headWords = [];   // the page's cells this card is about, for its transliteration (below)
     {
       const sec = el && el.closest ? el.closest("section.seg") : null;
       const all = sec ? [...sec.querySelectorAll(".he-text .wb:not(.mark)")] : [];
@@ -12234,6 +12277,7 @@
       const host = el && el.closest ? ((cellOf && (cellOf.__key || !el.closest(".wb")) ? cellOf : null) || el.closest(".wb") || cellOf) : null;
       const mine = host ? (host.classList.contains("wjoin") ? [...host.querySelectorAll(".wb:not(.mark)")] : [host]) : [];
       const nums = mine.map((x) => all.indexOf(x) + 1).filter((n) => n > 0);
+      headWords = mine.filter((x) => all.includes(x));
       if (nums.length) {
         // THE WORD'S ADDRESS (the owner, 2026-10-17: "genesis 1:1:3"): the
         // verse's label and the word's number in it, as the lane names a
@@ -12338,6 +12382,28 @@
     const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Close");
     x.addEventListener("click", closeHud);
     head.append(b, x);
+    // STEP'S TRANSLITERATION UNDER THE HEBREW, ON EVERY CARD (lines-rule-v1; the owner, 13 December 2026: «id add
+    // transliteration to the top of every card right under hebrew when opened too, so any of the 3 runners can be off
+    // but the card still shows it»). The card's words as the page holds them, each STEP's own string at its place,
+    // whatever the three lines show; a word STEP's letters do not match carries a dash. The book's record is asked
+    // the first time a card opens (or the line is turned on), and the first card holds the line's room while it comes
+    if (headWords.length && headWords.every((w) => w.__entry != null)) {
+      const line = document.createElement("span"); line.className = "tr-head"; line.lang = "he-Latn";
+      const fill = () => {
+        const sec = headWords[0].closest("section.seg"), at = sec && sec.__sec ? TR.get(String(sec.__sec.label)) : null;
+        const said = headWords.map((w) => (at ? at[w.__entry] : null) || null);
+        // a word STEP writes with its joiner («ben-») runs straight on to the next, as the maqaf joins them
+        line.textContent = said.some(Boolean) ? said.map((t) => t || "\u2014").reduce((a, t) => (a ? (a.endsWith("-") ? a + t : `${a} ${t}`) : t), "") : "\u00a0";
+        line.title = said.some(Boolean) ? `STEP's transliteration (TAHOT, CC BY 4.0)${said.some((t) => !t) ? "; a dash: STEP's letters at that place are not the word's" : ""}` : "no transliteration here: STEP's letters at this place are not this word's";
+        line.dataset.said = String(said.filter(Boolean).length);
+      };
+      head.classList.add("has-tr"); head.append(line);
+      if (TR) fill();
+      else {
+        line.textContent = "\u00a0";
+        trLoad().then(() => { if (!line.isConnected) return; if (TR) fill(); else { line.remove(); head.classList.remove("has-tr"); } });
+      }
+    }
     // LOOK UP BY THE HEADWORD: the card answered under the dictionary's key, and
     // the form as written is keyed otherwise. NO NOTES AT THE TOP OF CARDS (29
     // November 2026; the owner: «do we even need any commentary at the top of
@@ -16665,6 +16731,38 @@
     const en = document.body.classList.contains("en");
     // each number back in its corner first: its box is read where the sheet puts it
     for (const wb of wbs) { if (wb.style.getPropertyValue("--cn-x")) wb.style.removeProperty("--cn-x"); wb.classList.remove("cn-out"); }
+    // THE HEBREW OFF (lines-rule-v1): no letter stands in the card and no frame
+    // is drawn, so there is nothing to seat a number clear of, and the letters
+    // set out of the line's flow would only be measured where they hide. Every
+    // number hangs just outside its card's foot, at its own word's left, the
+    // same for every card (the owner, 13 December 2026, of the English alone:
+    // «the card numbering is slightly all over the place»)
+    if (document.body.classList.contains("no-he")) {
+      for (const wb of wbs) wb.classList.add("cn-out");
+      // a run's words have no letters left to stand under: each number stands
+      // under the English part its word reads, and where one part (or one
+      // line, a run read whole) reads several words, their numbers side by side
+      if (run) {
+        const all = [...cell.querySelectorAll(":scope > .wj-ink > .wb")];
+        const parts = [...cell.querySelectorAll(":scope > .g.parts > .g-part")];
+        const C = cell.getBoundingClientRect(), line = cell.querySelector(":scope > .g");
+        const leftOf = (wb) => { const i = all.indexOf(wb); const part = parts.find((q) => { const wi = Number(q.dataset.wi), wn = Number(q.dataset.wn || 1); return i >= wi && i < wi + wn; }); return (part || line || cell).getBoundingClientRect().left || C.left; };
+        // the first stands in the card's corner as a word alone's does, and the
+        // others as far along as their parts stand from the first
+        const corner = 0.22 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);   // a word alone's, the sheet's 0.22rem
+        const lead = wbs.length ? leftOf(wbs[0]) - (C.left + corner) : 0;
+        let edge = -Infinity;
+        for (const wb of wbs) {
+          const r = wb.getBoundingClientRect(), nw = parseFloat(getComputedStyle(wb, "::after").width) || 0;
+          const at = Math.max(leftOf(wb) - lead, edge + 4);
+          wb.style.setProperty("--cn-x", `${Math.round((at - r.left) * 10) / 10}px`);
+          edge = at + nw;
+        }
+      }
+      const bare = cell.querySelector(":scope > svg.wj-tie");
+      if (bare) { const m = bare.querySelector(":scope > mask.cn-mask"); if (m) m.remove(); bare.querySelectorAll(":scope > path.wj-line").forEach((ln) => ln.removeAttribute("mask")); }
+      return;
+    }
     const inks = [];
     for (const wb of wbs) {
       const w = wb.querySelector(":scope > .w"); if (!w) continue;
@@ -19325,7 +19423,7 @@
   // reader that stood before. The transliteration is STEP's own, byte for byte, at the word's place
   // (tools/bake-transliteration-v1.mjs), and asked for the first time it is turned on.
   const lineHe = document.getElementById("lineHe"), lineTr = document.getElementById("lineTr"), lineEn = document.getElementById("lineEn");
-  const lineSaid = { he: document.getElementById("lineHeState"), tr: document.getElementById("lineTrState"), en: document.getElementById("lineEnState") };
+  const lineState = document.getElementById("lineState");
   let readerBeforeHe = null;   // the reader that stood when the Hebrew went off
   const paintLines = () => {
     document.body.classList.toggle("no-he", !LINES.he);
@@ -19333,13 +19431,13 @@
     document.body.classList.toggle("tr-on", LINES.tr);
     const ons = ["he", "tr", "en"].filter((k) => LINES[k]).length;
     for (const [k, b] of [["he", lineHe], ["tr", lineTr], ["en", lineEn]]) {
-      b.classList.toggle("on", LINES[k]); b.setAttribute("aria-pressed", String(LINES[k]));
+      b.classList.toggle("on", LINES[k]); b.setAttribute("aria-checked", String(LINES[k]));
       b.disabled = LINES[k] && ons === 1;
     }
-    lineSaid.tr.textContent = LINES.tr && trWait && !TR ? "asking STEP's file" : LINES.tr && TR_FAILED ? "not here" : "";
-    for (const m of document.querySelectorAll("#navLines button")) {
-      const k = { lineHe: "he", lineTr: "tr", lineEn: "en" }[m.dataset.for], pill = document.getElementById(m.dataset.for);
-      m.classList.toggle("on", LINES[k]); m.setAttribute("aria-pressed", String(LINES[k])); m.disabled = pill.disabled;
+    lineState.textContent = LINES.tr && trWait && !TR ? "transliteration: asking STEP's file" : LINES.tr && TR_FAILED ? "transliteration: not here" : "";
+    for (const m of document.querySelectorAll("#navLines button, #menuPick .menu-lines button")) {
+      const k = { lineHe: "he", lineTr: "tr", lineEn: "en" }[m.dataset.for], box = document.getElementById(m.dataset.for);
+      m.classList.toggle("on", LINES[k]); m.setAttribute("aria-checked", String(LINES[k])); m.disabled = box.disabled;
     }
     btnEn.disabled = !LINES.he;
     if (!LINES.he) dirEn.textContent = "left to right: the Hebrew is off";
@@ -22581,7 +22679,17 @@
   // a press passed to the row is a click on the row's pill, which would
   // otherwise read as a click outside the menu and close it
   let passing = false;
-  const rowPills = () => [...document.querySelectorAll("#modeRow button")].filter((x) => x.id && !x.hidden && !x.closest("[hidden]"));
+  const rowPills = () => [...document.querySelectorAll("#modeRow button")].filter((x) => x.id && !x.hidden && !x.closest("[hidden]") && !x.classList.contains("line-btn"));
+  // the row's box of the three lines stands first in the menu as it stands first in the row: one box, its three
+  // checkboxes, each pressing the row's own (ONE BOX, THREE CHECKBOXES)
+  const menuLines = document.createElement("div"); menuLines.className = "menu-lines"; menuLines.setAttribute("role", "group"); menuLines.setAttribute("aria-label", "the lines of a word");
+  for (const box of document.querySelectorAll("#lineBox .line-btn")) {
+    const m = document.createElement("button"); m.type = "button"; m.className = "line-btn"; m.setAttribute("role", "checkbox"); m.dataset.for = box.id; m.title = box.title;
+    // its name and an empty state line, as every mirror of the menu is built (a name, then what its pill says)
+    m.append(Object.assign(document.createElement("span"), { textContent: box.textContent }), Object.assign(document.createElement("span"), { className: "mode-dir" }));
+    m.addEventListener("click", () => { passing = true; try { box.click(); } finally { passing = false; } paintMenu(); });
+    menuLines.append(m);
+  }
   const paintMenu = () => {
     const live = rowPills();
     for (const [id, m] of mirrors) if (!live.some((x) => x.id === id)) { m.remove(); mirrors.delete(id); }
@@ -22610,6 +22718,8 @@
       // STEP; the review of 15 November 2026: the mirror said nothing of it)
       for (const a of ["aria-expanded", "aria-controls"]) { const v = pill.getAttribute(a); if (v == null) m.removeAttribute(a); else m.setAttribute(a, v); }
     });
+    if (menuLines.parentNode !== menuPick || menuLines.nextSibling !== next) menuPick.insertBefore(menuLines, next);
+    for (const m of menuLines.children) { const box = document.getElementById(m.dataset.for); m.setAttribute("aria-checked", box.getAttribute("aria-checked")); m.classList.toggle("on", box.classList.contains("on")); m.disabled = box.disabled; }
   };
   new MutationObserver(() => { if (!menuPick.hidden) paintMenu(); })
     .observe(document.getElementById("modeRow"), { subtree: true, attributes: true, childList: true, characterData: true });

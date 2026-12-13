@@ -9418,6 +9418,7 @@
     // the way the open reader reads; a chain's card counts its first word to
     // its last. Gold alone: "the red and gold together looks a bit
     // orangeish".
+    let headWords = [];   // the page's cells this card is about, for its transliteration (below)
     {
       const sec = el && el.closest ? el.closest("section.seg") : null;
       const all = sec ? [...sec.querySelectorAll(".he-text .wb:not(.mark)")] : [];
@@ -9426,6 +9427,7 @@
       const host = el && el.closest ? ((cellOf && (cellOf.__key || !el.closest(".wb")) ? cellOf : null) || el.closest(".wb") || cellOf) : null;
       const mine = host ? (host.classList.contains("wjoin") ? [...host.querySelectorAll(".wb:not(.mark)")] : [host]) : [];
       const nums = mine.map((x) => all.indexOf(x) + 1).filter((n) => n > 0);
+      headWords = mine.filter((x) => all.includes(x));
       if (nums.length) {
         // THE WORD'S ADDRESS (the owner, 2026-10-17: "genesis 1:1:3"): the
         // verse's label and the word's number in it, as the lane names a
@@ -9530,6 +9532,28 @@
     const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Close");
     x.addEventListener("click", closeHud);
     head.append(b, x);
+    // STEP'S TRANSLITERATION UNDER THE HEBREW, ON EVERY CARD (lines-rule-v1; the owner, 13 December 2026: «id add
+    // transliteration to the top of every card right under hebrew when opened too, so any of the 3 runners can be off
+    // but the card still shows it»). The card's words as the page holds them, each STEP's own string at its place,
+    // whatever the three lines show; a word STEP's letters do not match carries a dash. The book's record is asked
+    // the first time a card opens (or the line is turned on), and the first card holds the line's room while it comes
+    if (headWords.length && headWords.every((w) => w.__entry != null)) {
+      const line = document.createElement("span"); line.className = "tr-head"; line.lang = "he-Latn";
+      const fill = () => {
+        const sec = headWords[0].closest("section.seg"), at = sec && sec.__sec ? TR.get(String(sec.__sec.label)) : null;
+        const said = headWords.map((w) => (at ? at[w.__entry] : null) || null);
+        // a word STEP writes with its joiner («ben-») runs straight on to the next, as the maqaf joins them
+        line.textContent = said.some(Boolean) ? said.map((t) => t || "\u2014").reduce((a, t) => (a ? (a.endsWith("-") ? a + t : `${a} ${t}`) : t), "") : "\u00a0";
+        line.title = said.some(Boolean) ? `STEP's transliteration (TAHOT, CC BY 4.0)${said.some((t) => !t) ? "; a dash: STEP's letters at that place are not the word's" : ""}` : "no transliteration here: STEP's letters at this place are not this word's";
+        line.dataset.said = String(said.filter(Boolean).length);
+      };
+      head.classList.add("has-tr"); head.append(line);
+      if (TR) fill();
+      else {
+        line.textContent = "\u00a0";
+        trLoad().then(() => { if (!line.isConnected) return; if (TR) fill(); else { line.remove(); head.classList.remove("has-tr"); } });
+      }
+    }
     // LOOK UP BY THE HEADWORD: the card answered under the dictionary's key, and
     // the form as written is keyed otherwise. NO NOTES AT THE TOP OF CARDS (29
     // November 2026; the owner: «do we even need any commentary at the top of
@@ -13857,6 +13881,38 @@
     const en = document.body.classList.contains("en");
     // each number back in its corner first: its box is read where the sheet puts it
     for (const wb of wbs) { if (wb.style.getPropertyValue("--cn-x")) wb.style.removeProperty("--cn-x"); wb.classList.remove("cn-out"); }
+    // THE HEBREW OFF (lines-rule-v1): no letter stands in the card and no frame
+    // is drawn, so there is nothing to seat a number clear of, and the letters
+    // set out of the line's flow would only be measured where they hide. Every
+    // number hangs just outside its card's foot, at its own word's left, the
+    // same for every card (the owner, 13 December 2026, of the English alone:
+    // «the card numbering is slightly all over the place»)
+    if (document.body.classList.contains("no-he")) {
+      for (const wb of wbs) wb.classList.add("cn-out");
+      // a run's words have no letters left to stand under: each number stands
+      // under the English part its word reads, and where one part (or one
+      // line, a run read whole) reads several words, their numbers side by side
+      if (run) {
+        const all = [...cell.querySelectorAll(":scope > .wj-ink > .wb")];
+        const parts = [...cell.querySelectorAll(":scope > .g.parts > .g-part")];
+        const C = cell.getBoundingClientRect(), line = cell.querySelector(":scope > .g");
+        const leftOf = (wb) => { const i = all.indexOf(wb); const part = parts.find((q) => { const wi = Number(q.dataset.wi), wn = Number(q.dataset.wn || 1); return i >= wi && i < wi + wn; }); return (part || line || cell).getBoundingClientRect().left || C.left; };
+        // the first stands in the card's corner as a word alone's does, and the
+        // others as far along as their parts stand from the first
+        const corner = 0.22 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);   // a word alone's, the sheet's 0.22rem
+        const lead = wbs.length ? leftOf(wbs[0]) - (C.left + corner) : 0;
+        let edge = -Infinity;
+        for (const wb of wbs) {
+          const r = wb.getBoundingClientRect(), nw = parseFloat(getComputedStyle(wb, "::after").width) || 0;
+          const at = Math.max(leftOf(wb) - lead, edge + 4);
+          wb.style.setProperty("--cn-x", `${Math.round((at - r.left) * 10) / 10}px`);
+          edge = at + nw;
+        }
+      }
+      const bare = cell.querySelector(":scope > svg.wj-tie");
+      if (bare) { const m = bare.querySelector(":scope > mask.cn-mask"); if (m) m.remove(); bare.querySelectorAll(":scope > path.wj-line").forEach((ln) => ln.removeAttribute("mask")); }
+      return;
+    }
     const inks = [];
     for (const wb of wbs) {
       const w = wb.querySelector(":scope > .w"); if (!w) continue;
@@ -16517,7 +16573,7 @@
   // reader that stood before. The transliteration is STEP's own, byte for byte, at the word's place
   // (tools/bake-transliteration-v1.mjs), and asked for the first time it is turned on.
   const lineHe = document.getElementById("lineHe"), lineTr = document.getElementById("lineTr"), lineEn = document.getElementById("lineEn");
-  const lineSaid = { he: document.getElementById("lineHeState"), tr: document.getElementById("lineTrState"), en: document.getElementById("lineEnState") };
+  const lineState = document.getElementById("lineState");
   let readerBeforeHe = null;   // the reader that stood when the Hebrew went off
   const paintLines = () => {
     document.body.classList.toggle("no-he", !LINES.he);
@@ -16525,13 +16581,13 @@
     document.body.classList.toggle("tr-on", LINES.tr);
     const ons = ["he", "tr", "en"].filter((k) => LINES[k]).length;
     for (const [k, b] of [["he", lineHe], ["tr", lineTr], ["en", lineEn]]) {
-      b.classList.toggle("on", LINES[k]); b.setAttribute("aria-pressed", String(LINES[k]));
+      b.classList.toggle("on", LINES[k]); b.setAttribute("aria-checked", String(LINES[k]));
       b.disabled = LINES[k] && ons === 1;
     }
-    lineSaid.tr.textContent = LINES.tr && trWait && !TR ? "asking STEP's file" : LINES.tr && TR_FAILED ? "not here" : "";
-    for (const m of document.querySelectorAll("#navLines button")) {
-      const k = { lineHe: "he", lineTr: "tr", lineEn: "en" }[m.dataset.for], pill = document.getElementById(m.dataset.for);
-      m.classList.toggle("on", LINES[k]); m.setAttribute("aria-pressed", String(LINES[k])); m.disabled = pill.disabled;
+    lineState.textContent = LINES.tr && trWait && !TR ? "transliteration: asking STEP's file" : LINES.tr && TR_FAILED ? "transliteration: not here" : "";
+    for (const m of document.querySelectorAll("#navLines button, #menuPick .menu-lines button")) {
+      const k = { lineHe: "he", lineTr: "tr", lineEn: "en" }[m.dataset.for], box = document.getElementById(m.dataset.for);
+      m.classList.toggle("on", LINES[k]); m.setAttribute("aria-checked", String(LINES[k])); m.disabled = box.disabled;
     }
     btnEn.disabled = !LINES.he;
     if (!LINES.he) dirEn.textContent = "left to right: the Hebrew is off";
@@ -19773,7 +19829,17 @@
   // a press passed to the row is a click on the row's pill, which would
   // otherwise read as a click outside the menu and close it
   let passing = false;
-  const rowPills = () => [...document.querySelectorAll("#modeRow button")].filter((x) => x.id && !x.hidden && !x.closest("[hidden]"));
+  const rowPills = () => [...document.querySelectorAll("#modeRow button")].filter((x) => x.id && !x.hidden && !x.closest("[hidden]") && !x.classList.contains("line-btn"));
+  // the row's box of the three lines stands first in the menu as it stands first in the row: one box, its three
+  // checkboxes, each pressing the row's own (ONE BOX, THREE CHECKBOXES)
+  const menuLines = document.createElement("div"); menuLines.className = "menu-lines"; menuLines.setAttribute("role", "group"); menuLines.setAttribute("aria-label", "the lines of a word");
+  for (const box of document.querySelectorAll("#lineBox .line-btn")) {
+    const m = document.createElement("button"); m.type = "button"; m.className = "line-btn"; m.setAttribute("role", "checkbox"); m.dataset.for = box.id; m.title = box.title;
+    // its name and an empty state line, as every mirror of the menu is built (a name, then what its pill says)
+    m.append(Object.assign(document.createElement("span"), { textContent: box.textContent }), Object.assign(document.createElement("span"), { className: "mode-dir" }));
+    m.addEventListener("click", () => { passing = true; try { box.click(); } finally { passing = false; } paintMenu(); });
+    menuLines.append(m);
+  }
   const paintMenu = () => {
     const live = rowPills();
     for (const [id, m] of mirrors) if (!live.some((x) => x.id === id)) { m.remove(); mirrors.delete(id); }
@@ -19802,6 +19868,8 @@
       // STEP; the review of 15 November 2026: the mirror said nothing of it)
       for (const a of ["aria-expanded", "aria-controls"]) { const v = pill.getAttribute(a); if (v == null) m.removeAttribute(a); else m.setAttribute(a, v); }
     });
+    if (menuLines.parentNode !== menuPick || menuLines.nextSibling !== next) menuPick.insertBefore(menuLines, next);
+    for (const m of menuLines.children) { const box = document.getElementById(m.dataset.for); m.setAttribute("aria-checked", box.getAttribute("aria-checked")); m.classList.toggle("on", box.classList.contains("on")); m.disabled = box.disabled; }
   };
   new MutationObserver(() => { if (!menuPick.hidden) paintMenu(); })
     .observe(document.getElementById("modeRow"), { subtree: true, attributes: true, childList: true, characterData: true });
