@@ -649,7 +649,7 @@ if (commentaryHere) {
     // 2026: «i think we should actually make the transliterations silver»),
     // and nothing else is: the places a metal other than the marks' gold is
     // ink (color-channel-rule-v3, our_layering.reads_as)
-    const NUMBERS = "#hud .head .wn, #stamp .toc-n .ours, #stamp .desk .v, #stamp td.num.ours, section.seg .he-text .wb > .tr";
+    const NUMBERS = "#hud .head .wn, #hud .head .tr-head, #stamp .toc-n .ours, #stamp .desk .v, #stamp td.num.ours, section.seg .he-text .wb > .tr";
     const numberInk = as("color", "var(--silver)");
     const ground = { bg: as("backgroundColor", "var(--bg)"), cell: as("backgroundColor", "var(--cell-wash)"), press: as("backgroundColor", "var(--press-wash)") };
     probe.remove();

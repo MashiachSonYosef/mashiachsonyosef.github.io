@@ -17,8 +17,11 @@
 //   T1  the record is of this tree: it names this work's zone by the sha256 it
 //       has now, STEP's commit and file, and its counts are its entries
 //   L1  a fresh visit: the Hebrew and the English on, the transliteration off,
-//       no transliteration drawn and its file not asked for; the three pills
-//       stand in the row and in the bar's Menu
+//       no transliteration drawn and its file not asked for; the three stand as
+//       checkboxes in one box, in the row, on the bar and in the bar's Menu
+//       (the owner, 13 December 2026: «i think we should just make it 1 button
+//       with all 3 listed and a checkbox next to them, 3 separate toggles is
+//       hard to understand»)
 //   L2  the transliteration on: its file asked for once, and every word the
 //       page has built wears the record's string for its place, the words the
 //       record leaves without one an empty line
@@ -31,6 +34,18 @@
 //       the English, the transliteration off; ?he=off&tr=on asks for a visit
 //       of its own and is not kept either
 //   L6  the reset pill puts the three lines back
+//   L8  every card carries STEP's transliteration under its Hebrew, whatever
+//       the three lines show (the owner, 13 December 2026: «id add
+//       transliteration to the top of every card right under hebrew when
+//       opened too, so any of the 3 runners can be off but the card still
+//       shows it»): a card opened at rest wears the record's string for its
+//       word, its file asked for when the card opened and not before; a card
+//       opened from the English alone, the Hebrew and the transliteration off,
+//       wears it too
+//   L9  the Hebrew off, the numbers on: every card's number hangs at the same
+//       place, just under its card's foot at its left corner, clear of its
+//       English (the owner, the same day: «the card numbering is slightly all
+//       over the place»)
 //   L7  no page errors
 //
 // The book is the first served zone, never named here (check-scope-derived
@@ -81,26 +96,32 @@ const visit = async (query = "") => {
   return { ctx, p, asked: () => asked };
 };
 const said = (p) => p.evaluate(() => {
-  const pill = (id) => { const x = document.getElementById(id); return x ? { on: x.getAttribute("aria-pressed") === "true", disabled: x.disabled, inRow: !!x.closest("#modeRow") } : null; };
+  const pill = (id) => { const x = document.getElementById(id); return x ? { on: (x.getAttribute("aria-checked") ?? x.getAttribute("aria-pressed")) === "true", disabled: x.disabled, inRow: !!x.closest("#modeRow"), box: x.getAttribute("role") === "checkbox" && !!x.closest("#modeRow #lineBox") } : null; };
   const shown = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
   const words = [...document.querySelectorAll("section.seg .he-text .wb:not(.mark)")];
   return { lines: window.__lines, en: document.body.classList.contains("en"), he: pill("lineHe"), tr: pill("lineTr"), eng: pill("lineEn"), reader: pill("modeEn"),
     trDrawn: document.querySelectorAll("section.seg .he-text .wb > .tr").length, trShown: words.filter((w) => shown(w.querySelector(":scope > .tr"))).length,
     letters: words.filter((w) => shown(w.querySelector(":scope > .w"))).length, marks: [...document.querySelectorAll("section.seg .he-text .wb.mark:not(.mark-off):not([data-mark=\"EMPTY_VERSE\"])")].filter(shown).length,
     english: words.filter((w) => shown(w.querySelector(":scope > .g"))).length, words: words.length,
-    menu: [...document.querySelectorAll("#menuPick button, #navLines button")].map((x) => x.dataset.for).filter((x) => /^line/.test(x || "")),
+    menu: [...document.querySelectorAll("#menuPick .menu-lines button[role=checkbox]")].map((x) => x.dataset.for).filter((x) => /^line/.test(x || "")),
+    bar: [...document.querySelectorAll("#navLines button[role=checkbox]")].map((x) => x.dataset.for).filter((x) => /^line/.test(x || "")),
     kept: Object.keys(localStorage).filter((k) => /line|translit|\.he$|\.tr$/u.test(k)) };
 });
 
 // L1
 const v1 = await visit();
-await v1.p.click("#navMenu", { trial: false }).catch(() => {});
+// the bar stands once the page is read past its head; its Menu opened from it
+await v1.p.evaluate(() => window.scrollTo(0, 3000)); await v1.p.waitForTimeout(700);
+await v1.p.click("#navMenu", { timeout: 5000 }).catch(() => {}); await v1.p.waitForTimeout(400);
 const s1 = await said(v1.p);
-check("L1  a fresh visit: the Hebrew and the English on, the transliteration off and not asked for; the three pills in the row and the bar's Menu",
+const three = ["lineHe", "lineTr", "lineEn"];
+check("L1  a fresh visit: the Hebrew and the English on, the transliteration off and not asked for; the three as checkboxes in one box, in the row, on the bar and in the Menu",
   !!s1.lines && s1.lines.he && s1.lines.en && !s1.lines.tr && s1.he && s1.he.on && s1.he.inRow && s1.eng && s1.eng.on && s1.tr && !s1.tr.on && s1.trDrawn === 0 && v1.asked() === 0 && !s1.en
-    && ["lineHe", "lineTr", "lineEn"].every((id) => s1.menu.includes(id)),
-  `lines ${JSON.stringify(s1.lines)} · ${s1.trDrawn} transliterations drawn · file asked ${v1.asked()} time(s) · the Menu holds ${["lineHe", "lineTr", "lineEn"].filter((id) => s1.menu.includes(id)).length} of the three`);
+    && [s1.he, s1.tr, s1.eng].every((x) => x.box) && three.every((id) => s1.menu.includes(id)) && three.every((id) => s1.bar.includes(id)),
+  `lines ${JSON.stringify(s1.lines)} · ${s1.trDrawn} transliterations drawn · file asked ${v1.asked()} time(s) · the row's box holds ${[s1.he, s1.tr, s1.eng].filter((x) => x && x.box).length} of the three as checkboxes, the bar ${three.filter((id) => s1.bar.includes(id)).length}, the Menu ${three.filter((id) => s1.menu.includes(id)).length}`);
 await v1.p.keyboard.press("Escape");
+await v1.p.click("#navMenu", { timeout: 3000 }).catch(() => {});
+await v1.p.evaluate(() => { const m = document.getElementById("menuPick"); if (m && !m.hidden) document.getElementById("navMenu").click(); window.scrollTo(0, 0); }); await v1.p.waitForTimeout(400);
 
 // L2
 await v1.p.click("#lineTr");
@@ -166,6 +187,47 @@ await v5.ctx.close();
 check("L5  nothing kept: opened again, the Hebrew and the English, the transliteration off; ?he=off&tr=on asks for a visit of its own, not kept",
   s5.lines.he && s5.lines.en && !s5.lines.tr && !s5.en && !s5.kept.length && !s5b.lines.he && s5b.lines.tr && s5b.en && s5b.trShown > 0 && s5c.lines.he && !s5c.lines.tr && !s5c.en,
   `opened again: ${JSON.stringify(s5.lines)}${s5.kept.length ? ` · KEPT ${s5.kept.join(", ")}` : ""} · ?he=off&tr=on: ${JSON.stringify(s5b.lines)}, ${s5b.en ? "left to right" : "RIGHT TO LEFT"} · after it: ${JSON.stringify(s5c.lines)}`);
+
+// L8: the card's own transliteration, under its Hebrew, whatever the lines show
+const v8 = await visit();
+const headOf = (p, how) => p.evaluate(async (by) => {
+  const wb = [...document.querySelectorAll("section.seg .he-text .wb:not(.mark)")].find((w) => w.__entry != null && !(w.__regionEls || []).length && w.querySelector(":scope > .g:not(.bare)"));
+  if (!wb) return null;
+  (by === "english" ? wb.querySelector(":scope > .g") : wb.querySelector(":scope > .w")).click();
+  for (let i = 0; i < 40; i += 1) { const t = document.querySelector("#hud .head .tr-head"); if (t && t.textContent.trim()) break; await new Promise((r) => setTimeout(r, 150)); }
+  const h = document.getElementById("hud"), b = h.querySelector(".head > b"), t = h.querySelector(".head > .tr-head");
+  const B = b && b.getBoundingClientRect(), T = t && t.getBoundingClientRect();
+  return { open: !h.hidden, label: String(wb.closest("section.seg").__sec.label), entry: wb.__entry, text: t ? t.textContent : null,
+    under: !!(B && T && T.top >= B.top + B.height / 2 && Math.abs((T.left + T.width / 2) - (B.left + B.width / 2)) < 2), silver: t ? getComputedStyle(t).color : null };
+}, how);
+const askedBefore = v8.asked();
+const c8 = await headOf(v8.p, "letters");
+const want8 = c8 ? (byLabel.get(c8.label) || [])[c8.entry] ?? null : null;
+await v8.p.keyboard.press("Escape"); await v8.p.waitForTimeout(300);
+await v8.p.click("#lineHe"); await v8.p.waitForTimeout(1200);
+const c8b = await headOf(v8.p, "english");
+const want8b = c8b ? (byLabel.get(c8b.label) || [])[c8b.entry] ?? null : null;
+const lines8 = await v8.p.evaluate(() => window.__lines);
+await v8.ctx.close();
+check("L8  every card carries STEP's transliteration under its Hebrew, whatever the lines show: at rest, and from the English alone",
+  askedBefore === 0 && v8.asked() === 1 && !!c8 && c8.open && !!want8 && c8.text === want8 && c8.under
+    && !!c8b && c8b.open && !!want8b && c8b.text === want8b && c8b.under && lines8 && !lines8.he && !lines8.tr,
+  c8 ? `at rest: ${c8.label} entry ${c8.entry} «${c8.text}»${c8.text === want8 ? "" : ` NOT the record's «${want8}»`}${c8.under ? ", under its Hebrew" : ", NOT UNDER ITS HEBREW"} · file asked ${askedBefore} time(s) before the card, ${v8.asked()} in all`
+    + ` · the English alone: ${c8b ? `«${c8b.text}»${c8b.text === want8b ? "" : " NOT THE RECORD'S"}${c8b.under ? ", under its Hebrew" : ", NOT UNDER"}` : "NO CARD"}` : "no card opened");
+
+// L9: the Hebrew off, the numbers on: one place for every number
+const v9 = await visit("&he=off&nums=on");
+await v9.p.waitForTimeout(1500);
+const n9 = await v9.p.evaluate(() => [...document.querySelectorAll("section.seg .he-text .wb:not(.mark)")].filter((wb) => !wb.closest(".wjoin")).map((wb) => {
+  const C = wb.getBoundingClientRect(), cs = getComputedStyle(wb, "::after"), g = wb.querySelector(":scope > .g"), G = g ? g.getBoundingClientRect() : null;
+  const top = cs.top !== "auto" ? C.top + parseFloat(cs.top) : C.bottom - parseFloat(cs.bottom) - parseFloat(cs.height), left = C.left + parseFloat(cs.left);
+  return { x: Math.round((left - C.left) * 10) / 10, y: Math.round((top - C.bottom) * 10) / 10, onEnglish: !!(G && G.height && top < G.bottom && top + parseFloat(cs.height) > G.top), drawn: cs.content !== "none" && cs.content !== "normal" };
+}));
+await v9.ctx.close();
+const places = [...new Set(n9.map((q) => `${q.x},${q.y}`))];
+check("L9  the Hebrew off, the numbers on: every card's number at one place, under its card's foot at its left corner, clear of its English",
+  n9.length > 0 && n9.every((q) => q.drawn && !q.onEnglish) && places.length === 1 && n9[0].y >= 0,
+  `${n9.length} cards · ${places.length} place(s): ${places.slice(0, 4).join(" / ")} (left, below the foot)${n9.some((q) => q.onEnglish) ? ` · ${n9.filter((q) => q.onEnglish).length} ON THEIR ENGLISH` : ""}`);
 
 // L7
 check("L7  no page errors", errors.length === 0, errors.length ? errors[0].slice(0, 160) : `${BOOK}`);
