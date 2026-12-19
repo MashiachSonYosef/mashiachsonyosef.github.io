@@ -61,6 +61,7 @@ for (const book of books) {
       const pick = mine.length ? mine[0].r : null;
       if (!pick) { drop("the chosen row has no whole row in the v230 store that holds its text"); continue; }
       const value = String(pick[1]);
+      if (value === text) { entries[k] = text; mEntries[k] = M; C.unchanged += 1; continue; }  // the lane's row was whole: its own value and credit stand
       const src = now.index.m_sources[pick[3]];
       const yr = Number.parseInt(pick[4], 10);
       const car = glossCarriers(now, k, routePrinted(pick));
