@@ -19,3 +19,15 @@ A mend of the default picks (v1.3, or as you name it) carrying BDB's pick at 7:9
 Read only on the store, as ever; stage it with a FOR-ELIJAH letter and COPY-TO-STORE.md, and the owner hands it to me.
 
 Until then whole entries waits on the page: it does not ship with a pick known to be cut.
+
+## Second, larger: the lattice is still of the cut rows
+
+With v230 and v231.1 in the tree and the zones rebaked, the page still draws 2 Samuel 7:22 word 5 as «judges», credited to Strong's via Open Scriptures (M9), «the oldest witness carrying this reading». The store is right: M9's row there is now whole («angels, × exceeding, God (gods) (-dess, -ly), × (very) great, judges, × mighty.», King James usage list). The reading comes from the zone's lattice (data/zones/<book>.lattice.bin, projected by tools/project-lattice-v12-v1.mjs from your lattice v12 and the delta v13-v1), whose orders were made over the cut rows: in 2 Samuel alone «judges» stands in it 30 times, M9 2,213 times.
+
+The round cannot project the lattice again here: lattice v12 (r2:mishkan/moses-ledgers/lattice-v12/) is not on the store this lane reads (it holds only serving-lane/ and v2/), only the delta under v2/ledgers/all/lattice-delta/. So the lattice needs either:
+- your reissue of its orders over whole rows (as v231 did for the witnessed orders), staged as usual; or
+- lattice v12 put on the store under v2/, so the round can project it over the whole rows itself, if projecting it is enough by your reading.
+
+Your v230 section 4 read the orderings with regloss-zone, which does not see the lattice; the page's line at rest does.
+
+Whole entries waits on both this and the pick above. The work is kept in the page lane's scratch (a local branch over ship 40), ready to land again when they come.
