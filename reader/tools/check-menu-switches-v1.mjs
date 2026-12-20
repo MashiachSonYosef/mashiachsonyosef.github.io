@@ -6,8 +6,11 @@
 //   M2  each wears its pill's state: pressed, its state line, disabled, and
 //       the note a pill opens and closes (aria-expanded, aria-controls: the
 //       lit STEP's; the review of 15 November 2026)
-//   M3  a press in the menu presses the row's pill: the English reader, blobs,
-//       card numbering and the concordance hud each flip, the page with them,
+//   M3  a press in the menu presses the row's pill: the English reader, blobs
+//       and card numbering each flip, the page with them (the concordance hud
+//       is retired, 20 December 2026: its pill left the row long before, and
+//       the Concordance card is checked in the box of a word's cards,
+//       check-study-card-v1),
 //       and the menu stays open for the next press; and MACULA among the
 //       default sources (default-picks-rule-v1) lights in the row and the menu
 //       while STEP goes dark, on a work the sources are laid on
@@ -61,7 +64,7 @@ check("M2 each wears its pill's state", same(r, m.items), JSON.stringify(m.items
 const flips = [];
 // the default sources stand on the row only where the book's picks are laid (the index lists it)
 const dfltLaid = await p.evaluate(() => !!(window.__default && window.__default.book));
-const flipList = [["modeEn", () => p.evaluate(() => document.body.classList.contains("en"))], ["blobPill", null], ["numsPill", () => p.evaluate(() => document.body.classList.contains("nums"))], ["dictPill", null]];
+const flipList = [["modeEn", () => p.evaluate(() => document.body.classList.contains("en"))], ["blobPill", null], ["numsPill", () => p.evaluate(() => document.body.classList.contains("nums"))]];
 if (dfltLaid) flipList.push(["default-macula", () => p.evaluate(() => `${(window.__default || {}).on}:${(document.getElementById("default-step") || { getAttribute: () => null }).getAttribute("aria-pressed")}`)]);
 else console.log("  --  M3  the default sources not judged here: their picks are not laid on this book");
 for (const [id, read] of flipList) {
@@ -83,8 +86,8 @@ r = await row(); m = await menu();
 const at = (id) => (r.find((x) => x.id === id) || {}).pressed;
 const reset = m.items.find((x) => x.id === "resetPill") || {};
 check("M4 reset in the menu puts the switches at their default, and says so",
-  at("modeEn") === "false" && at("blobPill") === "false" && at("numsPill") === "true" && at("dictPill") === "false" && (!dfltLaid || (at("default-step") === "true" && at("default-macula") === "false")) && reset.said === "default" && reset.disabled === true && same(r, m.items),
-  `English ${at("modeEn")}, blobs ${at("blobPill")}, numbering ${at("numsPill")}, concordance ${at("dictPill")}${dfltLaid ? `, STEP ${at("default-step")}` : ""}, reset "${reset.said}" ${reset.disabled ? "disabled" : "pressable"}`);
+  at("modeEn") === "false" && at("blobPill") === "false" && at("numsPill") === "true" && (!dfltLaid || (at("default-step") === "true" && at("default-macula") === "false")) && reset.said === "default" && reset.disabled === true && same(r, m.items),
+  `English ${at("modeEn")}, blobs ${at("blobPill")}, numbering ${at("numsPill")}${dfltLaid ? `, STEP ${at("default-step")}` : ""}, reset "${reset.said}" ${reset.disabled ? "disabled" : "pressable"}`);
 
 // the press outside lands in the page's gutter, where no word stands: a
 // press on a word opened its card over the Menu button (the row grew by a

@@ -141,20 +141,35 @@ export const bake = (readerDir) => {
   return { index, files, tags };
 };
 
+/** Whether the index on disk is what the bake makes: every shard's JSON, unzipped, the same, and index.json the same
+ *  but for the shards' own bytes and sha256, which are the gzip's and differ with the zlib a machine carries (a
+ *  Windows Node 23 writes other gzip bytes of the same JSON; Moses's review, 20 December 2026). The names of what
+ *  is not are returned. */
+export const sameAsMade = (out, files) => {
+  const bad = [];
+  const unzipped = (buf) => gunzipSync(buf).toString("utf8");
+  const bare = (buf) => { const x = JSON.parse(buf.toString("utf8")); for (const k of Object.keys(x.shards || {})) x.shards[k] = null; return JSON.stringify(x); };
+  for (const [rel, body] of files) {
+    const p = join(out, rel);
+    if (!existsSync(p)) { bad.push(`${rel}: missing`); continue; }
+    const disk = readFileSync(p);
+    if (disk.equals(body)) continue;
+    let same = false;
+    try { same = rel.endsWith(".json.gz") ? unzipped(disk) === unzipped(body) : bare(disk) === bare(body); } catch { same = false; }
+    if (!same) bad.push(`${rel}: not what the place answers make`);
+  }
+  const shardsOnDisk = existsSync(join(out, "shards")) ? readdirSync(join(out, "shards")).map((f) => `shards/${f}`) : [];
+  for (const rel of shardsOnDisk) if (!files.has(rel)) bad.push(`${rel}: on disk and not made`);
+  return bad;
+};
+
 const main = () => {
   const readerDir = join(dirname(fileURLToPath(import.meta.url)), "..");
   const verify = process.argv.includes("--verify");
   const { index, files } = bake(readerDir);
   const out = join(readerDir, STEP_TAG_PLACES_DIR);
   if (verify) {
-    const bad = [];
-    for (const [rel, body] of files) {
-      const p = join(out, rel);
-      if (!existsSync(p)) bad.push(`${rel}: missing`);
-      else if (!readFileSync(p).equals(body)) bad.push(`${rel}: not what the place answers make`);
-    }
-    const shardsOnDisk = existsSync(join(out, "shards")) ? readdirSync(join(out, "shards")).map((f) => `shards/${f}`) : [];
-    for (const rel of shardsOnDisk) if (!files.has(rel)) bad.push(`${rel}: on disk and not made`);
+    const bad = sameAsMade(out, files);
     if (bad.length) { console.log(`FAIL — ${bad.length} file(s):\n  ${bad.slice(0, 20).join("\n  ")}`); process.exit(1); }
     console.log(`OK — ${files.size} files, ${index.counts.tags} tags, ${index.counts.places} places`);
     return;

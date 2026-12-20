@@ -13,9 +13,10 @@
 // top», and «match on STEP's full tag including its letter: H1254A and H1254B
 // are different words and never share a concordance»).
 //
-//   I1  the index is of this tree: data/step-tag-places-v1/ is byte for byte
-//       what tools/bake-step-tag-places-v1.mjs makes from the place answers on
-//       disk, and its counts are its places
+//   I1  the index is of this tree: data/step-tag-places-v1/ is what
+//       tools/bake-step-tag-places-v1.mjs makes from the place answers on disk,
+//       JSON for JSON (a machine's zlib can write other gzip bytes of the same
+//       JSON), and its counts are its places
 //   I2  the full tag: no place stands under two tags of one number that differ
 //       in their letter, and every place's tag is the one STEP marks as the
 //       root at that place (sampled: the first verse of every book)
@@ -54,8 +55,11 @@
 //       what replaced it
 //   E1  no page errors
 //
-// The book is the first served zone, never named here (check-scope-derived
-// S1). --shots <folder> saves the wide and the phone screenshots of W1 and P1.
+// The book is the first case's in data/study-card-cases-v1.json (Genesis), read
+// from the record and never named here (check-scope-derived S1). Run alone, it
+// asks the server the suite keeps on 127.0.0.1:8899; start one, or pass an
+// address. --shots <folder> saves the wide and the phone screenshots of W1 and
+// P1.
 //
 // Usage: node tools/check-study-card-v1.mjs [url] [--shots <folder>]
 import { readFileSync, existsSync, readdirSync, mkdirSync } from "node:fs";
@@ -64,13 +68,22 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl, zoneIdOf } from "./zones-on-disk-v1.mjs";
-import { bake, STEP_TAG_PLACES_DIR, STEP_TAG_PLACES_RULE_ID, STEP_TAG_PLACES_SCHEMA, mainTagsOf, tagNumber, shardOf } from "./bake-step-tag-places-v1.mjs";
+import { bake, sameAsMade, STEP_TAG_PLACES_DIR, STEP_TAG_PLACES_RULE_ID, STEP_TAG_PLACES_SCHEMA, mainTagsOf, tagNumber, shardOf } from "./bake-step-tag-places-v1.mjs";
 
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
 const READER = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argUrl = process.argv.slice(2).find((a) => /^https?:/u.test(a)) || "";
-const URL0 = defaultZoneUrl(argUrl);
+// the owner's cases name the book the screenshots are of (Genesis 1:1 word 3: the first case's book), so with no
+// address the check opens the first case's book, read from the record and never named here (check-scope-derived
+// S1); a served zone where the record names none. Run alone it asks the server the suite keeps (127.0.0.1:8899):
+// start one, or pass an address
+const CASES = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "study-card-cases-v1.json"), "utf8"));
+const URL0 = (() => {
+  const u = defaultZoneUrl(argUrl);
+  const first = !argUrl && CASES.cases && CASES.cases[0] && CASES.cases[0].book;
+  return first ? u.replace(/([?&]b=)[^&#]*/u, `$1${encodeURIComponent(first)}`) : u;
+})();
 const BASE = URL0.split("?")[0];
 const BOOK = zoneIdOf(URL0);
 const SHOTS = (() => { const i = process.argv.indexOf("--shots"); return i > -1 ? process.argv[i + 1] : null; })();
@@ -78,11 +91,12 @@ const SHOTS = (() => { const i = process.argv.indexOf("--shots"); return i > -1 
 // I1
 const made = bake(READER);
 const OUT = join(READER, STEP_TAG_PLACES_DIR);
-const notSame = [...made.files].filter(([rel, body]) => !existsSync(join(OUT, rel)) || !readFileSync(join(OUT, rel)).equals(body)).map(([rel]) => rel);
-const extra = existsSync(join(OUT, "shards")) ? readdirSync(join(OUT, "shards")).filter((f) => !made.files.has(`shards/${f}`)) : [];
+// (the JSON is compared, unzipped: another machine's zlib writes other gzip bytes of the same JSON)
+const faults = sameAsMade(OUT, made.files);
+const notSame = faults.filter((x) => !/on disk and not made$/u.test(x)), extra = faults.filter((x) => /on disk and not made$/u.test(x));
 const ix = existsSync(join(OUT, "index.json")) ? JSON.parse(readFileSync(join(OUT, "index.json"), "utf8")) : null;
 const counted = [...made.tags.values()].reduce((a, x) => a + x.length, 0);
-check("I1  the index is of this tree: byte for byte what the bake makes from the place answers, its counts its places",
+check("I1  the index is of this tree: what the bake makes from the place answers, JSON for JSON, its counts its places",
   !!ix && ix.schema === STEP_TAG_PLACES_SCHEMA && ix.rule_id === STEP_TAG_PLACES_RULE_ID && !notSame.length && !extra.length && ix.counts.places === counted && ix.counts.tags === made.tags.size,
   ix ? `${made.files.size} files · ${ix.counts.tags} tags · ${ix.counts.places} places${notSame.length ? ` · NOT AS MADE: ${notSame.slice(0, 3).join(", ")}` : ""}${extra.length ? ` · NOT MADE: ${extra.slice(0, 3).join(", ")}` : ""}` : "no index");
 
@@ -116,7 +130,6 @@ check("I2  the full tag: a place stands under the tags STEP marks as its root th
   `${sampled} words of the first verses sampled${wrongTag.length ? ` · WRONG: ${wrongTag.slice(0, 3).join("; ")}` : ""} · tags of one number that differ in their letter stand together only at words STEP gives both: ${shared.length ? shared.slice(0, 3).join("; ") : "none"}`);
 
 // C1
-const CASES = JSON.parse(readFileSync(join(READER, "data", "study-card-cases-v1.json"), "utf8"));
 const caseFaults = [], caseSaid = [];
 for (const c of CASES.cases || []) {
   const cbi = pix.books.findIndex((b) => b.book === c.book);

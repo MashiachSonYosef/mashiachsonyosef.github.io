@@ -107,3 +107,22 @@ Things I'd look at first by eye:
 - Wide: the Word card being nudged left each frame while `#cardsHud` stands beside it, and whether the clamp fights that.
 - Phone: the `#hud.place` sheet with `height: auto` under `cards-under`.
 - `word-off`, with only the head showing above the slot.
+
+## After Moses's review (20 December 2026)
+
+Moses ran the review on a Windows machine with Node 23 and pushed nothing. His points, sorted:
+
+**Fixed on this branch**
+- The index is now compared JSON for JSON, unzipped, in both `bake-step-tag-places-v1.mjs --verify` and check I1. A machine whose zlib writes other gzip bytes of the same JSON (his point 1) now passes. I tested this by recompressing one shard at another level: verify still says OK.
+- With no address, check-study-card now opens the first case's book from `data/study-card-cases-v1.json` (Genesis), not the first served zone (Amos). The book is still never named in the check. Run alone, it needs a server on 127.0.0.1:8899, or pass an address (point 2).
+- check-menu-switches no longer presses the retired concordance pill. M3 and M4 drop `dictPill` (point 4). Their default-sources parts were already red at ship 38 and are unchanged.
+- check-dictionary-toggle-v1 and check-concordance-counts-the-line-v1 are retired with the concordance hud (deleted, so git keeps them). Points 7 and 10.
+- `data/ledger-index-v1.json` and `PIPELINE-MANIFEST.md` are emitted again: 202 rules declared, 190 named by a check, 12 unguarded. default-picks-rule-v1 is still guarded by other checks.
+
+**Already red at ship 38:** readers-faults-cards C2, C4, C9 and C10 (point 5), and menu-switches' default-sources parts (point 4).
+
+**Machine-only:** the gzip bytes (point 1, now tolerated). color-channels and hud-toggles fail three at a time and pass alone (point 6).
+
+**Confirmed by his run:** every other study-card law passed on Amos and on Genesis (point 3). The round exited 0 with no resting line moved, 305,425 lines before and after (point 8). The toggles builder wrote toggles/index.html byte for byte the same as the hand patch (point 9).
+
+**Still open: point 11.** On the phone, the word's card had no readings. Nothing on this branch fixes that: the branch held only the three commits above when he ran it. It still needs to be reproduced. Is it a fresh visit or with the cards checked, which word, and does ship 38 do the same?
