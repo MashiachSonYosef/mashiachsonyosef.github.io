@@ -1,0 +1,37 @@
+Ship 39: the cards of a word: Word, Concordance, Experimental, Masoretic
+
+The owner, 20 December 2026: «i think its cleaner to keep it 3 separate cards», then «i guess we would need 4 toggle options. concordence by approved dictionarys, and experimental concordence», and of the Concordance as laid out for Genesis 1:1's «bara»: «thats our approved concordence card, step concordenced for us». Of the Experimental: «we could skip the boundary of just the 12 dictionarys and 39 books, we already did this work».
+
+Built by the owner's local agent (branch claude/project-thread-2yh1es, three commits on ship 38), reviewed and finished here in a browser, which its machine had none of.
+
+THE BOX
+- reader/zone.html: one box of four checkboxes in the row, after the lines of a word: Word, Concordance, Experimental, Masoretic. The Masoretic waits on the corpus lane's source and cannot be pressed. The Menu holds the same four. A fresh visit opens on Word alone; nothing is kept on the device; ?cards=word,concordance,experimental asks for one load. The last one checked is grayed.
+- Wide screens (50rem and wider): the checked cards stand beside the word's card, their tops together, in the box's order. Phones: stacked under the word's card in the same sheet, which scrolls as one. Word unchecked: the other cards are the card, under its head.
+
+THE CONCORDANCE: STEP CONCORDANCED FOR US
+- Every place STEP tags as this word, by STEP's full tag, letter included (H1254A and H1254B are different words and never share a card). First «this book», its places in verse order, the place pressed marked; then «elsewhere», every other book in the record's order with its count. Each place: our verse number and STEP's own English there, byte for byte. A press goes to the verse. STEPBible-Data (TAHOT, CC BY 4.0) is credited at its foot.
+- The index: reader/tools/bake-step-tag-places-v1.mjs reads the place answers and writes reader/data/step-tag-places-v1/ (175 files, 11,413 tags, 299,375 places), asked only when the card opens. --verify rebuilds it byte for byte.
+- The owner's four cases: Genesis 1:1 word 2, H1254A: this book 11, elsewhere 42 in 11 books. Isaiah 40:26 word 6: 21 and 32. Joshua 17:15 word 11: 2 («and/ you will cut down», «and/ you will cut down/ it») and 51. 2 Samuel 12:17 word 11, H1254B: 1 and 1 (1 Samuel 2:29).
+
+THE EXPERIMENTAL
+- The character-matching scheme as built, over every source of the store and every text, the sources the owner switched off staying off, labeled «experimental: matched by letters, not definitions», each reading with its sources and license.
+
+THE OLD CONCORDANCE, RETIRED
+- Its table is no longer drawn. ?dict=on, its rail pill and a search's hit check the Concordance card. reader/data/tabled-v1.json marks it retired, saying what replaced it; /toggles/ is rebuilt by its builder (byte for byte the line the build staged).
+
+WHAT THE REVIEW FOUND AND FIXED
+- On a phone with the cards under it, the word's own card lost its readings: «here STEP reads», «here BSB reads» and the pills stood at no height. Two causes: #hud .rows set flex: 1 1 auto at the same weight and later than the rule meant to stop it shrinking; and the fit, meant for a card beside its word, made the card tight and pinned its readings' box to a few rows. Under the cards the sheet scrolls as one, so the word's card now stands at its own height: the rows are named in the rule, and the fit's caps are let go after it runs.
+- A search's hit chosen with the keyboard left the focus on the page: the retired table had taken it. The card's pressed reading takes it now (check-search-v1 S16).
+- tools/bake-step-tag-places-v1.mjs wrote its files when imported (check-study-card-v1 imports it); it now asks startedAs, as every tool does (check-no-import-side-effects-v1).
+
+THE CHECKS
+- New: check-study-card-v1 (the index, the full tag, the owner's four cases, the box, the fresh visit, the wide and phone layouts, Word unchecked, the retirement, no page errors). The review added P1b: the word's own readings keep their height under the cards; it fails on the staged build (0 pixels) and passes here (153, as alone). 15 laws pass.
+- Retired with the table they read, each saying why: check-concordance-counts-the-line-v1 and check-reading-language-v1 (skipped); check-readers-faults-cards-v1 C4, check-block-in-table-v1 B2, B3 and B5, check-card-channels-v1 C6 (not judged). check-block-in-table-v1 B4 judges the line alone now: another reading pressed on a block moves the line's piece (it passes). check-search-v1 is taught that a hit opens the Concordance card; its 18 laws pass.
+- Lost with the table: its count by language (Hebrew and Aramaic places of a reading). The new cards do not carry it yet.
+- The whole suite, 213 checks in two lanes, after the round: 62 red. 54 were red in ship 38 and fail the same laws or fewer (alone where the suite lost their server). Of the 8 new: check-no-import-side-effects-v1 was this build's (fixed); check-block-in-table-v1, check-card-channels-v1 and check-reading-language-v1 read the retired table (taught as above, then pass or skip); check-run-cards-v1, check-ruled-mark-v1, check-ruled-split-fits-v1 and check-run-line-follows-division-v1 lost their server and pass alone. Five of ship 38's red pass now.
+
+THE ROUND
+- tools/round-v1.sh --stamp 2026-11-16, steps translit, lines, chain, titles, door (run again after the container restarted mid-round, from the build's own tree).
+- No resting line moved (305,425 lines, 39 works). The records name the new zone.html; the 12 chain books are read again.
+- The engine is renamed engine-ef8b814ad3a0.js and engine-ee3131e89206.css, in every book and chapter page, the demonstrations and the door.
+- /toggles/ rebuilt by tools/build-toggle-design-v1.mjs: the same bytes the build staged by hand.

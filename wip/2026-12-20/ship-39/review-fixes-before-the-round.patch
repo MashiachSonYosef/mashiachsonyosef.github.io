@@ -1,0 +1,189 @@
+diff --git a/reader/tools/check-concordance-counts-the-line-v1.mjs b/reader/tools/check-concordance-counts-the-line-v1.mjs
+index d110d603fa..8628c5894a 100644
+--- a/reader/tools/check-concordance-counts-the-line-v1.mjs
++++ b/reader/tools/check-concordance-counts-the-line-v1.mjs
+@@ -44,6 +44,11 @@ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+ import { serveTree } from "./serve-tree-v1.mjs";
+ import { DEFAULT_PICKS_RULE_ID } from "./bake-default-picks-v1.mjs";
+ 
++// RETIRED WITH THE TABLE IT READS (20 December 2026). The concordance's table, which this check opened
++// on every card, was retired at the owner's word: the Concordance card replaced it, every place counted by
++// STEP's own tag (check-study-card-v1, I1 and W2), so the line's own STEP reading is counted wherever it stands.
++console.log("SKIPPED — retired: the concordance table it reads was retired on 20 December 2026 at the owner's word; the Concordance card that replaced it counts every place by STEP's own tag (check-study-card-v1, I1 and W2)");
++process.exit(3);
+ const HERE = dirname(fileURLToPath(import.meta.url));
+ const K3 = join(HERE, "..");
+ const DP = join(K3, "data", "default-picks");
+diff --git a/reader/tools/check-readers-faults-cards-v1.mjs b/reader/tools/check-readers-faults-cards-v1.mjs
+index ee89ddb86a..447fa88340 100644
+--- a/reader/tools/check-readers-faults-cards-v1.mjs
++++ b/reader/tools/check-readers-faults-cards-v1.mjs
+@@ -12,6 +12,7 @@
+ // One law per finding, each a short scenario pressed as a reader presses it, at a phone's 412 by 915 unless said.
+ //   C2   a reading chosen through its witness line is the pill its card opens on again (Ruth 1:2 word 3)
+ //   C4   a dictionary shard that fails is asked once, and once more for each press of its block
++//        (retired 20 December 2026 with the concordance table it pressed in; not judged)
+ //        (the concordance, ?dict=on; Ruth 1:1 word 1)
+ //   C9   a switch pressed over a block that has no reading draws no other block's notes
+ //        (?rail=all; Ruth 1:1 word 4)
+@@ -127,50 +128,9 @@ await law("C2", "a reading chosen through its witness line is the pill its card
+     `Ruth 1:2 word 3: «${chosen}» pressed, then its witness («${witness.trim()}»); the line reads «${line}»; the card opened again on «${again}»`);
+ });
+ 
+-// C4 (finding 4). Ruth 1:1 word 1 with the concordance on: a block pressed in the table's dropdown while every
+-// shard of the dictionary store fails; then the block pressed again; then the store let through and pressed again.
+-await law("C4", "a dictionary shard that fails is asked once, and once more for each press of its block", async (keep) => {
+-  let failing = false; const asked = [];
+-  const { ctx, p } = await openPage("b=ruth&dict=on", { route: (pg) => pg.route("**/data/dictionary-store/shards/*", (r) => { asked.push(failing); return failing ? r.abort("failed") : r.continue(); }) }); keep(ctx);
+-  await pressWord(p, wordSrc("1:1", 1));
+-  await p.waitForSelector("#hud .dict-tab table", { timeout: WAIT, state: "attached" });
+-  await p.waitForTimeout(2000);
+-  // the dropdown, opened by the row's own pill; the blocks' row in it stands where the card's block band stands
+-  // among the card's bands
+-  const menuOpen = async () => { if (!(await p.evaluate(() => !!document.querySelector("#hud .dict-tab .menu")))) { await p.evaluate(() => { const x = document.querySelector("#hud .dict-tab tbody tr.pick .r-pills button"); if (x) x.click(); }); await p.waitForTimeout(600); } };
+-  // presses a block in the dropdown: the pressed one (again = true), or the first not pressed
+-  const pressBlock = async (again) => {
+-    await menuOpen();
+-    return p.evaluate((again) => {
+-      const bands = [...document.querySelectorAll("#hud > .rows > .band:not(.b-read)")].filter((b) => b.querySelector(".s-pills button"));
+-      const at = bands.findIndex((b) => b.classList.contains("b-cell"));
+-      const row = document.querySelectorAll("#hud .dict-tab .menu > .s-pills")[at];
+-      const xs = row ? [...row.querySelectorAll("button")] : [];
+-      const x = xs.find((y) => (y.getAttribute("aria-pressed") === "true") === again);
+-      if (x) { x.click(); return "the dropdown's block"; }
+-      // no dropdown to press in: the card's own button, which the dropdown's presses
+-      const own = [...document.querySelectorAll("#hud > .rows .b-cell .s-pills button")].find((y) => (y.getAttribute("aria-pressed") === "true") === again);
+-      if (own) { own.click(); return "the card's own block button (no dropdown stood)"; }
+-      return null;
+-    }, again);
+-  };
+-  const says = () => p.evaluate(() => { const t = document.querySelector("#hud .dict-tab"); const hit = t && [...t.querySelectorAll("*")].find((x) => x.children.length === 0 && /did not answer/u.test(x.textContent)); return hit ? hit.textContent : ""; });
+-  failing = true;
+-  const before = asked.length;
+-  const how = await pressBlock(false);
+-  if (!how) { say(false, "C4", "a dictionary shard that fails is asked once, and once more for each press of its block", "no block of Ruth 1:1 word 1 could be pressed"); return; }
+-  await p.waitForTimeout(3000);
+-  const first = asked.length - before, said = await says();
+-  await pressBlock(true);
+-  await p.waitForTimeout(2500);
+-  const second = asked.length - before - first;
+-  failing = false;
+-  await pressBlock(true);
+-  await p.waitForTimeout(3000);
+-  const third = asked.length - before - first - second, saidAfter = await says();
+-  say(first === 1 && second === 1 && third === 1 && /press the block again/u.test(said) && !saidAfter, "C4", "a dictionary shard that fails is asked once, and once more for each press of its block",
+-    `Ruth 1:1 word 1, ${how} pressed with the store failing: ${first} request${first === 1 ? "" : "s"} in 3 seconds, the table saying «${said}»; pressed again: ${second} more; the store let through and pressed again: ${third} more, the table ${saidAfter ? `still saying «${saidAfter}»` : "saying no failure"}`);
+-});
++// C4 (finding 4), RETIRED WITH THE TABLE IT PRESSED IN (20 December 2026): the concordance's table and its
++// dropdown were retired at the owner's word, the Concordance card in their place; the law is not judged
++if (!ONLY || ONLY.has("C4")) console.log("  --  C4  a dictionary shard that fails is asked once, and once more for each press of its block  ·  not judged: the concordance table it pressed in was retired on 20 December 2026 at the owner's word (the Concordance card replaced it)");
+ 
+ // C9 (finding 9). Ruth 1:1 word 4, the whole panel drawn: the whole-form division (no dictionary gives the form
+ // whole), then the switch «names: as sound».
+diff --git a/reader/tools/check-search-v1.mjs b/reader/tools/check-search-v1.mjs
+index 5ac88fe45a..00edad3809 100644
+--- a/reader/tools/check-search-v1.mjs
++++ b/reader/tools/check-search-v1.mjs
+@@ -412,9 +412,11 @@ const hitIndex = async (pg, L) => {
+   return { i: -1, hit: null, r: await readOut(pg) };
+ };
+ // where the card stands open: the active word's verse and its number in it
++// (the card «as the concordance»: since 20 December 2026 the concordance's table is retired, and a hit checks the
++// Concordance card in its place, #cardsConc; the old card's class still counts where a page carries it)
+ const cardAt = (pg) => pg.evaluate(() => {
+   const hud = document.getElementById("hud"), act = document.querySelector(".he-text .wb.active");
+-  const out = { open: !!hud && !hud.hidden, dict: !!hud && hud.classList.contains("dict"), pill: (document.getElementById("dictPill") || { getAttribute: () => null }).getAttribute("aria-pressed"),
++  const out = { open: !!hud && !hud.hidden, dict: !!hud && (hud.classList.contains("dict") || (document.getElementById("cardsConc") || { getAttribute: () => null }).getAttribute("aria-checked") === "true"), pill: (document.getElementById("dictPill") || { getAttribute: () => null }).getAttribute("aria-pressed"),
+     hidden: (document.getElementById("searchOut") || {}).hidden, focus: !!hud && hud.contains(document.activeElement), onBody: document.activeElement === document.body,
+     book: (document.querySelector('meta[name="reader-book"]') || {}).content || new URLSearchParams(location.search).get("b") || "", mark: window.__searchMark || null, at: "", k: "" };
+   if (act) {
+diff --git a/reader/tools/check-study-card-v1.mjs b/reader/tools/check-study-card-v1.mjs
+index e9698ce134..3f6892a279 100644
+--- a/reader/tools/check-study-card-v1.mjs
++++ b/reader/tools/check-study-card-v1.mjs
+@@ -47,6 +47,9 @@
+ //       same book is pressed, and the card opens on that word
+ //   P1  a phone (412 by 915): the cards stacked, the word's card on top, the
+ //       others under it in the same sheet, the Concordance first
++//   P1b the word's own readings keep their height under the cards: its rows
++//       and its pills stand as they do on a visit of the word's card alone
++//       (the review of 20 December 2026: they shrank to nothing under them)
+ //   P2  Word unchecked: the other cards are the card, the word's own body
+ //       hidden and its head kept
+ //   R1  the concordance hud is retired: ?dict=on checks the Concordance card,
+@@ -260,6 +263,18 @@ const ph = await cardsSaid(v3.p);
+ check("P1  a phone: the cards stacked, the word's card on top and the others under it in the same sheet, the Concordance first",
+   !!ph.hud && !ph.sheet && ph.slotIn === "hud" && ph.slotLast && ph.bodyShown > 0 && ph.order.join(",") === "conc,exp" && ph.cards && ph.cards.layout === "stacked",
+   `the others ${ph.slotIn || "nowhere"}${ph.slotLast ? ", after the word's card" : ""} · ${ph.order.join(" then ")} · layout ${ph.cards && ph.cards.layout}`);
++// P1b: the word's own readings under the cards, against the word's card alone
++const readOf = (p) => p.evaluate(() => { const h = document.getElementById("hud"); const r = h && h.querySelector(":scope > .rows"); const b = h && h.querySelector(".b-read");
++  return { rows: r ? Math.round(r.getBoundingClientRect().height) : 0, read: b ? Math.round(b.getBoundingClientRect().height) : 0, pills: h ? h.querySelectorAll(".b-read .r-pills button").length : 0 }; });
++const underRead = await readOf(v3.p);
++const v3a = await visit("", { width: 412, height: 915 });
++await pressThird(v3a.p);
++await v3a.p.waitForTimeout(800);
++const aloneRead = await readOf(v3a.p);
++await v3a.ctx.close();
++check("P1b the word's own readings keep their height under the cards: its rows and its pills as on the word's card alone",
++  underRead.rows > 0 && Math.abs(underRead.rows - aloneRead.rows) <= 1 && underRead.pills === aloneRead.pills,
++  `under the cards: rows ${underRead.rows}px, readings ${underRead.read}px, ${underRead.pills} pills · alone: rows ${aloneRead.rows}px, readings ${aloneRead.read}px, ${aloneRead.pills} pills`);
+ if (SHOTS) {
+   await v3.p.screenshot({ path: join(SHOTS, "phone-412x915.png") });
+   await v3.p.evaluate(() => { const s = document.querySelector("#hud > .cards-slot"); if (s) s.scrollIntoView({ block: "start" }); });
+diff --git a/reader/zone.html b/reader/zone.html
+index 628f9e4cf5..3e50bf12da 100644
+--- a/reader/zone.html
++++ b/reader/zone.html
+@@ -1666,7 +1666,9 @@
+     padding: 0.85rem 1.05rem; box-shadow: var(--shadow-card); }
+   #cardsHud[hidden], .cards-slot[hidden] { display: none !important; }
+   #hud.cards-under.place, #hud.word-off.place { height: auto; }
+-  #hud.cards-under > * { flex-shrink: 0; }
++  /* (#hud .rows, below, sets flex: 1 1 auto at the same weight and later, so the readings shrank to nothing under the
++     cards; the rows are named here to outweigh it) */
++  #hud.cards-under > *, #hud.cards-under > .rows { flex-shrink: 0; }
+   #hud.cards-under > .place-card { flex: none; min-height: 0; overflow: visible; }
+   #hud.word-off > :not(.head):not(.cards-slot):not(.c-back) { display: none !important; }
+   #hud > .cards-slot { flex: none; border-top: 1px solid var(--bronze-dim); margin-top: 0.6rem; padding-top: 0.5rem; }
+@@ -9578,8 +9580,18 @@
+   const fitBandsNow = () => {
+     const under = hud.classList.contains("cards-under") ? hud.querySelector(":scope > .cards-slot") : null;
+     if (!under) return fitBandsBare();
++    // THE SHEET SCROLLS AS ONE, SO THE WORD'S CARD IS NOT CAPPED (the review of 20 December 2026): the fit decides
++    // how much of the readings a card beside its word can hold, and with the cards under it that cut the readings to
++    // a few rows, or to none (a card made tight, its readings' box pinned at 29px). The fit still runs, for whatever
++    // else it lays; then every cap it set on the word's card is let go, and the card stands at its own height
+     hud.classList.remove("cards-under"); under.hidden = true;
+-    try { return fitBandsBare(); } finally { under.hidden = false; hud.classList.add("cards-under"); }
++    try { fitBandsBare(); } finally { under.hidden = false; hud.classList.add("cards-under"); }
++    hud.classList.remove("tight", "floor");
++    for (const el of hud.querySelectorAll(":scope > .rows, :scope > .rows .band, :scope > .rows .r-pills, :scope > .rows .s-pills, :scope > .d-slot")) { el.style.height = ""; el.style.maxHeight = ""; }
++    const rowsEl0 = hud.querySelector(":scope > .rows"); if (rowsEl0) rowsEl0.scrollTop = 0;
++    // and its labels no longer say «scroll»: nothing in the word's card scrolls on its own now
++    for (const lab of hud.querySelectorAll(":scope > .rows .r-label.more")) lab.classList.remove("more");
++    return true;
+   };
+   // THE FOCUS ON A PRESS OF THE DICTIONARIES THAT REST SHUT RIDES THE FIT.
+   // The card carries that press twice, on its withheld line and in its
+@@ -22871,6 +22883,21 @@
+         if (land && land.keys) DICT.focusAt = Date.now();
+         if (runEl && runEl.__ink) wb.__openWord([...runEl.__ink.querySelectorAll(":scope > .wb")].indexOf(wb));
+         else (wb.querySelector(".w span") || wb.querySelector(".w"))?.click();
++        // A HIT CHOSEN WITH THE KEYBOARD LEAVES FOCUS IN THE CARD (check-search-v1 S16). The concordance's table took
++        // it until the table was retired (20 December 2026, the Concordance card in its place): the card's pressed
++        // reading takes it now, once its readings have come, else, after a moment, the card's first button
++        if (land && land.keys) {
++          const t1 = Date.now();
++          const give = () => {
++            const h = document.getElementById("hud");
++            if (h && !h.hidden && h.contains(document.activeElement)) return;
++            const pill = h && !h.hidden ? h.querySelector('.b-read .r-pills button[aria-pressed="true"]') : null;
++            const to = pill || (h && !h.hidden && Date.now() - t1 > 1500 ? h.querySelector("button, a[href]") : null);
++            if (to) { to.focus({ preventScroll: true }); return; }
++            if (Date.now() - t1 < 4000) setTimeout(give, 80);
++          };
++          setTimeout(give, 80);
++        }
+         // the card is open: the address goes back to the chapter's, as a
+         // hash the reader has moved away from does (THE READING PLACE)
+         try { if (WORD_AT.test(decodeURIComponent(location.hash.slice(1)))) history.replaceState(null, "", location.pathname + location.search); } catch { /* the hash stays */ }
