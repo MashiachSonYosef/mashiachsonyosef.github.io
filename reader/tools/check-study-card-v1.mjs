@@ -19,6 +19,10 @@
 //   I2  the full tag: no place stands under two tags of one number that differ
 //       in their letter, and every place's tag is the one STEP marks as the
 //       root at that place (sampled: the first verse of every book)
+//   C1  the owner's test cases (data/study-card-cases-v1.json): at each place
+//       its tag, letter and all, its count in «this book» and «elsewhere», the
+//       books elsewhere, STEP's English where the owner quoted it, and the other
+//       book's place where he named it, as the index has them
 //   B1  the box: four checkboxes in one box of the row, Word, Concordance,
 //       Experimental, Masoretic, in that order; Masoretic not pressable; the
 //       Menu holds the same four
@@ -30,11 +34,15 @@
 //       checked: the word's card and the other cards' sheet side by side, the
 //       word's first, their tops together; the Concordance before the
 //       Experimental
-//   W2  the Concordance's counts: its tag is the place's own root tag, with its
-//       letter; its books and their counts, and its total, are the index's
-//       for that tag; the place pressed stands marked in its book, opened
+//   W2  the Concordance as the owner approved it: its tag the place's own root
+//       tag, letter and all; first «this book», the word's own book, its places
+//       in verse order, the place pressed marked; then «elsewhere», every other
+//       book by the record's order, each with its count; every count the
+//       index's for that tag
 //   W3  the Experimental is labeled «experimental: matched by letters, not
-//       definitions» and lists readings, each with its source
+//       definitions» and lists readings, each with its source: the pool as the
+//       older card asks it, every source in the store (the dictionaries that
+//       rest shut too), the sources switched off staying off
 //   W4  a press on a place goes to its verse: another place of the tag in the
 //       same book is pressed, and the card opens on that word
 //   P1  a phone (412 by 915): the cards stacked, the word's card on top, the
@@ -107,6 +115,31 @@ check("I2  the full tag: a place stands under the tags STEP marks as its root th
   !wrongTag.length && made.tags.size > 0 && [...made.tags.keys()].every((t) => /^H\d{4}[A-Za-z]?$/u.test(t) && shardOf(t) !== null),
   `${sampled} words of the first verses sampled${wrongTag.length ? ` · WRONG: ${wrongTag.slice(0, 3).join("; ")}` : ""} · tags of one number that differ in their letter stand together only at words STEP gives both: ${shared.length ? shared.slice(0, 3).join("; ") : "none"}`);
 
+// C1
+const CASES = JSON.parse(readFileSync(join(READER, "data", "study-card-cases-v1.json"), "utf8"));
+const caseFaults = [], caseSaid = [];
+for (const c of CASES.cases || []) {
+  const cbi = pix.books.findIndex((b) => b.book === c.book);
+  const cdoc = cbi > -1 ? JSON.parse(gunzipSync(readFileSync(join(PAGE, c.book, `${c.ref.split(":")[0]}.json.gz`))).toString("utf8")) : null;
+  const cv = cdoc ? cdoc.verses.find((v) => v.l === c.ref) : null;
+  const words = cv ? cv.e.filter((e) => e.m === undefined) : [];
+  const w = c.w || words.findIndex((e) => (e.f || []).some((f) => mainTagsOf(f.t).includes(c.tag))) + 1;
+  const e = words[w - 1];
+  const at = `${c.book} ${c.ref}:${w}`;
+  if (!e || !(e.f || []).some((f) => mainTagsOf(f.t).includes(c.tag))) { caseFaults.push(`${at}: STEP's root tag there is not ${c.tag}`); continue; }
+  const pl = made.tags.get(c.tag) || [];
+  const mine = pl.filter((p) => p[0] === cbi), rest = pl.filter((p) => p[0] !== cbi);
+  const books = new Set(rest.map((p) => p[0])).size;
+  const said = `${at} ${c.tag}: this book ${mine.length}, elsewhere ${rest.length} in ${books} books`;
+  caseSaid.push(said);
+  if (mine.length !== c.this_book || rest.length !== c.elsewhere || (c.elsewhere_books !== undefined && books !== c.elsewhere_books)) caseFaults.push(`${said}; the owner: this book ${c.this_book}, elsewhere ${c.elsewhere}${c.elsewhere_books !== undefined ? ` in ${c.elsewhere_books}` : ""}`);
+  if (!mine.some((p) => p[1] === c.ref && p[2] === w)) caseFaults.push(`${at}: not among its own tag's places`);
+  if (c.this_book_english && JSON.stringify(mine.map((p) => p[3])) !== JSON.stringify(c.this_book_english)) caseFaults.push(`${at}: STEP's English in this book «${mine.map((p) => p[3]).join("», «")}»; the owner: «${c.this_book_english.join("», «")}»`);
+  if (c.elsewhere_at && JSON.stringify(rest.map((p) => `${pix.books[p[0]].book} ${p[1]}`)) !== JSON.stringify(c.elsewhere_at)) caseFaults.push(`${at}: elsewhere at ${rest.map((p) => `${pix.books[p[0]].book} ${p[1]}`).join(", ")}; the owner: ${c.elsewhere_at.join(", ")}`);
+}
+check("C1  the owner's test cases: each place's tag, letter and all, its counts in this book and elsewhere, STEP's English and the other book where he named them, as the index has them",
+  (CASES.cases || []).length > 0 && !caseFaults.length, caseFaults.length ? caseFaults.join(" · ") : caseSaid.join(" · "));
+
 const pw = await loadPlaywright();
 const br = await pw.chromium.launch(launchOptions());
 const errors = [];
@@ -144,6 +177,8 @@ const cardsSaid = (p) => p.evaluate(() => {
     expSays: (document.querySelector(".exp-card .sc-says") || {}).textContent || "", expRows: document.querySelectorAll(".exp-card .sc-readings li").length,
     expRowsWithSource: [...document.querySelectorAll(".exp-card .sc-readings li")].filter((li) => li.querySelector(".sc-from, .g-lic")).length,
     concBooks: [...document.querySelectorAll(".conc-card details.sc-book")].map((d) => ({ book: d.dataset.book, n: Number(((d.querySelector(".sc-n") || {}).textContent || "").replace(/,/gu, "")), open: d.open })),
+    concHere: [...document.querySelectorAll(".conc-card .sc-here-book .sc-places a")].map((a) => a.dataset.at),
+    concGroups: [...document.querySelectorAll(".conc-card .sc-group b")].map((b) => b.textContent),
     concTag: [...document.querySelectorAll(".conc-card .sc-tag-block")].map((d) => d.dataset.tag), here: (document.querySelector(".conc-card a.here") || {}).dataset?.at || null,
     dictTab: !!document.querySelector("#hud .dict-tab") };
 });
@@ -190,15 +225,15 @@ const pdoc = JSON.parse(gunzipSync(readFileSync(join(PAGE, BOOK, `${String(first
 let k3 = 0; const e3 = (pdoc.verses.find((v) => v.l === firstLabel) || { e: [] }).e.find((x) => x.m === undefined && (k3 += 1) === 3);
 const want3 = e3 ? [...new Set((e3.f || []).flatMap((f) => mainTagsOf(f.t)))] : [];
 const bi = pix.books.findIndex((b) => b.book === BOOK);
-const wantBooks = want3.map((t) => { const m = new Map(); for (const pl of made.tags.get(t) || []) m.set(pix.books[pl[0]].book, (m.get(pix.books[pl[0]].book) || 0) + 1); return [t, [...m]]; });
-const gotBooks = w.concBooks.map((b) => [b.book, b.n]);
-const flatWant = wantBooks.flatMap(([, bs]) => bs);
-const sameCounts = flatWant.length === gotBooks.length && flatWant.every(([b, n], i) => gotBooks[i][0] === b && gotBooks[i][1] === n);
-const total = gotBooks.reduce((a, [, n]) => a + n, 0), wantTotal = want3.reduce((a, t) => a + (made.tags.get(t) || []).length, 0);
-check("W2  the Concordance's counts: the place's own root tag, letter and all; its books, their counts and its total the index's; the place pressed marked, its book open",
-  !!conc && want3.length > 0 && JSON.stringify(conc.tags) === JSON.stringify(want3) && JSON.stringify(w.concTag) === JSON.stringify(want3) && sameCounts && total === wantTotal
-    && w.here === `${BOOK} ${firstLabel}:3` && w.concBooks.some((b) => b.book === BOOK && b.open),
-  conc ? `${firstLabel}:3 · STEP's tag ${conc.tags.join(", ")} (the place answers: ${want3.join(", ") || "none"}) · ${gotBooks.length} books, ${total} places (the index: ${flatWant.length} books, ${wantTotal}) · marked: ${w.here || "NONE"}` : "no concordance drawn");
+const tagPl = want3.length ? made.tags.get(want3[0]) || [] : [];
+const wantHere = tagPl.filter((p) => p[0] === bi).map((p) => `${BOOK} ${p[1]}:${p[2]}`);
+const wantAway = []; for (const p of tagPl.filter((q) => q[0] !== bi)) { const b = pix.books[p[0]].book; const last = wantAway[wantAway.length - 1]; if (last && last[0] === b) last[1] += 1; else wantAway.push([b, 1]); }
+const gotAway = w.concBooks.map((b) => [b.book, b.n]);
+check("W2  the Concordance as approved: the place's root tag, letter and all; «this book» first, in verse order, the place pressed marked; «elsewhere» by book in the record's order with counts; every count the index's",
+  !!conc && want3.length > 0 && JSON.stringify(conc.tags) === JSON.stringify(want3) && JSON.stringify(w.concTag) === JSON.stringify(want3)
+    && JSON.stringify(w.concGroups.slice(0, 2)) === JSON.stringify(["this book", "elsewhere"]) && JSON.stringify(w.concHere) === JSON.stringify(wantHere)
+    && JSON.stringify(gotAway) === JSON.stringify(wantAway) && w.here === `${BOOK} ${firstLabel}:3`,
+  conc ? `${firstLabel}:3 · STEP's tag ${conc.tags.join(", ")} (the place answers: ${want3.join(", ") || "none"}) · this book ${w.concHere.length} (the index: ${wantHere.length}) · elsewhere ${gotAway.reduce((a, [, n]) => a + n, 0)} in ${gotAway.length} books (the index: ${wantAway.reduce((a, [, n]) => a + n, 0)} in ${wantAway.length}) · marked: ${w.here || "NONE"}` : "no concordance drawn");
 check("W3  the Experimental: labeled «experimental: matched by letters, not definitions», its readings listed, each with its source",
   w.expSays === "experimental: matched by letters, not definitions" && w.expRows > 0 && w.expRowsWithSource === w.expRows,
   `«${w.expSays}» · ${w.expRows} readings, ${w.expRowsWithSource} with a source`);

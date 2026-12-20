@@ -1682,6 +1682,9 @@
   .cards-slot details.sc-book > summary .sc-n { color: var(--silver); font-variant-numeric: tabular-nums; }
   .cards-slot details.sc-book[open] > summary { color: var(--sel); font-weight: 700; }
   .cards-slot .sc-places { list-style: none; margin: 0 0 0.4rem; padding: 0; }
+  .cards-slot .sc-group { margin: 0.45rem 0 0.2rem; color: var(--bronze); font-size: 0.78rem; }
+  .cards-slot .sc-group b { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.7rem; }
+  .cards-slot .sc-group .sc-n { color: var(--silver); font-variant-numeric: tabular-nums; }
   .cards-slot .sc-places li { margin: 0; }
   .cards-slot .sc-places a { display: flex; gap: 0.6rem; padding: 0.16rem 0.2rem; border-radius: 0.3rem; text-decoration: none; color: inherit; }
   .cards-slot .sc-places a:hover, .cards-slot .sc-places a:focus-visible { background: var(--press-wash); }
@@ -11658,6 +11661,7 @@
   const drawConcCard = async (card, gen, site) => {
     card.append(scEl("h3", null, "Concordance"), scEl("p", "sc-says", "Every place STEP tags as this word"));
     const say = scEl("p", "sc-note", "asking STEP's places\u2026"); card.append(say);
+    if (!site) { say.textContent = "STEP's tags stand at the words of the thirty-nine books, and this word is not one of them"; window.__cards.conc = { ref: null, w: 0, tags: [], books: [] }; return; }
     const ch = Number(String(site.ref).split(":")[0]), n = site.numberOf(site.wordOf);
     let doc = null;
     try { doc = await PLACE.chapter(BOOK, ch); } catch (err) { if (gen === hudGen) { say.textContent = "STEP's places did not answer; close the card and open it again"; window.__cards.faults.push(String((err && err.message) || err)); } return; }
@@ -11671,51 +11675,70 @@
     try { got = await Promise.all(tags.map((t) => stpPlaces(t))); } catch (err) { if (gen === hudGen) { say.textContent = "STEP's places did not answer; close the card and open it again"; window.__cards.faults.push(String((err && err.message) || err)); } return; }
     if (gen !== hudGen) return;
     say.remove();
+    // THE CARD, EXACTLY (the owner, 20 December 2026: «thats our approved concordence card, step concordenced for
+    // us»): STEP's full tag, letter and all; first «this book», the word's own book, its places in verse order; then
+    // «elsewhere», every other book's places by book in the record's order, each with its count; each place our verse
+    // number and STEP's own English there, byte for byte; a press goes to the verse
     tags.forEach((tag, ti) => {
       const { ix, places } = got[ti];
       const sec = scEl("div", "sc-tag-block"); sec.dataset.tag = tag;
       const head = scEl("p", "sc-says");
       head.append("STEP's tag ", scEl("b", "sc-tag", tag), ` \u00b7 ${places.length.toLocaleString("en-US")} place${places.length === 1 ? "" : "s"}`);
       sec.append(head);
+      const bi = ix.books.findIndex((b) => b.book === BOOK);
+      const isHere = (pl) => pl[0] === bi && pl[1] === site.ref && pl[2] === n;
+      const placeList = (book, list) => {
+        const ul = scEl("ul", "sc-places");
+        for (const pl of list) {
+          const li = scEl("li"), a = scEl("a");
+          a.href = studyHref(book, pl[1], pl[2]);
+          a.dataset.at = `${book} ${pl[1]}:${pl[2]}`;
+          if (isHere(pl)) { a.classList.add("here"); a.setAttribute("aria-current", "true"); }
+          a.append(scEl("span", "sc-at", `${pl[1]}:${pl[2]}`), scEl("span", "sc-en", pl[3]));
+          li.append(a); ul.append(li);
+        }
+        return ul;
+      };
+      const mine = places.filter((pl) => pl[0] === bi), rest = places.filter((pl) => pl[0] !== bi);
       const byBook = new Map();
-      for (const pl of places) { if (!byBook.has(pl[0])) byBook.set(pl[0], []); byBook.get(pl[0]).push(pl); }
-      const rec = { tag, places: places.length, books: [] };
-      for (const [bi, list] of byBook) {
-        const b = ix.books[bi] || {};
+      for (const pl of rest) { if (!byBook.has(pl[0])) byBook.set(pl[0], []); byBook.get(pl[0]).push(pl); }
+      const rec = { tag, places: places.length, here: mine.length, elsewhere: rest.length, books: [] };
+      // this book: the word's own book, open, in verse order
+      const own = scEl("div", "sc-here-book"); own.dataset.book = BOOK;
+      const ownHead = scEl("p", "sc-group");
+      ownHead.append(scEl("b", null, "this book"), ` \u00b7 ${(ix.books[bi] || {}).title || BOOK} `, scEl("span", "sc-n", mine.length.toLocaleString("en-US")));
+      own.append(ownHead, placeList(BOOK, mine));
+      sec.append(own);
+      // elsewhere: every other book, by the record's order, each with its count, its places drawn when it is opened
+      const away = scEl("div", "sc-elsewhere");
+      const awayHead = scEl("p", "sc-group");
+      awayHead.append(scEl("b", null, "elsewhere"), " ", scEl("span", "sc-n", rest.length.toLocaleString("en-US")), byBook.size ? ` in ${byBook.size} book${byBook.size === 1 ? "" : "s"}` : "");
+      away.append(awayHead);
+      for (const [obi, list] of [...byBook].sort((x, y) => x[0] - y[0])) {
+        const b = ix.books[obi] || {};
         rec.books.push({ book: b.book, n: list.length });
         const det = scEl("details", "sc-book"); det.dataset.book = b.book || "";
         const sum = scEl("summary"); sum.append(scEl("span", "sc-name", b.title || b.book || ""), scEl("span", "sc-n", list.length.toLocaleString("en-US")));
         det.append(sum);
-        const isHere = (pl) => b.book === BOOK && pl[1] === site.ref && pl[2] === n;
-        // the places are drawn when their book is opened: a tag can stand at thousands of places
-        const drawPlaces = () => {
-          if (det.querySelector(".sc-places")) return;
-          const ul = scEl("ul", "sc-places");
-          for (const pl of list) {
-            const li = scEl("li"), a = scEl("a");
-            a.href = studyHref(b.book, pl[1], pl[2]);
-            a.dataset.at = `${b.book} ${pl[1]}:${pl[2]}`;
-            if (isHere(pl)) { a.classList.add("here"); a.setAttribute("aria-current", "true"); }
-            a.append(scEl("span", "sc-at", `${pl[1]}:${pl[2]}`), scEl("span", "sc-en", pl[3]));
-            li.append(a); ul.append(li);
-          }
-          det.append(ul);
-        };
-        det.addEventListener("toggle", () => { if (det.open) drawPlaces(); });
-        if (list.some(isHere)) { det.open = true; drawPlaces(); }
-        sec.append(det);
+        det.addEventListener("toggle", () => { if (det.open && !det.querySelector(".sc-places")) det.append(placeList(b.book, list)); });
+        away.append(det);
       }
+      sec.append(away);
       window.__cards.conc.books.push(rec);
       card.append(sec);
     });
     card.append(stepCreditLine());
   };
   // THE EXPERIMENTAL CARD: the spelling pool, every reading any dictionary files under the word's letters
-  const drawExpCard = async (card, gen, key) => {
+  // (the owner, 20 December 2026: «today's character-matching scheme as built, unchanged, over every source in the
+  // store and every text, not only the 12 dictionaries and the 39 books. Sources the owner switched off
+  // (data/source-defaults-v1.json) stay off»: the pool as the older card asks it, the dictionaries that rest shut
+  // asked too (everyKind), the source switches standing, for a word of any text, its own text's)
+  const drawExpCard = async (card, gen, key, bin) => {
     card.append(scEl("h3", null, "Experimental"), scEl("p", "sc-says", "experimental: matched by letters, not definitions"));
     const say = scEl("p", "sc-note", "asking the catalog\u2026"); card.append(say);
     let list = null;
-    try { list = await poolFor(key); } catch (err) { if (gen === hudGen) { say.textContent = "the catalog could not be reached for this word; close the card and open it again"; window.__cards.faults.push(String((err && err.message) || err)); } return; }
+    try { list = await poolFor(key, { everyKind: true, ...(bin && bin !== zone ? { bin } : {}) }); } catch (err) { if (gen === hudGen) { say.textContent = "the catalog could not be reached for this word; close the card and open it again"; window.__cards.faults.push(String((err && err.message) || err)); } return; }
     if (gen !== hudGen) return;
     list = Array.isArray(list) ? list : [];
     sortPool(list, key);
@@ -11740,7 +11763,7 @@
     if (!cardsFor || cardsFor.gen !== hudGen) return null;
     const slot = scEl("div", "cards-slot"); slot.setAttribute("role", "group"); slot.setAttribute("aria-label", "the other cards of this word");
     if (CARDS_ON.conc) { const c = scEl("section", "study-card conc-card"); slot.append(c); drawConcCard(c, hudGen, cardsFor.site); }
-    if (CARDS_ON.exp) { const c = scEl("section", "study-card exp-card"); slot.append(c); drawExpCard(c, hudGen, cardsFor.key); }
+    if (CARDS_ON.exp) { const c = scEl("section", "study-card exp-card"); slot.append(c); drawExpCard(c, hudGen, cardsFor.key, cardsFor.bin); }
     return slot;
   };
   // where the slot stands: beside the word's card (wide), under it (phone), or as the card (Word unchecked)
@@ -11806,8 +11829,10 @@
   })();
   WIDE_CARDS.addEventListener("change", () => mountCards());
   // the open card's word: asked by the card as it is built (openHud, after its head), for this book's words alone
-  const cardsOpened = (gen, key, site) => {
-    cardsFor = key && site && site.wordOf ? { gen, key, site } : null;
+  const cardsOpened = (gen, key, site, bin) => {
+    // a word of any text: the Experimental asks its own text's letters; the Concordance stands at the thirty-nine
+    // books' words, where STEP's places are (site)
+    cardsFor = key ? { gen, key, site: site && site.wordOf ? site : null, bin } : null;
     if (!cardsFor) { mountCards(); return; }
     mountCards();
   };
@@ -13904,7 +13929,7 @@
     // a ketiv/qere site: the store may file this place under either side's letters
     const kqAlt = word && word.kq ? (word.kq.k || word.kq.q ? [word.kq.k, word.kq.q] : kqSides(word.s)).map(lettersOf) : [];
     // the concordance hud's table is retired (THE CARDS OF A WORD): the other cards checked are drawn for this word
-    cardsOpened(myGen, bin === zone && region && region.k && !opts.run && regionIndex !== -1 ? (region.form_k || region.k) : null, openSite);
+    cardsOpened(myGen, region && region.k && !opts.run && regionIndex !== -1 ? (region.form_k || region.k) : null, bin === zone ? openSite : null, bin);
     renderParts(partsSlot, bin === zone ? (opts.word || word) : null);
     renderHoh(hohSlot, region, opts.word || word);
     renderVolume(volSlot, bin === zone ? unitId : null);

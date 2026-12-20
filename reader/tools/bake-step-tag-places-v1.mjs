@@ -26,10 +26,13 @@
 // letters: the tag is STEP's, at STEP's own address.
 //
 // WHAT A PLACE CARRIES: [the book's index in the index's books, the verse's
-// label, the word's number, STEP's English at the place]. The English is the
-// form's parts' English as STEP writes each, in order, joined as they stand
-// (each part carries its own spaces), null parts left out: the whole word as
-// STEP reads it there, not cut to the tag's part.
+// label, the word's number, STEP's English at the place]. The label is our
+// text's (STEP numbers some verses as English Bibles do: its Psa.51.10(51.12)
+// is our Psalm 51:12, and stands here as 51:12). The English is STEP's own at
+// the place, byte for byte: the form's parts' English as STEP writes each, in
+// order, joined by STEP's own slash, each part keeping its own spaces («and/ you
+// will cut down»); a part STEP gives no English for is left out. It is the whole
+// word as STEP reads it there, not cut to the tag's part.
 //
 // THE SHARDS: a tag's places are filed under shards/<nnn>.json.gz, nnn the
 // tag's number divided by 50 (the place answers' own filing of the tags,
@@ -61,8 +64,9 @@ export const isPrefixTag = (tag) => /^H9\d{3}/u.test(String(tag || ""));
 export const shardOf = (tag) => { const n = tagNumber(tag); return n === null ? null : String(Math.floor(n / PER_SHARD)).padStart(3, "0"); };
 /** The parts of a form STEP marks as the root, prefix tags never among them: the form's main pieces. */
 export const mainTagsOf = (t) => [...new Set(((t && t.p) || []).filter((p) => Array.isArray(p) && p[2] === 1 && p[1] && !isPrefixTag(p[1])).map((p) => String(p[1])))];
-/** STEP's English of a form at its place: its parts' English as STEP writes each, in order, joined as they stand. */
-export const englishOf = (t) => ((t && t.p) || []).map((p) => (Array.isArray(p) && typeof p[0] === "string" ? p[0] : "")).join("");
+/** STEP's English of a form at its place, as STEP writes it: its parts' English, each as STEP writes it, in order,
+ *  joined by STEP's own slash («and/ you will cut down»); a part STEP gives no English for is left out. */
+export const englishOf = (t) => ((t && t.p) || []).filter((p) => Array.isArray(p) && typeof p[0] === "string").map((p) => p[0]).join("/");
 
 /** Every word of the thirty-nine books with its main tags, from the place answers on disk. */
 export const bake = (readerDir) => {
@@ -126,7 +130,7 @@ export const bake = (readerDir) => {
     a_list_is: "sha256_of_the_list is the sha256 of the files' lines «path TAB bytes TAB sha256 NEWLINE» in the books' and the chapters' order",
     shape: {
       shard: "shards/<nnn>.json.gz: {tags: {tag: [place, …]}}, nnn the tag's number divided by 50, three digits",
-      place: "[the book's index in books, the verse's label, the word's number among the verse's words (the marks not counted), STEP's English at the place: the parts' English as STEP writes each, in order, joined as they stand]",
+      place: "[the book's index in books, our verse's label, the word's number among the verse's words (the marks not counted), STEP's English at the place: the parts' English as STEP writes each, in order, joined by STEP's slash]",
       main_piece: "the part STEP marks as the root (its third field, 1), never a prefix tag (H9xxx)",
     },
     books,
