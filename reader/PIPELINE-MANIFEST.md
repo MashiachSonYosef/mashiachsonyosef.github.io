@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-11-16.
 
-**200 rules declared · 188 named by a check · 12 unguarded.**
+**202 rules declared · 190 named by a check · 12 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -24,6 +24,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `blob-precision-rule-v1-a-blob-is-cut-to-the-ink-and-split-where-the-word-divides` | zone.html | check-blob-precision-v1 |
 | `book-order-rule-v1-the-door-files-the-books-in-the-order-the-record-names` | tools/build-front-door-v1.mjs | **UNGUARDED** |
 | `bookword-measure-rule-v1-every-count-names-its-axis` | tools/bookword-measure-v1.mjs, tools/serve-from-restore-v5.mjs | check-bookword-count-v1 |
+| `cards-rule-v1-a-words-cards-are-checked-in-one-box-and-the-concordance-is-only-what-a-source-ties-together` | zone.html | check-study-card-v1 |
 | `catalog-case-rule-v1-the-record-that-lists-the-work-spells-its-name` | tools/check-catalog-case-v1.mjs | check-catalog-case-v1 |
 | `chain-book-rule-v2-the-same-book-with-the-meaning-taken-out-and-the-links-under-a-word-are-what-its-card-prints-read-off-the-page` | tools/build-chain-book-v2.mjs, tools/card-readings-v1.mjs | check-chain-book-v2 |
 | `chapter-page-rule-v3-the-chapters-address-is-the-reader-opened-at-the-chapter-and-the-lines-it-draws-stand-under-it-in-plain-text-credited-and-no-ink` | tools/build-front-door-v1.mjs, zone.html | check-chapter-pages-v3 |
@@ -179,6 +180,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `stem-family-rule-v2-a-reading-of-another-stem-is-one-whose-stems-share-no-family-with-the-words` | tools/stem-family-v1.mjs, tools/project-lattice-v12-v1.mjs, zone.html | check-pointing-gate-v1 |
 | `stems-carried-rule-v1-a-key-carries-its-rows-stems-only-where-a-card-of-the-book-can-ask-them` | tools/stems-carried-v1.mjs, tools/project-lattice-v12-v1.mjs | check-stems-carried-v1, check-stems-extension-v1 |
 | `stems-extension-rule-v1-three-more-dictionaries-name-their-stems-as-the-owner-set-their-branches-and-a-row-beside-the-store-is-asked-its-stem-too` | tools/stems-extension-v1.mjs, zone.html | check-stems-extension-v1 |
+| `step-tag-places-rule-v1-a-place-stands-under-a-tag-only-where-steps-own-part-at-that-place-carries-it-as-the-root` | tools/bake-step-tag-places-v1.mjs | check-study-card-v1 |
 | `steps-reading-stands-rule-v1-where-step-spells-or-parts-the-word-otherwise-its-own-pick-1-is-the-line-credited-to-step` | tools/bake-default-picks-v1.mjs, zone.html | check-audit-calls-v1, check-same-product-v1, check-default-picks-v1, check-spelling-bridge-v1 |
 | `store-continuity-rule-v1-every-row-the-store-lost-is-a-row-a-rule-removed` | tools/check-store-continuity-v1.mjs | check-store-continuity-v1 |
 | `store-manifest-rule-v1-what-ships-is-pinned` | tools/emit-store-manifest-v1.mjs | check-store-pinned-v1 |
@@ -233,7 +235,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 49 of the 196 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 49 of the 197 tools that are not checks.
 
 Not called by any build stage:
 
@@ -258,6 +260,7 @@ Not called by any build stage:
 - `tools/bake-read-form-offsets-v1.mjs`
 - `tools/bake-span-store-v1.mjs`
 - `tools/bake-span-store-v2.mjs`
+- `tools/bake-step-tag-places-v1.mjs`
 - `tools/bake-strongs-hedges-v1.mjs`
 - `tools/bookword-measure-v1.mjs`
 - `tools/build-commentary-sidecar-v2.mjs`

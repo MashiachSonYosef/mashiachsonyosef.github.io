@@ -18,6 +18,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl, zoneIdOf } from "./zones-on-disk-v1.mjs";
+// RETIRED WITH THE TABLE IT READS (20 December 2026). Its laws read the language under the count of the
+// concordance's table and its dropdown, retired at the owner's word with the Concordance card in its place.
+// The count by language is not on the new cards; it is a question for them, not for this check.
+console.log("SKIPPED — retired: the concordance table whose count it reads was retired on 20 December 2026 at the owner's word; the language under the count is not on the Concordance card");
+process.exit(3);
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  -  " + d : ""}`); };
 const URL0 = defaultZoneUrl(/^https?:/u.test(process.argv[2] || "") ? process.argv[2] : "");

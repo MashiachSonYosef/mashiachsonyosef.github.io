@@ -44,6 +44,11 @@ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
 import { DEFAULT_PICKS_RULE_ID } from "./bake-default-picks-v1.mjs";
 
+// RETIRED WITH THE TABLE IT READS (20 December 2026). The concordance's table, which this check opened
+// on every card, was retired at the owner's word: the Concordance card replaced it, every place counted by
+// STEP's own tag (check-study-card-v1, I1 and W2), so the line's own STEP reading is counted wherever it stands.
+console.log("SKIPPED — retired: the concordance table it reads was retired on 20 December 2026 at the owner's word; the Concordance card that replaced it counts every place by STEP's own tag (check-study-card-v1, I1 and W2)");
+process.exit(3);
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
 const DP = join(K3, "data", "default-picks");

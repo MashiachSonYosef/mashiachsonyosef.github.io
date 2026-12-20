@@ -21,6 +21,9 @@
 //   B5  a reading picked from the concordance's own list reaches the line too
 //       (the owner: "it also didnt push the in+sleep selection to the
 //       runner"), the reading the card stands lit on included
+// B2, B3 AND B5 ARE RETIRED, AND B4 JUDGES THE LINE ALONE (20 December 2026): they read the concordance's
+// table, retired at the owner's word with the Concordance card in its place (check-study-card-v1). B2, B3
+// and B5 are not judged; B4 still asks that another reading pressed on the block moves the line's piece.
 // Words are found on the served pages, never named here (check-scope-derived
 // S1). Usage: node tools/check-block-in-table-v1.mjs [url] (one page; with
 // none, the first served pages until enough words are met)
@@ -84,7 +87,7 @@ const read = (p) => p.evaluate(() => {
 // never judged as a row that reads nothing
 const settle = async (p) => {
   await p.waitForTimeout(700);
-  const came = await p.waitForFunction(() => !!document.querySelector("#hud .dict-tab tbody tr.pick"), null, { timeout: 20000 }).then(() => true, () => false);
+  const came = false;   // the concordance's table is retired (20 December 2026): no row to wait for
   await p.waitForTimeout(500);
   return came;
 };
@@ -92,7 +95,7 @@ for (const url of URLS) {
   if (met.length >= WANT) break;
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-  await p.goto(`${url}${url.includes("?") ? "&" : "?"}dict=on`, { waitUntil: "networkidle" });
+  await p.goto(url, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   const idx = await p.evaluate((n) => [...document.querySelectorAll(".he-text .wb:not(.mark)")].slice(0, n).map((wb, i) => (wb.querySelector(":scope > .g > .g-pcs") && !wb.closest(".wjoin") ? i : -1)).filter((i) => i >= 0), PER_PAGE);
   for (const i of idx) {
@@ -114,27 +117,7 @@ for (const url of URLS) {
       done = true; met.push(tag);
       const lit = r.pills.find((x) => x.on);
       if (!lit || spanJoin(lit.t).toLowerCase() !== piece) b1.push(`${tag} block ${j + 1}: lit "${lit && lit.t}", the line reads "${r.parts[j]}"`);
-      const wantHe = r.blocks.map((x) => x.t);
-      const wantPieces = r.parts.map((x, k) => (k === j ? r.rowPill : x));
-      if (!rowCame) { b2.push(`${tag}: the concordance row never came (20 s)`); b3.push(`${tag}: the concordance row never came, so no count was read`); }
-      else {
-        if (JSON.stringify(r.rowHeParts) !== JSON.stringify(wantHe) || JSON.stringify(r.rowPieces) !== JSON.stringify(wantPieces))
-          b2.push(`${tag}: row ${JSON.stringify(r.rowHeParts.length)} blocks, reads ${JSON.stringify(r.rowPieces)}, the line ${JSON.stringify(r.parts)}`);
-        const want3 = await storeCount(r.blocks[j].L, r.rowPill);
-        if (r.count !== want3) b3.push(`${tag} "${r.rowPill}": the row ${r.count}, the store ${want3}`);
-      }
-      // B5: the reading the card stands lit on, picked from the concordance's
-      // own list, is on the line after (the owner's own path)
-      {
-        const litT = (r.pills.find((x) => x.on) || {}).t;
-        await p.evaluate(() => { const m = document.querySelector("#hud .dict-tab tbody tr.pick .r-pills button[aria-expanded=\"false\"]"); if (m) m.click(); });
-        await p.waitForTimeout(400);
-        const found = litT && await p.evaluate((t) => { const x = [...document.querySelectorAll("#hud .dict-tab tr.sub.reads .opts:not(.rest) .opt .r-pills button")].find((y) => y.textContent.trim() === t); if (x) x.click(); return !!x; }, litT);
-        await settle(p);
-        const r5 = await read(p);
-        if (!found || spanJoin(r5.parts[j] || "").toLowerCase() !== spanJoin(litT).toLowerCase()) b5.push(`${tag} "${litT}" from the list: ${found ? `the line's piece "${r5.parts[j]}"` : "not in the list"}`);
-        r = r5;
-      }
+      // (B2, B3 and B5 read the retired table: not judged)
       // another reading of the block, one the store places if any does
       let other = null;
       for (const x of r.pills) if (!x.on && x.t !== r.rowPill) { if (await storeCount(r.blocks[j].L, x.t)) { other = x.t; break; } if (!other) other = x.t; }
@@ -143,9 +126,8 @@ for (const url of URLS) {
         await p.evaluate((t) => { const x = [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")].find((y) => y.textContent.trim() === t); if (x) x.click(); }, other);
         await settle(p);
         const r2 = await read(p);
-        const want4 = await storeCount(r.blocks[j].L, other);
-        if (spanJoin(r2.parts[j] || "") !== spanJoin(other) || r2.rowPill !== other || r2.count !== want4)
-          b4.push(`${tag} "${other}": the line's piece "${r2.parts[j]}", the row "${r2.rowPill}" ${r2.count}, the store ${want4}`);
+        if (spanJoin(r2.parts[j] || "") !== spanJoin(other))
+          b4.push(`${tag} "${other}": the line's piece "${r2.parts[j]}"`);
       }
     }
     await p.keyboard.press("Escape"); await p.waitForTimeout(150);
@@ -156,9 +138,9 @@ await b.close();
 const say = (a, ok) => (a.length ? a.slice(0, 3).join("; ") : ok);
 console.log(`${met.length} words met: ${met.join(", ")}`);
 check("B1 a block opens on the line's own piece for it", met.length >= 3 && !b1.length, say(b1, `${met.length} blocks lit as the line reads them`));
-check("B2 with a block pressed, the concordance row reads the whole word", met.length >= 3 && !b2.length, say(b2, "every block in the Hebrew, the line's pieces beside the pill"));
-check("B3 the row's count is the block's letters' places read so", met.length >= 3 && !b3.length, say(b3, "every count the store's"));
-check("B4 another reading of the block: the line, the row and the count follow", met.length >= 3 && b4n > 0 && !b4.length, say(b4, b4n ? `${b4n} other readings pressed, every one followed` : "no block offered another reading to press"));
-check("B5 a reading picked from the concordance's list reaches the line", met.length >= 3 && !b5.length, say(b5, "every pick reached it"));
+console.log("  --  B2 with a block pressed, the concordance row reads the whole word  -  not judged: the concordance's table was retired on 20 December 2026 at the owner's word");
+console.log("  --  B3 the row's count is the block's letters' places read so  -  not judged: the concordance's table was retired on 20 December 2026 at the owner's word");
+check("B4 another reading of the block: the line's piece follows", met.length >= 3 && b4n > 0 && !b4.length, say(b4, b4n ? `${b4n} other readings pressed, every one followed` : "no block offered another reading to press"));
+console.log("  --  B5 a reading picked from the concordance's list reaches the line  -  not judged: the concordance's table was retired on 20 December 2026 at the owner's word");
 console.log(bad ? `\n${bad} failing` : "\nall checks passed");
 process.exit(bad ? 1 : 0);

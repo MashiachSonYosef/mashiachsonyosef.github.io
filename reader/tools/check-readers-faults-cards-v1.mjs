@@ -12,6 +12,7 @@
 // One law per finding, each a short scenario pressed as a reader presses it, at a phone's 412 by 915 unless said.
 //   C2   a reading chosen through its witness line is the pill its card opens on again (Ruth 1:2 word 3)
 //   C4   a dictionary shard that fails is asked once, and once more for each press of its block
+//        (retired 20 December 2026 with the concordance table it pressed in; not judged)
 //        (the concordance, ?dict=on; Ruth 1:1 word 1)
 //   C9   a switch pressed over a block that has no reading draws no other block's notes
 //        (?rail=all; Ruth 1:1 word 4)
@@ -127,50 +128,9 @@ await law("C2", "a reading chosen through its witness line is the pill its card 
     `Ruth 1:2 word 3: «${chosen}» pressed, then its witness («${witness.trim()}»); the line reads «${line}»; the card opened again on «${again}»`);
 });
 
-// C4 (finding 4). Ruth 1:1 word 1 with the concordance on: a block pressed in the table's dropdown while every
-// shard of the dictionary store fails; then the block pressed again; then the store let through and pressed again.
-await law("C4", "a dictionary shard that fails is asked once, and once more for each press of its block", async (keep) => {
-  let failing = false; const asked = [];
-  const { ctx, p } = await openPage("b=ruth&dict=on", { route: (pg) => pg.route("**/data/dictionary-store/shards/*", (r) => { asked.push(failing); return failing ? r.abort("failed") : r.continue(); }) }); keep(ctx);
-  await pressWord(p, wordSrc("1:1", 1));
-  await p.waitForSelector("#hud .dict-tab table", { timeout: WAIT, state: "attached" });
-  await p.waitForTimeout(2000);
-  // the dropdown, opened by the row's own pill; the blocks' row in it stands where the card's block band stands
-  // among the card's bands
-  const menuOpen = async () => { if (!(await p.evaluate(() => !!document.querySelector("#hud .dict-tab .menu")))) { await p.evaluate(() => { const x = document.querySelector("#hud .dict-tab tbody tr.pick .r-pills button"); if (x) x.click(); }); await p.waitForTimeout(600); } };
-  // presses a block in the dropdown: the pressed one (again = true), or the first not pressed
-  const pressBlock = async (again) => {
-    await menuOpen();
-    return p.evaluate((again) => {
-      const bands = [...document.querySelectorAll("#hud > .rows > .band:not(.b-read)")].filter((b) => b.querySelector(".s-pills button"));
-      const at = bands.findIndex((b) => b.classList.contains("b-cell"));
-      const row = document.querySelectorAll("#hud .dict-tab .menu > .s-pills")[at];
-      const xs = row ? [...row.querySelectorAll("button")] : [];
-      const x = xs.find((y) => (y.getAttribute("aria-pressed") === "true") === again);
-      if (x) { x.click(); return "the dropdown's block"; }
-      // no dropdown to press in: the card's own button, which the dropdown's presses
-      const own = [...document.querySelectorAll("#hud > .rows .b-cell .s-pills button")].find((y) => (y.getAttribute("aria-pressed") === "true") === again);
-      if (own) { own.click(); return "the card's own block button (no dropdown stood)"; }
-      return null;
-    }, again);
-  };
-  const says = () => p.evaluate(() => { const t = document.querySelector("#hud .dict-tab"); const hit = t && [...t.querySelectorAll("*")].find((x) => x.children.length === 0 && /did not answer/u.test(x.textContent)); return hit ? hit.textContent : ""; });
-  failing = true;
-  const before = asked.length;
-  const how = await pressBlock(false);
-  if (!how) { say(false, "C4", "a dictionary shard that fails is asked once, and once more for each press of its block", "no block of Ruth 1:1 word 1 could be pressed"); return; }
-  await p.waitForTimeout(3000);
-  const first = asked.length - before, said = await says();
-  await pressBlock(true);
-  await p.waitForTimeout(2500);
-  const second = asked.length - before - first;
-  failing = false;
-  await pressBlock(true);
-  await p.waitForTimeout(3000);
-  const third = asked.length - before - first - second, saidAfter = await says();
-  say(first === 1 && second === 1 && third === 1 && /press the block again/u.test(said) && !saidAfter, "C4", "a dictionary shard that fails is asked once, and once more for each press of its block",
-    `Ruth 1:1 word 1, ${how} pressed with the store failing: ${first} request${first === 1 ? "" : "s"} in 3 seconds, the table saying «${said}»; pressed again: ${second} more; the store let through and pressed again: ${third} more, the table ${saidAfter ? `still saying «${saidAfter}»` : "saying no failure"}`);
-});
+// C4 (finding 4), RETIRED WITH THE TABLE IT PRESSED IN (20 December 2026): the concordance's table and its
+// dropdown were retired at the owner's word, the Concordance card in their place; the law is not judged
+if (!ONLY || ONLY.has("C4")) console.log("  --  C4  a dictionary shard that fails is asked once, and once more for each press of its block  ·  not judged: the concordance table it pressed in was retired on 20 December 2026 at the owner's word (the Concordance card replaced it)");
 
 // C9 (finding 9). Ruth 1:1 word 4, the whole panel drawn: the whole-form division (no dictionary gives the form
 // whole), then the switch «names: as sound».
