@@ -31,3 +31,5 @@ The owner: «the masoretic vowel pointings on each word and what they mean as a 
 ## What the page lane does with it
 
 A third card, the Masoretic card, behind its own checkbox, beside the word's card. It names the word's accent or accents and says whether each joins or divides (with the divider's rank where given). It names each vowel sign and what it marks. All in the source's own words, credited. Nothing at rest changes.
+
+The card states what each mark is and does. It never draws a reading of the verse from them. The owner's own study of Ezekiel 38:22 ended there: the dividing accent after the word for hailstones does not by itself settle whether «fire and brimstone» stand apart or belong with «stones of», and both readings stay open. So the source's facts go on the card, and the reader weighs them.
