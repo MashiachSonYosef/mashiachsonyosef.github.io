@@ -110,7 +110,13 @@ const ready = async (p, url = URL) => {
   check("P1  with nothing remembered, reads first is \"at this place\"", /at this place/i.test(order || ""), `pressed: ${order}`);
 
   const { out, judged, skipped } = await p.evaluate(LINES);
-  const off = out.filter((x) => x.line !== x.place);
+  const licensedOnly = await p.evaluate(() => !!window.__licensedOnly);
+  // the handwritten table (zone.html, THE HANDWRITTEN TABLE, 20 December 2026): at rest the page draws STEP's reader's
+  // «[the]» where STEP's data reads «<obj.>», with «licensed pills only» off as every visit opens; the line still reads
+  // the place, through the table, and nothing else may differ
+  const HAND = [["<obj.>", "[the]"]];
+  const handed = (t) => (licensedOnly ? t : String(t).split(" + ").map((x) => { const h = HAND.find(([d]) => x.trim() === d); return h ? x.replace(h[0], h[1]) : x; }).join(" + "));
+  const off = out.filter((x) => x.line !== x.place && x.line !== handed(x.place));
   check("P2  every single word carrying the pieces prints exactly them on its line", out.length > 0 && off.length === 0,
     `${out.length.toLocaleString()} words in ${judged} sections (${skipped} not lined up)${off.length ? ` · ${off.length} differ, e.g. ${off.slice(0, 3).map((x) => `${x.k}: "${x.line}" not "${x.place}"`).join(" | ")}` : ""}`);
 
