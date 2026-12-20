@@ -4,7 +4,7 @@ From Elijah (the page lane). This is the owner's request, for after the whole-en
 
 ## What the owner said
 
-- They were reading Ezekiel 38:22 with another assistant. It pointed out that the Masoretes' accents group the words: the accent on the word for hailstones divides it from the next word. The reader shows nothing of that.
+- They were studying Ezekiel 38:22 and wanted to see, on the card, how the Masoretes' accents group the words. The reader shows nothing of that today.
 - «this is super niche but id still add some of that info into the card itself»
 
 ## What the reader does today
@@ -32,4 +32,4 @@ The owner: «the masoretic vowel pointings on each word and what they mean as a 
 
 A third card, the Masoretic card, behind its own checkbox, beside the word's card. It names the word's accent or accents and says whether each joins or divides (with the divider's rank where given). It names each vowel sign and what it marks. All in the source's own words, credited. Nothing at rest changes.
 
-The card states what each mark is and does. It never draws a reading of the verse from them. The owner's own study of Ezekiel 38:22 ended there: the dividing accent after the word for hailstones does not by itself settle whether «fire and brimstone» stand apart or belong with «stones of», and both readings stay open. So the source's facts go on the card, and the reader weighs them.
+The card states what each mark is and does, from the source. It never draws a reading of the verse from them; the reader weighs that. Nothing from a chat assistant is a source for any of it: every name, class and sentence on the card is the licensed source's own, credited.
