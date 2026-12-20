@@ -24,6 +24,10 @@ Every accent prints, in gold, by its class (masoretic-marks-rule-v1: «every mar
 5. **Counts:** words covered, words with more than one accent, and words where the source and our text differ.
 6. **A second count by another road, and two runs giving the same bytes,** as in v228 to v231. Ship to the store with a letter.
 
+## Added the same day: the vowels too, for a card of their own
+
+The owner: «the masoretic vowel pointings on each word and what they mean as a 3rd toggleable card». So the source (or a second one, held the same way) also names each vowel sign at each word and says what it marks, in its own words. That includes the signs that are not vowels, where the source treats them: dagesh, mappiq, shva, meteg and the rest. The same rules hold: quoted, licensed, keyed to our text, never a code point table alone, both accent systems where it matters.
+
 ## What the page lane does with it
 
-The word's card names its accent, and says whether it joins or divides (with the divider's rank where given), in the source's own words, credited. Nothing at rest changes.
+A third card, the Masoretic card, behind its own checkbox, beside the word's card. It names the word's accent or accents and says whether each joins or divides (with the divider's rank where given). It names each vowel sign and what it marks. All in the source's own words, credited. Nothing at rest changes.
