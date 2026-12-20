@@ -27,7 +27,8 @@
 //       2026 a word of a chain opens its own card at rest
 //       (words-stand-alone-rule-v1), so a chain's head is met on the first
 //       page asked «as written» (?maqaf=maqaf), read once more for it
-//   C6  with the concordance hud on, its table and its dropdown hold to C1
+//   C6  (retired 20 December 2026 with the concordance's table; not judged)
+//       with the concordance hud on, its table and its dropdown hold to C1
 //       and C2
 //   (ONE CARD PER READING, 29 November 2026; the owner: «do you not see my
 //   point on the M/D?»: the place card shows the pressed pill's one card and
@@ -148,6 +149,7 @@ check("C2 a dictionary's words are the blue", seen.dict > 0 && dictBad.size === 
 check("C3 the lit sense of the record is the blue worn bold", seen.lit > 0 && !litBad.length, litBad.length ? litBad.slice(0, 4).join(" | ") : `${seen.lit} lit senses`);
 check("C4 a pressed division pill is the red worn bold", seen.pressedDiv > 0 && !divBad.length, divBad.length ? divBad.slice(0, 4).join(" | ") : `${seen.pressedDiv} pressed`);
 check("C5 the head's other word is the red at the regular weight", seen.other > 0 && !otherBad.length, otherBad.length ? otherBad.slice(0, 4).join(" | ") : `${seen.other} heads with another word`);
-check("C6 the concordance hud holds to C1 and C2", seen.tableHe > 0 && seen.tableDict > 0 && seen.menuLabel > 0, `${seen.tableHe} letters, ${seen.tableDict} dictionary texts, ${seen.menuLabel} quoted in its dropdown`);
+// C6 RETIRED WITH THE CONCORDANCE'S TABLE (20 December 2026, the owner; the Concordance card in its place): not judged
+console.log("  --  C6 the concordance hud holds to C1 and C2  ·  not judged: the concordance's table was retired on 20 December 2026 at the owner's word");
 console.log(bad ? `\n${bad} failing` : "\nall checks passed");
 process.exit(bad ? 1 : 0);

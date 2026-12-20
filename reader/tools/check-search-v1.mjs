@@ -412,9 +412,11 @@ const hitIndex = async (pg, L) => {
   return { i: -1, hit: null, r: await readOut(pg) };
 };
 // where the card stands open: the active word's verse and its number in it
+// (the card «as the concordance»: since 20 December 2026 the concordance's table is retired, and a hit checks the
+// Concordance card in its place, #cardsConc; the old card's class still counts where a page carries it)
 const cardAt = (pg) => pg.evaluate(() => {
   const hud = document.getElementById("hud"), act = document.querySelector(".he-text .wb.active");
-  const out = { open: !!hud && !hud.hidden, dict: !!hud && hud.classList.contains("dict"), pill: (document.getElementById("dictPill") || { getAttribute: () => null }).getAttribute("aria-pressed"),
+  const out = { open: !!hud && !hud.hidden, dict: !!hud && (hud.classList.contains("dict") || (document.getElementById("cardsConc") || { getAttribute: () => null }).getAttribute("aria-checked") === "true"), pill: (document.getElementById("dictPill") || { getAttribute: () => null }).getAttribute("aria-pressed"),
     hidden: (document.getElementById("searchOut") || {}).hidden, focus: !!hud && hud.contains(document.activeElement), onBody: document.activeElement === document.body,
     book: (document.querySelector('meta[name="reader-book"]') || {}).content || new URLSearchParams(location.search).get("b") || "", mark: window.__searchMark || null, at: "", k: "" };
   if (act) {

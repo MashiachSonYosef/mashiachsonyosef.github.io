@@ -4417,7 +4417,7 @@
   // card parked out of the way would jump back the moment the next word was
   // tapped, which is the whole thing being fixed.
   const closeHud = (release = true) => {
-    hud.hidden = true; hud.replaceChildren(); hud.classList.remove("dict", "place");
+    hud.hidden = true; hud.replaceChildren(); hud.classList.remove("dict", "place", "cards-under", "word-off");
     window.__placeCard.open = null;
     hudGen += 1;
     redrawReadings = null;
@@ -6267,7 +6267,7 @@
   const READ_MIN = 3;
   let readsShort = false;
   const rowsOverrun = () => { const rowsEl = hud.querySelector(".rows"); return Math.max(rowsEl ? [...rowsEl.children].reduce((n, c) => n + c.offsetHeight, 0) - rowsEl.clientHeight : 0, readsShort ? 2 : 0); };
-  const fitBandsNow = () => {
+  const fitBandsBare = () => {
     readsShort = false; delete hud.dataset.readRows;
     if (hud.hidden) return;
     const rowsEl = hud.querySelector(".rows");
@@ -6671,6 +6671,24 @@
       hud.dataset.readRows = String(whole);
     }
     return stands <= rowsEl.clientHeight + 1 && !lastResort && !readsShort;
+  };
+  // THE CARDS UNDER THE WORD'S CARD ARE NOT FITTED WITH IT (the cards of a word, on a phone): the word's card is
+  // fitted as it stands alone, and the cards under it are reached by scrolling the sheet
+  const fitBandsNow = () => {
+    const under = hud.classList.contains("cards-under") ? hud.querySelector(":scope > .cards-slot") : null;
+    if (!under) return fitBandsBare();
+    // THE SHEET SCROLLS AS ONE, SO THE WORD'S CARD IS NOT CAPPED (the review of 20 December 2026): the fit decides
+    // how much of the readings a card beside its word can hold, and with the cards under it that cut the readings to
+    // a few rows, or to none (a card made tight, its readings' box pinned at 29px). The fit still runs, for whatever
+    // else it lays; then every cap it set on the word's card is let go, and the card stands at its own height
+    hud.classList.remove("cards-under"); under.hidden = true;
+    try { fitBandsBare(); } finally { under.hidden = false; hud.classList.add("cards-under"); }
+    hud.classList.remove("tight", "floor");
+    for (const el of hud.querySelectorAll(":scope > .rows, :scope > .rows .band, :scope > .rows .r-pills, :scope > .rows .s-pills, :scope > .d-slot")) { el.style.height = ""; el.style.maxHeight = ""; }
+    const rowsEl0 = hud.querySelector(":scope > .rows"); if (rowsEl0) rowsEl0.scrollTop = 0;
+    // and its labels no longer say «scroll»: nothing in the word's card scrolls on its own now
+    for (const lab of hud.querySelectorAll(":scope > .rows .r-label.more")) lab.classList.remove("more");
+    return true;
   };
   // THE FOCUS ON A PRESS OF THE DICTIONARIES THAT REST SHUT RIDES THE FIT.
   // The card carries that press twice, on its withheld line and in its
@@ -8673,7 +8691,288 @@
     pref: (() => { const q = QUERY.get("dict"); if (q === "on" || q === "off") return q; /* tabled (ship 24): a choice kept on this device before the tabling is not read; the address still asks for one load */ return "off"; })(),
     ixP: null, shards: new Map(), booksP: null, zones: new Map(),
   };
-  const dictOn = () => DICT.pref === "on";
+  // THE CONCORDANCE HUD IS RETIRED (20 December 2026): its table is drawn no more; every road that turned it on
+  // checks the Concordance card instead (THE CARDS OF A WORD, below). The pill's state is the card's.
+  const dictOn = () => CARDS_ON.conc;
+  // THE CARDS OF A WORD (the owner, 20 December 2026: «three separate cards per clicked word, each behind its own
+  // checkbox, in one box like the "lines of a word" box», then «make it two cards, so the box has four checkboxes:
+  // Word · Concordance · Experimental · Masoretic»). Word is the card a press has always opened, untouched. The
+  // checked cards after it are drawn into one slot (.cards-slot) for the open word: on a wide screen a sheet of their
+  // own beside the word's card (#cardsHud), in the box's order; on a phone under the word's card, in it (cards-under);
+  // with Word unchecked, the slot is the card (word-off). A fresh visit opens on Word alone, nothing is kept on the
+  // device, and nothing at rest changes: no card is asked for a file until it opens.
+  //   Concordance  only the places a source ties together itself: every place in the thirty-nine books where STEP's
+  //                own tag for the word's main piece (the part STEP marks as the root; never a prefix tag, H9xxx)
+  //                is the same as here, by book with counts, STEP's own English at each, byte for byte, and a press
+  //                goes to the verse (data/step-tag-places-v1/, tools/bake-step-tag-places-v1.mjs, loaded only
+  //                when the card opens). It replaces the concordance hud (tabled since ship 24; retired on /toggles/):
+  //                ?dict=on, the hud's switch on the rail and a search's hit check it.
+  //   Experimental the readings matched by letters, not definitions: the spelling pool the older card stood on
+  //                (?card=spelling), every reading any dictionary files under the word's letters, each with its
+  //                source; labeled as the owner labels it.
+  //   Masoretic    waits on the corpus lane's source; its checkbox stands, unpressable.
+  // RULE: cards-rule-v1-a-words-cards-are-checked-in-one-box-and-the-concordance-is-only-what-a-source-ties-together
+  const CARD_KINDS = ["word", "conc", "exp"];
+  const CARDS_REST = { word: true, conc: false, exp: false };
+  const CARDS_ON = (() => {
+    // the address asks for one load: ?cards=word,concordance,experimental (the checks ask it); the retired
+    // concordance's own address, ?dict=on, checks the Concordance as well
+    const q = QUERY.get("cards"), on = { ...CARDS_REST };
+    if (q !== null) {
+      const ks = q.split(",").map((x) => ({ word: "word", concordance: "conc", conc: "conc", experimental: "exp", exp: "exp" })[x.trim()]).filter(Boolean);
+      if (ks.length) for (const k of CARD_KINDS) on[k] = ks.includes(k);
+    }
+    if (QUERY.get("dict") === "on") on.conc = true;
+    return on;
+  })();
+  const cardsAtRest = () => CARD_KINDS.every((k) => CARDS_ON[k] === CARDS_REST[k]);
+  const cardsHud = document.getElementById("cardsHud");
+  const WIDE_CARDS = window.matchMedia("(min-width: 50rem)");
+  let cardsSlot = null;       // the open word's slot: its cards, drawn once per open
+  let cardsFor = null;        // what the slot was drawn for: { gen, key, site, bin }
+  window.__cards = { on: { ...CARDS_ON }, layout: null, conc: null, exp: null, faults: [] };
+  const STP = { ixP: null, shards: new Map() };
+  const STP_DIR = `${ROOT}data/step-tag-places-v1/`;
+  const stpGz = (rel) => fetch(STP_DIR + rel).then((r) => { if (!r.ok) throw new Error(`${rel}: ${r.status}`); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json(); });
+  const stpIndex = () => STP.ixP || (STP.ixP = fetch(`${STP_DIR}index.json`).then((r) => { if (!r.ok) throw new Error(`index.json: ${r.status}`); return r.json(); }).catch((e) => { STP.ixP = null; throw e; }));
+  // a tag's shard, as the bake files it: the tag's number divided by 50, three digits (a fetch that failed is let go)
+  const stpShardOf = (tag) => { const x = /^H(\d{1,4})/u.exec(String(tag)); return x ? String(Math.floor(Number(x[1]) / 50)).padStart(3, "0") : null; };
+  const stpPlaces = async (tag) => {
+    const ix = await stpIndex(), s = stpShardOf(tag);
+    if (!s) return { ix, places: [] };
+    if (!STP.shards.has(s)) STP.shards.set(s, stpGz(`shards/${s}.json.gz`).catch((e) => { STP.shards.delete(s); throw e; }));
+    const sh = await STP.shards.get(s);
+    return { ix, places: (sh && sh.tags && sh.tags[tag]) || [] };
+  };
+  // a word's main tags at its place: the parts STEP marks as the root in the place answers, never a prefix tag
+  const mainTagsAt = (e) => {
+    const forms = [...((e && e.f) || [])].sort((x, y) => (x.r === 2 ? 1 : 0) - (y.r === 2 ? 1 : 0));
+    const out = [];
+    for (const f of forms) for (const p of ((f.t || {}).p || [])) if (Array.isArray(p) && p[2] === 1 && p[1] && !/^H9\d{3}/u.test(String(p[1])) && !out.includes(String(p[1]))) out.push(String(p[1]));
+    return out;
+  };
+  // a place's address on the site: this chapter's own page takes the hash, any other page is gone to
+  const studyHref = (book, ref, w) => {
+    const ch = String(ref).split(":")[0];
+    const here = book === BOOK && (!META("reader-at") || META("reader-at") === ch);
+    if (here) return `#${ref}:${w}`;
+    return META("reader-book") ? `/${book}/${ch}/#${ref}:${w}` : `${location.pathname}?b=${encodeURIComponent(book)}#${ref}:${w}`;
+  };
+  const scEl = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; };
+  const stepCreditLine = () => {
+    const c = PLACE.credits("step"), p = scEl("p", "sc-credit");
+    p.append(`${c.name} (TAHOT), CC BY 4.0: ${c.words}. `);
+    const a = scEl("a", null, c.text); a.href = c.href; a.target = "_blank"; a.rel = "noopener";
+    p.append(a);
+    return p;
+  };
+  // THE CONCORDANCE CARD: every place STEP gives the word's own tag, by book with counts
+  const drawConcCard = async (card, gen, site) => {
+    card.append(scEl("h3", null, "Concordance"), scEl("p", "sc-says", "Every place STEP tags as this word"));
+    const say = scEl("p", "sc-note", "asking STEP's places\u2026"); card.append(say);
+    if (!site) { say.textContent = "STEP's tags stand at the words of the thirty-nine books, and this word is not one of them"; window.__cards.conc = { ref: null, w: 0, tags: [], books: [] }; return; }
+    const ch = Number(String(site.ref).split(":")[0]), n = site.numberOf(site.wordOf);
+    let doc = null;
+    try { doc = await PLACE.chapter(BOOK, ch); } catch (err) { if (gen === hudGen) { say.textContent = "STEP's places did not answer; close the card and open it again"; window.__cards.faults.push(String((err && err.message) || err)); } return; }
+    if (gen !== hudGen) return;
+    const v = ((doc && doc.verses) || []).find((x) => x.l === site.ref);
+    let k = 0; const e = v && n ? v.e.find((x) => x.m === undefined && (k += 1) === n) : null;
+    const tags = mainTagsAt(e);
+    window.__cards.conc = { ref: site.ref, w: n, tags, books: [] };
+    if (!tags.length) { say.textContent = "STEP marks no part of this word as its root, so no tag of STEP's stands for it here"; return; }
+    let got = [];
+    try { got = await Promise.all(tags.map((t) => stpPlaces(t))); } catch (err) { if (gen === hudGen) { say.textContent = "STEP's places did not answer; close the card and open it again"; window.__cards.faults.push(String((err && err.message) || err)); } return; }
+    if (gen !== hudGen) return;
+    say.remove();
+    // THE CARD, EXACTLY (the owner, 20 December 2026: «thats our approved concordence card, step concordenced for
+    // us»): STEP's full tag, letter and all; first «this book», the word's own book, its places in verse order; then
+    // «elsewhere», every other book's places by book in the record's order, each with its count; each place our verse
+    // number and STEP's own English there, byte for byte; a press goes to the verse
+    tags.forEach((tag, ti) => {
+      const { ix, places } = got[ti];
+      const sec = scEl("div", "sc-tag-block"); sec.dataset.tag = tag;
+      const head = scEl("p", "sc-says");
+      head.append("STEP's tag ", scEl("b", "sc-tag", tag), ` \u00b7 ${places.length.toLocaleString("en-US")} place${places.length === 1 ? "" : "s"}`);
+      sec.append(head);
+      const bi = ix.books.findIndex((b) => b.book === BOOK);
+      const isHere = (pl) => pl[0] === bi && pl[1] === site.ref && pl[2] === n;
+      const placeList = (book, list) => {
+        const ul = scEl("ul", "sc-places");
+        for (const pl of list) {
+          const li = scEl("li"), a = scEl("a");
+          a.href = studyHref(book, pl[1], pl[2]);
+          a.dataset.at = `${book} ${pl[1]}:${pl[2]}`;
+          if (isHere(pl)) { a.classList.add("here"); a.setAttribute("aria-current", "true"); }
+          a.append(scEl("span", "sc-at", `${pl[1]}:${pl[2]}`), scEl("span", "sc-en", pl[3]));
+          li.append(a); ul.append(li);
+        }
+        return ul;
+      };
+      const mine = places.filter((pl) => pl[0] === bi), rest = places.filter((pl) => pl[0] !== bi);
+      const byBook = new Map();
+      for (const pl of rest) { if (!byBook.has(pl[0])) byBook.set(pl[0], []); byBook.get(pl[0]).push(pl); }
+      const rec = { tag, places: places.length, here: mine.length, elsewhere: rest.length, books: [] };
+      // this book: the word's own book, open, in verse order
+      const own = scEl("div", "sc-here-book"); own.dataset.book = BOOK;
+      const ownHead = scEl("p", "sc-group");
+      ownHead.append(scEl("b", null, "this book"), ` \u00b7 ${(ix.books[bi] || {}).title || BOOK} `, scEl("span", "sc-n", mine.length.toLocaleString("en-US")));
+      own.append(ownHead, placeList(BOOK, mine));
+      sec.append(own);
+      // elsewhere: every other book, by the record's order, each with its count, its places drawn when it is opened
+      const away = scEl("div", "sc-elsewhere");
+      const awayHead = scEl("p", "sc-group");
+      awayHead.append(scEl("b", null, "elsewhere"), " ", scEl("span", "sc-n", rest.length.toLocaleString("en-US")), byBook.size ? ` in ${byBook.size} book${byBook.size === 1 ? "" : "s"}` : "");
+      away.append(awayHead);
+      for (const [obi, list] of [...byBook].sort((x, y) => x[0] - y[0])) {
+        const b = ix.books[obi] || {};
+        rec.books.push({ book: b.book, n: list.length });
+        const det = scEl("details", "sc-book"); det.dataset.book = b.book || "";
+        const sum = scEl("summary"); sum.append(scEl("span", "sc-name", b.title || b.book || ""), scEl("span", "sc-n", list.length.toLocaleString("en-US")));
+        det.append(sum);
+        det.addEventListener("toggle", () => { if (det.open && !det.querySelector(".sc-places")) det.append(placeList(b.book, list)); });
+        away.append(det);
+      }
+      sec.append(away);
+      window.__cards.conc.books.push(rec);
+      card.append(sec);
+    });
+    card.append(stepCreditLine());
+  };
+  // THE EXPERIMENTAL CARD: the spelling pool, every reading any dictionary files under the word's letters
+  // (the owner, 20 December 2026: «today's character-matching scheme as built, unchanged, over every source in the
+  // store and every text, not only the 12 dictionaries and the 39 books. Sources the owner switched off
+  // (data/source-defaults-v1.json) stay off»: the pool as the older card asks it, the dictionaries that rest shut
+  // asked too (everyKind), the source switches standing, for a word of any text, its own text's)
+  const drawExpCard = async (card, gen, key, bin) => {
+    card.append(scEl("h3", null, "Experimental"), scEl("p", "sc-says", "experimental: matched by letters, not definitions"));
+    const say = scEl("p", "sc-note", "asking the catalog\u2026"); card.append(say);
+    let list = null;
+    try { list = await poolFor(key, { everyKind: true, ...(bin && bin !== zone ? { bin } : {}) }); } catch (err) { if (gen === hudGen) { say.textContent = "the catalog could not be reached for this word; close the card and open it again"; window.__cards.faults.push(String((err && err.message) || err)); } return; }
+    if (gen !== hudGen) return;
+    list = Array.isArray(list) ? list : [];
+    sortPool(list, key);
+    window.__cards.exp = { key, readings: list.length };
+    if (!list.length) { say.textContent = "no dictionary files a reading under these letters"; return; }
+    say.remove();
+    const ul = scEl("ul", "sc-readings");
+    for (const g of list) {
+      const li = scEl("li");
+      li.append(scEl("span", "sc-en", spanJoin(g.text)));
+      const rs = (g.records || []).map((r) => readingOfRow(r));
+      const ms = (index && index.m_sources) || {};
+      const names = [...new Set((g.records || []).map((r, i) => (ms[r[3]] ? titleOfM(ms[r[3]]) : "") || rs[i].m).filter(Boolean))];
+      if (names.length) li.append(scEl("span", "sc-from", names.join(" \u00b7 ")));
+      const chip = licenseChipFor(rs); if (chip) li.append(chip);
+      ul.append(li);
+    }
+    card.append(ul);
+  };
+  // the slot for the open word, drawn once per open (gen) with the cards checked now
+  const drawCardsSlot = () => {
+    if (!cardsFor || cardsFor.gen !== hudGen) return null;
+    const slot = scEl("div", "cards-slot"); slot.setAttribute("role", "group"); slot.setAttribute("aria-label", "the other cards of this word");
+    if (CARDS_ON.conc) { const c = scEl("section", "study-card conc-card"); slot.append(c); drawConcCard(c, hudGen, cardsFor.site); }
+    if (CARDS_ON.exp) { const c = scEl("section", "study-card exp-card"); slot.append(c); drawExpCard(c, hudGen, cardsFor.key, cardsFor.bin); }
+    return slot;
+  };
+  // where the slot stands: beside the word's card (wide), under it (phone), or as the card (Word unchecked)
+  const mountCards = () => {
+    const extra = CARDS_ON.conc || CARDS_ON.exp;
+    const live = !!cardsFor && cardsFor.gen === hudGen;
+    if (!live || !extra) {
+      if (cardsSlot) cardsSlot.remove();
+      cardsSlot = null;
+      hud.classList.remove("cards-under", "word-off");
+      cardsHud.hidden = true; cardsHud.replaceChildren();
+      window.__cards.layout = live ? "word" : null;
+      return;
+    }
+    if (!cardsSlot || cardsSlot.dataset.made !== `${hudGen}:${CARDS_ON.conc}:${CARDS_ON.exp}`) {
+      if (cardsSlot) cardsSlot.remove();
+      cardsSlot = drawCardsSlot();
+      if (!cardsSlot) return;
+      cardsSlot.dataset.made = `${hudGen}:${CARDS_ON.conc}:${CARDS_ON.exp}`;
+    }
+    const layout = !CARDS_ON.word ? "alone" : WIDE_CARDS.matches ? "side" : "stacked";
+    hud.classList.toggle("word-off", layout === "alone");
+    hud.classList.toggle("cards-under", layout === "stacked");
+    if (layout === "side") {
+      if (cardsSlot.parentNode !== cardsHud) cardsHud.replaceChildren(cardsSlot);
+      cardsHud.hidden = false;
+      placeCardsHud(true);
+    } else {
+      if (cardsSlot.parentNode !== hud) hud.append(cardsSlot);
+      cardsHud.hidden = true; cardsHud.replaceChildren();
+    }
+    window.__cards.layout = layout;
+  };
+  // the sheet beside the word's card: at its right, at its top; where the window has no room at its right, the word's
+  // card gives way to the left so the two stand in the box's order (a card the reader moved is the reader's, and the
+  // sheet then stands where it can)
+  let cardsHudKey = "";
+  const placeCardsHud = (force = false) => {
+    if (cardsHud.hidden) { cardsHudKey = ""; return; }
+    // (the word's card is built before it is placed and shown: the sheet waits with it)
+    cardsHud.style.visibility = hud.hidden ? "hidden" : "";
+    if (hud.hidden) return;
+    const pad = 8, gap = 10;
+    let h = hud.getBoundingClientRect();
+    const w = cardsHud.offsetWidth || 368;
+    if (!hudMoved && h.right + gap + w > window.innerWidth - pad) {
+      const left = Math.max(pad, window.innerWidth - pad - w - gap - h.width);
+      if (Math.abs(left - h.left) > 0.5) { hud.style.left = `${left}px`; h = hud.getBoundingClientRect(); }
+    }
+    const left = Math.min(h.right + gap, window.innerWidth - pad - w);
+    const maxH = Math.max(160, Math.min(window.innerHeight * 0.84, 800));
+    const top = Math.max(pad, Math.min(h.top, window.innerHeight - pad - Math.min(cardsHud.scrollHeight || maxH, maxH)));
+    const key = `${Math.round(left)},${Math.round(top)},${Math.round(maxH)}`;
+    if (!force && key === cardsHudKey) return;
+    cardsHudKey = key;
+    cardsHud.style.left = `${left}px`; cardsHud.style.top = `${top}px`; cardsHud.style.maxHeight = `${Math.floor(maxH)}px`;
+  };
+  (function cardsLoop() {
+    if (cardsSlot && (!cardsFor || cardsFor.gen !== hudGen)) mountCards();
+    else if (cardsSlot && cardsSlot.parentNode === hud && hud.lastElementChild !== cardsSlot) hud.append(cardsSlot);
+    else if (!cardsHud.hidden) placeCardsHud();
+    requestAnimationFrame(cardsLoop);
+  })();
+  WIDE_CARDS.addEventListener("change", () => mountCards());
+  // the open card's word: asked by the card as it is built (openHud, after its head), for this book's words alone
+  const cardsOpened = (gen, key, site, bin) => {
+    // a word of any text: the Experimental asks its own text's letters; the Concordance stands at the thirty-nine
+    // books' words, where STEP's places are (site)
+    cardsFor = key ? { gen, key, site: site && site.wordOf ? site : null, bin } : null;
+    if (!cardsFor) { mountCards(); return; }
+    mountCards();
+  };
+  // THE BOX: any of the three checked, at least one; Masoretic waits
+  const cardsBtns = { word: document.getElementById("cardsWord"), conc: document.getElementById("cardsConc"), exp: document.getElementById("cardsExp") };
+  let paintCardsBox = () => {};
+  const chooseCards = (k, on) => {
+    if (!CARD_KINDS.includes(k) || CARDS_ON[k] === on) return;
+    if (!on && CARD_KINDS.filter((x) => CARDS_ON[x]).length === 1) return;
+    CARDS_ON[k] = on;
+    window.__cards.on = { ...CARDS_ON };
+    paintCardsBox();
+    // an open card follows: the word's card itself is untouched, the slot is drawn again for what is checked
+    if (!hud.hidden) mountCards();
+  };
+  paintCardsBox = () => {
+    const ons = CARD_KINDS.filter((k) => CARDS_ON[k]).length;
+    for (const k of CARD_KINDS) {
+      const b = cardsBtns[k]; if (!b) continue;
+      b.classList.toggle("on", CARDS_ON[k]); b.setAttribute("aria-checked", String(CARDS_ON[k]));
+      b.disabled = CARDS_ON[k] && ons === 1;
+    }
+    for (const m of document.querySelectorAll("#menuPick .menu-cards button")) {
+      const box = document.getElementById(m.dataset.for); if (!box) continue;
+      m.classList.toggle("on", box.classList.contains("on")); m.setAttribute("aria-checked", box.getAttribute("aria-checked")); m.disabled = box.disabled;
+    }
+    const dp = document.getElementById("dictPill");
+    if (dp) { dp.classList.toggle("on", CARDS_ON.conc); dp.setAttribute("aria-pressed", String(CARDS_ON.conc)); }
+  };
+  for (const k of CARD_KINDS) if (cardsBtns[k]) cardsBtns[k].addEventListener("click", (e) => { e.stopPropagation(); chooseCards(k, !CARDS_ON[k]); });
+  paintCardsBox();
   // A SEARCH'S HIT, WAITING TO BE OPENED where it lands, on this page or the
   // one it goes to (the second review of the search, 2026-10-18): which book
   // and place, and whether the keys chose it. A landing takes it once; one
@@ -10738,7 +11037,8 @@
     const cardRead = new Promise((r) => { cardReadDone = r; });
     // a ketiv/qere site: the store may file this place under either side's letters
     const kqAlt = word && word.kq ? (word.kq.k || word.kq.q ? [word.kq.k, word.kq.q] : kqSides(word.s)).map(lettersOf) : [];
-    if (dictOn() && bin === zone && region && region.k && !opts.run && regionIndex !== -1) renderDictTab(region.form_k || region.k, openSite, myGen, cardRead, kqAlt);
+    // the concordance hud's table is retired (THE CARDS OF A WORD): the other cards checked are drawn for this word
+    cardsOpened(myGen, region && region.k && !opts.run && regionIndex !== -1 ? (region.form_k || region.k) : null, bin === zone ? openSite : null, bin);
     renderParts(partsSlot, bin === zone ? (opts.word || word) : null);
     renderHoh(hohSlot, region, opts.word || word);
     renderVolume(volSlot, bin === zone ? unitId : null);
@@ -15201,7 +15501,9 @@
     // pressing it is not a press away from the card — it is a press ON the
     // card, made from where the control lives. Closing on it would mean the
     // reader could only change the order with nothing open to see it change.
-    if (hud.contains(e.target) || e.target.closest(".wb") || e.target.closest("#rail")) return;
+    // (the cards of a word: the other cards' sheet is the card's, and the box that checks them governs it as the order
+    // switch does)
+    if (hud.contains(e.target) || e.target.closest(".wb") || e.target.closest("#rail") || e.target.closest("#cardsHud, #cardsBox, .menu-cards")) return;
     closeHud(); payLanes();
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeHud(); payLanes(); } });
@@ -16914,13 +17216,11 @@
     // default off so that already says that")
     dictState.textContent = "";
   };
+  // the retired concordance hud's switch (on the rail) checks the Concordance card (THE CARDS OF A WORD)
   dictPill.addEventListener("click", (e) => {
     e.stopPropagation();
-    DICT.pref = dictOn() ? "off" : "on";
-    try { localStorage.setItem("fh.dict", DICT.pref); } catch { /* the choice still stands on this page */ }
+    chooseCards("conc", !CARDS_ON.conc);
     paintDict();
-    // an open card is the other kind of card now: it is opened again
-    if (!hud.hidden) reopenCard();
   });
   paintDict();
   // READINGS MATCHED BY SPELLING: the older card's one switch (the note above placeCardOf). The pill is drawn
@@ -16977,7 +17277,7 @@
   const resetPill = document.getElementById("resetPill"), resetState = document.getElementById("resetState");
   const picksNow = () => [...pickedByForm.values()].filter((m) => m.cut || m.cells.size).length + pickedQForm.size;
   const switchesAtDefault = () => LINES.he && LINES.en && !LINES.tr && (document.body.classList.contains("en") ? "en" : "he") === SWITCHES_DEFAULT.mode
-    && blobsPref === SWITCHES_DEFAULT.blobs && numsPref === SWITCHES_DEFAULT.nums && DICT.pref === SWITCHES_DEFAULT.dict && signsPref === SWITCHES_DEFAULT.signs && nonamesPref === SWITCHES_DEFAULT.namelead && sensesPref === SWITCHES_DEFAULT.senses
+    && blobsPref === SWITCHES_DEFAULT.blobs && numsPref === SWITCHES_DEFAULT.nums && cardsAtRest() && signsPref === SWITCHES_DEFAULT.signs && nonamesPref === SWITCHES_DEFAULT.namelead && sensesPref === SWITCHES_DEFAULT.senses
     // the dictionaries that rest shut, on a book where they do (dictionary-kinds-rule-v1); the reader's own source switches are theirs, and reset leaves them
     && (!kindsHere || kindsPref === SWITCHES_DEFAULT.kinds)
     // which card a word opens, on a book that has place answers: where this page rests (CARD_REST)
@@ -17041,7 +17341,8 @@
     if ((document.body.classList.contains("en") ? "en" : "he") !== SWITCHES_DEFAULT.mode) setMode(SWITCHES_DEFAULT.mode);
     if (blobsPref !== SWITCHES_DEFAULT.blobs) chooseBlobs(SWITCHES_DEFAULT.blobs);
     if (numsPref !== SWITCHES_DEFAULT.nums) { numsPref = SWITCHES_DEFAULT.nums; try { localStorage.setItem(NUMS_KEY, numsPref); } catch { /* the choice still stands on this page */ } paintNums(true); }
-    if (DICT.pref !== SWITCHES_DEFAULT.dict) { DICT.pref = SWITCHES_DEFAULT.dict; try { localStorage.setItem("fh.dict", DICT.pref); } catch { /* the choice still stands on this page */ } paintDict(); }
+    // the cards of a word go back to Word alone, as a fresh visit opens
+    if (!cardsAtRest()) { for (const k of ["conc", "exp", "word"]) { if (CARDS_ON[k] !== CARDS_REST[k]) { CARDS_ON[k] = CARDS_REST[k]; } } window.__cards.on = { ...CARDS_ON }; paintCardsBox(); if (!hud.hidden) mountCards(); paintDict(); }
     if (signsPref !== SWITCHES_DEFAULT.signs) chooseBlanks(SWITCHES_DEFAULT.signs);
     if (nonamesPref !== SWITCHES_DEFAULT.namelead) chooseNames(SWITCHES_DEFAULT.namelead);
     if (sensesPref !== SWITCHES_DEFAULT.senses) chooseSenses(SWITCHES_DEFAULT.senses);
@@ -17190,7 +17491,8 @@
       } catch { /* the first place in the books' order still leads there */ }
       if (mine !== goGen) return;
       // a hit opens as the concordance
-      if (!dictOn()) { DICT.pref = "on"; try { localStorage.setItem("fh.dict", "on"); } catch { /* on for this page */ } paintDict(); }
+      // (the concordance hud is retired: a hit checks the Concordance card)
+      if (!dictOn()) { chooseCards("conc", true); paintDict(); }
       // it opens the word's own card even where the word is one of a run's,
       // and, chosen from the keys, the keys go on into it, on this page or
       // the next (SEARCH_LAND)
@@ -19678,6 +19980,21 @@
         if (land && land.keys) DICT.focusAt = Date.now();
         if (runEl && runEl.__ink) wb.__openWord([...runEl.__ink.querySelectorAll(":scope > .wb")].indexOf(wb));
         else (wb.querySelector(".w span") || wb.querySelector(".w"))?.click();
+        // A HIT CHOSEN WITH THE KEYBOARD LEAVES FOCUS IN THE CARD (check-search-v1 S16). The concordance's table took
+        // it until the table was retired (20 December 2026, the Concordance card in its place): the card's pressed
+        // reading takes it now, once its readings have come, else, after a moment, the card's first button
+        if (land && land.keys) {
+          const t1 = Date.now();
+          const give = () => {
+            const h = document.getElementById("hud");
+            if (h && !h.hidden && h.contains(document.activeElement)) return;
+            const pill = h && !h.hidden ? h.querySelector('.b-read .r-pills button[aria-pressed="true"]') : null;
+            const to = pill || (h && !h.hidden && Date.now() - t1 > 1500 ? h.querySelector("button, a[href]") : null);
+            if (to) { to.focus({ preventScroll: true }); return; }
+            if (Date.now() - t1 < 4000) setTimeout(give, 80);
+          };
+          setTimeout(give, 80);
+        }
         // the card is open: the address goes back to the chapter's, as a
         // hash the reader has moved away from does (THE READING PLACE)
         try { if (WORD_AT.test(decodeURIComponent(location.hash.slice(1)))) history.replaceState(null, "", location.pathname + location.search); } catch { /* the hash stays */ }
@@ -19840,6 +20157,14 @@
     m.addEventListener("click", () => { passing = true; try { box.click(); } finally { passing = false; } paintMenu(); });
     menuLines.append(m);
   }
+  // the row's box of the cards of a word stands second, after the lines' box, by the same law
+  const menuCards = document.createElement("div"); menuCards.className = "menu-lines menu-cards"; menuCards.setAttribute("role", "group"); menuCards.setAttribute("aria-label", "the cards of a word");
+  for (const box of document.querySelectorAll("#cardsBox .line-btn")) {
+    const m = document.createElement("button"); m.type = "button"; m.className = "line-btn"; m.setAttribute("role", "checkbox"); m.dataset.for = box.id; m.title = box.title;
+    m.append(Object.assign(document.createElement("span"), { textContent: box.textContent }), Object.assign(document.createElement("span"), { className: "mode-dir" }));
+    m.addEventListener("click", () => { passing = true; try { box.click(); } finally { passing = false; } paintMenu(); });
+    menuCards.append(m);
+  }
   const paintMenu = () => {
     const live = rowPills();
     for (const [id, m] of mirrors) if (!live.some((x) => x.id === id)) { m.remove(); mirrors.delete(id); }
@@ -19868,7 +20193,10 @@
       // STEP; the review of 15 November 2026: the mirror said nothing of it)
       for (const a of ["aria-expanded", "aria-controls"]) { const v = pill.getAttribute(a); if (v == null) m.removeAttribute(a); else m.setAttribute(a, v); }
     });
+    if (menuCards.parentNode !== menuPick || menuCards.nextSibling !== next) menuPick.insertBefore(menuCards, next);
+    next = menuCards;
     if (menuLines.parentNode !== menuPick || menuLines.nextSibling !== next) menuPick.insertBefore(menuLines, next);
+    for (const m of menuCards.children) { const box = document.getElementById(m.dataset.for); m.setAttribute("aria-checked", box.getAttribute("aria-checked")); m.classList.toggle("on", box.classList.contains("on")); m.disabled = box.disabled; }
     for (const m of menuLines.children) { const box = document.getElementById(m.dataset.for); m.setAttribute("aria-checked", box.getAttribute("aria-checked")); m.classList.toggle("on", box.classList.contains("on")); m.disabled = box.disabled; }
   };
   new MutationObserver(() => { if (!menuPick.hidden) paintMenu(); })

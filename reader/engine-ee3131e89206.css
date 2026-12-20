@@ -1633,6 +1633,49 @@
      scrolls inside it, so an entry opened or shut moves nothing. The look of
      what stands inside the body travels with the code that draws it. */
   #hud.place { height: min(84vh, 50rem); }
+  /* THE CARDS OF A WORD (the owner, 20 December 2026: Word · Concordance · Experimental · Masoretic, each behind its
+     own checkbox). The checked cards after the word's own stand in one slot (.cards-slot). On a wide screen the slot
+     is a sheet of its own (#cardsHud) beside the word's card, the same sheet in bronze, in the box's order; on a
+     phone it stands under the word's card, in it, and the sheet scrolls as one (#hud.cards-under). With Word
+     unchecked the slot is the card (#hud.word-off): its head stays, to move it and to shut it. */
+  #cardsHud { position: fixed; z-index: 70; width: min(23rem, 92vw); max-height: min(84vh, 50rem);
+    display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    background: var(--bg); border: 1px solid var(--bronze-dim); border-radius: 0.7rem;
+    padding: 0.85rem 1.05rem; box-shadow: var(--shadow-card); }
+  #cardsHud[hidden], .cards-slot[hidden] { display: none !important; }
+  #hud.cards-under.place, #hud.word-off.place { height: auto; }
+  /* (#hud .rows, below, sets flex: 1 1 auto at the same weight and later, so the readings shrank to nothing under the
+     cards; the rows are named here to outweigh it) */
+  #hud.cards-under > *, #hud.cards-under > .rows { flex-shrink: 0; }
+  #hud.cards-under > .place-card { flex: none; min-height: 0; overflow: visible; }
+  #hud.word-off > :not(.head):not(.cards-slot):not(.c-back) { display: none !important; }
+  #hud > .cards-slot { flex: none; border-top: 1px solid var(--bronze-dim); margin-top: 0.6rem; padding-top: 0.5rem; }
+  #hud.word-off > .cards-slot { border-top: 0; margin-top: 0; padding-top: 0; }
+  .cards-slot { display: flex; flex-direction: column; gap: 0.9rem; font-size: 0.86rem; line-height: 1.45; }
+  .cards-slot .study-card + .study-card { border-top: 1px solid var(--bronze-dim); padding-top: 0.7rem; }
+  .cards-slot h3 { margin: 0 0 0.15rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bronze); }
+  .cards-slot .sc-says { margin: 0 0 0.45rem; color: var(--silver); font-size: 0.78rem; }
+  .cards-slot .sc-tag { font-variant-numeric: tabular-nums; color: var(--silver); }
+  .cards-slot .sc-note { margin: 0.2rem 0; color: var(--muted); font-size: 0.8rem; }
+  .cards-slot details.sc-book { border-bottom: 1px dotted var(--line); }
+  .cards-slot details.sc-book > summary { cursor: pointer; display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.28rem 0; color: var(--ink-strong); }
+  .cards-slot details.sc-book > summary .sc-n { color: var(--silver); font-variant-numeric: tabular-nums; }
+  .cards-slot details.sc-book[open] > summary { color: var(--sel); font-weight: 700; }
+  .cards-slot .sc-places { list-style: none; margin: 0 0 0.4rem; padding: 0; }
+  .cards-slot .sc-group { margin: 0.45rem 0 0.2rem; color: var(--bronze); font-size: 0.78rem; }
+  .cards-slot .sc-group b { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.7rem; }
+  .cards-slot .sc-group .sc-n { color: var(--silver); font-variant-numeric: tabular-nums; }
+  .cards-slot .sc-places li { margin: 0; }
+  .cards-slot .sc-places a { display: flex; gap: 0.6rem; padding: 0.16rem 0.2rem; border-radius: 0.3rem; text-decoration: none; color: inherit; }
+  .cards-slot .sc-places a:hover, .cards-slot .sc-places a:focus-visible { background: var(--press-wash); }
+  .cards-slot .sc-places a.here { color: var(--sel); font-weight: 700; background: var(--press-wash); }
+  .cards-slot .sc-at { flex: none; min-width: 4.4em; color: var(--silver); font-variant-numeric: tabular-nums; }
+  .cards-slot .sc-en { color: var(--tekhelet-ink); }
+  .cards-slot .sc-readings { list-style: none; margin: 0; padding: 0; }
+  .cards-slot .sc-readings li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; padding: 0.22rem 0; border-bottom: 1px dotted var(--line); }
+  .cards-slot .sc-readings .sc-from { color: var(--muted); font-size: 0.76rem; }
+  .cards-slot .sc-credit { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.72rem; overflow-wrap: anywhere; }
+  .cards-slot .sc-credit a { color: var(--link); }
   /* a pill of the row that is not offered (the older card's switch on a work with no place answers; the switches
      that act only on the older card while the place card stands) leaves the row, and the Menu with it: a pick's
      own display would otherwise show it through its hidden attribute */

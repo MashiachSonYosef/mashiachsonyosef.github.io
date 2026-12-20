@@ -29,7 +29,7 @@
   try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
-<link rel="stylesheet" href="/reader/engine-a8aa9d318afc.css">
+<link rel="stylesheet" href="/reader/engine-ee3131e89206.css">
 </head>
 <body>
 <header class="top">
@@ -106,6 +106,15 @@
          listed and a checkbox next to them, 3 separate toggles is hard to understand»): the three lines of a word in
          one box, each name with its checkbox beside it, any of them checked and at least one. -->
     <span class="mode-pick line-pick"><span class="line-box" id="lineBox" role="group" aria-label="the lines of a word" aria-describedby="lineState" title="what each word shows: check any of the three, at least one"><button type="button" class="line-btn on" id="lineHe" role="checkbox" aria-checked="true" title="each word's Hebrew; unchecked, the words run left to right">Hebrew</button><button type="button" class="line-btn" id="lineTr" role="checkbox" aria-checked="false" title="STEP's transliteration of each word (TAHOT, CC BY 4.0): a dot parts the syllables, the capital marks the stressed one, a slash parts the pieces">transliteration</button><button type="button" class="line-btn on" id="lineEn" role="checkbox" aria-checked="true" title="each word's English: the line under it">English</button></span><span class="mode-dir" id="lineState"></span></span>
+    <!-- THE CARDS OF A WORD (the owner, 20 December 2026: «three separate cards per clicked word, each behind its own
+         checkbox, in one box like the "lines of a word" box», and the same day «make it two cards, so the box has four
+         checkboxes: Word · Concordance · Experimental · Masoretic»). Word is the card a press has always opened.
+         Concordance: only the places a source ties together itself, every place STEP gives the same tag for the word's
+         main piece (data/step-tag-places-v1/). Experimental: the readings matched by letters, not definitions (the
+         spelling pool). Masoretic waits on the corpus lane's source, and its checkbox stands unpressable until then.
+         Nothing is kept on the device: every visit opens on Word alone, and nothing at rest changes. Checked cards
+         stand side by side on a wide screen, in this order, and one under another on a phone, the word's on top. -->
+    <span class="mode-pick cards-pick"><span class="line-box" id="cardsBox" role="group" aria-label="the cards of a word" aria-describedby="cardsState" title="which cards a pressed word opens: check any, at least one"><button type="button" class="line-btn on" id="cardsWord" role="checkbox" aria-checked="true" title="the word's own card: what each source says at this very word">Word</button><button type="button" class="line-btn" id="cardsConc" role="checkbox" aria-checked="false" title="every place STEP gives the same tag for the word's main piece, by book (STEPBible-Data, TAHOT, CC BY 4.0)">Concordance</button><button type="button" class="line-btn" id="cardsExp" role="checkbox" aria-checked="false" title="experimental: matched by letters, not definitions: every reading any dictionary files under the word's letters">Experimental</button><button type="button" class="line-btn" id="cardsMas" role="checkbox" aria-checked="false" disabled title="the Masoretic card waits on the corpus lane's source">Masoretic</button></span><span class="mode-dir" id="cardsState"></span></span>
     <!-- ONE PILL FOR THE READER (the owner, 2026-10-16: "if its just 1 shade
          and flips from hebrew to english that works too. you could call it on
          and off still where english is on"): the English reader on, or off,
@@ -305,6 +314,7 @@
     Each carried reading keeps its own license. A reading is printed here as the reader prints it: its "/" pieces joined by " + ", a closing period dropped, and a piece that is only a source's own sign left as a gap. Those are our changes, not the source's, and the record on each word's own card carries the source's bytes whole. Noncommercial: nothing sold, no advertising, no payment taken. What this page adds of its own is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>; where it adapts a share-alike reading, the adaptation stays under that reading's license. The Hebrew text is shown only in the reader.</footer>
 </section>
 <div id="hud" hidden></div>
+<div id="cardsHud" hidden></div>
 <!-- THE END OF THE BOOK holds two things (the owner, 2026-10-03: "the only
      thing at the end would be our cc0 statement and downloads"): the whole
      book's export, drawn after the last section, and the site's declaration,
@@ -313,6 +323,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-fbd00bb7dc97.js"></script>
+<script src="/reader/engine-ef8b814ad3a0.js"></script>
 </body>
 </html>
