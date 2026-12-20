@@ -19766,7 +19766,7 @@
     drawAllTies();
   };
   // the one pill flips the reader: English on, or off, the Hebrew reader
-  btnEn.addEventListener("click", () => setMode(document.body.classList.contains("en") ? "he" : "en"));
+  btnEn.addEventListener("click", () => holdPlace(() => setMode(document.body.classList.contains("en") ? "he" : "en")));
   // THE THREE LINES OF A WORD (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english; the owner,
   // 12 December 2026). The Hebrew, STEP's transliteration and the English, each on or off. Nothing is kept on the
   // device (the owner: «default to hebrew english each time you open the website so no cache because i dont want
@@ -19805,16 +19805,44 @@
     document.querySelectorAll(".he-text .wb[style]").forEach((w) => { w.style.width = ""; });
     drawAllTies();
   };
+  // THE PLACE HOLDS WHILE THE PAGE IS RELAID (the owner, 20 December 2026: «i read with hebrew off pretty often, when
+  // i reopen the reader it saves my spot but then flips back on hebrew which proceeds to lose my spot in a single
+  // flash»). A line turned on or off, or the other reader, lays every verse again at another height, and the page
+  // kept its scroll in pixels, so the reader was carried off to another verse. The word at the reading line before
+  // the change (the line the reading place is read by, 80 pixels down) stands at the same height after it. The page
+  // moves itself here, which is not the reader's own move (THE READING PLACE), so the kept verse is not rewritten
+  const holdPlace = (change) => {
+    const LINE = 80, secs = document.querySelectorAll("section.seg");
+    // the word itself, not its verse: a section the page has not laid, or a word it hides, measures nothing, so
+    // the halving finds a near section and the walk from it finds the first word drawn that reaches the line
+    const seen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 ? r : null; };
+    let lo = 0, hi = secs.length - 1, at = -1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; const r = seen(secs[mid]); if (r && r.bottom > LINE) { at = mid; hi = mid - 1; } else if (r) lo = mid + 1; else hi = mid - 1; }
+    let anchor = null;
+    for (let i = Math.max(0, at - 3); i < secs.length && !anchor; i += 1) {
+      const r = seen(secs[i]); if (!r) continue; if (r.top > innerHeight) break;
+      anchor = [...secs[i].querySelectorAll(".he-text .wb")].find((w) => { const q = seen(w); return q && q.bottom > LINE; }) || null;
+    }
+    const top0 = anchor ? anchor.getBoundingClientRect().top : 0;
+    change();
+    if (!anchor) return;
+    const settle = () => { if (!anchor.isConnected) return; const d = anchor.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) window.scrollBy(0, d); };
+    settle(); requestAnimationFrame(() => { settle(); requestAnimationFrame(settle); }); setTimeout(settle, 350);
+  };
   const chooseLine = (k, on) => {
     if (LINES[k] === on) return;
     if (!on && ["he", "tr", "en"].filter((x) => LINES[x]).length === 1) return;
+    holdPlace(() => chooseLineNow(k, on));
+  };
+  const chooseLineNow = (k, on) => {
     LINES[k] = on;
     if (k === "he") {
       if (!on) { readerBeforeHe = document.body.classList.contains("en") ? "en" : "he"; if (readerBeforeHe !== "en") setMode("en", false); }
       else if (readerBeforeHe && readerBeforeHe !== (document.body.classList.contains("en") ? "en" : "he")) setMode(readerBeforeHe, false);
       if (on) readerBeforeHe = null;
     }
-    if (k === "tr" && on && !TR) trLoad().then(() => { paintTrIn(document); paintLines(); relayLines(); });
+    // STEP's file comes after the hold has let go, and lays the verses again: the place is held again when it lands
+    if (k === "tr" && on && !TR) trLoad().then(() => holdPlace(() => { paintTrIn(document); paintLines(); relayLines(); }));
     paintLines(); relayLines();
   };
   lineHe.addEventListener("click", () => chooseLine("he", !LINES.he));
