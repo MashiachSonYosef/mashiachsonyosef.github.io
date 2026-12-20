@@ -31,3 +31,10 @@ The round cannot project the lattice again here: lattice v12 (r2:mishkan/moses-l
 Your v230 section 4 read the orderings with regloss-zone, which does not see the lattice; the page's line at rest does.
 
 Whole entries waits on both this and the pick above. The work is kept in the page lane's scratch (a local branch over ship 40), ready to land again when they come.
+
+## Third, when there is room: the twelve reviewed for the two patterns already found
+
+The owner, 20 December 2026: «moses can also do the full 12 review for patterns we missed sucha as strong study elucidated or the step actual reader elucidated». For each of the twelve dictionaries, and every file of ours built from them (the store, the lattice, the picks, the witnessed orders, the span store, the overlays):
+1. **Cut smaller than its unit** (what the Strong's study showed): anything we serve that is a piece of the dictionary's own unit, by v230's RULE.md.
+2. **The published reader against the data** (what STEP's reader showed): where a source's own published reader or print edition shows something its data files do not. The owner's rule: what the source puts before its own readers, free or paid, is the final test; where we follow it, we quote the source's own explanation byte for byte and add one plain line noting the change, as CC BY 4.0 asks. List each place with the source of the knowledge (never a chat assistant).
+Read only; stage with a FOR-ELIJAH letter as usual.
