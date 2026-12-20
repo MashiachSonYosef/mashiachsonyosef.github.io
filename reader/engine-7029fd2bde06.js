@@ -1112,7 +1112,47 @@
   // a line as the page prints it under the signs switch: its sign-only pieces
   // undrawn when the signs are off, whatever order led it there (the owner,
   // 2026-10-08, Judges 1:31 under oldest first: "and + <obj.> + Ahlab")
-  const signsOffLine = (text) => (signsPref === "off" ? joinDrawn(trimSigns(String(text).split(" + "))) : String(text));
+  // THE HANDWRITTEN TABLE (the owner, 20 December 2026). The rule: we show what the source shows. The final test is
+  // what the source puts before its own readers, its published reader, free or paid, not its data files alone. Where a
+  // source's published reader shows what its data files do not, the page follows the reader, and three things come
+  // with it: the source's own explanation, quoted byte for byte; one plain line noting the change, as the source's
+  // license asks («You MAY make changes yourself, but you should include a note of changes that can be viewed by those
+  // who use your new data», the notes at the head of STEP's TAHOT files; CC BY 4.0); and a switch that takes every such
+  // place out (licensed pills only). Nothing of ours is added beyond that one line. A place passes only where the
+  // source itself does all three: its reader shows it, its own words explain it, its license permits it. Each entry is
+  // written here by hand; nothing in it is derived.
+  // 1. STEP's object marker. STEP's data writes «<obj.>» at every object marker; STEP's reader shows «[the]» (seen
+  //    there by the owner at Genesis 1:1 word 4, 20 December 2026); STEP's key says what both brackets mean.
+  const HANDWRITTEN = [
+    { id: "step-object-marker-the", data: "<obj.>", shown: "[the]",
+      note: "Shown here as in STEP's reader. STEP's data at this word reads <obj.>.",
+      credit: "Data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0).",
+      from: "Source: STEPBible.github.io/STEPBible-Data, the notes at the head of the TAHOT files." },
+  ];
+  // off on every visit (no device memory: the owner's rule of 12 December); ?licensed=only asks for one load
+  let licensedOnly = QUERY.get("licensed") === "only";
+  Object.defineProperty(window, "__licensedOnly", { get: () => licensedOnly });
+  const handOf = (piece) => HANDWRITTEN.find((h) => String(piece).trim() === h.data) || null;
+  const handShown = (text) => (licensedOnly ? String(text) : String(text).split(" + ").map((x) => { const h = handOf(x); return h ? x.replace(h.data, h.shown) : x; }).join(" + "));
+  // a line as a reader's own pick prints it: the signs switch only, the pill's words as pressed
+  const signsOffRaw = (text) => (signsPref === "off" ? joinDrawn(trimSigns(String(text).split(" + "))) : String(text));
+  // a line as the page draws it at rest: the handwritten table's reading, then the signs switch
+  const signsOffLine = (text) => signsOffRaw(handShown(text));
+  // the data's own pill pressed by the reader where the table stands beside it: that line prints the data, as pressed;
+  // every other drawing of a line (a card opened, a card closed) draws the table (THE HANDWRITTEN TABLE)
+  const handPressed = new Set();
+  const signsOffHeld = (text) => (String(text).split(" + ").some((x) => handPressed.has(x.trim())) ? signsOffRaw(text) : signsOffLine(text));
+  // the table's reading stands beside the source's data on the card, a pill of its own (the owner, 20 December 2026:
+  // «we can still carry the <obj.> pill, it can be an exception where STEP has 2 pills»): every reading of the pool that
+  // the table rewrites gets its twin, the table's reading, just before it; the data's own pill stays as written
+  const withHandTwins = (pool) => {
+    if (licensedOnly) return pool;
+    for (let i = pool.length - 1; i >= 0; i -= 1) {
+      const r = pool[i], t = spanJoin(r.text), shown = handShown(t);
+      if (shown !== t && !pool.some((x) => spanJoin(x.text) === shown)) pool.splice(i, 0, Object.assign({}, r, { text: shown, hand: true }));
+    }
+    return pool;
+  };
   // the place's reading as the line draws it under "off": its sign-only
   // pieces left undrawn, the rest as printed; the whole stays on .full
   const placeShown = (at) => {
@@ -10755,7 +10795,7 @@
       // signs off: the card paints the line as the page does, its sign-only
       // pieces undrawn ("<obj.>" stood back on the object marker's line the moment its card
       // opened, the owner, 2026-10-03)
-      const line = signsOffLine(lineIn);
+      const line = signsOffHeld(lineIn);   // the table, unless the reader pressed the data's own pill
       // a size held by an earlier page is let go
       const host = box.closest(".wb");
       box.style.height = "";
@@ -11400,7 +11440,7 @@
           // November 2026): STEP's where they are TAHOT's, MACULA's where the
           // lattice drew MACULA's (PIECE:MACULA), as the label says (piecesWho)
           const lab2 = document.createElement("i"); lab2.textContent = `here ${pieceSourcePill(piecesWho) || "the source"} reads `;
-          const val = document.createElement("b"); val.textContent = hit.g;
+          const val = document.createElement("b"); val.textContent = handShown(hit.g);
           line.append(lab2, val);
           // ONE LINE A SOURCE (the review of 14 November 2026: MACULA said twice
           // at II Samuel 16:23:8, here and on its own line below). The source
@@ -11453,7 +11493,7 @@
         // (a sign alone is no line: it stands among the other picks, as given)
         const said = src === "ubs" ? lineOf("ubs", unitAt || dfltHere.n) : dfltLinePick(src === "bdb" ? picks[0].words : picks[0].text) ? (src === "bdb" ? picks[0].words : picks[0].text) : null;
         const onLine = (x) => x.n === 1 && !!said && (src !== "ubs" || dfltLinePick(x.text));
-        if (said) val.textContent = said;
+        if (said) val.textContent = handShown(said);
         line.append(lab2, val);
         if (said && src === "bdb") line.append(Object.assign(document.createElement("span"), { className: "n", textContent: ` \u00b7 ${picks[0].note}` }));
         if (unitAt && said) line.append(Object.assign(document.createElement("span"), { className: "n", textContent: ` \u00b7 one reading of these ${unit.ns.length} words` }));
@@ -11639,7 +11679,8 @@
       // So the reading the line prints is the one pressed when the card
       // opens, wherever the sort put it: a pressed pill that is not first
       // says the sort moved the row, and the line is still what it answers.
-      const lineSaid = (() => {
+      withHandTwins(pool);
+      const lineSaid0 = (() => {
         // a span the store names opens on the line's row, the one the line
         // under the cell prints (span-store I1: by_key, in the store's order,
         // but a pointer and, under «only», a row the place holds back:
@@ -11699,6 +11740,8 @@
         const t = led ? led.text : bin.gloss[surface];
         return t ? spanJoin(t).toLowerCase() : null;
       })();
+      // the line at rest reads the handwritten table's reading where it stands, so the card opens on that pill
+      const lineSaid = lineSaid0 == null ? null : handShown(lineSaid0);
       // (a reading that took a pointer answers to the pointer's own words too: its alias, pointer-one-pill-rule-v1)
       // (on the place answers' pills, a line the signs switch drew with a sign piece left as a gap, «<obj.>» drawn as
       // nothing, «<the> + -lehemite» as «-lehemite», answers to the pill it draws: a pill read as the line draws it)
@@ -12264,7 +12307,9 @@
         PILL_ROUTES.set(btn, route);
         btn.addEventListener("click", () => {
           pills.querySelectorAll("button").forEach((q) => q.setAttribute("aria-pressed", "false"));
-          btn.setAttribute("aria-pressed", "true"); choose(route);
+          btn.setAttribute("aria-pressed", "true");
+          { const t = spanJoin(route.text); if (route.hand) handPressed.clear(); else if (handShown(t) !== t) t.split(" + ").forEach((x) => { if (handOf(x)) handPressed.add(x.trim()); }); }
+          choose(route);
         });
         return btn;
       };
@@ -12282,6 +12327,11 @@
         // exactly its pool — a sort in place would carry the previous
         // order's tie-breaks along
         const every = sortPool(Object.assign([...pool], { signsLast: !!pool.signsLast, spanAt: pool.spanAt || null, placeAnswers: !!pool.placeAnswers }), surface);
+        // the table's reading stands just before the data it was written over, whatever the order (THE HANDWRITTEN TABLE)
+        for (const h of every.filter((r) => r.hand)) {
+          const d = every.find((r) => !r.hand && handShown(spanJoin(r.text)) === spanJoin(h.text));
+          if (d) { every.splice(every.indexOf(h), 1); every.splice(every.indexOf(d), 0, h); }
+        }
         // signs off: a reading carrying a source's own sign is not offered;
         // a card whose every reading carries one keeps them all rather than
         // stand empty, and says so
@@ -12321,11 +12371,15 @@
           const stepRow = (row) => row[3] === "PIECE:TAHOT" || ((index.m_sources || {})[row[3]] || {}).key === "stepbible_tahot_aligned_translation";
           const texts = [...sorted.filter((r) => r.records.some(stepRow)).map((r) => spanJoin(r.text)),
             ...[...readRow.querySelectorAll('.r-piece[data-who="tahot"] > b, .r-dflt[data-src="step"] > b')].map((x) => x.textContent)];
+          const hands = licensedOnly ? [] : HANDWRITTEN.filter((h) => texts.some((t) => String(t).split(/ \+ |\//u).some((x) => x.trim() === h.data)));
+          if (hands.length) texts.push(...hands.map((h) => h.shown));
           const said = STEP_KEY.filter((k) => texts.some((t) => k.re.test(t)));
           if (said.length && signsPref !== "off") {
             if (!lg) { lg = document.createElement("p"); lg.className = "step-legend"; }
             lg.replaceChildren(Object.assign(document.createElement("b"), { textContent: "STEP legend" }), " ", said.map((k) => k.words).join(" "));
             lg.title = "STEP's own key, as the notes at the head of each of its TAHOT files give it (STEPBible-Data 5de0a47f)";
+            // the handwritten table's change note and STEP's own credit, under STEP's key (THE HANDWRITTEN TABLE)
+            for (const h of hands) lg.append(Object.assign(document.createElement("span"), { className: "hand-note", textContent: ` ${h.note} ${h.credit} ${h.from}` }));
             readRow.insertBefore(lg, pills.parentNode === readRow ? pills : null);
           } else if (lg) lg.remove(); }
         // the pool as sorted, said on the row and exposed, so a check can ask
@@ -15141,8 +15195,8 @@
       // the source's own chip, as it leads any one word's (kqPlace)
       if (pick.at) lineMoved = pick.at;
     }
-    const line = signsOffLine(heldJoint != null ? (wasRuled = true, heldJoint)
-      : word.kq && regions ? (lineMoved ? spanJoin(lineMoved.text) : kqShown >= 0 && kqPicked.text !== "—" ? kqPicked.text : "")
+    const line = heldJoint != null ? signsOffHeld((wasRuled = true, heldJoint))
+      : signsOffLine(word.kq && regions ? (lineMoved ? spanJoin(lineMoved.text) : kqShown >= 0 && kqPicked.text !== "—" ? kqPicked.text : "")
       : (parts.filter((p) => p !== "—").length ? parts.join(" + ") : ""));
     if (word.kq && kqShown >= 0 && line) kqShownAll.forEach((ix) => { if (regionEls[ix]) regionEls[ix].classList.add("backs-en"); });
     const ge = document.createElement("span"); ge.className = "g";
@@ -15676,7 +15730,8 @@
       const moved = st.ks.length === 1 ? lineUnder(st.word, zone.gloss) : null;
       const parts = moved ? [spanJoin(moved.text)]
         : st.ks.map((k) => { const g = zone.gloss[lookupKey(st.word, k, zone.gloss)]; return g ? spanJoin(g) : "\u2014"; });
-      const line = signsOffLine(parts.filter((x) => x !== "\u2014").length ? parts.join(" + ") : "");
+      const line0 = parts.filter((x) => x !== "\u2014").length ? parts.join(" + ") : "";
+      const line = signsOffLine(line0);   // a default source's or an order's line, at rest: the table draws (a reader's pick is a ruling, drawn as pressed)
       // the keys the line was read from: under the headword lookup, the
       // headword's, as the parts above read them
       const chip = line && zone.gloss_m
@@ -17000,6 +17055,11 @@
   };
   numsPill.addEventListener("click", () => { numsPref = numsPref === "on" ? "off" : "on"; try { localStorage.setItem(NUMS_KEY, numsPref); } catch { /* the choice still stands on this page */ } paintNums(true); });
   paintNums();
+  // LICENSED PILLS ONLY: the handwritten table's readings out, or back; every line and the open card drawn again
+  const licensedPill = document.getElementById("licensedPill");
+  const paintLicensed = () => { licensedPill.classList.toggle("on", licensedOnly); licensedPill.setAttribute("aria-pressed", String(licensedOnly)); };
+  licensedPill.addEventListener("click", () => { licensedOnly = !licensedOnly; paintLicensed(); repaintGlossOrder(); if (redrawReadings) redrawReadings(); if (paintBlanks) paintBlanks(); });
+  paintLicensed();
   // the word senses pill: on or off, as the switch stands (chooseSenses, which
   // answers through reopenForSenses, paints it again)
   const sensesPill = document.getElementById("sensesPill"), sensesState = document.getElementById("sensesState");
@@ -17305,7 +17365,7 @@
   const resetPill = document.getElementById("resetPill"), resetState = document.getElementById("resetState");
   const picksNow = () => [...pickedByForm.values()].filter((m) => m.cut || m.cells.size).length + pickedQForm.size;
   const switchesAtDefault = () => LINES.he && LINES.en && !LINES.tr && (document.body.classList.contains("en") ? "en" : "he") === SWITCHES_DEFAULT.mode
-    && blobsPref === SWITCHES_DEFAULT.blobs && numsPref === SWITCHES_DEFAULT.nums && cardsAtRest() && signsPref === SWITCHES_DEFAULT.signs && nonamesPref === SWITCHES_DEFAULT.namelead && sensesPref === SWITCHES_DEFAULT.senses
+    && blobsPref === SWITCHES_DEFAULT.blobs && numsPref === SWITCHES_DEFAULT.nums && !licensedOnly && cardsAtRest() && signsPref === SWITCHES_DEFAULT.signs && nonamesPref === SWITCHES_DEFAULT.namelead && sensesPref === SWITCHES_DEFAULT.senses
     // the dictionaries that rest shut, on a book where they do (dictionary-kinds-rule-v1); the reader's own source switches are theirs, and reset leaves them
     && (!kindsHere || kindsPref === SWITCHES_DEFAULT.kinds)
     // which card a word opens, on a book that has place answers: where this page rests (CARD_REST)
@@ -17368,6 +17428,7 @@
     if (LINES.tr) chooseLine("tr", false);
     if ((document.body.classList.contains("en") ? "en" : "he") !== SWITCHES_DEFAULT.mode) setMode(SWITCHES_DEFAULT.mode);
     if (blobsPref !== SWITCHES_DEFAULT.blobs) chooseBlobs(SWITCHES_DEFAULT.blobs);
+    if (licensedOnly) { licensedOnly = false; paintLicensed(); repaintGlossOrder(); if (redrawReadings) redrawReadings(); }
     if (numsPref !== SWITCHES_DEFAULT.nums) { numsPref = SWITCHES_DEFAULT.nums; try { localStorage.setItem(NUMS_KEY, numsPref); } catch { /* the choice still stands on this page */ } paintNums(true); }
     // the cards of a word go back to Word alone, as a fresh visit opens
     if (!cardsAtRest()) { for (const k of ["conc", "exp", "word"]) { if (CARDS_ON[k] !== CARDS_REST[k]) { CARDS_ON[k] = CARDS_REST[k]; } } window.__cards.on = { ...CARDS_ON }; paintCardsBox(); if (!hud.hidden) mountCards(); paintDict(); }
