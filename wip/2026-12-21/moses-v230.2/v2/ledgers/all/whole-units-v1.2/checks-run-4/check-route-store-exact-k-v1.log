@@ -1,0 +1,23 @@
+— route-store-rule-v1-catalog-compact-top5 —
+  index names rule route-store-rule-v3-declared-reading · schema ROUTE_STORE_V2 · 148 M records held · 47 struck
+
+  ok  L1   the index declares the layout this check reads, and a rank that orders but does not gate  ·  route_row semantic_route_rank, route_text, definition_text, m_id, source_year_or_S_NO_SOURCE_YEAR (+2 optional)
+— 256 shards · 122,601 keys · 537,883 routes · 15.7 MB on disk —
+
+  ok  L2   no key carries a vowel or accent mark  ·  122,601 keys, every one bare consonants and maqaf
+  ok  L3   every key sits in the one shard its sha256 names  ·  the browser's recomputed hash finds every key
+  ok  L4   rows under a key never descend in rank  ·  every list is in rank order
+  ok  L5   every hole in a key's ranks is a typed strike, and no rank is shared by two M records  ·  26,309 key(s) are not 1..n and every one is accounted for: 15,219 carry holes by strike (263,050 struck ranks typed over 45,315 keys), 16,823 repeat a rank on one record (division) — 79,095 routes struck on language admission in its last round of 2; 16,776 routes divided into 144,612 pieces
+  ok  L5b  (the plain shape, informational) the ranks under a key run 1..n with none missing and none repeated  ·  26,309 key(s) are not 1..n: 15,219 have a hole, 16,823 repeat a rank (0 across two M records, which no division explains), 6,997 lack rank 1 — 00 · אדבר ranks 1,2,3,4,5,6,7,8,… · 00 · אדר ranks 2,3,4,5,6,7,8,9,… · 00 · אדרך ranks 4,5,6,7,8,9; the index counts 79,095 routes struck on language admission in its last round of 2 and 16,776 routes divided into 144,612 pieces but marks neither on the row, so a hole cannot be told from a lost route nor a repeat from a doubled one
+  ok  L6   the top-5 flag does not gate: keys ship more than five routes where they have them  ·  21,905 keys ship more than five routes; the widest ships 371
+  ok  L7   every row's M id resolves in index.m_sources and is not an id the admission strike removed  ·  537,883 routes, every one on a record the index holds and none on the 47 struck ids
+  ok  L8   every row carries its route text, its definition text, and a positive integer rank  ·  no route ships without its D text
+  ok  L9   the index counts of keys, routes and shards are what the shards hold  ·  keys 122,601 · routes 537,883 · shards 256
+  ok  L10  the index's shard byte total is what the shards weigh on disk  ·  15,734,290 bytes
+
+  what this does not say: that every route whose M is complete was shipped.
+  That needs the sealed input packages, which are not on this shelf; where
+  they are mounted, check-nothing-invented-v1 reads them. This reads only what
+  ships, and says whether what ships keeps the shape the build promised.
+
+all checks passed

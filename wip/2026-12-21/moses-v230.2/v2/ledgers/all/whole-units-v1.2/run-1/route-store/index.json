@@ -1,0 +1,4849 @@
+{
+ "schema_version": "ROUTE_STORE_V2",
+ "rule_id": "route-store-rule-v3-declared-reading",
+ "reading_rule": "provider-declaration-rule-v1-closed-set-ship-whole-by-default",
+ "reading_declared_on": "2026-08-17",
+ "generated_by": "tools/build-route-store.mjs",
+ "key": "byte-exact kNormalizedKey; shard = sha256(utf8(K)) first 2 hex chars",
+ "shard_path": "data/route-store/shards/{shard}.bin",
+ "shard_encoding": "gzip(JSON) — unpack with DecompressionStream('gzip')",
+ "route_row": [
+  "semantic_route_rank",
+  "route_text",
+  "definition_text",
+  "m_id",
+  "source_year_or_S_NO_SOURCE_YEAR",
+  "1 when the reading is a piece cut out of a sibling standing on the same record; null otherwise (v1 omitted the slot; v2 writes null so that HEADWORDS is always at [6])",
+  "HEADWORDS: array of the source's own headword strings for this (key, route_text, source label) — verbatim bytes of catalog source_headword; distinct by exact string, no cap, no normalisation, pointed and unpointed both kept. Rows non-empty in v2 carry v2's array unchanged (first appearance in (source_priority, source_order, catalog row) order via the unmerged lattice cards). Rows empty in v2 carry the DIRECT catalog join: catalog rows at (K == k_normalized_key.trim(), m_sources[m_id].label == m_source_label) whose r_route_text == route_text (WHOLE) or, for wikisource_strongs_explicit_forms only, whose r_route_text separated on the declared comma outside parentheses yields route_text as one piece byte-exact, the first piece admissible also with its one or two head hyphens removed and then trimmed (PIECE) — WHOLE and PIECE matches unioned; first appearance in catalog row order. [] when no catalog row joined (see counts). Label-level: several m_ids share one label and receive the label's array. v2.2 REPAIR (RULE-store-v2.2-v1.md §3-§5): on the rows whose v2.1 array held no string equal to any source_headword reached by the evidence road (store row -> sidecar cards at (rank, route_text, m_id) -> evidence_support_id -> catalog row in the row's own cell), the array is REPLACED by the distinct non-empty source_headword strings of those catalog rows, verbatim, catalog row order. Every other row is v2.1's."
+ ],
+ "selection": "every route with a complete M record; semantic_route_rank orders them and does not gate them",
+ "m_sources": {
+  "M1": {
+   "key": "conceptnet_5_7_hebrew_english_cc_by_sa_4_0",
+   "label": "ConceptNet 5.7 exact Hebrew-English lexical assertions (CC BY-SA 4.0 edge)",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/conceptnet-5.7.0-2026-07-15/conceptnet-hebrew-english-definition-routes-manifest-v1.json",
+   "sourceYear": "2019",
+   "ledger": "conceptnet_5_7_hebrew_english_cc_by_sa_4_0"
+  },
+  "M2": {
+   "key": "wikidata_hebrew_lexeme_gloss",
+   "label": "Wikidata Hebrew lexeme explicit English sense gloss",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "https://www.wikidata.org/w/index.php?title=Wikidata:Licensing&oldid=2496674574",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_lexeme_gloss"
+  },
+  "M3": {
+   "key": "macula_hebrew_cherith_surface_english_2022",
+   "label": "MACULA exact Hebrew morph surfaces with Cherith English definitions",
+   "licensePosture": "cc_by_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/macula-hebrew-2026-07-15/macula-hebrew-surface-english-routes-manifest-v2.json",
+   "sourceYear": "2022",
+   "ledger": "macula_hebrew_cherith_surface_english_2022"
+  },
+  "M4": {
+   "key": "stepbible_tahot_aligned_translation",
+   "label": "STEP Bible Translators Amalgamated Hebrew OT aligned component translation",
+   "licensePosture": "cc_by_4_0",
+   "licensePointer": "https://github.com/STEPBible/STEPBible-Data/blob/b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39/README.md",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "stepbible_tahot_aligned_translation"
+  },
+  "M5": {
+   "key": "openscriptures_bdb_1906",
+   "label": "Brown-Driver-Briggs Hebrew Lexicon via Open Scriptures",
+   "licensePosture": "cc_by_4_0_underlying_public_domain",
+   "licensePointer": "https://github.com/openscriptures/HebrewLexicon/blob/21c9add13bc727d3a951361778e97e3ff7afd1ce/readme.md",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "openscriptures_bdb_1906"
+  },
+  "M6": {
+   "key": "muse_hebrew_english_ground_truth_dictionary",
+   "label": "MUSE large-scale ground-truth Hebrew-English bilingual dictionary",
+   "licensePosture": "cc_by_nc_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/muse-hebrew-english-2026-07-14/muse-hebrew-english-exact-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "muse_hebrew_english_ground_truth_dictionary"
+  },
+  "M7": {
+   "key": "unfoldingword_uhal",
+   "label": "unfoldingWord Hebrew-Aramaic Lexicon",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/unfoldingword-uhal-2026-07-12/en_uhal/LICENSE",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "unfoldingword_uhal"
+  },
+  "M9": {
+   "key": "openscriptures_strongs",
+   "label": "Strong's Hebrew Dictionary via Open Scriptures",
+   "licensePosture": "cc_by_4_0_underlying_public_domain",
+   "licensePointer": "https://github.com/openscriptures/HebrewLexicon/blob/21c9add13bc727d3a951361778e97e3ff7afd1ce/readme.md",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "openscriptures_strongs"
+  },
+  "M10": {
+   "key": "wikidata_hebrew_explicit_form_english_sense",
+   "label": "Wikidata Hebrew source-explicit form linked to exact English lexeme sense",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikidata-hebrew-lexemes-2026-07-14/explicit-form-source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_explicit_form_english_sense"
+  },
+  "M11": {
+   "key": "kaikki_wiktionary_hebrew",
+   "label": "Kaikki machine-readable Hebrew dictionary strict source-explicit inflection-table forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-2026-07-12/kaikki-hebrew-strict-form-manifest-v2.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_hebrew"
+  },
+  "M13": {
+   "key": "kaikki_wiktionary_hebrew",
+   "label": "Kaikki machine-readable Hebrew dictionary from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "https://kaikki.org/dictionary/index.html#copyright-and-license",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_hebrew"
+  },
+  "M14": {
+   "key": "wikisource_strongs_explicit_forms",
+   "label": "Strong's Hebrew concordance with explicit source form lists via Hebrew Wikisource",
+   "licensePosture": "cc_by_sa_4_0_underlying_public_domain",
+   "licensePointer": "https://en.wikisource.org/wiki/Wikisource:Licensing",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikisource_strongs_explicit_forms"
+  },
+  "M15": {
+   "key": "wikimedia_hebrew_english_interlanguage_title_20260701",
+   "label": "Hebrew Wikipedia 20260701 direct English interlanguage title",
+   "licensePosture": "cc_by_sa_4_0_and_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-hebrew-english-titles-2026-07-14/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikimedia_hebrew_english_interlanguage_title_20260701"
+  },
+  "M16": {
+   "key": "muse_hebrew_english_ground_truth_dictionary",
+   "label": "MUSE Hebrew-English ground-truth dictionary - CC BY-NC noncommercial partition",
+   "licensePosture": "cc_by_nc_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/muse-hebrew-english-2026-07-14/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "muse_hebrew_english_ground_truth_dictionary"
+  },
+  "M17": {
+   "key": "hiperbiblia_sdbh",
+   "label": "Semantic Dictionary of Biblical Hebrew via HiperBiblia",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "https://hiperbiblia.com/lexicons?dict=sdbh&script=hebrew",
+   "sourceYear": "2023",
+   "ledger": "hiperbiblia_sdbh"
+  },
+  "M18": {
+   "key": "ubs_sdbh_hebrew_v0_9_2",
+   "label": "UBS Dictionary of Biblical Hebrew v0.9.2 exact definitions and glosses",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/ubs-sdbh-hebrew-2026-07-15/ubs-sdbh-hebrew-definition-routes-manifest-v1.json",
+   "sourceYear": "2023",
+   "ledger": "ubs_sdbh_hebrew_v0_9_2"
+  },
+  "M19": {
+   "key": "stepbible_tbesh_gloss",
+   "label": "STEP Bible Translators Brief Lexicon Hebrew scholar-created Gloss column",
+   "licensePosture": "cc_by_4_0",
+   "licensePointer": "https://github.com/STEPBible/STEPBible-Data/blob/b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39/README.md",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "stepbible_tbesh_gloss"
+  },
+  "M21": {
+   "key": "panlex_hebrew_english_meanings_20240301",
+   "label": "PanLex 2024 exact same-meaning Hebrew-English lexical expression",
+   "licensePosture": "cc_by_nc_sa_4_0_conservative_current",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/panlex-hebrew-english-2026-07-14/source-manifest-v1.json",
+   "sourceYear": "2024",
+   "ledger": "panlex_hebrew_english_meanings_20240301"
+  },
+  "M22": {
+   "key": "conceptnet_5_7_hebrew_english_cc_by_4_0",
+   "label": "ConceptNet 5.7 exact Hebrew-English lexical assertions (CC BY 4.0 edge)",
+   "licensePosture": "cc_by_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/conceptnet-5.7.0-2026-07-15/conceptnet-hebrew-english-definition-routes-manifest-v1.json",
+   "sourceYear": "2019",
+   "ledger": "conceptnet_5_7_hebrew_english_cc_by_4_0"
+  },
+  "M23": {
+   "key": "classical_hebrew_words",
+   "label": "Classical Hebrew Words database",
+   "licensePosture": "public_domain",
+   "licensePointer": "https://classical-hebrew-words.org/#a-legacy-gift",
+   "sourceYear": "2026",
+   "ledger": "classical_hebrew_words"
+  },
+  "M25": {
+   "key": "kaikki_wiktionary_hebrew",
+   "label": "Kaikki machine-readable Hebrew dictionary strict source-explicit linked forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-2026-07-12/kaikki-hebrew-strict-form-manifest-v2.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_hebrew"
+  },
+  "M27": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M28": {
+   "key": "wikidata_hebrew_explicit_form_english_sense",
+   "label": "Wikidata Hebrew source-explicit form linked to exact English lexeme sense",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikidata-hebrew-lexemes-2026-07-14/explicit-form-source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_explicit_form_english_sense"
+  },
+  "M29": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M30": {
+   "key": "kaikki_wiktionary_hebrew",
+   "label": "Kaikki Hebrew strict source-explicit inflection-table forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "definition-poc/source-license-evidence.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_hebrew"
+  },
+  "M32": {
+   "key": "omegawiki_structured_defined_meaning",
+   "label": "OmegaWiki structured Hebrew-English DefinedMeaning relations and definitions",
+   "licensePosture": "cc_by_chosen_from_dual_cc_by_and_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/omegawiki-lexical-2026-07-14/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "omegawiki_structured_defined_meaning"
+  },
+  "M33": {
+   "key": "openscriptures_lexical_index",
+   "label": "Open Scriptures Hebrew Lexical Index",
+   "licensePosture": "cc_by_4_0",
+   "licensePointer": "https://github.com/openscriptures/HebrewLexicon/blob/21c9add13bc727d3a951361778e97e3ff7afd1ce/readme.md",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "openscriptures_lexical_index"
+  },
+  "M34": {
+   "key": "kaikki_english_wiktionary_hebrew_translation_table",
+   "label": "Kaikki English Wiktionary source-explicit Hebrew translation tables",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-english-hebrew-translations-2026-07-14/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_english_wiktionary_hebrew_translation_table"
+  },
+  "M35": {
+   "key": "kaikki_wiktionary_hebrew",
+   "label": "Kaikki Hebrew strict source-explicit linked forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "definition-poc/source-license-evidence.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_hebrew"
+  },
+  "M36": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M37": {
+   "key": "dbnary_english_wiktionary_hebrew_translation_gloss",
+   "label": "DBnary English Wiktionary source-explicit Hebrew translations and English glosses",
+   "licensePosture": "cc_by_sa_3_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/dbnary-english-2026-07-15/dbnary-hebrew-translation-gloss-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "dbnary_english_wiktionary_hebrew_translation_gloss"
+  },
+  "M38": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M41": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M42": {
+   "key": "panlex_hebrew_english_definitions_20250201",
+   "label": "PanLex 2025 explicit English definition joined to continuity-confirmed Hebrew meaning",
+   "licensePosture": "cc_by_nc_sa_4_0_conservative_current",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/panlex-hebrew-english-2026-07-14/source-manifest-v1.json",
+   "sourceYear": "2025",
+   "ledger": "panlex_hebrew_english_definitions_20250201"
+  },
+  "M43": {
+   "key": "omw_hebrew_pwn30",
+   "label": "Hebrew WordNet exact Princeton WordNet 3.0 synset alignment and English gloss",
+   "licensePosture": "dual_open_wordnet_style_licenses_attribution_notice_required",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/omw-hebrew-pwn30-2026-07-14/source-manifest-v1.json",
+   "sourceYear": "2007",
+   "ledger": "omw_hebrew_pwn30"
+  },
+  "M44": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M45": {
+   "key": "biblicaltools_living_lexicon",
+   "label": "BiblicalTools Living Lexicon exact Strong glosses and STEPBible Hebrew-Aramaic lemmas",
+   "licensePosture": "public_domain_strongs_definitions_plus_cc_by_4_0_stepbible_lemma_data",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/biblicaltools-living-lexicon-2026-07-12-manifest-v2.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "biblicaltools_living_lexicon"
+  },
+  "M46": {
+   "key": "unabridged_bdb_1906",
+   "label": "Unabridged Brown-Driver-Briggs Hebrew Lexicon structured source",
+   "licensePosture": "public_domain_document_reformatted_source",
+   "licensePointer": "https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon/blob/6e8326c6884f8ef1399c7a365d660da9bb9e2d01/README.md",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "unabridged_bdb_1906"
+  },
+  "M47": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M48": {
+   "key": "wikidata_hebrew_explicit_form_english_sense",
+   "label": "Wikidata Hebrew source-explicit form linked to exact English lexeme sense",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikidata-hebrew-lexemes-2026-07-14/explicit-form-source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_explicit_form_english_sense"
+  },
+  "M50": {
+   "key": "kaikki_wiktionary_hebrew",
+   "label": "Kaikki machine-readable Hebrew dictionary strict source-explicit linked forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-2026-07-12/kaikki-hebrew-strict-form-catalog-gap-delta-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_hebrew"
+  },
+  "M53": {
+   "key": "wikidata_hebrew_explicit_form_english_sense",
+   "label": "Wikidata Hebrew source-explicit form linked to exact English lexeme sense",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikidata-hebrew-lexemes-2026-07-14/explicit-form-source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_explicit_form_english_sense"
+  },
+  "M54": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M55": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M56": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M57": {
+   "key": "omw_hebrew_oewn2025_permanent_sense_key_bridge",
+   "label": "Hebrew WordNet PWN 3.0 alignment bridged to Open English WordNet 2025 by complete permanent-sense-key agreement",
+   "licensePosture": "omw_wordnet_notice_plus_princeton_wordnet_notice_plus_cc_by_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/open-english-wordnet-2025-2026-07-15/omw-hebrew-oewn2025-exact-bridge-manifest-v1.json",
+   "sourceYear": "2025",
+   "ledger": "omw_hebrew_oewn2025_permanent_sense_key_bridge"
+  },
+  "M58": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M59": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M60": {
+   "key": "kaikki_wiktionary_aramaic",
+   "label": "Kaikki machine-readable Aramaic dictionary from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "https://kaikki.org/dictionary/index.html#copyright-and-license",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_aramaic"
+  },
+  "M61": {
+   "key": "wikidata_hebrew_lexeme_gloss",
+   "label": "Wikidata Hebrew lexeme explicit English sense gloss",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "https://www.wikidata.org/w/index.php?title=Wikidata:Licensing&oldid=2496674574",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_lexeme_gloss"
+  },
+  "M62": {
+   "key": "muse_hebrew_english_ground_truth_dictionary",
+   "label": "MUSE large-scale ground-truth Hebrew-English bilingual dictionary",
+   "licensePosture": "cc_by_nc_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/muse-hebrew-english-2026-07-14/muse-hebrew-english-catalog-gap-delta-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "muse_hebrew_english_ground_truth_dictionary"
+  },
+  "M64": {
+   "key": "lexibank_analysed_v2_2_northeuralex_hebrew",
+   "label": "Lexibank Analysed v2.2 NorthEuraLex literal Hebrew source values with Concepticon English glosses",
+   "licensePosture": "cc_by_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/lexibank-analysed-v2.2-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "lexibank_analysed_v2_2_northeuralex_hebrew"
+  },
+  "M66": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M68": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M69": {
+   "key": "kaikki_wiktionary_hebrew",
+   "label": "Kaikki machine-readable Hebrew dictionary strict source-explicit inflection-table forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-2026-07-12/kaikki-hebrew-strict-form-catalog-gap-delta-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_hebrew"
+  },
+  "M70": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M71": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M72": {
+   "key": "kaikki_wiktionary_aramaic",
+   "label": "Kaikki machine-readable Aramaic dictionary strict source-explicit linked forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-aramaic-2026-07-14/kaikki-aramaic-explicit-form-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_aramaic"
+  },
+  "M73": {
+   "key": "wikidata_hebrew_lexeme_gloss",
+   "label": "Wikidata Hebrew lexeme explicit English sense gloss",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "https://www.wikidata.org/w/index.php?title=Wikidata:Licensing&oldid=2496674574",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_lexeme_gloss"
+  },
+  "M74": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M76": {
+   "key": "wikidata_hebrew_lexeme_gloss",
+   "label": "Wikidata Hebrew lexeme explicit English sense gloss",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "https://www.wikidata.org/w/index.php?title=Wikidata:Licensing&oldid=2496674574",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_lexeme_gloss"
+  },
+  "M78": {
+   "key": "kaikki_english_wiktionary_nonhebrew_hebrew_script_translation_table",
+   "label": "Kaikki English Wiktionary source-explicit non-Hebrew-language Hebrew-script translation tables",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-english-hebrew-translations-2026-07-14/nonhebrew-hebrew-script-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "languages": [
+    "Aramaic",
+    "English"
+   ],
+   "readmitted": {
+    "rule_id": "readmission-rule-v1-a-source-our-own-label-struck-returns-on-what-its-own-source-says-it-is-for-the-rows-the-corpus-lane-lists",
+    "relay": "v210",
+    "returns": "the rows the source ledger v1.1 admits by their own language field"
+   }
+  },
+  "M79": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M80": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M81": {
+   "key": "wikidata_hebrew_lexeme_gloss",
+   "label": "Wikidata Hebrew lexeme explicit English sense gloss",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "https://www.wikidata.org/w/index.php?title=Wikidata:Licensing&oldid=2496674574",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_lexeme_gloss"
+  },
+  "M85": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M86": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M87": {
+   "key": "wikidata_hebrew_lexeme_gloss",
+   "label": "Wikidata Hebrew lexeme explicit English sense gloss",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "https://www.wikidata.org/w/index.php?title=Wikidata:Licensing&oldid=2496674574",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_lexeme_gloss"
+  },
+  "M90": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M92": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M93": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M94": {
+   "key": "wikidata_hebrew_lexeme_gloss",
+   "label": "Wikidata Hebrew lexeme explicit English sense gloss",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "https://www.wikidata.org/w/index.php?title=Wikidata:Licensing&oldid=2496674574",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_lexeme_gloss"
+  },
+  "M95": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M96": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M97": {
+   "key": "davidson_1855_manual_source_image_reviewed_v1",
+   "label": "Davidson 1855 Analytical Hebrew and Chaldee Lexicon manually source-image-reviewed exact English definitions v1",
+   "licensePosture": "public_domain",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/davidson-2026-07-12/manual-source-image-reviewed-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "davidson_1855_manual_source_image_reviewed_v1"
+  },
+  "M98": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M102": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M103": {
+   "key": "kaikki_english_wiktionary_nonhebrew_hebrew_script_translation_table",
+   "label": "Kaikki English Wiktionary source-explicit non-Hebrew-language Hebrew-script translation tables",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-english-hebrew-translations-2026-07-14/nonhebrew-hebrew-script-translation-catalog-gap-delta-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "languages": [
+    "Aramaic",
+    "English"
+   ],
+   "readmitted": {
+    "rule_id": "readmission-rule-v1-a-source-our-own-label-struck-returns-on-what-its-own-source-says-it-is-for-the-rows-the-corpus-lane-lists",
+    "relay": "v210",
+    "returns": "the rows the source ledger v1.1 admits by their own language field"
+   }
+  },
+  "M105": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M110": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M111": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M112": {
+   "key": "kaikki_wiktionary_aramaic",
+   "label": "Kaikki machine-readable Aramaic dictionary strict source-explicit linked forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-aramaic-2026-07-14/kaikki-aramaic-explicit-form-manifest-v3.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_aramaic"
+  },
+  "M116": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M120": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M123": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M128": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M129": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M130": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M132": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M133": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M134": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M135": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M136": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M137": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M138": {
+   "key": "wikidata_hebrew_explicit_form_english_sense",
+   "label": "Wikidata Hebrew source-explicit form linked to exact English lexeme sense",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikidata-hebrew-lexemes-2026-07-14/explicit-form-source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_explicit_form_english_sense"
+  },
+  "M139": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M142": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M143": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M144": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M145": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M147": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M148": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M149": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M150": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M151": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M152": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M153": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M154": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M155": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M156": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M157": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M158": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M159": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M160": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M161": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M162": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M163": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M164": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M165": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M166": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M167": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M169": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M170": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M171": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M173": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M174": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M175": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M176": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M177": {
+   "key": "kaikki_wiktionary_aramaic",
+   "label": "Kaikki machine-readable Aramaic dictionary strict source-explicit linked forms from English Wiktionary",
+   "licensePosture": "cc_by_sa_gfdl",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kaikki-aramaic-2026-07-14/kaikki-aramaic-explicit-form-catalog-gap-delta-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "kaikki_wiktionary_aramaic"
+  },
+  "M178": {
+   "key": "wikimedia_english_intro_definition_successor_unmatched_v1",
+   "label": "English Wikipedia continuation-complete revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "definition-poc/work/successor-unmatched-wikimedia-english-intro-acquisition-v2/final-artifacts-v2/successor-unmatched-wikimedia-english-intro-acquisition-v2-manifest.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M179": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M180": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M181": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M182": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M183": {
+   "key": "hewiktionary_hebrew_exact_english_translation",
+   "label": "Hebrew Wiktionary source-explicit English translations at exact Hebrew page titles",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-english-translation-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_exact_english_translation"
+  },
+  "M184": {
+   "key": "kethoneth_yoseph_1887_source_image_reviewed",
+   "label": "Kethoneth Yoseph 1887 source-image-reviewed exact Hebrew abbreviation definitions",
+   "licensePosture": "public_domain",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/kethoneth-yoseph-hebrew-abbreviations-2026-07-15/source-image-reviewed-manifest-v1.json",
+   "sourceYear": "1887",
+   "ledger": "kethoneth_yoseph_1887_source_image_reviewed"
+  },
+  "M185": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M186": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M187": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M188": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M189": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  },
+  "M190": {
+   "key": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+   "label": "Hebrew Wiktionary source-explicit inflections recovered after fail-closed note and markup removal",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-recovery-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation"
+  },
+  "M191": {
+   "key": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+   "label": "Hebrew Wiktionary source-explicit heading alternates joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-heading-alternate-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+  },
+  "M192": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M193": {
+   "key": "wikimedia_english_intro_definition_20260715",
+   "label": "English Wikipedia revision-pinned intro sentence through exact Hebrew page direct langlink",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikimedia-english-intro-definitions-2026-07-15/source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR"
+  },
+  "M194": {
+   "key": "wikidata_hebrew_explicit_form_english_sense",
+   "label": "Wikidata Hebrew source-explicit form linked to exact English lexeme sense",
+   "licensePosture": "cc0_public_domain",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wikidata-hebrew-lexemes-2026-07-14/explicit-form-source-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "wikidata_hebrew_explicit_form_english_sense"
+  },
+  "M195": {
+   "key": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+   "label": "Hebrew Wiktionary source-explicit full spellings joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-full-spelling-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_full_spelling_english_translation"
+  },
+  "M196": {
+   "key": "hewiktionary_hebrew_explicit_inflection_english_translation",
+   "label": "Hebrew Wiktionary source-explicit pointed inflection forms joined to same-entry English translations",
+   "licensePosture": "cc_by_sa_4_0",
+   "licensePointer": "ledgers/work/ldmprs/source-cache/wiktionary-hebrew-2026-07-12/hewiktionary-explicit-inflection-english-routes-manifest-v1.json",
+   "sourceYear": "S_NO_SOURCE_YEAR",
+   "ledger": "hewiktionary_hebrew_explicit_inflection_english_translation"
+  }
+ },
+ "counts": {
+  "keys": 122601,
+  "routes": 537883,
+  "refused_routes": 0,
+  "refused_m_records": 0,
+  "shards": 256,
+  "shard_bytes_total": 15734290,
+  "routes_separated_on_a_declared_mark": 16776,
+  "pieces_those_routes_divided_into": 144612,
+  "routes_shipped_whole": 629665,
+  "declaration_refusals": {
+   "unclosed ( ) — nothing after it is separated": 76
+  },
+  "marks_a_declared_provider_used_but_did_not_declare": {
+   "-": 1116,
+   "=": 4842,
+   "\"": 4856,
+   "!": 32,
+   "'": 1322,
+   "ֲ": 5,
+   "ִ": 16,
+   ".": 529,
+   ":": 150,
+   "?": 99,
+   "ָ": 95,
+   "&": 18,
+   "ּ": 46,
+   "ַ": 58,
+   "ֹ": 17,
+   "/": 30,
+   "ֱ": 1,
+   "ׁ": 58,
+   "֫": 27,
+   "`": 113,
+   "+": 2,
+   "[": 11,
+   "]": 11,
+   "ֶ": 16,
+   "$": 1,
+   "ְ": 25,
+   "ֵ": 10,
+   "ׂ": 3
+  },
+  "readings_that_are_a_cut_of_a_sibling_record": 2481,
+  "readings_cut_from_a_record_whose_licence_forbids_it": 0,
+  "cuts_by_source": {
+   "M14": 0,
+   "M17": 547,
+   "M9": 18,
+   "M1": 1142,
+   "M5": 773,
+   "M23": 0,
+   "M37": 1,
+   "M97": 0
+  },
+  "scope": "the served v2 candidate: v2 rows whose m id this site admits, folded to prove identity with the served v1"
+ },
+ "inputs": [
+  {
+   "file": "three-lane-successor-lprms-compcell-l-distinct-r-breadth-v1-k-r-routes.csv.gz",
+   "sha256": "aed1ac3518ee7d71907594d61537eff62fe43c42b9f30fa25dd88a41f23cdc46"
+  },
+  {
+   "file": "three-lane-successor-lprms-rdm-compact-successor-v1-r-identities.csv.gz",
+   "sha256": "5bbe86084015d5c39cc7ef98f099681b51fd1616646f9a3a42a6e275f6f1c6a2"
+  },
+  {
+   "file": "three-lane-successor-lprms-rdm-compact-successor-v1-d-identities.csv.gz",
+   "sha256": "06c34a9a9ffc1432e5d22681b3052b86eae73ef6a7d2b36bacd3b0d81d629018"
+  },
+  {
+   "file": "three-lane-successor-lprms-rdm-compact-successor-v1-m-identities.csv.gz",
+   "sha256": "fbfbfeb796dff44361d0b563eb874f93903e973ca693bd22ca80448332d970e7"
+  }
+ ],
+ "declarations_sha256": "d235ed2a6d9761d6538b7f28fbf9d9cdcb05327e157684b6e67c33de37a97e62",
+ "store_version": "1623969b89ae",
+ "language_admission": {
+  "rule_id": "language-admission-rule-v1-a-source-that-is-not-hebrew-or-aramaic-cannot-define-an-a",
+  "admitted_languages": [
+   "Hebrew",
+   "Aramaic",
+   "Chaldee"
+  ],
+  "record": "data/language-admission-v1.json",
+  "struck_m_ids": [
+   "M8",
+   "M12",
+   "M24",
+   "M26",
+   "M31",
+   "M39",
+   "M40",
+   "M49",
+   "M51",
+   "M52",
+   "M63",
+   "M65",
+   "M67",
+   "M75",
+   "M77",
+   "M82",
+   "M83",
+   "M84",
+   "M88",
+   "M89",
+   "M91",
+   "M99",
+   "M100",
+   "M101",
+   "M104",
+   "M106",
+   "M107",
+   "M108",
+   "M109",
+   "M113",
+   "M114",
+   "M115",
+   "M117",
+   "M118",
+   "M119",
+   "M121",
+   "M122",
+   "M124",
+   "M125",
+   "M126",
+   "M127",
+   "M131",
+   "M140",
+   "M141",
+   "M146",
+   "M168",
+   "M172"
+  ],
+  "counts": {
+   "scope": "the last round that struck anything, NOT the whole strike — see cumulative for that, and rounds[] for what each round struck",
+   "sources_before": 174,
+   "sources_struck": 27,
+   "routes_before": 755558,
+   "routes_struck": 79095,
+   "keys_before": 137782,
+   "keys_left_with_no_route": 12847
+  },
+  "rounds": 2,
+  "cumulative": {
+   "scope": "every round, deduplicated by m id",
+   "rounds": 2,
+   "sources_struck": 49,
+   "routes_struck": 97384,
+   "keys_touched": 32146,
+   "routes_and_keys_from": {
+    "record": "data/route-store/struck-ranks-v1.json.gz",
+    "how": "reconstructed from the pre-strike store beside the struck store",
+    "before_store_version": "7d3e04a9d270",
+    "after_store_version": "f28629cb1f1a",
+    "covers_m_ids": 49,
+    "of_which_carried_no_route": 4,
+    "caveat": "a difference of two stores, not a sum of per-round counts: it says what the struck store lacks that the pre-strike store held, across every round at once."
+   },
+   "keys_left_with_no_route": 15597,
+   "keys_left_with_no_route_how": "keys named by struck-ranks-v1.json.gz that no shard still carries — the strike touched more keys than it emptied, so this is smaller than keys_touched"
+  },
+  "readmitted_m_ids": [
+   "M78",
+   "M103"
+  ],
+  "readmission": {
+   "rule_id": "readmission-rule-v1-a-source-our-own-label-struck-returns-on-what-its-own-source-says-it-is-for-the-rows-the-corpus-lane-lists",
+   "record": "data/readmission-v1.json",
+   "relay": "v210",
+   "on": "2026-11-22",
+   "sources": 2,
+   "rows_listed": 126,
+   "whole": [],
+   "for_listed_rows_alone": [
+    "M78",
+    "M103"
+   ],
+   "what": "sources the admission struck on our own label, back on what each one's own source says it is; the cumulative figures of the strike stand as they were, and the struck-ranks record still types every rank these sources held"
+  }
+ },
+ "store_version_history": [
+  {
+   "was": "7d3e04a9d270",
+   "now": "d0a557d4500d",
+   "why": "language-admission-rule-v1-a-source-that-is-not-hebrew-or-aramaic-cannot-define-an-a",
+   "on": "2026-09-01T01:00:08.399Z"
+  },
+  {
+   "was": "d0a557d4500d",
+   "now": "f28629cb1f1a",
+   "why": "language-admission-rule-v1-a-source-that-is-not-hebrew-or-aramaic-cannot-define-an-a",
+   "on": "2026-09-01T01:03:05.341Z"
+  },
+  {
+   "was": "f28629cb1f1a",
+   "now": "94bc125695bf",
+   "why": "pointing-store-landing-rule-v1-the-served-v2-is-the-served-v1-plus-one-slot-or-it-does-not-land",
+   "on": "2026-09-18"
+  },
+  {
+   "was": "94bc125695bf",
+   "now": "3411c86e94e7",
+   "why": "year-ruling-v1.1-owner-rulings-E1-E3-W1-W5-with-determinations-D1-D5-2026-09-23: row slot 4 set to the ruled wording year and m_sources[].sourceYear to the ruled edition year (moses-year-repair-v1.1: the v1 rulings with determinations D1 the two WordNets, D2 the ETCBC gloss file, D3 the Lexibank edition, D4 Harkavy, D5 Strongs via Open Scriptures as a copy that names its work; applied to parent 94bc125695bf); store_version = first 12 hex of sha256(the 256 shard sha256 hex digests in 00..ff order + \"\\n\" + JSON.stringify(route_row) + \"\\n\" + \"94bc125695bf\")",
+   "on": "2026-09-23"
+  },
+  {
+   "was": "3411c86e94e7",
+   "now": "7310e81ba017",
+   "why": "source-strike-rule-v1-a-source-whose-text-needs-a-providers-permission-is-struck-whole-and-the-hole-is-typed",
+   "on": "2026-10-17T12:16:27.317Z"
+  },
+  {
+   "was": "7310e81ba017",
+   "now": "87b13b1169b4",
+   "why": "route-delta-landing-rule-v1-a-row-the-rebuild-wrote-lands-by-content-under-the-shape-the-store-has-now",
+   "on": "2026-10-24"
+  },
+  {
+   "was": "87b13b1169b4",
+   "now": "eff9685022bd",
+   "why": "row-strike-rule-v1-a-row-the-provider-misfiled-is-struck-or-re-keyed-by-a-named-list-and-the-hole-is-typed",
+   "on": "2026-11-06T03:41:51.755Z"
+  },
+  {
+   "was": "eff9685022bd",
+   "now": "dfb3a92c356e",
+   "why": "row-strike-rule-v1-a-row-the-provider-misfiled-is-struck-or-re-keyed-by-a-named-list-and-the-hole-is-typed",
+   "on": "2026-11-06T04:25:14.353Z"
+  },
+  {
+   "was": "dfb3a92c356e",
+   "now": "e194f17b80d8",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:41.867Z"
+  },
+  {
+   "was": "e194f17b80d8",
+   "now": "df0bd6191e36",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:44.057Z"
+  },
+  {
+   "was": "df0bd6191e36",
+   "now": "ac0155a2a0ca",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:45.780Z"
+  },
+  {
+   "was": "ac0155a2a0ca",
+   "now": "113c77ab3b23",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:47.342Z"
+  },
+  {
+   "was": "113c77ab3b23",
+   "now": "36b343c943e0",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:48.945Z"
+  },
+  {
+   "was": "36b343c943e0",
+   "now": "b84022a8ba0b",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:50.580Z"
+  },
+  {
+   "was": "b84022a8ba0b",
+   "now": "c3cfad8fe002",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:52.480Z"
+  },
+  {
+   "was": "c3cfad8fe002",
+   "now": "bdc96923ef9d",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:54.424Z"
+  },
+  {
+   "was": "bdc96923ef9d",
+   "now": "9e6529dab28a",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T12:41:56.266Z"
+  },
+  {
+   "was": "9e6529dab28a",
+   "now": "c13e25477ed7",
+   "why": "row-strike-rule-v2-a-named-list-strikes-withholds-re-keys-rejoins-or-re-heads-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T13:49:54.467Z"
+  },
+  {
+   "was": "c13e25477ed7",
+   "now": "fc96d77d6fe1",
+   "why": "ledger-division-rule-v1-a-ledgered-source-divides-only-where-its-ledger-says-and-the-page-reads-the-division-not-the-rule",
+   "on": "2026-11-06T15:18:50.644Z"
+  },
+  {
+   "was": "fc96d77d6fe1",
+   "now": "72da320aaf38",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-06T16:37:36.366Z"
+  },
+  {
+   "was": "72da320aaf38",
+   "now": "25a65b62aa46",
+   "why": "row-strike-rule-v3-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-or-retexts-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T17:01:10.912Z"
+  },
+  {
+   "was": "25a65b62aa46",
+   "now": "7b3c475ce1a3",
+   "why": "row-strike-rule-v4-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-or-restores-a-row-and-the-hole-is-typed",
+   "on": "2026-11-06T19:27:55.668Z"
+  },
+  {
+   "was": "7b3c475ce1a3",
+   "now": "1771556c24a6",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-07T01:28:23.977Z"
+  },
+  {
+   "was": "1771556c24a6",
+   "now": "0880f7bf30ee",
+   "why": "row-strike-rule-v5-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-and-the-hole-is-typed",
+   "on": "2026-11-07T02:59:38.674Z"
+  },
+  {
+   "was": "0880f7bf30ee",
+   "now": "efd33cffbce8",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-07T03:01:26.536Z"
+  },
+  {
+   "was": "efd33cffbce8",
+   "now": "3d8c4ef86c01",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-07T04:31:55.491Z"
+  },
+  {
+   "was": "3d8c4ef86c01",
+   "now": "a7da153deb53",
+   "why": "row-strike-rule-v5-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-and-the-hole-is-typed",
+   "on": "2026-11-07T21:18:56.011Z"
+  },
+  {
+   "was": "a7da153deb53",
+   "now": "7140713cc19b",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-07T21:19:21.384Z"
+  },
+  {
+   "was": "7140713cc19b",
+   "now": "15959056c4ee",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-10T05:11:37.311Z"
+  },
+  {
+   "was": "15959056c4ee",
+   "now": "90d9eb8e7082",
+   "why": "source-year-rule-v1-a-row-carries-its-sources-year-of-writing-and-an-older-witnesss-year-already-on-it-stands",
+   "on": "2026-11-10T05:12:29.684Z"
+  },
+  {
+   "was": "90d9eb8e7082",
+   "now": "a8429861023d",
+   "why": "made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it",
+   "on": "2026-11-13T03:07:14.956Z"
+  },
+  {
+   "was": "a8429861023d",
+   "now": "bb13929a3e90",
+   "why": "made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it",
+   "on": "2026-11-13T06:03:36.444Z"
+  },
+  {
+   "was": "bb13929a3e90",
+   "now": "a9373b8d30ef",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-13T06:05:42.625Z"
+  },
+  {
+   "was": "a9373b8d30ef",
+   "now": "fe4481a5366e",
+   "why": "entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points",
+   "on": "2026-11-13T09:00:50.822Z"
+  },
+  {
+   "was": "fe4481a5366e",
+   "now": "43acd0b3d9a3",
+   "why": "names-gate-rule-v1-a-row-its-own-source-gives-as-a-name-is-withheld-where-the-word-on-the-page-is-not-a-name",
+   "on": "2026-11-13T09:00:56.477Z"
+  },
+  {
+   "was": "43acd0b3d9a3",
+   "now": "4d1357b26ca5",
+   "why": "sense-openings-rule-v1-the-words-that-open-a-numbered-sense-print-as-a-note-beside-the-readings-and-not-as-a-pill",
+   "on": "2026-11-13T14:47:00.108Z"
+  },
+  {
+   "was": "4d1357b26ca5",
+   "now": "869e4ee14c3a",
+   "why": "entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points",
+   "on": "2026-11-14T19:24:11.364Z"
+  },
+  {
+   "was": "869e4ee14c3a",
+   "now": "31bd2821c084",
+   "why": "row-strike-rule-v6-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted",
+   "on": "2026-11-15T00:00:01.000Z"
+  },
+  {
+   "was": "31bd2821c084",
+   "now": "fdeac8d92e84",
+   "why": "row-strike-rule-v6-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted",
+   "on": "2026-11-15T00:00:02.000Z"
+  },
+  {
+   "was": "fdeac8d92e84",
+   "now": "093f85761eba",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-15T00:00:03.000Z"
+  },
+  {
+   "was": "093f85761eba",
+   "now": "5bee25fd9681",
+   "why": "made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it",
+   "on": "2026-11-15T00:00:03.000Z"
+  },
+  {
+   "was": "5bee25fd9681",
+   "now": "ccec4fa3071b",
+   "why": "entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points",
+   "on": "2026-11-15T00:00:06.000Z"
+  },
+  {
+   "was": "ccec4fa3071b",
+   "now": "5f5d184032a9",
+   "why": "ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it",
+   "on": "2026-11-15T00:01:02.000Z"
+  },
+  {
+   "was": "5f5d184032a9",
+   "now": "25243b6db66f",
+   "why": "row-strike-rule-v7-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts",
+   "on": "2026-11-15T00:01:04.000Z"
+  },
+  {
+   "was": "25243b6db66f",
+   "now": "3c0b0da7dc2f",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-15T00:01:05.000Z"
+  },
+  {
+   "was": "3c0b0da7dc2f",
+   "now": "f0e7d6a18a4a",
+   "why": "made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it",
+   "on": "2026-11-16T18:00:00.000Z"
+  },
+  {
+   "was": "f0e7d6a18a4a",
+   "now": "54416ff5785b",
+   "why": "own-pointing-rule-v1-a-row-whose-headwords-carry-no-points-takes-its-own-records-pointed-head-forms",
+   "on": "2026-11-16T18:00:01.000Z"
+  },
+  {
+   "was": "54416ff5785b",
+   "now": "15909b6c523c",
+   "why": "names-gate-rule-v1-a-row-its-own-source-gives-as-a-name-is-withheld-where-the-word-on-the-page-is-not-a-name",
+   "on": "2026-11-20T20:00:00.000Z"
+  },
+  {
+   "was": "15909b6c523c",
+   "now": "828c5c617bc6",
+   "why": "ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it",
+   "on": "2026-11-20T20:00:01.000Z"
+  },
+  {
+   "was": "828c5c617bc6",
+   "now": "96aa8d171a16",
+   "why": "entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points",
+   "on": "2026-11-20T21:00:00.000Z"
+  },
+  {
+   "was": "96aa8d171a16",
+   "now": "84962cd3f49b",
+   "why": "row-strike-rule-v8-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts-a-landing-writes-the-entries-its-line-names",
+   "on": "2026-11-20T23:40:01.000Z"
+  },
+  {
+   "was": "84962cd3f49b",
+   "now": "1bf371bfdf6f",
+   "why": "row-strike-rule-v8-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts-a-landing-writes-the-entries-its-line-names",
+   "on": "2026-11-20T23:40:02.000Z"
+  },
+  {
+   "was": "1bf371bfdf6f",
+   "now": "68e47892d1f8",
+   "why": "row-strike-rule-v8-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts-a-landing-writes-the-entries-its-line-names",
+   "on": "2026-11-20T23:40:03.000Z"
+  },
+  {
+   "was": "68e47892d1f8",
+   "now": "04229f2c0510",
+   "why": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+   "on": "2026-11-20T23:40:10.000Z"
+  },
+  {
+   "was": "04229f2c0510",
+   "now": "de4bdde32039",
+   "why": "made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it",
+   "on": "2026-11-20T23:40:11.000Z"
+  },
+  {
+   "was": "de4bdde32039",
+   "now": "9d3491c7292a",
+   "why": "own-pointing-rule-v1-a-row-whose-headwords-carry-no-points-takes-its-own-records-pointed-head-forms",
+   "on": "2026-11-20T23:40:12.000Z"
+  },
+  {
+   "was": "9d3491c7292a",
+   "now": "88fec6d59737",
+   "why": "entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points",
+   "on": "2026-11-20T23:40:13.000Z"
+  },
+  {
+   "was": "88fec6d59737",
+   "now": "0072121276a0",
+   "why": "entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points",
+   "on": "2026-11-22T06:00:00.000Z"
+  },
+  {
+   "was": "0072121276a0",
+   "now": "105bcd11a72c",
+   "why": "row-strike-rule-v8-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts-a-landing-writes-the-entries-its-line-names",
+   "on": "2026-11-22T10:00:01.000Z"
+  },
+  {
+   "was": "105bcd11a72c",
+   "now": "c7b18a753d0e",
+   "why": "row-strike-rule-v8-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts-a-landing-writes-the-entries-its-line-names",
+   "on": "2026-11-23T10:00:01.000Z"
+  },
+  {
+   "was": "c7b18a753d0e",
+   "now": "3d694f420653",
+   "why": "entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points",
+   "on": "2026-11-23T14:00:13.000Z"
+  },
+  {
+   "was": "3d694f420653",
+   "now": "2882324f8ff3",
+   "why": "names-gate-rule-v1-a-row-its-own-source-gives-as-a-name-is-withheld-where-the-word-on-the-page-is-not-a-name",
+   "on": "2026-11-23T20:00:14.000Z"
+  },
+  {
+   "was": "2882324f8ff3",
+   "now": "1623969b89ae",
+   "why": "whole-units-rule-v1-every-dictionary-by-its-own-units-never-smaller",
+   "on": "2026-12-21T12:00:00.000Z"
+  }
+ ],
+ "fold_to_v1": "delete [6]; then if [5] is null delete it; JSON.stringify — equals the v1 shard's JSON bytes",
+ "join_rule": "## 3. THE JOIN RULE (emission) — v3 wording, complete\n\nFor every v2 row `(K, rank, route_text, definition_text, m_id, year, is_piece, [])` whose `[6]` is `[]`:\n\n**key.** `K === k_normalized_key.trim()`. The store's K is byte-exact; the catalog holds 3 rows with edge whitespace on the key;\ntrimming the catalog side is the only normalisation in the join. A store K with its own edge whitespace would simply miss (counted).\n\n**source.** `index.json.m_sources[m_id].label === m_source_label`, byte for byte. Several m_ids share one label (editions,\npartitions); the array is the label's, as in v2. Where a store label appears nowhere in the catalog the row is counted under (b1)\nwith the label named; as a finding only, the build also measures how many of those rows would join on `m_sources[m_id].key ===\nm_source_key`. Nothing is emitted from that finding.\n\n**text.** Let `cell` be the catalog rows at (K, label), in catalog row order.\n- For every provider: a catalog row **matches WHOLE** when `route_text === r_route_text`. This covers the `is_piece = 1` rows too:\n  they are word-boundary fragments of a sibling (v3 builder rule 8) and are catalog routes in their own right.\n- For `wikisource_strongs_explicit_forms` (M14) only — the one provider `declarations-v1.json` gives `separates_on`; the v1\n  index's `counts.cuts_by_source` counts the `is_piece` flag, not separations — a catalog row **matches PIECE** when `route_text`\n  equals, byte for byte, one of its **admissible pieces**:\n  - raw pieces = `r_route_text` separated on `,` at parenthesis depth 0 (`(` opens, `)` closes, an orphan `)` is inert, from the\n    piece carrying the first unclosed `(` everything to the end is one piece), each `.trim()`med, empties dropped;\n  - fewer than 2 pieces → the route is WHOLE and has no pieces;\n  - the pieces joined with `,` must equal the route with **all whitespace removed** from both (R5), else the route is WHOLE and\n    has no pieces;\n  - plus, when the first raw piece begins with one or two `-`: that piece with those hyphens removed and then trimmed (R4).\n- The matched set is **every row of `cell` that matches WHOLE or PIECE**, in catalog row order. No substring test anywhere.\n- The parent is never `d_exact_text` (the declaration never mines the definition); a count of still-empty M14 rows whose text is\n  a top-level comma piece of `d_exact_text` is reported as a finding only.\n\n**HEADWORDS** = distinct `source_headword` over the matched set, verbatim, first appearance, no cap, no normalisation, pointed and\nunpointed both kept. Empty `source_headword` fields contribute nothing.\n\n**Classification of a filled row:** `WHOLE`, `PIECE`, `WHOLE_and_PIECE`. **Still-empty reasons:** (a) K not a catalog key;\n(b1) label nowhere in the catalog; (b2) no catalog row at (K, label); (c) rows at (K, label) but no text match; (w) withheld below.\n\n**3.4 The record check.** For every store record (K, rank, m_id) of M14 with more than one row, its **parents** are the catalog rows\nany of its rows matched by piece. A parent **reproduces the record exactly** when the store's row texts, as a multiset, consume\nthat parent's raw pieces one for one (the first piece consumable as written or under its R4 alternative); **as a subset** when\nthey consume a strict part; the record is **reproduced** when any parent does either, **not reproduced** when none does. A record\nwith no piece parent is counted apart. In a not-reproduced record, rows classified `PIECE` are withheld (stay `[]`, reason (w)) and\nlisted with witnesses; `WHOLE` and `WHOLE_and_PIECE` rows keep their arrays.\n\n**Rows already non-empty in v2 are copied, not recomputed.** The same join is run for them and compared: `same_array`,\n`different_array` (split into `direct_is_strict_superset_of_v2` and `differs_otherwise`), `direct_join_empty` — counted, never\nwritten.\n\n---\n\n\n## 3. THE JOIN RULE — the one clause that changes (everything else exactly as v3 §3)\n\nUnder **text → PIECE → raw pieces**, the rejoin clause reads: the pieces joined with `,` must equal the route with **all whitespace\nremoved and any trailing commas removed** from both sides (R5 + R6), else the route is WHOLE and has no pieces.\n\n---\n\n",
+ "pointing_store": {
+  "rule": "pointing-store-landing-rule-v1-the-served-v2-is-the-served-v1-plus-one-slot-or-it-does-not-land",
+  "landed_on": "2026-09-18",
+  "landable": true,
+  "from": {
+   "store_version": "760f6e427e30",
+   "schema": "ROUTE_STORE_V2",
+   "built_against": "7d3e04a9d270 (196 sources, disk)"
+  },
+  "proof": "every one of 256 shards, admission-filtered and folded, is the served shard's bytes exactly",
+  "headwords": {
+   "scope": "rows this site admits",
+   "rows": 676463,
+   "with_headword": 676463,
+   "with_pointed_headword": 363330
+  }
+ },
+ "source_strikes": {
+  "rule_id": "source-strike-rule-v1-a-source-whose-text-needs-a-providers-permission-is-struck-whole-and-the-hole-is-typed",
+  "record": "reader/data/source-strikes-v1.json",
+  "struck_m_ids": [
+   "M20"
+  ],
+  "cumulative": {
+   "sources_struck": 1,
+   "routes_struck": 22007,
+   "keys_touched": 5527,
+   "routes_before_first_round": 676463
+  },
+  "rounds": 1
+ },
+ "route_delta_landings": {
+  "rule_id": "route-delta-landing-rule-v1-a-row-the-rebuild-wrote-lands-by-content-under-the-shape-the-store-has-now",
+  "record": "data/route-store/delta-88-shards-v1-receipt.json",
+  "landings": [
+   {
+    "on": "2026-10-24",
+    "relay": "FOR-ELIJAH-v83.md",
+    "from_store": "7d3e04a9d270",
+    "shards": "55..ac",
+    "rows_added": 555,
+    "rows_removed": 125,
+    "rows_net": 430,
+    "store_version": {
+     "was": "7310e81ba017",
+     "now": "87b13b1169b4"
+    }
+   }
+  ]
+ },
+ "row_strikes": {
+  "rule_id": "row-strike-rule-v8-a-named-list-strikes-withholds-re-keys-rejoins-re-heads-retexts-restores-or-lands-a-row-the-hole-is-typed-and-a-landed-cut-is-counted-a-retext-from-words-back-keeps-the-rows-closes-and-facts-a-landing-writes-the-entries-its-line-names",
+  "record": "reader/data/row-strikes-v1.json",
+  "cumulative": {
+   "routes_struck": 143378,
+   "routes_rekeyed": 380,
+   "routes_restored": 71,
+   "routes_landed": 26304,
+   "ranks_already_typed": 99,
+   "by_action_since_version_2": {
+    "strike": 5484,
+    "withhold": 214,
+    "re_key_landed": 379,
+    "re_key_folded": 116,
+    "rejoin_joins": 33,
+    "rejoin_rows_taken": 40,
+    "rejoin_folded": 0,
+    "headword": 1,
+    "retext": 36726,
+    "retext_folded": 137312,
+    "restore": 71,
+    "restore_already_held": 2,
+    "land": 26304,
+    "land_already_held": 0
+   },
+   "keys_touched": 34537,
+   "rounds": 25
+  }
+ },
+ "ledgers": {
+  "rule_id": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
+  "applied_on": "2026-11-23T14:00:10.000Z",
+  "manifest": "reader/data/ledgers-v1/manifest.json",
+  "ask": "ASK-provider-declarations-v1.1",
+  "checker": {
+   "file": "wip/2026-10-31/provider-declarations/check-provider-declaration-v1.1.mjs",
+   "sha256": "ff8ef7212816d81f0d9604bbd1c1b7b5ad48e18a5c3d71104f0b61a4daf3f1ab"
+  },
+  "answers": {
+   "file": "reader/data/ledger-branch-answers-v1.json",
+   "sha256": "b9653660eba1177b8dccf9d684ea119f6198fad2299e418ba38f311a8f4d515e"
+  },
+  "excluded": {
+   "kaikki_english_wiktionary_nonhebrew_hebrew_script_translation_table": {
+    "why": "returned to the store on 22 November 2026 for the rows the corpus lane's source ledger v1.1 admits by their own language field (relay v210; data/readmission-v1.json): the lane has declared no ledger of its punctuation, so each of its rows is one reading as its landing line gives it, whole, until a ledger lands",
+    "rows": 126
+   }
+  },
+  "untabled": {
+   "openscriptures_strongs": "tabled by the owner on 6 November 2026 (the King James lists); wired on 7 November on the owner's word (\"can we fix this now then? so we can get away from chain A\"), its two list branches answered as the ruling of 6 November answers every list: one pill per rendering, for the ledger's reasons"
+  },
+  "unledgered": {
+   "MSAM2": {
+    "key": "uhlemann-1837-institutiones",
+    "where": "overlay samaritan",
+    "rows": 1850
+   }
+  },
+  "what": "every source under a ledger divides its route text only where the ledger's shapes divide under the owner's answers, at the marks row[7] names, and prints a part of itself or no pill only where a branch the owner answered says so, the texts row[8] names (ledger-print-v1); a row with neither slot is one reading as the source wrote it; a source with no ledger is one reading as written, whole (7 November 2026: the comma rule the page had guessed retired), and those are only the dictionaries beside the store and the span store's own sources, named in unledgered, until their ledgers land",
+  "print_step": "the declaration's own step (tools/ledger-print-from-declaration-v1.mjs, ask v1.2) for 49 branches; the hand table (tools/ledger-print-v1.mjs) holds none",
+  "print_step_cuts": {
+   "what": "a rows_print line on a row another branch cuts prints the line's own prints_with_the_cuts_of_6_november where it carries one, and otherwise its parts divided at the cuts that fall inside them, the cut's mark dropped (the rule every kind combines with a cut by; 8 November 2026); each text either way, by branch, with its rows across the store, the span store and the overlays, and any line whose own field the rule does not give back",
+   "branches": {
+    "openscriptures_bdb_1906:B03": {
+     "texts_divided_at_the_cuts_by_the_rule": [],
+     "rows_divided_at_the_cuts_by_the_rule": 0,
+     "texts_by_the_lines_own_cuts_field": [
+      "congeal, become solid; be hard, stern"
+     ],
+     "rows_by_the_lines_own_cuts_field": 1,
+     "lines_whose_own_cuts_field_the_rule_does_not_give_back": []
+    },
+    "panlex_hebrew_english_definitions_20250201:B02": {
+     "texts_divided_at_the_cuts_by_the_rule": [],
+     "rows_divided_at_the_cuts_by_the_rule": 0,
+     "texts_by_the_lines_own_cuts_field": [
+      "corn; a type of grain of the species ''Zea mays''"
+     ],
+     "rows_by_the_lines_own_cuts_field": 1,
+     "lines_whose_own_cuts_field_the_rule_does_not_give_back": []
+    },
+    "sefaria_jastrow_1903:B04": {
+     "texts_divided_at_the_cuts_by_the_rule": [
+      "how! how many!, how much!, how long!",
+      "strangeness; strange! it sounds curious;",
+      "will he, will it? is it?"
+     ],
+     "rows_divided_at_the_cuts_by_the_rule": 8,
+     "texts_by_the_lines_own_cuts_field": [],
+     "rows_by_the_lines_own_cuts_field": 0,
+     "lines_whose_own_cuts_field_the_rule_does_not_give_back": []
+    }
+   }
+  },
+  "span_store": {
+   "file": "reader/data/span-store/<book>.json",
+   "books": 39,
+   "rows": 3873,
+   "rows_of_ledgered_sources": 3873,
+   "rows_dividing": 308,
+   "rows_printing_a_part": 31,
+   "rows_no_pill": 0,
+   "rows_whose_slot_moved": 0,
+   "uncovered": 0
+  },
+  "sources": {
+   "biblicaltools_living_lexicon": {
+    "relay": "v135.2",
+    "declaration_sha256": "8b46f7ccd326f31aa8144bdcf90664bb9980fca2fd9e7905f1b360d747e016f8",
+    "classifier_sha256": "e92cddb2bfad0e5f95f24c466015b9fd3bcebd54c387473d5ea38ba802ade462",
+    "m_ids": [
+     "M45"
+    ],
+    "shapes": 31,
+    "shapes_dividing": [
+     "period.between_two_renderings",
+     "slash.between_two_renderings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "name_alone",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "biblicaltools_living_lexicon:B02",
+      "print_step_from": "declaration"
+     },
+     "B03": {
+      "option": "name_alone",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "biblicaltools_living_lexicon:B03",
+      "print_step_from": "declaration"
+     },
+     "B04": {
+      "option": "two_forms",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "biblicaltools_living_lexicon:B04",
+      "print_step_from": "declaration"
+     },
+     "B05": {
+      "option": "name_alone",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "biblicaltools_living_lexicon:B05",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 805,
+    "rows_dividing": 2,
+    "rows_printing_a_part": 49,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "classical_hebrew_words": {
+    "relay": "v124.3",
+    "declaration_sha256": "681e9151f0a5dc24f15a57ede82d04b9150b8c914c34cf7cfd81b51f7081203c",
+    "classifier_sha256": "0199dd789c7894261f20604ba7764794f120321eeb2174fc326a1990e5ab9bf3",
+    "m_ids": [
+     "M23"
+    ],
+    "shapes": 105,
+    "shapes_dividing": [
+     "comma.between_two_names",
+     "comma.beside_a_bracket_or_tag_on_the_list",
+     "comma.between_words_with_their_own_signs",
+     "comma.between_plain_words",
+     "period.between_two_words",
+     "slash.between_two_renderings",
+     "slash.between_two_editions",
+     "question_mark.between_two_guesses"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B04": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B05": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "classical_hebrew_words:B05",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 7531,
+    "rows_dividing": 1291,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 9,
+    "uncovered": 0
+   },
+   "conceptnet_5_7_hebrew_english_cc_by_4_0": {
+    "relay": "v128.2",
+    "declaration_sha256": "d893a32acd15f1d566ca25c5460298c5fff56d4bb03afc28ed1dd2796c0fbdbf",
+    "classifier_sha256": "1d82e37c94f0c81a38d789c59ad9c1066ad9851f8ae79f0ca09d91821fb852b0",
+    "m_ids": [
+     "M22"
+    ],
+    "shapes": 0,
+    "shapes_dividing": [],
+    "branches": {},
+    "rows": 3955,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "conceptnet_5_7_hebrew_english_cc_by_sa_4_0": {
+    "relay": "v113.1",
+    "declaration_sha256": "3c80dcc768408951c5a90f1abcdd1f1ee9999a96f029b3f6eff58137feba1ecd",
+    "classifier_sha256": "3c86ffa950388a5fa0b28aaf2f2fad9312314a4c7617f3c2b212258541bd99d7",
+    "m_ids": [
+     "M1"
+    ],
+    "shapes": 4,
+    "shapes_dividing": [],
+    "branches": {},
+    "rows": 10035,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "davidson_1855_manual_source_image_reviewed_v1": {
+    "relay": "v142",
+    "declaration_sha256": "ee06d6ad9b4852099b97300e89dee6116d837fb5ce7a39d133b7406b5ea9ef85",
+    "classifier_sha256": "de7062f520b82b604cc8198d480c2d062736391782f542c39185baaebee977fb",
+    "m_ids": [
+     "M97"
+    ],
+    "shapes": 4,
+    "shapes_dividing": [],
+    "branches": {},
+    "rows": 85,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "dbnary_english_wiktionary_hebrew_translation_gloss": {
+    "relay": "v125.1",
+    "declaration_sha256": "07f5e5be59e3d9603922b8fd28543d8d90e7562551cb63e1f716844df39dd539",
+    "classifier_sha256": "56a544eb73d3920bac79390c17bdd4fd23cde504e4d712f27bad72db778b469f",
+    "m_ids": [
+     "M37"
+    ],
+    "shapes": 11,
+    "shapes_dividing": [],
+    "branches": {
+     "B01": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "dbnary_english_wiktionary_hebrew_translation_gloss:B01",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 6191,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 15,
+    "uncovered": 0
+   },
+   "hewiktionary_hebrew_exact_english_translation": {
+    "relay": "v122.1",
+    "declaration_sha256": "cb9602ccd6729d4246f86352cfec80599ba1b23083539f67c557657529d2c842",
+    "classifier_sha256": "6c4b2d6ccff7fc23cc3d1f5d2945d704691c1aa10aca48e218dac5135c61623b",
+    "m_ids": [
+     "M27",
+     "M29",
+     "M38",
+     "M54",
+     "M55",
+     "M59",
+     "M79",
+     "M80",
+     "M90",
+     "M93",
+     "M129",
+     "M139",
+     "M142",
+     "M151",
+     "M155",
+     "M162",
+     "M164",
+     "M170",
+     "M171",
+     "M183"
+    ],
+    "shapes": 22,
+    "shapes_dividing": [
+     "comma.between_words_of_a_list",
+     "semicolon.between_words_of_a_list",
+     "semicolon.before_a_bracket_at_the_end"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "hewiktionary_hebrew_exact_english_translation:B02",
+      "print_step_from": "declaration"
+     },
+     "B03": {
+      "option": "no_number",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "hewiktionary_hebrew_exact_english_translation:B03",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 10636,
+    "rows_dividing": 20,
+    "rows_printing_a_part": 3,
+    "rows_no_pill": 21,
+    "uncovered": 0
+   },
+   "hewiktionary_hebrew_explicit_full_spelling_english_translation": {
+    "relay": "v131.1",
+    "declaration_sha256": "fe8b7730a9e01698af48d796d2eaea4caaeeb09aaa3a37762f392f05c7ee82bd",
+    "classifier_sha256": "7aff32199fec1f467f170072191e3b53cb5315f073a42bd484c97a9f1ae0a4e4",
+    "m_ids": [
+     "M44",
+     "M68",
+     "M85",
+     "M86",
+     "M95",
+     "M116",
+     "M130",
+     "M135",
+     "M149",
+     "M157",
+     "M165",
+     "M173",
+     "M185",
+     "M186",
+     "M187",
+     "M192",
+     "M195"
+    ],
+    "shapes": 10,
+    "shapes_dividing": [
+     "comma.between_words_of_a_list",
+     "semicolon.before_a_bracket_at_the_end"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "hewiktionary_hebrew_explicit_full_spelling_english_translation:B02",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 2348,
+    "rows_dividing": 7,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 14,
+    "uncovered": 0
+   },
+   "hewiktionary_hebrew_explicit_heading_alternate_english_translation": {
+    "relay": "v141",
+    "declaration_sha256": "0f591f309b698e43f3c95fd63e5307a3dcc8eae80ce018c9955cc4f293b5c12a",
+    "classifier_sha256": "f9fd3b2c410f50e9c09eb601bb767cf000bf4e0c2793b3dd4b70ab9d62d99721",
+    "m_ids": [
+     "M133",
+     "M145",
+     "M148",
+     "M154",
+     "M160",
+     "M161",
+     "M167",
+     "M180",
+     "M191"
+    ],
+    "shapes": 1,
+    "shapes_dividing": [],
+    "branches": {},
+    "rows": 109,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "hewiktionary_hebrew_explicit_inflection_english_translation": {
+    "relay": "v120.1",
+    "declaration_sha256": "ed4cc1fd2adcb38980d2c52f7d3d151579cb03a2e179bed85c46922b13f4c323",
+    "classifier_sha256": "62b789a76b0dee25678b617afd2e5867786b6fc13715b138a21cf1a588af69f4",
+    "m_ids": [
+     "M36",
+     "M41",
+     "M58",
+     "M74",
+     "M92",
+     "M96",
+     "M102",
+     "M105",
+     "M110",
+     "M128",
+     "M134",
+     "M144",
+     "M152",
+     "M174",
+     "M179",
+     "M182",
+     "M188",
+     "M189",
+     "M196"
+    ],
+    "shapes": 12,
+    "shapes_dividing": [
+     "comma.between_words_of_a_list"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "hewiktionary_hebrew_explicit_inflection_english_translation:B02",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 12189,
+    "rows_dividing": 16,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 28,
+    "uncovered": 0
+   },
+   "hewiktionary_hebrew_explicit_inflection_recovery_english_translation": {
+    "relay": "v134",
+    "declaration_sha256": "bd28aef886c3493eac81d88b5f7280f9c12ce481686693868188f3792b5ed353",
+    "classifier_sha256": "09ad9129b6d2bf7b56d9f5821407ccfc4ff57dfb4e65e88ecd40a9d5518e65a5",
+    "m_ids": [
+     "M71",
+     "M98",
+     "M111",
+     "M123",
+     "M132",
+     "M137",
+     "M150",
+     "M163",
+     "M169",
+     "M190"
+    ],
+    "shapes": 2,
+    "shapes_dividing": [],
+    "branches": {},
+    "rows": 823,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "hiperbiblia_sdbh": {
+    "relay": "v118.2",
+    "declaration_sha256": "969c2c25e71251168b01682c7603a8de82f2707c9cbcd40b94fb19b84e8365e1",
+    "classifier_sha256": "b295226d56fcc9f0eeeca4faad3c57768e7ba0477fbe3a088daf2788a0f7be97",
+    "m_ids": [
+     "M17"
+    ],
+    "shapes": 57,
+    "shapes_dividing": [
+     "comma.between_renderings_in_one_gloss",
+     "question_mark.between_renderings_in_one_gloss",
+     "exclamation.between_renderings_in_one_gloss",
+     "colon.between_renderings_in_one_gloss",
+     "equals.between_wording_and_meaning"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "hiperbiblia_sdbh:B03",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 14996,
+    "rows_dividing": 42,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 1,
+    "uncovered": 0
+   },
+   "kaikki_english_wiktionary_hebrew_translation_table": {
+    "relay": "v133.1",
+    "declaration_sha256": "05694fbb8cc2a1016244f6fa3dbc8eeb388e3c1737303c172bec4816c201e828",
+    "classifier_sha256": "f6122492f0a0c759d089311eac1fc1050104a554c678b6a040abf67b08e53f87",
+    "m_ids": [
+     "M34"
+    ],
+    "shapes": 8,
+    "shapes_dividing": [],
+    "branches": {
+     "B01": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "kaikki_english_wiktionary_hebrew_translation_table:B01",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 853,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 1,
+    "uncovered": 0
+   },
+   "kaikki_wiktionary_aramaic": {
+    "relay": "v129.1",
+    "declaration_sha256": "cd655b17c3aeb427ca135dd4e61f5db930332c300402677ce58c2e9bfbbd7154",
+    "classifier_sha256": "48a7cc63ad21152de30abeb483a86250d19a885937663e695150c1a413a17d4c",
+    "m_ids": [
+     "M60",
+     "M72",
+     "M112",
+     "M177"
+    ],
+    "shapes": 76,
+    "shapes_dividing": [
+     "comma.at_a_place_marked_by_hand",
+     "comma.between_word_and_definition",
+     "comma.in_list_after_label",
+     "comma.in_list_before_tail",
+     "comma.in_list_opening_with_a_small_verb",
+     "comma.in_list_with_a_bracket",
+     "comma.in_list_with_a_later_capital",
+     "comma.between_one_word_renderings",
+     "comma.between_verb_renderings",
+     "comma.between_phrases",
+     "semicolon.at_a_place_marked_by_hand",
+     "semicolon.between_word_and_definition",
+     "semicolon.in_list_with_a_bracket",
+     "semicolon.between_one_word_renderings",
+     "semicolon.between_verb_renderings",
+     "semicolon.between_phrases",
+     "colon.between_word_and_definition"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B04": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B05": {
+      "option": "label_off",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "kaikki_wiktionary_aramaic:B05",
+      "print_step_from": "declaration"
+     },
+     "B06": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B08": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B09": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     }
+    },
+    "rows": 2926,
+    "rows_dividing": 1443,
+    "rows_printing_a_part": 6,
+    "rows_no_pill": 1,
+    "uncovered": 0
+   },
+   "kaikki_wiktionary_hebrew": {
+    "relay": "v111.1",
+    "declaration_sha256": "aa054a4cb689ddcdaa54c1b44db8a61d285394175453876b2e231c3e3f38ecb9",
+    "classifier_sha256": "ecbb129921b027c205a50be113a8863772aca09a0efa6cdb04f2393ba9f32582",
+    "m_ids": [
+     "M11",
+     "M13",
+     "M25",
+     "M30",
+     "M35",
+     "M50",
+     "M69"
+    ],
+    "shapes": 218,
+    "shapes_dividing": [
+     "comma.at_a_place_marked_by_hand",
+     "comma.in_head_with_a_capital",
+     "comma.in_list_opening_with_a_small_verb",
+     "comma.in_head_before_definition",
+     "comma.in_head_before_note",
+     "comma.in_list_after_definition_colon",
+     "comma.in_list_after_label",
+     "comma.in_list_before_tail",
+     "comma.in_list_with_a_bracket",
+     "comma.between_one_word_renderings",
+     "comma.between_verb_renderings",
+     "comma.between_article_renderings",
+     "comma.in_list_with_a_later_capital",
+     "comma.between_word_and_definition",
+     "comma.between_words_before_definition",
+     "comma.between_phrases",
+     "semicolon.at_a_place_marked_by_hand",
+     "semicolon.in_list_opening_with_a_small_verb",
+     "semicolon.in_list_after_definition_colon",
+     "semicolon.in_list_before_tail",
+     "semicolon.in_list_with_a_bracket",
+     "semicolon.between_one_word_renderings",
+     "semicolon.between_verb_renderings",
+     "semicolon.between_article_renderings",
+     "semicolon.in_list_with_a_later_capital",
+     "semicolon.between_word_and_definition",
+     "semicolon.between_phrases",
+     "colon.between_word_and_definition",
+     "period.at_a_place_marked_by_hand",
+     "exclamation.at_a_place_marked_by_hand"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B04": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B05": {
+      "option": "label_off",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "kaikki_wiktionary_hebrew:B05",
+      "print_step_from": "declaration"
+     },
+     "B06": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B07": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "resting",
+      "on": null
+     },
+     "B08": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B09": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     }
+    },
+    "rows": 123748,
+    "rows_dividing": 53079,
+    "rows_printing_a_part": 1259,
+    "rows_no_pill": 2,
+    "uncovered": 0
+   },
+   "kethoneth_yoseph_1887_source_image_reviewed": {
+    "relay": "v140",
+    "declaration_sha256": "a7535c458291c41e896da29c4b929830aa9f6265ffd52101632741ad7772e4e4",
+    "classifier_sha256": "c031cc0cbc9d4076864794cb304124c7544c71d6fb82375ba9991837bcc14f52",
+    "m_ids": [
+     "M184"
+    ],
+    "shapes": 12,
+    "shapes_dividing": [
+     "comma.between_the_words_a_short_form_stands_for"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     }
+    },
+    "rows": 107,
+    "rows_dividing": 4,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "lexibank_analysed_v2_2_northeuralex_hebrew": {
+    "relay": "v132.1",
+    "declaration_sha256": "bb74ea06425856525c9165f301b561fd331951f6151bb400a76ad13f2f1286c2",
+    "classifier_sha256": "8d7e585bc23f5c876a6e510a2b325cadf1ebf2a3fe48ab00172eb28d94890a98",
+    "m_ids": [
+     "M64"
+    ],
+    "shapes": 12,
+    "shapes_dividing": [],
+    "branches": {
+     "B01": {
+      "option": "two_readings",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "lexibank_analysed_v2_2_northeuralex_hebrew:B01",
+      "print_step_from": "declaration"
+     },
+     "B02": {
+      "option": "word_alone",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "lexibank_analysed_v2_2_northeuralex_hebrew:B02",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 974,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 167,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "macula_hebrew_cherith_surface_english_2022": {
+    "relay": "v112.1",
+    "declaration_sha256": "c860810b250493a892b3b7d1a20b39713a635bd4b3ee492db0a7db5781145859",
+    "classifier_sha256": "a6e781cdd84800ba55cf40587ed562331d54a51f7547278dc411290218c55e02",
+    "m_ids": [
+     "M3"
+    ],
+    "shapes": 27,
+    "shapes_dividing": [
+     "slash.between_two_renderings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "macula_hebrew_cherith_surface_english_2022:B02",
+      "print_step_from": "declaration"
+     },
+     "B03": {
+      "option": "number_off",
+      "resting": "number_stays",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "macula_hebrew_cherith_surface_english_2022:B03",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 45095,
+    "rows_dividing": 1,
+    "rows_printing_a_part": 4,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "muse_hebrew_english_ground_truth_dictionary": {
+    "relay": "v116",
+    "declaration_sha256": "eee2e577e18fccd699cf7c98628d2342e3625d6b5b854df913e107d04908976a",
+    "classifier_sha256": "2ab0d115771cdb1bb5f737a1d56412da94f9d5e7bf248598c3c1cba71f2fcf90",
+    "m_ids": [
+     "M6",
+     "M16",
+     "M62"
+    ],
+    "shapes": 0,
+    "shapes_dividing": [],
+    "branches": {},
+    "rows": 24619,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "omegawiki_structured_defined_meaning": {
+    "relay": "v126.1",
+    "declaration_sha256": "23754c26d13e2e71ebd1a349b21e5e04aaa2db28e022ed3b91d25b8885f0329a",
+    "classifier_sha256": "f3b5e855c8ef1db1f6a0d2d7bd807081bb47bb54899d2bdbc0cbe4576bb208cf",
+    "m_ids": [
+     "M32"
+    ],
+    "shapes": 84,
+    "shapes_dividing": [
+     "comma.between_two_wordings",
+     "semicolon.between_two_wordings",
+     "period.between_two_wordings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "omegawiki_structured_defined_meaning:B02",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 5373,
+    "rows_dividing": 121,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 21,
+    "uncovered": 0
+   },
+   "omw_hebrew_oewn2025_permanent_sense_key_bridge": {
+    "relay": "v137",
+    "declaration_sha256": "b57fd5dddc2c07490f8ce5d7e3d0c1c3cb43dd5a40cc432f0a42a02b1d9aca13",
+    "classifier_sha256": "9aae60dabb36d7a1720c0eee9b01500498dad5ea93df90dd1c6c08db2a3a6d1a",
+    "m_ids": [
+     "M57"
+    ],
+    "shapes": 44,
+    "shapes_dividing": [
+     "semicolon.between_two_wordings",
+     "comma.between_two_wordings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "resting",
+      "on": null
+     }
+    },
+    "rows": 313,
+    "rows_dividing": 35,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "omw_hebrew_pwn30": {
+    "relay": "v127.1",
+    "declaration_sha256": "ce30e5f291bcfc96e17c6214825ced594279d4c6c493f03a35ac15cd2f9a05e8",
+    "classifier_sha256": "e6b3f3a8823ef1337df439552b80579d618f4b84e208765d1107a5c9c51c1220",
+    "m_ids": [
+     "M43"
+    ],
+    "shapes": 49,
+    "shapes_dividing": [
+     "semicolon.between_two_wordings",
+     "comma.between_two_wordings",
+     "colon.between_two_wordings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "resting",
+      "on": null
+     }
+    },
+    "rows": 4175,
+    "rows_dividing": 297,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "openscriptures_bdb_1906": {
+    "relay": "v117.2",
+    "declaration_sha256": "0ee6e780cced18e9683483a8fe779a3cd2728a02c5f2975bf5ee1c260a78092f",
+    "classifier_sha256": "c388063ba0bd7378a6775d312f51cc1bdae2b8bfc7feb5480fe186e1f81744f1",
+    "m_ids": [
+     "M5"
+    ],
+    "shapes": 39,
+    "shapes_dividing": [
+     "comma.marked_before_a_part_that_stands_alone",
+     "comma.between_one_word_parts"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "resting",
+      "on": null
+     },
+     "B03": {
+      "option": "divides_keeping_signs",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-08",
+      "prints": "openscriptures_bdb_1906:B03",
+      "print_step_from": "declaration"
+     },
+     "B04": {
+      "option": "leave_off",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "openscriptures_bdb_1906:B04",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 15455,
+    "rows_dividing": 233,
+    "rows_printing_a_part": 6,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "openscriptures_lexical_index": {
+    "relay": "v139.1",
+    "declaration_sha256": "9525785713caa1dc89906b7ea6b1817791765e89a68e9d2f57a1ec56412ea948",
+    "classifier_sha256": "5ac5ba6a2896ed09f35ffaf7aaecc68c7a3f04497d44ddef8aa3e801ec8488fd",
+    "m_ids": [
+     "M33"
+    ],
+    "shapes": 20,
+    "shapes_dividing": [],
+    "branches": {
+     "B01": {
+      "option": "before_those_words",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "openscriptures_lexical_index:B01",
+      "print_step_from": "declaration"
+     },
+     "B02": {
+      "option": "two_forms",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "openscriptures_lexical_index:B02",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 139,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 83,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "openscriptures_strongs": {
+    "relay": "v102",
+    "declaration_sha256": "4ac9499b80bf0cdd4059ea6402ad7f882f2fbcd70a19a511763a53de24a1e413",
+    "classifier_sha256": "c807251ccd5bd626b9e6e1e698051f4b948a80cb47fab13e6540af2d783bfb6e",
+    "m_ids": [
+     "M9"
+    ],
+    "shapes": 181,
+    "shapes_dividing": [
+     "comma.after_opening_flagged_piece",
+     "comma.before_flagged_piece",
+     "comma.between_renderings_in_semicolon_list",
+     "comma.between_kjv_renderings",
+     "comma.in_long_list_without_final_period",
+     "comma.in_short_list_without_final_period",
+     "semicolon.top_between_kjv_groups",
+     "semicolon.top_before_also",
+     "semicolon.top_before_hence",
+     "semicolon.top_before_transfer",
+     "semicolon.top_before_figurative",
+     "semicolon.top_before_narrowing",
+     "semicolon.top_before_named_use",
+     "semicolon.top_before_plain_sense",
+     "semicolon.top_before_alternative",
+     "semicolon.top_before_bracketed_label",
+     "period.top_before_last_word"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     }
+    },
+    "rows": 23726,
+    "rows_dividing": 4490,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "panlex_hebrew_english_definitions_20250201": {
+    "relay": "v123.2",
+    "declaration_sha256": "d34a5b4134fae86e9336d9ab5827620445251312c23215932d28f0af9eb24638",
+    "classifier_sha256": "72488c8531636b610f5cbb5b0bf4df251e453e350d77936f8965262d0115f322",
+    "m_ids": [
+     "M42"
+    ],
+    "shapes": 93,
+    "shapes_dividing": [
+     "comma.between_words_for_one_meaning",
+     "semicolon.between_words_for_one_meaning",
+     "slash.between_words_for_one_meaning",
+     "colon.between_words_for_one_meaning",
+     "hyphen.between_two_sayings_of_one_meaning"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "without_marks",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "panlex_hebrew_english_definitions_20250201:B02",
+      "print_step_from": "declaration"
+     },
+     "B03": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "panlex_hebrew_english_definitions_20250201:B03",
+      "print_step_from": "declaration"
+     },
+     "B04": {
+      "option": "without_note",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "panlex_hebrew_english_definitions_20250201:B04",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 9842,
+    "rows_dividing": 581,
+    "rows_printing_a_part": 153,
+    "rows_no_pill": 14,
+    "uncovered": 0
+   },
+   "panlex_hebrew_english_meanings_20240301": {
+    "relay": "v115.1",
+    "declaration_sha256": "af3c8a8365eab003fe643493cb2a2a56b416a0f798accf948cf9b220baea5b63",
+    "classifier_sha256": "3219df93a9c095dfde65680701388de35268175c524089638779b263701c1642",
+    "m_ids": [
+     "M21"
+    ],
+    "shapes": 39,
+    "shapes_dividing": [
+     "comma.between_words_of_a_list",
+     "slash.between_two_names"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "panlex_hebrew_english_meanings_20240301:B02",
+      "print_step_from": "declaration"
+     },
+     "B03": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "panlex_hebrew_english_meanings_20240301:B03",
+      "print_step_from": "declaration"
+     },
+     "B04": {
+      "option": "word_alone",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "panlex_hebrew_english_meanings_20240301:B04",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 28547,
+    "rows_dividing": 11,
+    "rows_printing_a_part": 4,
+    "rows_no_pill": 14,
+    "uncovered": 0
+   },
+   "stepbible_tahot_aligned_translation": {
+    "relay": "v114.1",
+    "declaration_sha256": "b85ad9aaa19a5e786f56d722ae0b46ce3a6e9c411487f3cb2ab3ce51d47acec4",
+    "classifier_sha256": "2b1a3c609381cb6785316b53ea7a204b0079a82c6414989cb4cffac38ea00c40",
+    "m_ids": [
+     "M4"
+    ],
+    "shapes": 67,
+    "shapes_dividing": [],
+    "branches": {
+     "B01": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "stepbible_tahot_aligned_translation:B01",
+      "print_step_from": "declaration"
+     },
+     "B02": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "stepbible_tahot_aligned_translation:B02",
+      "print_step_from": "declaration"
+     },
+     "B03": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "stepbible_tahot_aligned_translation:B03",
+      "print_step_from": "declaration"
+     },
+     "B04": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "stepbible_tahot_aligned_translation:B04",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 91301,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 341,
+    "uncovered": 0
+   },
+   "stepbible_tbesh_gloss": {
+    "relay": "v130.1",
+    "declaration_sha256": "4ff2d4552f73da796a4a45b5fb9d080e0c7d3c117a042575caa6024a7c44f5f4",
+    "classifier_sha256": "36fef378a8e0c4cad25b37b388c0d11875c557948981ae24cac635639f2e79a1",
+    "m_ids": [
+     "M19"
+    ],
+    "shapes": 51,
+    "shapes_dividing": [
+     "colon.between_head_and_sense",
+     "slash.in_the_head_before_a_colon",
+     "slash.in_the_sense_after_a_colon",
+     "slash.between_readings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "resting",
+      "on": null
+     },
+     "B04": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "stepbible_tbesh_gloss:B04",
+      "print_step_from": "declaration"
+     },
+     "B05": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "stepbible_tbesh_gloss:B05",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 2808,
+    "rows_dividing": 566,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 6,
+    "uncovered": 0
+   },
+   "ubs_sdbh_hebrew_v0_9_2": {
+    "relay": "v107.1",
+    "declaration_sha256": "9d6f8469549c6d6ca2f96c6a116e502ad4c9f94a396dc81d7bfc702badd8cdcd",
+    "classifier_sha256": "be04222b47d76c03805e0acf4ee6506807483af312b9309fb122da62956cd551",
+    "m_ids": [
+     "M18"
+    ],
+    "shapes": 139,
+    "shapes_dividing": [
+     "semicolon.before_other_meaning",
+     "semicolon.before_alternative_under_shared_note",
+     "semicolon.before_alternative_under_head_label",
+     "semicolon.before_alternative_under_opening_wording",
+     "semicolon.before_alternative",
+     "semicolon.before_meaning_under_opening_label",
+     "semicolon.before_meaning_under_label_in_the_wording",
+     "colon.before_meaning_under_opening_label",
+     "comma.between_two_renderings_in_one_gloss",
+     "comma.before_alternative_under_shared_note",
+     "comma.before_other_meaning_under_label_or_note",
+     "comma.before_other_meaning",
+     "period.before_alternative",
+     "exclamation.between_two_interjections"
+    ],
+    "branches": {
+     "B01": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-13"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B04": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     }
+    },
+    "rows": 21732,
+    "rows_dividing": 114,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "unabridged_bdb_1906": {
+    "relay": "v109.2",
+    "declaration_sha256": "c23af8e33b2a8d4ecf5db3e4de25698541b312217d06434b0f35a819cd645ed2",
+    "classifier_sha256": "ef1c8d891167871532a665f7ed3fe3df494a1094cbd73b02e13d8c96589f4283",
+    "m_ids": [
+     "M46"
+    ],
+    "shapes": 106,
+    "shapes_dividing": [
+     "comma.marked_beside_a_sign",
+     "comma.marked_in_small_verb_list",
+     "comma.marked_in_small_verb_list_with_a_later_ed_word",
+     "comma.between_one_word_renderings",
+     "comma.in_small_verb_list_with_a_later_ed_word",
+     "comma.in_small_verb_list",
+     "comma.between_small_word_renderings",
+     "comma.between_renderings_with_one_first_word",
+     "comma.between_phrases",
+     "semicolon.between_renderings",
+     "semicolon.marked_beside_a_sign",
+     "colon.marked_between_two_renderings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "divides_keeping_signs",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-08",
+      "prints": "unabridged_bdb_1906:B03",
+      "print_step_from": "declaration"
+     },
+     "B04": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B05": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B06": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     }
+    },
+    "rows": 8935,
+    "rows_dividing": 3847,
+    "rows_printing_a_part": 9,
+    "rows_no_pill": 0,
+    "uncovered": 650
+   },
+   "unfoldingword_uhal": {
+    "relay": "v138",
+    "declaration_sha256": "8f7da40b9afa141fe6c4b560aca38d034198ba14160484b6267be6422342f3e9",
+    "classifier_sha256": "d50c04aaf0a3968bd9875faf5ab204ffab709605882ffdccf4ac3318d88273c0",
+    "m_ids": [
+     "M7"
+    ],
+    "shapes": 5,
+    "shapes_dividing": [],
+    "branches": {},
+    "rows": 296,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "wikidata_hebrew_explicit_form_english_sense": {
+    "relay": "v121.2",
+    "declaration_sha256": "1ee400ea549a2dd0c160d415031cbe717be5d19360b85d1a52c61749fbc857d1",
+    "classifier_sha256": "790b8828416360f1247ab54485287fb23e1bc1e601d89fa37e7a423620785884",
+    "m_ids": [
+     "M10",
+     "M28",
+     "M48",
+     "M53",
+     "M138",
+     "M194"
+    ],
+    "shapes": 67,
+    "shapes_dividing": [
+     "comma.between_words_for_one_sense",
+     "comma.marked_between_a_word_and_a_second_wording",
+     "comma.marked_beside_a_tail_or_a_bracket",
+     "comma.between_two_descriptions",
+     "semicolon.between_words_for_one_sense",
+     "semicolon.between_two_descriptions",
+     "slash.between_words_beside_a_bracket",
+     "slash.after_to",
+     "slash.between_words_for_one_sense"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "resting",
+      "on": null
+     },
+     "B04": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B05": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B06": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "wikidata_hebrew_explicit_form_english_sense:B06",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 11441,
+    "rows_dividing": 1893,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 17,
+    "uncovered": 0
+   },
+   "wikidata_hebrew_lexeme_gloss": {
+    "relay": "v136.1",
+    "declaration_sha256": "f4088d8b0b2dc152bbaecc31df94e2e1e283ff93970b120b1519803258daf2ef",
+    "classifier_sha256": "322895fa8cbcc710982c8c2baf237848fbce760b4ef608217aee0859e8ef8c54",
+    "m_ids": [
+     "M2",
+     "M61",
+     "M73",
+     "M76",
+     "M81",
+     "M87",
+     "M94"
+    ],
+    "shapes": 33,
+    "shapes_dividing": [
+     "comma.between_words_for_one_sense",
+     "comma.marked_between_a_word_and_a_second_wording",
+     "comma.between_two_descriptions",
+     "semicolon.between_two_descriptions",
+     "slash.between_words_for_one_sense"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "resting",
+      "on": null
+     },
+     "B03": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B04": {
+      "option": "no_pill",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "wikidata_hebrew_lexeme_gloss:B04",
+      "print_step_from": "declaration"
+     },
+     "B05": {
+      "option": "name_alone",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "wikidata_hebrew_lexeme_gloss:B05",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 326,
+    "rows_dividing": 19,
+    "rows_printing_a_part": 10,
+    "rows_no_pill": 8,
+    "uncovered": 0
+   },
+   "wikimedia_hebrew_english_interlanguage_title_20260701": {
+    "relay": "v119.1",
+    "declaration_sha256": "33403194895e005105c53951550c60afc60dcaee2b5cb7d2424d2a71aebfc171",
+    "classifier_sha256": "c2af67a0f3f0da7438c1b65c4ef00197921b18d04865c4aef79d9544f0045cb5",
+    "m_ids": [
+     "M15"
+    ],
+    "shapes": 28,
+    "shapes_dividing": [],
+    "branches": {
+     "B01": {
+      "option": "name_alone",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "wikimedia_hebrew_english_interlanguage_title_20260701:B01",
+      "print_step_from": "declaration"
+     },
+     "B02": {
+      "option": "named_part",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-06",
+      "prints": "wikimedia_hebrew_english_interlanguage_title_20260701:B02",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 12389,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 944,
+    "rows_no_pill": 2,
+    "uncovered": 0
+   },
+   "wikisource_strongs_explicit_forms": {
+    "relay": "v110.3",
+    "declaration_sha256": "18c309f07c4ddcedd99debaa650661d3007480fcfb07fa6990e948246d1b718b",
+    "classifier_sha256": "399756b0374026f13520adebd574615866f8bbcd65850ee55fb7234884298e87",
+    "m_ids": [
+     "M14"
+    ],
+    "shapes": 119,
+    "shapes_dividing": [
+     "semicolon.between_two_renderings",
+     "semicolon.between_sentence_and_word",
+     "semicolon.before_second_sense_in_sentence",
+     "period.between_two_renderings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     },
+     "B03": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-06"
+     }
+    },
+    "rows": 148404,
+    "rows_dividing": 120,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "sefaria_jastrow_1903": {
+    "relay": "v153.2",
+    "declaration_sha256": "793ae37f290b1d52c293cc77cd5153f0c33302dd87a4cee9b35ee614311092bb",
+    "classifier_sha256": "d0f27b7b724353de19ecb9a91143c2d142d8e6568aae7f5a50b2540dfa7fe4ca",
+    "m_ids": [],
+    "shapes": 59,
+    "shapes_dividing": [
+     "comma.between_capitalised_names",
+     "comma.between_wordings_of_one_sense",
+     "semicolon.between_groups_of_wordings",
+     "period.between_two_names",
+     "colon.between_two_wordings"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     },
+     "B03": {
+      "option": "label_off",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "sefaria_jastrow_1903:B03",
+      "print_step_from": "declaration"
+     },
+     "B04": {
+      "option": "divides_keeping_signs",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-08",
+      "prints": "sefaria_jastrow_1903:B04",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 0,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "cowley-1909-samaritan-liturgy-vol2-glossary": {
+    "relay": "v155",
+    "declaration_sha256": "56257f79e53db00a8edfe9388ac740979410e52def5f9db14dda1d7d52d3632b",
+    "classifier_sha256": "0eb1513f3295837f754afdd47a191cac05f0eb2e8c7318c01ec4c5ba260bcd54",
+    "m_ids": [],
+    "shapes": 55,
+    "shapes_dividing": [
+     "comma.between_english_glosses",
+     "semicolon.before_an_english_gloss"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     },
+     "B03": {
+      "option": "none",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "cowley-1909-samaritan-liturgy-vol2-glossary:B03",
+      "print_step_from": "declaration"
+     },
+     "B04": {
+      "option": "head_comma_off",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "cowley-1909-samaritan-liturgy-vol2-glossary:B04",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 0,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "florentin-tal-2025-index-of-differences-in-meaning": {
+    "relay": "v156",
+    "declaration_sha256": "19c9fa079bbcde6af8b56f7613dc1bec06f908103bf206c3429eae10285dab7a",
+    "classifier_sha256": "14966393441c7fc7dd5ac991e26086c16d5afbe5f4af888f090e4f8c96ea120c",
+    "m_ids": [],
+    "shapes": 33,
+    "shapes_dividing": [
+     "pipe.first_of_the_pair_between_two_meanings",
+     "pipe.second_of_the_pair_between_two_meanings",
+     "comma.inside_the_quoted_gloss"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     }
+    },
+    "rows": 0,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "wiktionary-samaritan-hebrew-lemmas": {
+    "relay": "v157",
+    "declaration_sha256": "4297ab89c958f66885f5eedf8c9db33d723c49ae980d0958de162ad90bdd4b63",
+    "classifier_sha256": "03a991948cd7f028695382b333d7261bfe9792d4fd581060d6581e61dd5a192c",
+    "m_ids": [],
+    "shapes": 19,
+    "shapes_dividing": [
+     "comma.between_linked_glosses",
+     "pipe.first_of_the_pair_between_two_senses",
+     "pipe.second_of_the_pair_between_two_senses"
+    ],
+    "branches": {
+     "B01": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     },
+     "B02": {
+      "option": "divides",
+      "resting": "whole",
+      "by": "the owner",
+      "on": "2026-11-07"
+     },
+     "B03": {
+      "option": "template_off",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "wiktionary-samaritan-hebrew-lemmas:B03",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 0,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "nicholls-1858-grammar": {
+    "relay": "v158",
+    "declaration_sha256": "0124ccee39ce74730f2f22b4ee886bd41ac49f04b31177836ae7e246bc735b32",
+    "classifier_sha256": "a742ba9576887fb89e42854c552fd90f84a482a9cd4aca5a7fe95f533d89e789",
+    "m_ids": [],
+    "shapes": 11,
+    "shapes_dividing": [],
+    "branches": {
+     "B01": {
+      "option": "pointer_off",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "nicholls-1858-grammar:B01",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 0,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "stepbible_tahot_expanded_strong": {
+    "relay": "v159",
+    "declaration_sha256": "18b830fa05e8c4ad4cbc2197ba009eaf411fa440be0ad5176274d924449164e9",
+    "classifier_sha256": "70a49e77a40bce7dc928b0cbfc6eac7d4dbfd2c236fc8350f4fe7e93930b7a01",
+    "m_ids": [],
+    "shapes": 8,
+    "shapes_dividing": [],
+    "branches": {
+     "B01": {
+      "option": "whole",
+      "resting": "whole",
+      "by": "resting",
+      "on": null
+     },
+     "B02": {
+      "option": "both_forms",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "stepbible_tahot_expanded_strong:B02",
+      "print_step_from": "declaration"
+     },
+     "B03": {
+      "option": "name_alone",
+      "resting": "as_written",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "prints": "stepbible_tahot_expanded_strong:B03",
+      "print_step_from": "declaration"
+     }
+    },
+    "rows": 0,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   },
+   "etcbc_bhsa_2021": {
+    "relay": "v160",
+    "declaration_sha256": "fa7612b7269974df86d575ea6676be7141ef1dfac6c901f116fea66a5956d927",
+    "classifier_sha256": "1a68612e5a045808061edac19f9c2140dd87948b551c6851301a91f28bfde72c",
+    "m_ids": [],
+    "shapes": 1,
+    "shapes_dividing": [],
+    "branches": {},
+    "rows": 0,
+    "rows_dividing": 0,
+    "rows_printing_a_part": 0,
+    "rows_no_pill": 0,
+    "uncovered": 0
+   }
+  },
+  "totals": {
+   "ledgered_sources": 43,
+   "rows": 653227,
+   "rows_dividing": 68232,
+   "rows_printing_a_part": 2697,
+   "rows_no_pill": 515,
+   "rows_whose_slot_moved": 0,
+   "uncovered": 650
+  },
+  "overlays": {
+   "jastrow": {
+    "file": "reader/data/overlays/jastrow/shards/<shard>.bin",
+    "rows": 115918,
+    "rows_of_ledgered_sources": 115918,
+    "rows_dividing": 55814,
+    "rows_printing_a_part": 149,
+    "rows_no_pill": 0,
+    "rows_whose_slot_moved": 0,
+    "uncovered": 0,
+    "by_source": {
+     "sefaria_jastrow_1903": {
+      "rows": 115918,
+      "rows_dividing": 55814,
+      "rows_printing_a_part": 149,
+      "rows_no_pill": 0,
+      "uncovered": 0
+     }
+    }
+   },
+   "samaritan": {
+    "file": "reader/data/overlays/samaritan/shards/<shard>.bin",
+    "rows": 2875,
+    "rows_of_ledgered_sources": 1025,
+    "rows_dividing": 169,
+    "rows_printing_a_part": 236,
+    "rows_no_pill": 47,
+    "rows_whose_slot_moved": 0,
+    "uncovered": 0,
+    "by_source": {
+     "cowley-1909-samaritan-liturgy-vol2-glossary": {
+      "rows": 967,
+      "rows_dividing": 127,
+      "rows_printing_a_part": 227,
+      "rows_no_pill": 47,
+      "uncovered": 0
+     },
+     "florentin-tal-2025-index-of-differences-in-meaning": {
+      "rows": 40,
+      "rows_dividing": 37,
+      "rows_printing_a_part": 0,
+      "rows_no_pill": 0,
+      "uncovered": 0
+     },
+     "wiktionary-samaritan-hebrew-lemmas": {
+      "rows": 11,
+      "rows_dividing": 5,
+      "rows_printing_a_part": 2,
+      "rows_no_pill": 0,
+      "uncovered": 0
+     },
+     "nicholls-1858-grammar": {
+      "rows": 7,
+      "rows_dividing": 0,
+      "rows_printing_a_part": 7,
+      "rows_no_pill": 0,
+      "uncovered": 0
+     }
+    }
+   }
+  }
+ },
+ "source_years": {
+  "rule_id": "source-year-rule-v1-a-row-carries-its-sources-year-of-writing-and-an-older-witnesss-year-already-on-it-stands",
+  "applied_on": "2026-11-10T05:12:29.684Z",
+  "recounted_on": "2026-11-10T06:07:34.356Z",
+  "applied_by": "tools/apply-source-years-v1.mjs",
+  "list": {
+   "file": "reader/data/source-years-v1/years-to-apply-v1.1.json",
+   "sha256": "ab1a8e26603cf1bbbc566e2533e5378f84ab912f382dc9f8acdf664ad9d7f4a7",
+   "relay": "v165",
+   "from": "corpus-lane-builds/moses-source-table-v1/years-v1.1/years-to-apply-v1.1.json (the private store), 8 November 2026"
+  },
+  "what": "a row of a source the corpus lane's years list names carries the year that source's English was written in its year slot (slot 4), unless an older year already stands there: the year of an older witness of the same words, which the store's fold wrote on the row and which stands until the store keeps one row per key, text and source; a source whose year is held (HELD.json) keeps what its rows carried until the hold lifts; a source the list does not name keeps what it has; the edition year (m_sources[m].sourceYear) is the edition shelf's and is not touched; mark_on_the_card is printed beside the year wherever a row carries that source's own year",
+  "sources": {
+   "M97": {
+    "key": "davidson_1855_manual_source_image_reviewed_v1",
+    "year": 1848,
+    "basis": "the catalog's date: the owner's ruling of 8 November 2026 AD (a library's catalog date counts for a printed book that prints none; the reprint's catalog record of the first edition, London, Bagster, 1848)",
+    "mark_on_the_card": "the year is the catalog's",
+    "held": {
+     "until": "the store keeps one row per key, text and source (road A's rebuild)",
+     "why": "the store holds 85 rows under Davidson's name on 44 keys, and they are only the senses no other dictionary shares: the fold stands a shared sense under one source's name, so his «father» stands under another's while «author», «inventor» and an honorary sense carry his. Dated 1848 alone, those rows lead \"oldest first\" over the main senses he shares, and the line would say of Davidson what Davidson does not say first",
+     "held_on": "2026-11-10"
+    }
+   },
+   "M184": {
+    "key": "kethoneth_yoseph_1887_source_image_reviewed",
+    "year": 1887,
+    "basis": "source_own_stated_date"
+   },
+   "M14": {
+    "key": "wikisource_strongs_explicit_forms",
+    "year": 1890,
+    "basis": "known_publication_with_pointer"
+   },
+   "M9": {
+    "key": "openscriptures_strongs",
+    "year": 1890,
+    "basis": "known_publication_with_pointer"
+   },
+   "M46": {
+    "key": "unabridged_bdb_1906",
+    "year": 1906,
+    "basis": "known_publication_with_pointer"
+   },
+   "M5": {
+    "key": "openscriptures_bdb_1906",
+    "year": 1906,
+    "basis": "known_publication_with_pointer"
+   },
+   "M43": {
+    "key": "omw_hebrew_pwn30",
+    "year": 2006,
+    "basis": "known_publication_with_pointer"
+   },
+   "M3": {
+    "key": "macula_hebrew_cherith_surface_english_2022",
+    "year": 2022,
+    "basis": "source_own_stated_date"
+   },
+   "M17": {
+    "key": "hiperbiblia_sdbh",
+    "year": 2023,
+    "basis": "source_own_stated_date"
+   },
+   "M18": {
+    "key": "ubs_sdbh_hebrew_v0_9_2",
+    "year": 2023,
+    "basis": "source_own_stated_date"
+   },
+   "M57": {
+    "key": "omw_hebrew_oewn2025_permanent_sense_key_bridge",
+    "year": 2025,
+    "basis": "source_own_stated_date"
+   },
+   "M23": {
+    "key": "classical_hebrew_words",
+    "year": 2026,
+    "basis": "source_own_stated_date"
+   }
+  },
+  "held": {
+   "file": "reader/data/source-years-v1/HELD.json",
+   "what": "a year the list names that is not written on its source's rows yet, with why and until when; the rows keep what they carried"
+  },
+  "totals": {
+   "sources": 12,
+   "sources_held_off_the_rows": [
+    "M97"
+   ],
+   "rows_of_listed_sources": 289091,
+   "years_moved_in_the_store": 2,
+   "years_moved_in_the_span_store": 1208,
+   "shards_rewritten": 1,
+   "span_files_rewritten": 32,
+   "rows_keeping_an_older_year": 319
+  }
+ },
+ "made_spaces": {
+  "rule_id": "made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it",
+  "applied_on": "2026-11-20T23:40:11.000Z",
+  "applied_by": "tools/apply-made-spaces-v1.mjs",
+  "pin": "reader/data/made-spaces/PIN.json",
+  "relays": [
+   {
+    "relay": "v188.1",
+    "of": "14 November 2026",
+    "letter": "r2:mishkan/v2/letters/moses-fold-strike-landing-v1/FOR-ELIJAH-v188.1.md",
+    "from": "r2:mishkan/v2/ledgers/all/fold-strike-landing/made-spaces-v1/ (the private store)",
+    "folder": "reader/data/made-spaces/made-spaces-v1.1",
+    "rule": "reader/data/made-spaces/made-spaces-v1.1/RULE.md",
+    "receipt": "reader/data/made-spaces/made-spaces-v1.1/receipt-v1.1.json",
+    "read_at_store_version": "4d1357b26ca5+v188"
+   },
+   {
+    "relay": "v178",
+    "of": "13 November 2026",
+    "letter": "r2:mishkan/v2/letters/moses-made-spaces-v2/FOR-ELIJAH-v178.md",
+    "from": "r2:mishkan/v2/ledgers/all/made-spaces/made-spaces-v2/ (the private store)",
+    "folder": "reader/data/made-spaces/made-spaces-v2",
+    "rule": "reader/data/made-spaces/made-spaces-v2/RULE.md",
+    "receipt": "reader/data/made-spaces/made-spaces-v2/receipt-v2.1.json",
+    "read_at_store_version": "4d1357b26ca5+v188"
+   }
+  ],
+  "lists": [
+   {
+    "m": "M9",
+    "key": "openscriptures_strongs",
+    "relay": "v188.1",
+    "file": "reader/data/made-spaces/made-spaces-v1.1/openscriptures_strongs.made-spaces-v1.1.jsonl",
+    "sha256": "333ef7bb905d9b53532353ced657a692f9f7a2f373e4f4248b287af20914a058"
+   },
+   {
+    "m": "M5",
+    "key": "openscriptures_bdb_1906",
+    "relay": "v188.1",
+    "file": "reader/data/made-spaces/made-spaces-v1.1/openscriptures_bdb_1906.made-spaces-v1.1.jsonl",
+    "sha256": "aef21b4844d5574e7569251f9cc94c19276b17964221b29784f22dd5629cccf8"
+   },
+   {
+    "m": "M46",
+    "key": "unabridged_bdb_1906",
+    "relay": "v178",
+    "file": "reader/data/made-spaces/made-spaces-v2/unabridged_bdb_1906.made-spaces-v2.jsonl",
+    "sha256": "2f8b86bc175188e937ac8e0e474c92806d9ef2fca6627a1658b93f9cc511d645"
+   }
+  ],
+  "never_closed": [
+   {
+    "m": "M46",
+    "key": "unabridged_bdb_1906",
+    "relay": "v178",
+    "file": "reader/data/made-spaces/made-spaces-v2/unabridged_bdb_1906.words-taken-out-v2.jsonl",
+    "sha256": "ad5d9463b768225cd05eb30602adefb798cee7735989a70680471e62d65cba71",
+    "texts": 750
+   }
+  ],
+  "read_and_found_none": [
+   {
+    "m": "M33",
+    "key": "openscriptures_lexical_index",
+    "relay": "v188.1"
+   },
+   {
+    "m": "M14",
+    "key": "wikisource_strongs_explicit_forms",
+    "relay": "v178"
+   }
+  ],
+  "sources": {
+   "M9": {
+    "key": "openscriptures_strongs",
+    "relay": "v188.1",
+    "read_at_store_version": "4d1357b26ca5+v188",
+    "texts_sha256": "71285a2fadd1ff823b67b4a3154448fef64398b6957fd736fb10e0c38ccc3709",
+    "texts_sha256_as_read": null,
+    "texts_are_as_read": false
+   },
+   "M5": {
+    "key": "openscriptures_bdb_1906",
+    "relay": "v188.1",
+    "read_at_store_version": "4d1357b26ca5+v188",
+    "texts_sha256": "81e9c72a8b466d366ad86177aeca6c56add5142e65008c4fcb559ae9337b21a3",
+    "texts_sha256_as_read": null,
+    "texts_are_as_read": false
+   },
+   "M46": {
+    "key": "unabridged_bdb_1906",
+    "relay": "v178",
+    "read_at_store_version": "4d1357b26ca5+v188",
+    "texts_sha256": "0e18d030f9287d792c6faaca47997af609dcbb90b2873319e6d1610e24d30e5b",
+    "texts_sha256_as_read": null,
+    "texts_are_as_read": false
+   }
+  },
+  "words_back": {
+   "list": "reader/data/made-spaces/land-v187-v1/retext-v1.jsonl",
+   "sha256": "29e422454881cb4315265bbf0c0d491f7ed9bdf2491ca7ca216727a71c39fb23",
+   "round": {
+    "ran_at": "2026-11-15T00:01:04.000Z",
+    "list": "retext-v1.jsonl"
+   },
+   "rows": 740,
+   "rows_with_a_close": 88,
+   "closes": 140
+  },
+  "provider_notes": {
+   "rule_id": "provider-note-rule-v1-the-providers-remark-on-its-own-file-prints-apart-from-the-text-it-stands-in",
+   "how": "apart",
+   "by": {
+    "openscriptures_strongs": "Open Scriptures"
+   },
+   "lines": 1,
+   "rows": 1
+  },
+  "store_version_before": "04229f2c0510",
+  "store_version": "de4bdde32039",
+  "what": "a row of a source the corpus lane's made-spaces lists name carries, in slot 9, the places of its route text and of its definition text that close at print ([the route text's or null, the definition text's or null], UTF-16 units from 0), where its text is a line of its source's list with a close; where its text is a line that holds the provider's note on its own file, the note's words and the spaces our build made beside them are among those places, so the text prints as the list's prints_without_the_note, and the note rides in a third place, { words, by } (provider-note-rule-v1); the texts themselves are the served bytes, unchanged, and a reader takes the characters at those places out when it prints, after the ledger's division; a row with no close and no note carries no such slot",
+  "totals": {
+   "sources": 3,
+   "rows_of_listed_sources": 48116,
+   "rows_carrying_the_slot": 23402,
+   "rows_with_a_close_on_the_route_text": 4908,
+   "rows_with_a_close_on_the_definition_text": 23402,
+   "closes_on_route_texts": 6489,
+   "closes_on_definition_texts": 106581,
+   "span_store_rows_of_listed_sources": 604,
+   "span_store_rows_with_a_close": 0,
+   "rows_carrying_a_providers_note": 1,
+   "rows_retexted_from_words_back": 740,
+   "rows_closed_from_words_back": 88,
+   "closes_from_words_back": 140
+  }
+ },
+ "row_entries": {
+  "rule_id": "entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points",
+  "applied_on": "2026-11-23T14:00:13.000Z",
+  "applied_by": "tools/apply-row-entries-v1.mjs",
+  "pin": "reader/data/row-entries/PIN.json",
+  "relay": "v197",
+  "letter": "r2:mishkan/v2/letters/moses-row-entries-v1/FOR-ELIJAH-v197.md",
+  "from": "r2:mishkan/v2/ledgers/all/row-entries/row-entries-v1.2/ (the private store)",
+  "rule": "reader/data/row-entries/row-entries-v1.2/RULE.md",
+  "receipt": "reader/data/row-entries/row-entries-v1.2/receipt-v1.2.json",
+  "ledger": {
+   "file": "row-entries-v1.2.jsonl",
+   "bytes": 25003288,
+   "sha256": "d13879e80cd45db5e49a92f958bf3cafe6e5e655006efbd4ee8588927f14c5fc",
+   "lines": 50267,
+   "kept": "r2:mishkan/v2/ledgers/all/row-entries/row-entries-v1.2/row-entries-v1.2.jsonl (the private store); not in this tree"
+  },
+  "read_at_store_version": "54416ff5785b",
+  "partings": [
+   {
+    "name": "STEP's letters",
+    "fact": "t",
+    "sources": {
+     "M4": "stepbible_tahot_aligned_translation",
+     "M19": "stepbible_tbesh_gloss"
+    }
+   },
+   {
+    "name": "BDB's own entries",
+    "fact": "b",
+    "sources": {
+     "M5": "openscriptures_bdb_1906"
+    }
+   }
+  ],
+  "totals": {
+   "sources": 15,
+   "keys_in_the_ledger": 50267,
+   "rows_in_the_ledger": 380633,
+   "store_rows_of_those_sources": 381415,
+   "rows_carrying_the_slot": 373632,
+   "rows_with_a_number": 372761,
+   "rows_with_several_numbers": 68048,
+   "rows_with_no_number": 8654,
+   "rows_carrying_steps_letters": 38076,
+   "rows_carrying_bdbs_entries": 15455,
+   "store_rows_with_no_line": 782,
+   "ledger_rows_with_no_store_row": 0,
+   "rows_landed_since_carrying_their_landings_facts": 782,
+   "rows_landed_since_with_a_number": 782
+  },
+  "followed": {
+   "rule_id": "row-strikes-follow-rule-v2-a-name-read-at-an-older-store-is-followed-through-the-rounds-since-and-never-guessed-a-retexted-row-is-followed-to-its-new-words",
+   "record": "reader/data/row-strikes-v1.json",
+   "read_at_store_version": "54416ff5785b",
+   "rounds_since": [
+    {
+     "ran_at": "2026-11-20T23:40:01.000Z",
+     "list": "land-whole-renderings-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:02.000Z",
+     "list": "land-call5-returns-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:03.000Z",
+     "list": "land-bridge-form-rows-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-22T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1.jsonl.gz"
+    },
+    {
+     "ran_at": "2026-11-23T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1-let-go-v221.jsonl"
+    }
+   ],
+   "lines_whose_row_was_struck": {},
+   "lines_whose_row_was_withheld": {},
+   "rows_re_keyed_and_followed": {},
+   "rows_landed_since_with_no_line": {
+    "land-whole-renderings-v1.jsonl": 15,
+    "land-call5-returns-v1.jsonl": 603,
+    "land-bridge-form-rows-v1.jsonl": 164
+   },
+   "lines_of_rows_struck_before_the_ledger_was_read": {
+    "file": "reader/data/row-entries/row-entries-v1.2/struck-lines-v1.2.jsonl",
+    "sha256": "8d942ddc872b183b3b67bf4b1172c5689ff0a416555de2698f50d8a754afaa2e",
+    "lines": 4664,
+    "by_list": {
+     "call5-maqaf-keys-v1.jsonl": 4664
+    }
+   },
+   "struck_rows_with_a_twin_of_their_own_source": 4664,
+   "entries_given_to_a_twin": [
+    {
+     "from": [
+      "מן־",
+      1,
+      "M5",
+      "75857a45899985be"
+     ],
+     "to": [
+      "מן",
+      12,
+      "M5",
+      "75857a45899985be"
+     ],
+     "gave": {
+      "n": [
+       "H4480"
+      ],
+      "b": [
+       "m.cl.aa"
+      ]
+     },
+     "struck_by": "call5-maqaf-keys-v1.jsonl"
+    },
+    {
+     "from": [
+      "מן־",
+      20,
+      "M5",
+      "a5a21861848babbf"
+     ],
+     "to": [
+      "מן",
+      41,
+      "M5",
+      "a5a21861848babbf"
+     ],
+     "gave": {
+      "n": [
+       "H4480"
+      ],
+      "b": [
+       "m.cl.aa"
+      ]
+     },
+     "struck_by": "call5-maqaf-keys-v1.jsonl"
+    },
+    {
+     "from": [
+      "תחת־",
+      2,
+      "M4",
+      "d767748a603799c8"
+     ],
+     "to": [
+      "תחת",
+      187,
+      "M4",
+      "d767748a603799c8"
+     ],
+     "gave": {
+      "t": [
+       "H8478K"
+      ]
+     },
+     "struck_by": "call5-maqaf-keys-v1.jsonl",
+     "landed_since": true
+    },
+    {
+     "from": [
+      "תן־",
+      2,
+      "M4",
+      "373cb2c6d4fe2778"
+     ],
+     "to": [
+      "תן",
+      39,
+      "M4",
+      "373cb2c6d4fe2778"
+     ],
+     "gave": {
+      "t": [
+       "H5414H"
+      ]
+     },
+     "struck_by": "call5-maqaf-keys-v1.jsonl",
+     "landed_since": true
+    }
+   ]
+  },
+  "lists": [
+   {
+    "name": "English Wiktionary",
+    "relay": "v218",
+    "letter": "r2:mishkan/v2/letters/moses-entry-ledger-v1/FOR-ELIJAH-v218.md",
+    "from": "r2:mishkan/v2/ledgers/all/entry-ledger/lists-v1.1/ (the private store)",
+    "rule": "reader/data/row-entries/entry-ledger-lists-v1.1/RULE.md",
+    "receipt": "reader/data/row-entries/entry-ledger-lists-v1.1/receipt-v1.1.json",
+    "list": {
+     "file": "facts-slot-wiktionary-v1.1.tsv",
+     "bytes": 8925125,
+     "sha256": "b16c45ce865f2262976dd6edad22d7e3776fdb478ac9fc4a25b81e88bea669d7",
+     "lines": 54261,
+     "kept": "r2:mishkan/v2/ledgers/all/entry-ledger/lists-v1.1/facts-slot-wiktionary-v1.1.tsv (the private store); not in this tree"
+    },
+    "read_at_store_version": "88fec6d59737",
+    "facts_landed": [
+     "n",
+     "t",
+     "b"
+    ],
+    "sources": {
+     "M11": "kaikki_wiktionary_hebrew",
+     "M13": "kaikki_wiktionary_hebrew",
+     "M25": "kaikki_wiktionary_hebrew",
+     "M50": "kaikki_wiktionary_hebrew",
+     "M60": "kaikki_wiktionary_aramaic",
+     "M69": "kaikki_wiktionary_hebrew",
+     "M72": "kaikki_wiktionary_aramaic",
+     "M177": "kaikki_wiktionary_aramaic"
+    },
+    "facts_from": {
+     "t": {
+      "relay": "v211",
+      "list": {
+       "file": "facts-slot-t-v1.1.tsv",
+       "bytes": 10087100,
+       "sha256": "a6e3271cbf7a328ae53d4ce38ea4459662d98c76c334a96f5bc4290684b2344e",
+       "lines": 54261,
+       "kept": "r2:mishkan/v2/ledgers/all/entry-ledger/tbesh-letters-v1/facts-slot-t-v1.1.tsv (the private store); not in this tree"
+      },
+      "read_at_store_version": "88fec6d59737"
+     }
+    },
+    "totals": {
+     "sources": 8,
+     "lines": 54261,
+     "lines_whose_row_was_struck_or_withheld_since": {},
+     "store_rows_of_its_sources": 126674,
+     "rows_carrying_an_entry": 54261,
+     "rows_with_several_numbers": 3290,
+     "rows_of_its_sources_with_no_line": 72413,
+     "lines_whose_facts_are_not_landed": 0,
+     "facts_not_landed": {},
+     "facts_read_from_the_list_beside": {
+      "t": 16273
+     }
+    }
+   },
+   {
+    "name": "Classical Hebrew Words and Hebrew Wiktionary",
+    "relay": "v218",
+    "letter": "r2:mishkan/v2/letters/moses-entry-ledger-v1/FOR-ELIJAH-v218.md",
+    "from": "r2:mishkan/v2/ledgers/all/entry-ledger/lists-v1.1/ (the private store)",
+    "rule": "reader/data/row-entries/entry-ledger-lists-v1.1/RULE.md",
+    "receipt": "reader/data/row-entries/entry-ledger-lists-v1.1/receipt-v1.1.json",
+    "list": {
+     "file": "facts-slot-v1.1.tsv",
+     "bytes": 965213,
+     "sha256": "c4c0c9d2bc917fc615296dbaed8ecad6d30209519dc53e5bd4cf78fc80f41eed",
+     "lines": 9192,
+     "kept": "reader/data/row-entries/entry-ledger-lists-v1.1/facts-slot-v1.1.tsv (in this tree)"
+    },
+    "read_at_store_version": "88fec6d59737",
+    "facts_landed": [
+     "n",
+     "b"
+    ],
+    "sources": {
+     "M23": "classical_hebrew_words",
+     "M27": "hewiktionary_hebrew_exact_english_translation",
+     "M29": "hewiktionary_hebrew_exact_english_translation",
+     "M38": "hewiktionary_hebrew_exact_english_translation",
+     "M54": "hewiktionary_hebrew_exact_english_translation",
+     "M55": "hewiktionary_hebrew_exact_english_translation",
+     "M59": "hewiktionary_hebrew_exact_english_translation",
+     "M79": "hewiktionary_hebrew_exact_english_translation",
+     "M80": "hewiktionary_hebrew_exact_english_translation",
+     "M90": "hewiktionary_hebrew_exact_english_translation",
+     "M93": "hewiktionary_hebrew_exact_english_translation",
+     "M129": "hewiktionary_hebrew_exact_english_translation",
+     "M139": "hewiktionary_hebrew_exact_english_translation",
+     "M142": "hewiktionary_hebrew_exact_english_translation",
+     "M151": "hewiktionary_hebrew_exact_english_translation",
+     "M155": "hewiktionary_hebrew_exact_english_translation",
+     "M162": "hewiktionary_hebrew_exact_english_translation",
+     "M164": "hewiktionary_hebrew_exact_english_translation",
+     "M170": "hewiktionary_hebrew_exact_english_translation",
+     "M171": "hewiktionary_hebrew_exact_english_translation",
+     "M183": "hewiktionary_hebrew_exact_english_translation",
+     "M36": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M41": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M58": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M74": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M92": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M96": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M102": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M105": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M110": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M128": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M134": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M144": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M152": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M174": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M179": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M182": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M188": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M189": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M196": "hewiktionary_hebrew_explicit_inflection_english_translation",
+     "M71": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M98": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M111": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M123": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M132": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M137": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M150": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M163": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M169": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M190": "hewiktionary_hebrew_explicit_inflection_recovery_english_translation",
+     "M44": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M68": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M85": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M86": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M95": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M116": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M130": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M135": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M149": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M157": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M165": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M173": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M185": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M186": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M187": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M192": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M195": "hewiktionary_hebrew_explicit_full_spelling_english_translation",
+     "M133": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+     "M145": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+     "M148": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+     "M154": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+     "M160": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+     "M161": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+     "M167": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+     "M180": "hewiktionary_hebrew_explicit_heading_alternate_english_translation",
+     "M191": "hewiktionary_hebrew_explicit_heading_alternate_english_translation"
+    },
+    "totals": {
+     "sources": 76,
+     "lines": 9192,
+     "lines_whose_row_was_struck_or_withheld_since": {},
+     "store_rows_of_its_sources": 33636,
+     "rows_carrying_an_entry": 9192,
+     "rows_with_several_numbers": 442,
+     "rows_of_its_sources_with_no_line": 24444,
+     "lines_whose_facts_are_not_landed": 0,
+     "facts_not_landed": {}
+    }
+   }
+  ],
+  "store_version_before": "c7b18a753d0e",
+  "store_version": "3d694f420653",
+  "what": "a row with a line in the corpus lane's row entries ledger carries, in the facts slot (slot 10, an object), n: the Strong's numbers of the entries its own source files it under, where it has any; t: for a row of a source whose entries are STEP's own tags, those that carry STEP's letter; b: for a row of a source that names BDB's own entries, those entries. A row whose same-source twin under a key ending in a maqaf was struck carries, after its own, the entries of that twin's line that it lacked (followed.entries_given_to_a_twin names each pair). The texts are the served bytes, unchanged. At a place the gate reads these against the tag of the word's core piece. A row of a further source named by a list of the pin (lists) carries, as its line gives them, the facts its pin entry lands: n, the numbers of the Bible dictionaries' entries its own pointed head form and kind of word meet, joined by the corpus lane; t, STEP's letters of those entries; b, BDB's own entries among them. A fact may be read from a list beside the list, which names the same rows line for line (facts_from)"
+ },
+ "name_rows": {
+  "rule_id": "names-gate-rule-v1-a-row-its-own-source-gives-as-a-name-is-withheld-where-the-word-on-the-page-is-not-a-name",
+  "applied_on": "2026-11-23T20:00:14.000Z",
+  "applied_by": "tools/apply-name-rows-v1.mjs",
+  "pin": "reader/data/names/PIN.json",
+  "relay": "v198",
+  "letter": "r2:mishkan/v2/letters/moses-names-gate-v1/FOR-ELIJAH-v198.md",
+  "from": "r2:mishkan/v2/ledgers/all/names/names-v2/ (the private store)",
+  "rule": "reader/data/names/names-v2/RULE.md",
+  "receipt": "reader/data/names/names-v2/receipt-v2.json",
+  "name_rows": {
+   "file": "reader/data/names/names-v2/name-rows-v2.jsonl",
+   "sha256": "a04e4c60859d0f33d82396c02da1039b42c3208d902ddb4f139bb639da80f0cb",
+   "lines": 21292
+  },
+  "read_at_store_version": "54416ff5785b",
+  "totals": {
+   "sources": 54,
+   "rows_listed": 21320,
+   "rows_marked": 21320,
+   "lines_that_find_no_row": 0,
+   "lines_that_find_more_than_one_row": 0
+  },
+  "followed": {
+   "rule_id": "row-strikes-follow-rule-v2-a-name-read-at-an-older-store-is-followed-through-the-rounds-since-and-never-guessed-a-retexted-row-is-followed-to-its-new-words",
+   "record": "reader/data/row-strikes-v1.json",
+   "read_at_store_version": "54416ff5785b",
+   "rounds_since": [
+    {
+     "ran_at": "2026-11-20T23:40:01.000Z",
+     "list": "land-whole-renderings-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:02.000Z",
+     "list": "land-call5-returns-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:03.000Z",
+     "list": "land-bridge-form-rows-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-22T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1.jsonl.gz"
+    },
+    {
+     "ran_at": "2026-11-23T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1-let-go-v221.jsonl"
+    }
+   ],
+   "lines_whose_row_was_struck": {},
+   "lines_whose_row_was_withheld": {},
+   "rows_re_keyed_and_followed": {}
+  },
+  "more_lists": [
+   {
+    "relay": "v213",
+    "letter": "r2:mishkan/v2/letters/moses-names-gate-v1/FOR-ELIJAH-v213.md",
+    "rule": "reader/data/names/names-landed-v1/RULE.md",
+    "receipt": "reader/data/names/names-landed-v1/receipt-v1.json",
+    "name_rows": {
+     "file": "reader/data/names/names-landed-v1/name-rows-landed-v1.jsonl",
+     "sha256": "d1a246c3b0de6388b2ddd6c31e8f531087752c3b67c07ea4a6189c9279a9eaaa",
+     "lines": 22
+    },
+    "joined_by": [
+     "k",
+     "rank",
+     "m",
+     "sha"
+    ],
+    "read_at_store_version": "88fec6d59737",
+    "followed": {
+     "rule_id": "row-strikes-follow-rule-v2-a-name-read-at-an-older-store-is-followed-through-the-rounds-since-and-never-guessed-a-retexted-row-is-followed-to-its-new-words",
+     "record": "reader/data/row-strikes-v1.json",
+     "read_at_store_version": "88fec6d59737",
+     "rounds_since": [
+      {
+       "ran_at": "2026-11-22T10:00:01.000Z",
+       "list": "land-send-back-own-language-v1.1.jsonl.gz"
+      },
+      {
+       "ran_at": "2026-11-23T10:00:01.000Z",
+       "list": "land-send-back-own-language-v1.1-let-go-v221.jsonl"
+      }
+     ],
+     "lines_whose_row_was_struck": {},
+     "lines_whose_row_was_withheld": {},
+     "rows_re_keyed_and_followed": {}
+    },
+    "totals": {
+     "rows_listed": 22,
+     "rows_marked": 22,
+     "lines_that_find_no_row": 0
+    }
+   },
+   {
+    "relay": "v219",
+    "letter": "r2:mishkan/v2/letters/moses-names-gate-v1/FOR-ELIJAH-v219.md",
+    "rule": "reader/data/names/places-at-bridge-v1/RULE.md",
+    "receipt": "reader/data/names/places-at-bridge-v1/receipt-v1.json",
+    "name_rows": {
+     "file": "reader/data/names/places-at-bridge-v1/name-rows-tables-v1.jsonl",
+     "sha256": "aee9144291a1a6669b4628b07ee717e6f865ed641a3a0ce32fa420c8ee628330",
+     "lines": 6
+    },
+    "joined_by": [
+     "k",
+     "m",
+     "sha"
+    ],
+    "read_at_store_version": null,
+    "totals": {
+     "rows_listed": 6,
+     "rows_marked": 6,
+     "lines_that_find_no_row": 0
+    }
+   }
+  ],
+  "store_version_before": "3d694f420653",
+  "store_version": "2882324f8ff3",
+  "what": "a row one of the corpus lane's lists of name rows names (names v2's, and each list the pin names beside it: more_lists) carries name: 1 in the facts slot (slot 10, an object): every entry its own source gives it is marked a name there. The texts are the served bytes, unchanged. At a place that is not a name such a row is withheld and counted; at a place that is a name it stands"
+ },
+ "sense_openings": {
+  "rule_id": "sense-openings-rule-v1-the-words-that-open-a-numbered-sense-print-as-a-note-beside-the-readings-and-not-as-a-pill",
+  "applied_on": "2026-11-23T10:00:15.000Z",
+  "applied_by": "tools/apply-sense-openings-v1.mjs",
+  "pin": "reader/data/sense-openings/PIN.json",
+  "relay": "v174",
+  "letter": "r2:mishkan/v2/letters/moses-pieces-not-readings-v1/FOR-ELIJAH-v174.md",
+  "from": "r2:mishkan/v2/ledgers/all/pieces/pieces-v1/ (the private store)",
+  "rule": "reader/data/sense-openings/pieces-v1/RULE.md",
+  "receipt": "reader/data/sense-openings/pieces-v1/receipt-v1.json",
+  "openings": {
+   "file": "reader/data/sense-openings/pieces-v1/numbered-sense-openings-v1.jsonl",
+   "sha256": "a6593ffe1e922f915086f6a4bdc96cbe2ee615f95b5a1fd12d7ad4e2a700fce6",
+   "lines": 2008
+  },
+  "ruling": {
+   "n": 4,
+   "relay": "v176",
+   "the_owners_words": "1-5. agree go ahead",
+   "pinned_in": {
+    "file": "reader/data/rulings/rulings-v1/rulings-2026-11-13-v1.json",
+    "sha256": "89bdf2a250397b77c8b16c737093f191d8546effdfe765f8e31d68e03f71794e"
+   },
+   "ledger": "unabridged_bdb_1906",
+   "print": "as a note beside the sense's readings, not as a pill"
+  },
+  "sources": [
+   "M46"
+  ],
+  "read_at_store_version": "90d9eb8e7082",
+  "totals": {
+   "rows_listed": 2008,
+   "rows_marked": 2008,
+   "rows_of_the_ruled_sources": 8935,
+   "lines_that_find_no_row": 0,
+   "lines_that_find_more_than_one_row": 0
+  },
+  "followed": {
+   "rule_id": "row-strikes-follow-rule-v2-a-name-read-at-an-older-store-is-followed-through-the-rounds-since-and-never-guessed-a-retexted-row-is-followed-to-its-new-words",
+   "record": "reader/data/row-strikes-v1.json",
+   "read_at_store_version": "90d9eb8e7082",
+   "rounds_since": [
+    {
+     "ran_at": "2026-11-15T00:00:01.000Z",
+     "list": "call5-maqaf-keys-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-15T00:00:02.000Z",
+     "list": "land-v188-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-15T00:01:04.000Z",
+     "list": "retext-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:01.000Z",
+     "list": "land-whole-renderings-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:02.000Z",
+     "list": "land-call5-returns-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:03.000Z",
+     "list": "land-bridge-form-rows-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-22T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1.jsonl.gz"
+    },
+    {
+     "ran_at": "2026-11-23T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1-let-go-v221.jsonl"
+    }
+   ],
+   "lines_whose_row_was_struck": {},
+   "lines_whose_row_was_withheld": {},
+   "rows_re_keyed_and_followed": {},
+   "rows_retexted_and_followed": {
+    "retext-v1.jsonl": 740
+   }
+  },
+  "store_version_before": "43acd0b3d9a3",
+  "store_version": "4d1357b26ca5",
+  "what": "a row the corpus lane's list of openings names carries opens in the facts slot (slot 10, an object): the entry and the point of the numbered sense whose opening words the row is, as the list gives them. The texts are the served bytes, unchanged. Such a row gives no reading, so no line, pill or link stands on it, and where the card keeps it the card prints it among its notes with its point (tools/gloss-store-v1.mjs, senseOpened)"
+ },
+ "ubs_collocations": {
+  "rule_id": "ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it",
+  "applied_on": "2026-11-23T10:00:16.000Z",
+  "applied_by": "tools/apply-ubs-collocations-v1.mjs",
+  "pin": "reader/data/ubs-collocations/PIN.json",
+  "rule": "ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it",
+  "dictionary": {
+   "file": "UBSHebrewDic-v0.9.2-en.JSON",
+   "sha256": "1686a25dd31dc9afb7b932927e160070667c73caedad11aa7e4482c21f800e8e"
+  },
+  "routes": {
+   "file": "ubs-sdbh-hebrew-definition-routes-v1.csv.gz",
+   "sha256": "3567c700e4dfcf5832bcd0766ffa423f015ca361e273a8196700f838012aa875"
+  },
+  "list": {
+   "file": "reader/data/ubs-collocations/ubs-collocation-rows-v1.jsonl",
+   "sha256": "a334f5791196f93a7c3d406910ed6865013dbd8f92cf60631dedbd17aedfdb2d",
+   "lines": 2646
+  },
+  "receipt": {
+   "file": "reader/data/ubs-collocations/ubs-collocation-rows-receipt-v1.json",
+   "sha256": "1c4201a2e7619e45f9112a2ba487781fbeb6849628fa1315a30bbb0bad6f0c80"
+  },
+  "read_at_store_version": "15909b6c523c",
+  "totals": {
+   "rows_listed": 2646,
+   "rows_listed_with_places": 2643,
+   "rows_marked": 2646,
+   "rows_given_picked_at": 2643,
+   "lines_that_find_no_row": 0,
+   "lines_that_find_more_than_one_row": 0
+  },
+  "followed": {
+   "rule_id": "row-strikes-follow-rule-v2-a-name-read-at-an-older-store-is-followed-through-the-rounds-since-and-never-guessed-a-retexted-row-is-followed-to-its-new-words",
+   "record": "reader/data/row-strikes-v1.json",
+   "read_at_store_version": "15909b6c523c",
+   "rounds_since": [
+    {
+     "ran_at": "2026-11-20T23:40:01.000Z",
+     "list": "land-whole-renderings-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:02.000Z",
+     "list": "land-call5-returns-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:03.000Z",
+     "list": "land-bridge-form-rows-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-22T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1.jsonl.gz"
+    },
+    {
+     "ran_at": "2026-11-23T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1-let-go-v221.jsonl"
+    }
+   ],
+   "lines_whose_row_was_struck": {},
+   "lines_whose_row_was_withheld": {},
+   "rows_re_keyed_and_followed": {}
+  },
+  "store_version_before": "15909b6c523c",
+  "store_version": "828c5c617bc6",
+  "what": "a row of the UBS dictionary on the derived list of its category (every meaning of its text UBS marks with a collocation, LEXCollocations, read through the catalog's route file; no name row) carries collocations, the collocations its meanings name, as UBS writes them, and, where UBS's own default pick names it, picked_at, the places (\"<book slug> <chapter>:<verse>:<word>\") in the facts slot (slot 10, an object). The texts are the served bytes, unchanged. The record of dictionary kinds rests such a row shut on the thirty-nine books (its entry ubs-collocation), but at a place its picked_at names, where it stands"
+ },
+ "own_pointing": {
+  "rule_id": "own-pointing-rule-v1-a-row-whose-headwords-carry-no-points-takes-its-own-records-pointed-head-forms",
+  "applied_on": "2026-11-20T23:40:12.000Z",
+  "applied_by": "tools/apply-own-pointing-v1.mjs",
+  "inputs": {
+   "dictionary_store": {
+    "index": "reader/data/dictionary-store/index.json",
+    "index_sha256": "af28cbde25679ec9b4b6150c8006aaba5df6c0b308e8e3be76672c159827b199",
+    "shards": 256,
+    "shards_sha256": "77171405cc060a9ede645fc76c2ad19868b3e768a848f54d7bb598a89fc7ff62",
+    "store_version": "cc890b8a7992"
+   }
+  },
+  "sources": {
+   "M13": {
+    "key": "kaikki_wiktionary_hebrew",
+    "label": "Kaikki machine-readable Hebrew dictionary from English Wiktionary",
+    "rows": 16340,
+    "rows_pointing_on_their_own": 1,
+    "rows_naming_no_headword": 0,
+    "rows_whose_own_headwords_carry_no_points": 16339,
+    "rows_carrying_their_records_forms": 15610,
+    "forms_carried": 15978,
+    "rows_with_two_or_more_forms": 293,
+    "rows_left_bare": {
+     "no_record_of_its_source_under_its_letters": 45,
+     "no_record_gives_its_text": 24,
+     "its_records_give_no_pointed_form": 660
+    }
+   },
+   "M25": {
+    "key": "kaikki_wiktionary_hebrew",
+    "label": "Kaikki machine-readable Hebrew dictionary strict source-explicit linked forms from English Wiktionary",
+    "rows": 72138,
+    "rows_pointing_on_their_own": 72138,
+    "rows_naming_no_headword": 0,
+    "rows_whose_own_headwords_carry_no_points": 0,
+    "rows_carrying_their_records_forms": 0,
+    "forms_carried": 0,
+    "rows_with_two_or_more_forms": 0,
+    "rows_left_bare": {
+     "no_record_of_its_source_under_its_letters": 0,
+     "no_record_gives_its_text": 0,
+     "its_records_give_no_pointed_form": 0
+    }
+   },
+   "M11": {
+    "key": "kaikki_wiktionary_hebrew",
+    "label": "Kaikki machine-readable Hebrew dictionary strict source-explicit inflection-table forms from English Wiktionary",
+    "rows": 25271,
+    "rows_pointing_on_their_own": 14593,
+    "rows_naming_no_headword": 0,
+    "rows_whose_own_headwords_carry_no_points": 10678,
+    "rows_carrying_their_records_forms": 2,
+    "forms_carried": 2,
+    "rows_with_two_or_more_forms": 0,
+    "rows_left_bare": {
+     "no_record_of_its_source_under_its_letters": 10625,
+     "no_record_gives_its_text": 51,
+     "its_records_give_no_pointed_form": 0
+    }
+   },
+   "M60": {
+    "key": "kaikki_wiktionary_aramaic",
+    "label": "Kaikki machine-readable Aramaic dictionary from English Wiktionary",
+    "rows": 2389,
+    "rows_pointing_on_their_own": 7,
+    "rows_naming_no_headword": 0,
+    "rows_whose_own_headwords_carry_no_points": 2382,
+    "rows_carrying_their_records_forms": 630,
+    "forms_carried": 651,
+    "rows_with_two_or_more_forms": 19,
+    "rows_left_bare": {
+     "no_record_of_its_source_under_its_letters": 113,
+     "no_record_gives_its_text": 32,
+     "its_records_give_no_pointed_form": 1607
+    }
+   },
+   "M69": {
+    "key": "kaikki_wiktionary_hebrew",
+    "label": "Kaikki machine-readable Hebrew dictionary strict source-explicit inflection-table forms from English Wiktionary",
+    "rows": 3721,
+    "rows_pointing_on_their_own": 1918,
+    "rows_naming_no_headword": 0,
+    "rows_whose_own_headwords_carry_no_points": 1803,
+    "rows_carrying_their_records_forms": 0,
+    "forms_carried": 0,
+    "rows_with_two_or_more_forms": 0,
+    "rows_left_bare": {
+     "no_record_of_its_source_under_its_letters": 1788,
+     "no_record_gives_its_text": 15,
+     "its_records_give_no_pointed_form": 0
+    }
+   },
+   "M50": {
+    "key": "kaikki_wiktionary_hebrew",
+    "label": "Kaikki machine-readable Hebrew dictionary strict source-explicit linked forms from English Wiktionary",
+    "rows": 6278,
+    "rows_pointing_on_their_own": 6278,
+    "rows_naming_no_headword": 0,
+    "rows_whose_own_headwords_carry_no_points": 0,
+    "rows_carrying_their_records_forms": 0,
+    "forms_carried": 0,
+    "rows_with_two_or_more_forms": 0,
+    "rows_left_bare": {
+     "no_record_of_its_source_under_its_letters": 0,
+     "no_record_gives_its_text": 0,
+     "its_records_give_no_pointed_form": 0
+    }
+   },
+   "M72": {
+    "key": "kaikki_wiktionary_aramaic",
+    "label": "Kaikki machine-readable Aramaic dictionary strict source-explicit linked forms from English Wiktionary",
+    "rows": 523,
+    "rows_pointing_on_their_own": 523,
+    "rows_naming_no_headword": 0,
+    "rows_whose_own_headwords_carry_no_points": 0,
+    "rows_carrying_their_records_forms": 0,
+    "forms_carried": 0,
+    "rows_with_two_or_more_forms": 0,
+    "rows_left_bare": {
+     "no_record_of_its_source_under_its_letters": 0,
+     "no_record_gives_its_text": 0,
+     "its_records_give_no_pointed_form": 0
+    }
+   },
+   "M177": {
+    "key": "kaikki_wiktionary_aramaic",
+    "label": "Kaikki machine-readable Aramaic dictionary strict source-explicit linked forms from English Wiktionary",
+    "rows": 14,
+    "rows_pointing_on_their_own": 14,
+    "rows_naming_no_headword": 0,
+    "rows_whose_own_headwords_carry_no_points": 0,
+    "rows_carrying_their_records_forms": 0,
+    "forms_carried": 0,
+    "rows_with_two_or_more_forms": 0,
+    "rows_left_bare": {
+     "no_record_of_its_source_under_its_letters": 0,
+     "no_record_gives_its_text": 0,
+     "its_records_give_no_pointed_form": 0
+    }
+   }
+  },
+  "totals": {
+   "sources": 11,
+   "rows": 126674,
+   "rows_pointing_on_their_own": 95472,
+   "rows_naming_no_headword": 0,
+   "rows_whose_own_headwords_carry_no_points": 31202,
+   "rows_carrying_their_records_forms": 16242,
+   "forms_carried": 16631,
+   "rows_left_bare": {
+    "no_record_of_its_source_under_its_letters": 12571,
+    "no_record_gives_its_text": 122,
+    "its_records_give_no_pointed_form": 2267
+   },
+   "records_read": 25663,
+   "records_whose_text_is_no_record": 0
+  },
+  "store_version_before": "de4bdde32039",
+  "store_version": "9d3491c7292a",
+  "what": "a row of English Wiktionary's dictionaries (the sources under kaikki_wiktionary_hebrew and kaikki_wiktionary_aramaic) whose own headwords carry no points carries after them, in slot 6, the distinct pointed canonical forms of the records it belongs to (the dictionary store's records of its own m id under its letters whose own word is those letters and one of whose senses gives its route text as a gloss), verbatim and in the record's order; the headwords it carried stay as they were and where they were; the texts are the served bytes, unchanged; a row no record gives its text, or whose records give no pointed form, carries nothing more"
+ },
+ "whole_units": {
+  "rule_id": "whole-units-rule-v1-every-dictionary-by-its-own-units-never-smaller",
+  "the_owners_words": [
+   "lets not force a definition to be smaller just for aesthetics",
+   "we want to parse every dictionary exactly by its own rules so if strong likes long winded run on sentences let him"
+  ],
+  "rule": "v2/ledgers/all/whole-units-v1/RULE.md",
+  "built_from": {
+   "route_store_version": "2882324f8ff3",
+   "dictionary_store": "reader/data/dictionary-store"
+  },
+  "label_slot": 11,
+  "what": "every row prints one unit of its own dictionary, whole: a piece the build cut out of a dictionary's field is replaced by the field's unit it was cut from, byte for byte as the dictionary store's record has it; no row carries a division (row[7]) or a part print (row[8] holding texts); a row whose print slot names no pill is left as it was; slot 11 names the field each row's text is",
+  "routes": 537883,
+  "amendment_1": {
+   "rule": "v2/ledgers/all/whole-units-v1.1/RULE.md, amendment 1",
+   "what": "an M46 record is also read under its own headword (its first <bdbheb> or <bdbarc>), where the dictionary store files it elsewhere"
+  }
+ },
+ "store_version_whole_units": "7ac679ce53bd"
+}
