@@ -34,3 +34,7 @@ Counted by the page lane, 21 December 2026, over the route store as v230.1 left 
 | M37 DBnary Wiktionary | 6,191 | 32 | «one who donates» as «donator», «donor» |
 
 The owner, of BDB at Israel: the reading is BDB's whole definition, «n.pr.m. et gent. Israel ( Ēl persisteth , persevereth ) n.pr.m. second name of Jacob n.pr.gent. name of Hebrew nation», one pill, with a legend under it for its abbreviations from BDB's own list; «the license doesnt say it covers part of it». The license covers the definition as published, not a piece of it shown as if it were one.
+
+## Step 1's output is imported: each dictionary's legend, as data beside its text
+
+The owner, 21 December 2026: «we have tons of space … we should have imported their rules». So step 1 is not only a finding. For each of the twelve, stage one legend file (for the page lane to import as reader/data/legends/<source-key>.json): every convention the dictionary states (its key, abbreviation list, front matter, format notes), each quoted byte for byte with where it says so, and the source's own credit and license. Every tool, every check, every card and every agent then reads the source's own rules from one file instead of a rule we wrote about it, and the card can show a source's legend under its reading as it shows STEP's.
