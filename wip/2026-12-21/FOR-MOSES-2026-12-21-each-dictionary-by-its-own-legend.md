@@ -20,3 +20,17 @@ The case that showed it: Isaiah 30:29 word 16 (Israel). The card offers «Ēl pe
 4. **The published reader against the data**, as before: where its own published reader or print shows what its data does not (the final test, the owner's rule of 20 December), with the source of that knowledge, never a chat assistant.
 
 Findings only; nothing served changes. Stage with a FOR-ELIJAH letter as usual, step 1's quotations first, one file per dictionary.
+
+## Where to look first: rows that are pieces of one text (the store after v230.1)
+
+Counted by the page lane, 21 December 2026, over the route store as v230.1 left it: rows whose text is one of several different pieces that other rows of the same source take from one and the same dictionary text, under the same key. A count, not a verdict: whether a source's own key declares each division is step 1's to say.
+
+| Source | Rows | Rows that are one of several pieces of one text | Example |
+|---|---|---|---|
+| M14 Strong's (Wikisource) | 41,028 | 40,650 | «feminine of אֵ֫בֶר: feather, wing.» as «feminine of אֵ֫בֶר» and «feather, wing.» |
+| M17 SDBH (HiperBiblia) | 14,996 | 13,906 | «Abaddon; world of the dead» as «Abaddon» and «world of the dead» |
+| M5 BDB (Open Scriptures) | 15,449 | 10,276 | «abstr. nearly = n.pr. (place of) Destruction, Ruin, ’Abaddôn …» as «Destruction», «Ruin», «’Abaddôn» |
+| M184 Kethoneth Yoseph 1887 | 107 | 36 | |
+| M37 DBnary Wiktionary | 6,191 | 32 | «one who donates» as «donator», «donor» |
+
+The owner, of BDB at Israel: the reading is BDB's whole definition, «n.pr.m. et gent. Israel ( Ēl persisteth , persevereth ) n.pr.m. second name of Jacob n.pr.gent. name of Hebrew nation», one pill, with a legend under it for its abbreviations from BDB's own list; «the license doesnt say it covers part of it». The license covers the definition as published, not a piece of it shown as if it were one.
