@@ -38,3 +38,7 @@ The owner, of BDB at Israel: the reading is BDB's whole definition, «n.pr.m. et
 ## Step 1's output is imported: each dictionary's legend, as data beside its text
 
 The owner, 21 December 2026: «we have tons of space … we should have imported their rules». So step 1 is not only a finding. For each of the twelve, stage one legend file (for the page lane to import as reader/data/legends/<source-key>.json): every convention the dictionary states (its key, abbreviation list, front matter, format notes), each quoted byte for byte with where it says so, and the source's own credit and license. Every tool, every check, every card and every agent then reads the source's own rules from one file instead of a rule we wrote about it, and the card can show a source's legend under its reading as it shows STEP's.
+
+## The finding, in a line (the owner, 21 December 2026)
+
+Strong's and BDB define a word in a whole paragraph: one definition, discussed at length, with its notes on origin and use. We divided those paragraphs into pills, so a note or a fragment read as a definition of its own. Others likely define the same way; step 1 says for each.
