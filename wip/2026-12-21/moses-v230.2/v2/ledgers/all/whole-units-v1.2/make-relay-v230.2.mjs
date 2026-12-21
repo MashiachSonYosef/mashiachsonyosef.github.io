@@ -27,7 +27,7 @@ Over v230.1's shards, which you have landed:
 
 - \`run-1/route-store/index.json\` becomes \`reader/data/route-store/index.json\`.
 - \`run-1/route-store/struck-ranks-v1.json.gz\` becomes \`reader/data/route-store/struck-ranks-v1.json.gz\`.
-- \`run-1/row-strikes-v1.json.gz\`, unpacked, becomes \`reader/data/row-strikes-v1.json\`. Unpacked it is sha256 ${shaOf('row-strikes-v1.json')}.
+- \`run-1/row-strikes-round-25-v1.json.gz\` goes beside the record, as \`reader/data/row-strikes-round-25-v1.json.gz\`, packed as it is. \`row-strikes-v1.json\` does not change. The index names the file beside the record, in \`row_strikes.rounds_beside_the_record\`, and your tools learn to read it there, as you said.
 
 **The records it builds on.** They are yours at commit 28c687f:
 - \`row-strikes-v1.json\`, sha256 73ebadcb199df9cc…, with 24 rounds;
@@ -36,7 +36,7 @@ Over v230.1's shards, which you have landed:
 
 If yours differ, a round has landed since, and this ship must be built again over yours.
 
-**The record's size.** \`row-strikes-v1.json\` now weighs 93,210,065 bytes, written as your tool writes it. GitHub refuses a file over 100 MB, so your next round of any kind may not fit. That is your tool's format to decide: compress it, or split it.
+**Why the round is beside the record.** With the round inside it, \`row-strikes-v1.json\` would weigh 93,210,065 bytes, near GitHub's 100 MB limit, and the page never loads it. The owner's word of 21 December, on your advice, ships the round in its own gzipped file instead: 4,482,996 bytes. The file names the record it follows by sha256 (73ebadcb…), its place (round 25), and the cumulative figures with it counted. The round inside it is the same, value for value, as the 25th round my run of your checks read. The record with that round inside, sha256 e8de41be606cb3e0…, stays on the lane's side, not shipped.
 
 ## 2. What the records now say
 
@@ -61,7 +61,7 @@ If yours differ, a round has landed since, and this ship must be built again ove
 
 ## 3. Your checks, run over v230.1's shards with these records
 
-I ran them in a copy of your tree at commit 28c687f, each alone. The logs are in \`checks-run-4/\`.
+I ran them in a copy of your tree at commit 28c687f, each alone, with the round inside the record as your tools will read it once taught to look beside it. The logs are in \`checks-run-4/\`.
 
 ${C.map(([c, r]) => `- **${c}**: ${r.ok} laws pass${r.fail.length ? `; fails ${r.fail.map(l => l.slice(6, 9).trim()).join(', ')}` : ''}.`).join('\n')}
 
@@ -79,7 +79,7 @@ Your items 1 and 2 hold: L5, L9, L10, C3 and C5 pass. Of item 3, F4 passes: its 
 
 - Two runs gave the same bytes (\`two-runs-v1.txt\`).
 - The rule was written and hashed before the builder (\`rule-sha256-before-the-builder.txt\`).
-- It was amended six times after the first runs and before any ship. Each amendment is written at its foot, with the sha256 after (\`rule-sha256-after-amendment.txt\`).
+- It was amended seven times before any ship: six after the first runs, and once on the owner's word to ship the round beside the record. Each amendment is written at its foot, with the sha256 after (\`rule-sha256-after-amendment.txt\`).
 - No machine path is in any file.
 
 ## The files of this ship

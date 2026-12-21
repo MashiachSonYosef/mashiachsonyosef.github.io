@@ -12,7 +12,7 @@ Over v230.1's shards, which you have landed:
 
 - `run-1/route-store/index.json` becomes `reader/data/route-store/index.json`.
 - `run-1/route-store/struck-ranks-v1.json.gz` becomes `reader/data/route-store/struck-ranks-v1.json.gz`.
-- `run-1/row-strikes-v1.json.gz`, unpacked, becomes `reader/data/row-strikes-v1.json`. Unpacked it is sha256 e8de41be606cb3e0d21ce5c1a4ea1147f3526548086716c3370c193f833cb88e.
+- `run-1/row-strikes-round-25-v1.json.gz` goes beside the record, as `reader/data/row-strikes-round-25-v1.json.gz`, packed as it is. `row-strikes-v1.json` does not change. The index names the file beside the record, in `row_strikes.rounds_beside_the_record`, and your tools learn to read it there, as you said.
 
 **The records it builds on.** They are yours at commit 28c687f:
 - `row-strikes-v1.json`, sha256 73ebadcb199df9cc…, with 24 rounds;
@@ -21,7 +21,7 @@ Over v230.1's shards, which you have landed:
 
 If yours differ, a round has landed since, and this ship must be built again over yours.
 
-**The record's size.** `row-strikes-v1.json` now weighs 93,210,065 bytes, written as your tool writes it. GitHub refuses a file over 100 MB, so your next round of any kind may not fit. That is your tool's format to decide: compress it, or split it.
+**Why the round is beside the record.** With the round inside it, `row-strikes-v1.json` would weigh 93,210,065 bytes, near GitHub's 100 MB limit, and the page never loads it. The owner's word of 21 December, on your advice, ships the round in its own gzipped file instead: 4,482,996 bytes. The file names the record it follows by sha256 (73ebadcb…), its place (round 25), and the cumulative figures with it counted. The round inside it is the same, value for value, as the 25th round my run of your checks read. The record with that round inside, sha256 e8de41be606cb3e0…, stays on the lane's side, not shipped.
 
 ## 2. What the records now say
 
@@ -46,7 +46,7 @@ If yours differ, a round has landed since, and this ship must be built again ove
 
 ## 3. Your checks, run over v230.1's shards with these records
 
-I ran them in a copy of your tree at commit 28c687f, each alone. The logs are in `checks-run-4/`.
+I ran them in a copy of your tree at commit 28c687f, each alone, with the round inside the record as your tools will read it once taught to look beside it. The logs are in `checks-run-4/`.
 
 - **check-route-store-exact-k-v1**: 11 laws pass.
 - **check-store-continuity-v1**: 10 laws pass.
@@ -70,13 +70,13 @@ Your items 1 and 2 hold: L5, L9, L10, C3 and C5 pass. Of item 3, F4 passes: its 
 
 - Two runs gave the same bytes (`two-runs-v1.txt`).
 - The rule was written and hashed before the builder (`rule-sha256-before-the-builder.txt`).
-- It was amended six times after the first runs and before any ship. Each amendment is written at its foot, with the sha256 after (`rule-sha256-after-amendment.txt`).
+- It was amended seven times before any ship: six after the first runs, and once on the owner's word to ship the round beside the record. Each amendment is written at its foot, with the sha256 after (`rule-sha256-after-amendment.txt`).
 - No machine path is in any file.
 
 ## The files of this ship
 
-- v2/ledgers/all/whole-units-v1.2/RULE.md: 6,055 bytes, sha256 4c5c4701b353b47ed8911ae8c8effe29200c2c5b47342b2da02a9bb9d1e22ba2
-- v2/ledgers/all/whole-units-v1.2/build-v230.2.mjs: 15,096 bytes, sha256 d29d676d2a71b0de0be0d089752b4dd8869365d693a0be5699923f6a9578aa1d
+- v2/ledgers/all/whole-units-v1.2/RULE.md: 6,933 bytes, sha256 a45afd144df33d8abcae0626914cc20499c3c1df3aeba7d043a7e58114d5a050
+- v2/ledgers/all/whole-units-v1.2/build-v230.2.mjs: 16,224 bytes, sha256 a30b6ceca59a82dc0fcef272863dc1c9435f2d31ef26b88c6dca8c57eea53e1b
 - v2/ledgers/all/whole-units-v1.2/checks-run-4/check-audit-calls-v1.log: 4,880 bytes, sha256 a4c70a8d3c4b278ee593b051e5d67f16276fdd863ac033eb970ba1606948163c
 - v2/ledgers/all/whole-units-v1.2/checks-run-4/check-fold-strike-landing-v1.log: 2,496 bytes, sha256 d2d7b6b39a4a6b0f1af1760398c802a7302e08ac8b6f623d81a2d169be1266e1
 - v2/ledgers/all/whole-units-v1.2/checks-run-4/check-landings-v1.log: 3,763 bytes, sha256 1ec664f94883101a4e62836333b947d03fccdbe20a9a6d7e0687479d622bfff7
@@ -84,14 +84,14 @@ Your items 1 and 2 hold: L5, L9, L10, C3 and C5 pass. Of item 3, F4 passes: its 
 - v2/ledgers/all/whole-units-v1.2/checks-run-4/check-stems-carried-v1.log: 645 bytes, sha256 3e1baae999046b13cd15a5fc1fc61bf5ed32c410117a0bcf1edc87dcd2f07648
 - v2/ledgers/all/whole-units-v1.2/checks-run-4/check-store-continuity-v1.log: 3,584 bytes, sha256 b77a4c0d53b1c7fa43d30eacf7aa653d26578215806c4bf5dddf93c53bf6a1b9
 - v2/ledgers/all/whole-units-v1.2/checks-run-4/check-words-back-v1.log: 2,657 bytes, sha256 b59c4fb5a0df644f3cb700ba0664a6f1d91f8befee01620d293e4ef5ffc48087
-- v2/ledgers/all/whole-units-v1.2/make-relay-v230.2.mjs: 9,107 bytes, sha256 6125a358a9820cf561d67ba017d42109b8f9eccb92d340fd3a70d3153dda4478
-- v2/ledgers/all/whole-units-v1.2/rule-sha256-after-amendment.txt: 65 bytes, sha256 1ad58cc22902dbe15801f7b5648c3d09608ff8ec1f92f109a5e2c506eb4af162
+- v2/ledgers/all/whole-units-v1.2/make-relay-v230.2.mjs: 9,807 bytes, sha256 3e52e52fafeef380f709adecbd985be83e618623b1f7a748fcd60592e72af9e0
+- v2/ledgers/all/whole-units-v1.2/rule-sha256-after-amendment.txt: 65 bytes, sha256 54883055b421d25434fd2479ba8896ca14f047fab6b52b6878ddb2281155a58d
 - v2/ledgers/all/whole-units-v1.2/rule-sha256-before-the-builder.txt: 74 bytes, sha256 be704ea17abd0433391e71bc62df96d6cc2c5f5cf70334d493db572e384321c3
-- v2/ledgers/all/whole-units-v1.2/run-1-sha256.txt: 472 bytes, sha256 8883b14d2babc3292326393483865ec835c1d9fbcaf1b634680283a3dc4e2ff5
+- v2/ledgers/all/whole-units-v1.2/run-1-sha256.txt: 484 bytes, sha256 4e09de0a7a7f415773ebba202333684b96b280b024296755fb732572c941e3d2
 - v2/ledgers/all/whole-units-v1.2/run-1/figures-v230.2.json: 727 bytes, sha256 61afc06d8fa93b4020afa8d48918dcc18938b485815ce446011ed4cc8cf05bb5
-- v2/ledgers/all/whole-units-v1.2/run-1/route-store/index.json: 193,569 bytes, sha256 2ee5c6667c027df5bd755e2c8ed6853e317c5a0c761592b189d0e7ad560a1696
+- v2/ledgers/all/whole-units-v1.2/run-1/route-store/index.json: 193,784 bytes, sha256 5177691357651b756c9bfb5733d9c11636a8ac193e80f667ef169dd578423921
 - v2/ledgers/all/whole-units-v1.2/run-1/route-store/struck-ranks-v1.json.gz: 545,410 bytes, sha256 b178ee4c622410ed3f1c8dcfebcf288c43e7d5eafb543aaf6686f98fe36751f2
-- v2/ledgers/all/whole-units-v1.2/run-1/row-strikes-v1.json.gz: 5,958,850 bytes, sha256 3e5da91ade5a2aeda18d6bcad30c7218987f0c2b3b6f0b6052b07a3c414d1109
+- v2/ledgers/all/whole-units-v1.2/run-1/row-strikes-round-25-v1.json.gz: 4,482,996 bytes, sha256 f8cb02566e6164889b75994f3336be19fe7a29a4c272a9ade3c5df0b97af9f9b
 - v2/ledgers/all/whole-units-v1.2/run-1/whole-units-v230.1-rows-v1.jsonl.gz: 3,754,002 bytes, sha256 820be7409cf5e4f2c36d6d30b1d049ed45fdd8fbd2a10c4d3f14b0b7d486912e
 - v2/ledgers/all/whole-units-v1.2/two-runs-v1.txt: 21 bytes, sha256 8308b8130d046d0a513d42b83a3272fd04c73f384db5ef3ed8b36078fb3aebf1
 

@@ -115,7 +115,15 @@ const cumulative = { routes_struck: rounds.reduce((a, r) => a + r.counts.routes_
   ranks_already_typed: rounds.reduce((a, r) => a + (r.counts.ranks_already_typed || 0), 0), by_action_since_version_2: sumBy('by_action'),
   keys_touched: rounds.reduce((a, r) => a + r.counts.keys_touched, 0), rounds: rounds.length };
 const record = { ...prior, ran_at: ON, rounds, cumulative };
-fs.writeFileSync(path.join(OUT, 'row-strikes-v1.json'), JSON.stringify(record, null, 1));
+// amendment 7: the round ships beside the record, gzipped; the record is not changed. The whole record with the round inside it is
+// written apart (not-shipped/), only so the page lane's checks can be run over it in a copy of its tree.
+const ROUND_FILE = 'row-strikes-round-25-v1.json.gz';
+const roundDoc = { schema_version: 'ROW_STRIKES_ROUND_V1', what: 'one round of the row-strikes record, kept beside it in its own file because the record with it inside would weigh 93 MB (relay v230.2, on the word the owner gave on 21 December 2026)',
+  record: 'reader/data/row-strikes-v1.json', record_sha256: sha(fs.readFileSync(RECORD)), record_rounds: prior.rounds.length, round_number: rounds.length,
+  round, cumulative_with_this_round: cumulative };
+fs.writeFileSync(path.join(OUT, ROUND_FILE), zlib.gzipSync(Buffer.from(JSON.stringify(roundDoc), 'utf8'), { level: 9 }));
+fs.mkdirSync(path.join(OUT, 'not-shipped'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'not-shipped', 'row-strikes-v1.json'), JSON.stringify(record, null, 1));
 // the index: v230.1's, its counts what the shards hold, the version renamed with its reason
 const cuts = {}; let keys = 0, routes = 0;
 for (const [, { rows }] of post.keys) { keys++; for (const r of rows) { routes++; if (r.length > 5 && r[5] === 1) cuts[String(r[3])] = (cuts[String(r[3])] || 0) + 1; } }
@@ -124,7 +132,7 @@ if (c.cuts_by_source) { const cb = {}; for (const m of Object.keys(c.cuts_by_sou
   if (Number.isFinite(Number(c.readings_that_are_a_cut_of_a_sibling_record))) c.readings_that_are_a_cut_of_a_sibling_record = Object.values(cb).reduce((a, x) => a + x, 0); }
 index.counts = c; index.store_version = now;
 index.store_version_history = [...(index.store_version_history || []), { was, now, why: RULE_ID, on: ON }];
-index.row_strikes = { ...(index.row_strikes || {}), cumulative };
+index.row_strikes = { ...(index.row_strikes || {}), cumulative, rounds_beside_the_record: [{ round: rounds.length, file: 'reader/data/' + ROUND_FILE, why: 'relay v230.2, amendment 7: the record with this round inside would weigh 93 MB' }] };
 fs.writeFileSync(path.join(OUT, 'route-store', 'index.json'), JSON.stringify(index, null, 1));
 const fig = { was, now, routes_before: routesBefore, routes_after: routesAfter, keys, retexts, folds: folded, landed, folds_at_a_rank_already_typed: alreadyTyped, folds_that_repeat_an_earlier_row_of_the_same_name: duplicates, ranks_left_with_no_row: holeRanks.size, keys_touched: touched.size, fold_keys: folds.keys_touched, per_source_folds: perSource, cuts_taken: cutsTaken, cuts_by_source: c.cuts_by_source, struck_ranks_after: struck.counts, list_lines: listLines.length };
 fs.writeFileSync(path.join(OUT, 'figures-v230.2.json'), JSON.stringify(fig, null, 1) + '\n');
