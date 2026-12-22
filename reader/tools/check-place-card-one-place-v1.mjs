@@ -48,12 +48,10 @@
 //       labels, and a record's language, planted in a copy of the files, each
 //       print as planted. The card reads no name that no data writes
 //   P9  the unabridged record's one line, read off the block for every record
-//       a number reaches: where the head holds no italic run the file classes
-//       as the entry's meaning or opening, the italic runs it does not class
-//       as grammar, another language, a verse's wording, an abbreviation or
-//       an outline letter print plain, as they stand, the first two and how
-//       many, after «in italics in the record:»; never «no meaning in
-//       italics» over them (Ruth 3:12 word 5 is the case named)
+//       a number reaches: it is the record's opening paragraph, whole, in the
+//       record's own words and order, with nothing of ours in it (22 December
+//       2026: the line named the runs the record prints in italics, a cut of
+//       ours; the owner: «we should put the entire ... definition»)
 //
 // P10 to P14 judge every word of every chapter that carries an unabridged
 // «cites this verse» line or is written one way and read another; P15 one
@@ -85,14 +83,18 @@
 //       word of it
 //   P16 the pills (THE PILLS, in the block: what the live reader's card
 //       offers in a cell): every pill is a string the listing prints as
-//       that source's meaning; a whole word's reading, each of its parts
+//       that source's meaning; a whole word's reading, each of its parts. A
+//       pill of Strong's or of Brown-Driver-Briggs is a record's whole
+//       definition (THE WHOLE DEFINITION, below), the record's card says the
+//       same words, and a cell offers BDB's two files as one pill's source
 //   P17 no pill stands without its source and an address that names this
 //       word's STEP row or a record
 //   P18 every meaning the listing prints as this word's, at this word and
 //       on the one line of each record shown as this word's, is a pill in
 //       the cell of the part it stands on or is filed under; a line that
 //       cites this verse, where its record is one the card shows under its
-//       number (ship 32: a pill and its card are one entry)
+//       number (ship 32: a pill and its card are one entry); of Strong's
+//       and BDB, the whole definition of each record shown, once
 //   P19 under a number whose unfoldingWord line says W (the ninth cut: its
 //       one entry is, by its own reference to Brown-Driver-Briggs, another
 //       word of the number than STEP's letter names), no cell offers an
@@ -395,10 +397,34 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
   }
 }
 
+// ---- THE WHOLE DEFINITION (22 December 2026) ----------------------------------------------------------------------------
+// A pill of Strong's or of Brown-Driver-Briggs is the record's definition whole. Worked out here from the files, by code
+// the block does not share: Strong's meaning as the file has it; the Open Scriptures BDB's running text; the unabridged
+// record's opening paragraph up to the dash that leads on. Of the two BDB texts only the front may be left off, and only
+// where it is the headword (a numeral or a bracket before it, a bracket or a count after it).
+const LEFT_OFF = (s, w) => { const t = oneLine(s).split(oneLine(w)); return !!oneLine(w) && t.length === 2 && /^(?:[IVX]+\. ?)?\[?$/u.test(t[0]) && /^\]?(?: ?\d+)?$/u.test(t[1]) && t[0].includes("[") === t[1].includes("]"); };
+const flat = (x) => (typeof x === "string" ? x : Array.isArray(x) && x[0] !== "<" ? x.slice(1).map((y) => (typeof y === "string" ? y : "")).join("") : "");
+const unFiles = new Map();
+const { readdirSync: listDir } = await import("node:fs");
+for (const f of listDir(join(PAGE_FILES, "entries", "u")).filter((x) => x.endsWith(".json.gz"))) for (const [id, r] of Object.entries(JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "u", f))).toString("utf8")).entries)) unFiles.set(id, r);
+/** The record's whole text with its headword on, and the headword: null where the record gives none. */
+const wholeText = (key, id, tag) => {
+  if (key === "unabridged_bdb_1906") {
+    const r = unFiles.get(id), hd = r && r.blocks && r.blocks[0] && r.blocks[0].head; if (!hd || !hd.k) return null;
+    let s = ""; for (let i = hd.k[0]; i <= hd.k[1]; i += 1) s += flat(r.k[i]);
+    s = oneLine(s.split("&amp;").join("&")).replace(/ ?[;,]? ?—$/u, "");
+    return s ? { s, w: (hd.headword || {}).t || "" } : null;
+  }
+  const e = ((tagFileOf(tag).entries || {})[key] || {})[id]; if (!e) return null;
+  if (key === "openscriptures_strongs") { const s = oneLine((e.meaning || {}).t || ""); return s ? { s, w: "" } : null; }
+  const s = oneLine(e.text || ""); return s ? { s, w: ((e.w || [])[0] || {}).t || "" } : null;
+};
+/** Is `said` the whole definition of that text: all of it, or all of it after its headword? */
+const isWhole = (W, said) => !!W && !!said && (said === W.s || (W.s.endsWith(said) && LEFT_OFF(W.s.slice(0, W.s.length - said.length), W.w)));
+const WHOLE_KEYS = new Set(["openscriptures_strongs", "openscriptures_bdb_1906", "unabridged_bdb_1906"]);
+const bare = (s) => String(s).replace(/\s+/gu, "");
+
 // ---- P9: the unabridged record's one line ----------------------------------------------------------------------------
-// The line says «no meaning in italics» only where the record's head holds no italic run the file leaves unclassed
-// (or classes as a meaning or as the English of the Hebrew); where it holds such runs and no meaning or opening, the
-// first two print as they stand, said as «in italics in the record», and how many there are where there are more.
 // Every record's line is read off the block itself: each number of every tag file drawn as a word of its own, so
 // every record the number stands on as a word's own is drawn. What the line must say is worked out here again from
 // the head, by code the block does not share. THE RECORDS BEHIND ARE NOT DRAWN (30 November 2026; the owner: «lots of
@@ -408,20 +434,13 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
 // card, and its line is not asked here. The law holds over every record a card draws, and the count is said.
 {
   const { readdirSync } = await import("node:fs");
-  const SAID_AS_ITALICS = (k) => !["main_gloss", "opening", "grammar_word", "other_language", "verse_wording", "abbreviation", "outline_letter"].includes(k);
   const files = readdirSync(join(PAGE_FILES, "entries", "t")).filter((f) => f.endsWith(".json.gz")).sort();
-  const want = new Map();   // record -> { italics: the runs said as italics, or null where the line says a meaning or an opening, or nothing }
+  const want = new Map();   // record -> its opening paragraph, whole (wholeText), null where it has none
   const tags = [];
   for (const f of files) {
     const T = JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "t", f))).toString("utf8"));
     tags.push(...Object.keys(T.tags));
-    for (const [id, hd] of Object.entries(T.unabridged)) {
-      if (want.has(id)) continue;
-      const its = hd.head.italics || [];
-      const meaning = its.some((x) => (x.kind === "main_gloss" || x.kind === "opening") && oneLine(x.t));
-      const plain = [...new Set(its.filter((x) => SAID_AS_ITALICS(x.kind)).map((x) => oneLine(x.t)).filter(Boolean))];
-      want.set(id, meaning || !plain.length ? null : plain);
-    }
+    for (const id of Object.keys(T.unabridged)) if (!want.has(id)) want.set(id, wholeText("unabridged_bdb_1906", id, null));
   }
   const got = new Map();
   const fakeDoc = { verses: [] };
@@ -439,16 +458,14 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
       got.set(btn.dataset.id, j >= 0 ? kids[j].textContent : "");
     }
   }
-  const wrong = []; let italics = 0, more = 0, onNoCard = 0;
-  for (const [id, plain] of want) {
+  const wrong = []; let onNoCard = 0;
+  for (const [id, W] of want) {
     const line = got.get(id);
     if (line === undefined) { onNoCard += 1; continue; }
-    if (plain) {
-      italics += 1; if (plain.length > 2) more += 1;
-      const must = `in italics in the record: ${plain.slice(0, 2).join(" · ")}${plain.length > 2 ? ` … (${plain.length})` : ""}`;
-      if (!line.includes(must)) wrong.push(`${id}: «${line}», where the head gives «${must}»`);
-    } else if (line.includes("in italics in the record")) wrong.push(`${id}: «${line}» says italics where the head has a meaning or none`);
-    if (/no meaning in italics/u.test(line) && plain) wrong.push(`${id}: «${line}» says no meaning in italics over italic runs`);
+    if (!W) { wrong.push(`${id}: the file gives no opening paragraph, and the line says «${line}»`); continue; }
+    // the headword stands before it as the card draws it, its bracket, numeral and count left off
+    const at = line.indexOf(W.w), rest = W.w && at >= 0 ? oneLine(line.slice(at + W.w.length)) : "";
+    if (bare(line) !== bare(W.s) && !(oneLine(line.slice(0, at)) === "" && isWhole(W, rest))) wrong.push(`${id}: «${line.slice(0, 120)}», where the record opens «${W.s.slice(0, 120)}»`);
   }
   // the case the brief names: Ruth 3:12 word 5, written and not read
   const ruth = await card.chapter("ruth", 3); const w5 = card.entryAt(ruth, "3:12", 4); let ruthLine = "";
@@ -458,8 +475,8 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
     const rowB = body.all((x) => x.is("row") && (x.all((y) => y.tagName === "b")[0] || {}).textContent === "Brown-Driver-Briggs, unabridged")[0];
     ruthLine = rowB ? (rowB.all((x) => x.is("line"))[0] || { textContent: "" }).textContent : "";
   }
-  check("P9  the unabridged record's one line prints the record's own italics where the file classes none as its meaning, the first two and how many, and never says «no meaning in italics» over them", wrong.length === 0 && got.size > 0,
-    wrong.length ? first(wrong) : `${got.size.toLocaleString("en-US")} records drawn under ${tags.length.toLocaleString("en-US")} numbers (${onNoCard.toLocaleString("en-US")} another word's, on no card); ${italics} say «in italics in the record», ${more} of them with more than two runs; Ruth 3:12 word 5: «${ruthLine}»`);
+  check("P9  the unabridged record's one line is the record's opening paragraph, whole, in its own words", wrong.length === 0 && got.size > 0,
+    wrong.length ? first(wrong) : `${got.size.toLocaleString("en-US")} records drawn under ${tags.length.toLocaleString("en-US")} numbers (${onNoCard.toLocaleString("en-US")} another word's, on no card); Ruth 3:12 word 5: «${ruthLine.slice(0, 160)}»`);
 }
 
 // ---- P10 to P15: the marks, where a line stands, and the sentences they call for ------------------------------------
@@ -591,7 +608,7 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
   const OWN_WORDS = /^\((no |a sense with no )/u;
   const runs = (s) => { const t = String(s); const q = [...t.matchAll(/«([^»]*)»/gu)].map((m) => oneLine(m[1])).filter(Boolean); return (q.length ? q : [oneLine(t)].filter(Boolean)).filter((x) => !OWN_WORDS.test(x)); };
   const tagOf = (s) => (/H\d{4}[A-Za-z]?/u.exec(s || "") || [null])[0];
-  const fail = { P16: [], P17: [], P18: [], P19: [], P20: [] }; let wordsJ = 0, cellsJ = 0, pillsJ = 0, meaningsJ = 0, maculaOtherwise = 0, emptyCells = 0, wCells = 0, wRowsSaid = 0, ubsJ = 0, collocJ = 0;
+  const fail = { P16: [], P17: [], P18: [], P19: [], P20: [] }; let wordsJ = 0, cellsJ = 0, pillsJ = 0, meaningsJ = 0, maculaOtherwise = 0, emptyCells = 0, wCells = 0, wRowsSaid = 0, ubsJ = 0, collocJ = 0, wholeJ = 0;
   const words = [];
   for (const key of P6_CHAPTERS) {
     const [book, ch] = key.split("/");
@@ -617,7 +634,7 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
         }
       }
       // the records each dictionary shows as this word's, under each number: [tag, key, the one line's meanings]
-      const shownLines = []; const shownIds = new Set();
+      const shownLines = []; const shownIds = new Set(); w.lineOf = new Map();
       for (const h of w.body.all((x) => x.tagName === "h3" && x.textContent === "In the dictionaries")) {
         const box = h.parent; const tag = (/the number (H\d{4}[A-Za-z]?)\./u.exec(box.textContent) || [])[1]; if (!tag) continue;
         for (const row of box.children.filter((x) => x.is("row"))) {
@@ -626,7 +643,12 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
           const list = row.children.find((x) => x.tagName === "ul" && x.is("records") && !x.hidden);
           const lines = list ? list.children.map((li) => li.children.find((x) => x.is("line"))).filter(Boolean) : row.children.filter((x) => x.is("line"));
           for (const ln of lines) shownLines.push([tag, key, ln.all((y) => y.is("rd") || y.is("def")).flatMap((y) => (y.is("rd") ? runs(y.textContent) : [oneLine(y.textContent)]))]);
-          for (const btn of row.all((y) => y.tagName === "button" && y.is("open"))) shownIds.add(`${tag}|${key}|${btn.dataset.id}`);
+          for (const btn of row.all((y) => y.tagName === "button" && y.is("open"))) {
+            shownIds.add(`${tag}|${key}|${btn.dataset.id}`);
+            // the record's one line: the nearest line before its button, in the same holder
+            const kids = btn.parent.children; let j = kids.indexOf(btn) - 1; while (j >= 0 && !kids[j].is("line")) j -= 1;
+            const k = `${key}|${btn.dataset.id}`; if (j >= 0) (w.lineOf.get(k) || w.lineOf.set(k, []).get(k)).push(kids[j].textContent);
+          }
         }
       }
       w.e.f.forEach((f) => {
@@ -645,8 +667,12 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
         if (mFits) f.m.forEach((x, i) => { if (ms[i] && oneLine(x[1])) cellOf(ms[i]).must.push(["macula", oneLine(x[1])]); });
         const partOfTag = (tag) => tp.findIndex((p) => tagOf(p[1]) === tag);
         const h = f.h || {};
-        for (const b of h.b || []) { const i = partOfTag(b[9]); if (i >= 0 && ss[i] && shownIds.has(`${b[9]}|${UNA}|${b[0]}`)) for (const [txt, kind] of b[6]) if (kind === "main_gloss" || kind === "opening") cellOf(ss[i]).must.push([UNA, oneLine(txt)]); }
-        for (const o of h.o || []) { const i = partOfTag(o[4]); if (i >= 0 && ss[i] && shownIds.has(`${o[4]}|openscriptures_bdb_1906|${o[0]}`)) for (const d of o[3]) cellOf(ss[i]).must.push(["openscriptures_bdb_1906", oneLine(d)]); }
+        // Strong's and BDB: the whole definition of each record shown under the number, BDB's from one of its two files
+        for (const s of shownIds) {
+          const [tag, key, id] = s.split("|"); if (!WHOLE_KEYS.has(key)) continue;
+          const i = partOfTag(tag); if (i < 0 || !ss[i]) continue;
+          const W = wholeText(key, id, tag); if (W) (cellOf(ss[i]).wholes || (cellOf(ss[i]).wholes = [])).push({ key, id, W });
+        }
         // a UBS sense cited at this very word: by the number's entry, in the cell of the part whose number files it; by
         // MACULA's dictionary form, in the cell of the MACULA part it names
         for (const u of h.u || []) {
@@ -656,7 +682,7 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
           else { const ent = `${u[0].slice(0, 6)}000000000`; const i = tp.findIndex((p) => { const tg = tagOf(p[1]); const ln = tg && !/^H9\d\d\d$/u.test(tg) ? tagLine(tg) : null; return !!ln && (ln.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent); }); r = i >= 0 ? ss[i] : null; }
           if (r) for (const g of u[2]) if (oneLine(g)) cellOf(r).must.push(["ubs_sdbh_hebrew_v0_9_2", oneLine(g)]);
         }
-        for (const [tag, key, ms2] of shownLines) { const i = partOfTag(tag); if (i >= 0 && ss[i]) for (const s of ms2) cellOf(ss[i]).must.push([key, s]); }
+        for (const [tag, key, ms2] of shownLines) { if (WHOLE_KEYS.has(key)) continue; const i = partOfTag(tag); if (i >= 0 && ss[i]) for (const s of ms2) cellOf(ss[i]).must.push([key, s]); }
         w.cells = (w.cells || []).concat([...cells.values()].map((c) => ({ ...c, reading, t, f })));
       });
     }
@@ -673,12 +699,21 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
         if (!(p.src === "step" || p.src === "macula" || SOURCE_NAMES[p.src]) || typeof p.how !== "string" || !p.how.trim()) fail.P17.push(`${where}: «${p.text}» (${p.src}) stands with no address`);
         else if (p.src === "step" && !(c.f.t && p.how.includes(c.f.t.rows.join(" + ")))) fail.P17.push(`${where}: «${p.text}» names no STEP row of this word`);
         else if (SOURCE_NAMES[p.src] && !(p.how.includes(` under ${tagOf(p.how.slice(p.how.lastIndexOf(" under ")))}`) && tagOf(p.how.slice(p.how.lastIndexOf(" under "))) || /cites this verse|cited at this very word/u.test(p.how))) fail.P17.push(`${where}: «${p.text}» names no record of ${p.src} under a number, and nothing that cites here`);
+        (have.get(p.src) || have.set(p.src, new Set()).get(p.src)).add(p.text);
+        // P16, of Strong's and BDB: the whole definition of a record shown under the cell's number, and its card says it
+        if (WHOLE_KEYS.has(p.src)) {
+          const of = (c.wholes || []).filter((x) => x.key === p.src && isWhole(x.W, p.text)); wholeJ += 1;
+          if (!of.length) fail.P16.push(`${where}: «${p.text.slice(0, 120)}» (${p.src}) is no record's whole definition under this number`);
+          else if (!of.some((x) => (w.lineOf.get(`${p.src}|${x.id}`) || []).some((ln) => bare(ln).includes(bare(p.text))))) fail.P16.push(`${where}: «${p.text.slice(0, 120)}» (${p.src}) is not what its card says`);
+          continue;
+        }
         // P16: the listing prints it as that source's meaning (a whole word's reading: each of its parts)
         const set = printedOf(p.src);
         const ok = p.text.includes("/") && (p.src === "step" || p.src === "macula") ? p.text.split("/").every((x) => set.has(x)) : set.has(p.text);
         if (!ok) fail.P16.push(`${where}: «${p.text}» (${p.src}) is no meaning the listing prints for that source`);
-        (have.get(p.src) || have.set(p.src, new Set()).get(p.src)).add(p.text);
       }
+      // BDB's two files are one pill's source in a cell
+      if (have.has("openscriptures_bdb_1906") && have.has(UNA)) fail.P16.push(`${where}: BDB's two files each offer a pill`);
       // P19: under a number whose unfoldingWord line says W, no unfoldingWord pill, and the row says why
       { const tp = (c.f.t && c.f.t.p) || []; const ss = spans(tp.map((x) => x[3])); const i = ss.findIndex((r) => r && r[0] === c.r[0] && r[1] === c.r[1]); const tg = i >= 0 ? tagOf(tp[i][1]) : null;
         const ln = tg && !/^H9\d\d\d$/u.test(tg) ? tagLine(tg) : null;
@@ -703,12 +738,16 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
           if (!!p.colloc !== want) fail.P20.push(`${where}: UBS's «${p.text}» ${p.colloc ? "is marked" : "is not marked"} as a gloss under a collocation alone, and ${want ? "is one" : "is not one"}${p.cites ? " (cited at this very word)" : ""}`);
         } }
       // P18: every meaning the listing shows as this word's in this cell is a pill of the cell
+      for (const x of c.wholes || []) {
+        if (x.key === UNA && c.wholes.some((y) => y.key === "openscriptures_bdb_1906")) continue;   // (BDB's pill is the other file's)
+        meaningsJ += 1; if (![...(have.get(x.key) || [])].some((s) => isWhole(x.W, s))) fail.P18.push(`${where}: ${x.key} ${x.id}, «${x.W.s.slice(0, 120)}», is shown and its definition is no pill here`);
+      }
       for (const [src, s] of c.must) { meaningsJ += 1; if (!(have.get(src) || new Set()).has(s)) fail.P18.push(`${where}: «${s}» (${src}) is printed and is no pill here`); }
     }
-    for (const w of part) { w.body = null; w.cells = null; }
+    for (const w of part) { w.body = null; w.cells = null; w.lineOf = null; }
   }
   const said = (law) => (fail[law].length ? `${fail[law].length} found wrong: ${first(fail[law], 2)}` : "");
-  check("P16 every pill a cell offers is a string the listing prints as that source's meaning (a whole word's reading: each of its parts)", fail.P16.length === 0 && pillsJ > 0, said("P16") || `${pillsJ.toLocaleString("en-US")} pills in ${cellsJ.toLocaleString("en-US")} cells of ${wordsJ.toLocaleString("en-US")} words`);
+  check("P16 every pill a cell offers is a string the listing prints as that source's meaning (a whole word's reading: each of its parts)", fail.P16.length === 0 && pillsJ > 0, said("P16") || `${pillsJ.toLocaleString("en-US")} pills in ${cellsJ.toLocaleString("en-US")} cells of ${wordsJ.toLocaleString("en-US")} words, ${wholeJ.toLocaleString("en-US")} of them a whole definition of Strong's or BDB's`);
   check("P17 no pill stands without its source and an address that names this word's STEP row or a record", fail.P17.length === 0 && pillsJ > 0, said("P17") || `${pillsJ.toLocaleString("en-US")} pills`);
   // and every line of every tag file that says W names no entry of unfoldingWord's
   let wLines = 0, wWithIds = 0;

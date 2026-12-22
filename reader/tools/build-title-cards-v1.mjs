@@ -98,7 +98,11 @@ const rowsInPage = async ([want, perPillMs]) => {
     const t0 = performance.now();
     while (performance.now() - t0 < perPillMs) { await turn(); const b = pillsNow().find((x) => x.textContent === w); if (b && b.getAttribute("aria-pressed") === "true" && cardOf(b) !== "wait") break; }
     const listing = hud.querySelector(":scope > .place-card");
-    const rows = listing ? [...listing.querySelectorAll(".row")].filter((r) => r.querySelector(":scope > .src") && !r.hidden) : [];
+    // (BDB is one pill of two files, zone.html BDB IS ONE PILL: the press shows the entry its pill says and, under it, the
+    // unabridged record of the same number; the pill's own entry is the card here)
+    const shown = listing ? [...listing.querySelectorAll(".row")].filter((r) => r.querySelector(":scope > .src") && !r.hidden) : [];
+    const srcs = shown.map((r) => r.querySelector(":scope > .src").dataset.src);
+    const rows = shown.length === 2 && srcs[0] === "openscriptures_bdb_1906" && srcs[1] === "unabridged_bdb_1906" ? shown.slice(0, 1) : shown;
     if (rows.length > 1) return { fault: `the press of «${w}» shows ${rows.length} rows` };
     const row = rows[0] || null;
     const head = row ? row.querySelector(":scope > .src") : null;
@@ -145,7 +149,7 @@ const cardsOfBook = async (browser, base, slug, places, zone) => {
       // STEP's key, where the card says it (zone.html stepLegend; the owner, 7 December 2026): its label and STEP's
       // own words, as the card prints them, read before any press
       legend = await p.evaluate(() => {
-        const l = document.querySelector("#hud > .rows > .b-read > .step-legend");
+        const l = document.querySelector("#hud .step-legend");
         if (!l || l.hidden) return null;
         const lab = l.querySelector(":scope > b");
         const all = l.textContent, head = lab ? lab.textContent : "";
