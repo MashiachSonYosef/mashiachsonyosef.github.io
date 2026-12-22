@@ -4050,7 +4050,8 @@
   // the data's own pill pressed by the reader where the table stands beside it: that line prints the data, as pressed;
   // every other drawing of a line (a card opened, a card closed) draws the table (THE HANDWRITTEN TABLE)
   const handPressed = new Set();
-  const signsOffHeld = (text) => (String(text).split(" + ").some((x) => handPressed.has(x.trim())) ? signsOffRaw(text) : signsOffLine(text));
+  const handHeld = (text) => (String(text).split(" + ").some((x) => handPressed.has(x.trim())) ? String(text) : handShown(text));
+  const signsOffHeld = (text) => signsOffRaw(handHeld(text));
   // the table's reading stands beside the source's data on the card, a pill of its own (the owner, 20 December 2026:
   // «we can still carry the <obj.> pill, it can be an exception where STEP has 2 pills»): every reading of the pool that
   // the table rewrites gets its twin, the table's reading, just before it; the data's own pill stays as written
@@ -4521,6 +4522,8 @@
     const tidy = (s) => printable(s).replace(/\s+/g, " ").trim();
     const he = (s) => el("span", "he", s);
     const rd = (s) => el("span", "rd", s);
+  /** A dictionary's running words with the Hebrew among them marked as Hebrew, for a text that arrives after the card is drawn. */
+  const rdHe = (s) => el("span", "rd", ...String(s).split(/([\u0591-\u05f4\ufb1d-\ufb4f]+(?:\s+[\u0591-\u05f4\ufb1d-\ufb4f]+)*)/u).map((x, i) => (i % 2 ? he(x) : x)).filter((x) => x !== ""));
     const lic = (s) => el("span", "lic", s);
     const pad3 = (n) => String(n).padStart(3, "0");
     const tagFile = (tag) => `entries/t/${pad3(Math.floor(Number(tag.slice(1, 5)) / FILED.tags_a_file))}.json.gz`;
@@ -4699,6 +4702,17 @@
     };
     const kv = (k, ...v) => el("p", "", el("span", "k", k), ...v);
 
+    /** Where `t` goes on after its headword `w` (bracketed where BDB brackets it, a homonym numeral before it) and the count
+     *  that stands after it: an offset into `t`; 0 where it opens otherwise. */
+    const pastHeadword = (t, w) => {
+      const s = String(t || ""), h = String(w || "").trim(); if (!h) return 0;
+      const at = s.indexOf(h); if (at < 0 || !/^\s*(?:[IVX]+\.\s*)?\[?$/u.test(s.slice(0, at))) return 0;
+      const m = (s.slice(0, at).includes("[") ? /^\](?:\s*\d+)?\s+(?=\S)/u : /^(?:\s*\d+)?\s+(?=\S)/u).exec(s.slice(at + h.length));   // (a bracket that closes further on is the entry's own)
+      return m ? at + h.length + m[0].length : 0;
+    };
+    /** The Open Scriptures BDB's entry: where its definition begins (A DICTIONARY'S DEFINITION IS ONE PILL, WHOLE, below). */
+    const bdbFrom = (e) => { const w = (e.w || [])[0]; return pastHeadword(e.text, w && w.at <= 4 ? w.t : ""); };
+
     const DRAW = {
       stepbible_tbesh_gloss: {
         first: (e) => [he(e.Hebrew), " ", rd(`«${tidy(e.Gloss)}»`)],
@@ -4741,11 +4755,10 @@
       },
       openscriptures_bdb_1906: {
         first: (e) => {
-          // the meanings the file marks, in its order, grouped by the sense each stands in: the first group is the line
-          const seen = new Set(); const groups = [];
-          for (const df of e.defs || []) { if (df.phrase) { if (seen.has(df.phrase.at)) continue; seen.add(df.phrase.at); } const key = df.sense ? df.sense.join(".") : ""; let g = groups[groups.length - 1]; if (!g || g.key !== key) { g = { key, d: [] }; groups.push(g); } g.d.push(tidy(df.phrase ? df.phrase.t : df.joined ? df.joined.whole : df.t)); }
-          const w = (e.w || [])[0]; const more = groups.slice(1).reduce((a, g) => a + g.d.length, 0);
-          return [w ? he(w.t) : "", " ", groups.length ? rd(once(groups[0].d).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no meaning is marked in this entry)"), more ? el("span", "gap", ` … and ${more} more in its senses`) : ""];
+          // the entry's definition whole, as its pill says it, the meanings the file marks drawn as on the opened entry
+          const from = bdbFrom(e), w = (e.w || [])[0];
+          const marks = []; for (const d of e.defs || []) marks.push([d.at, d.t.length, (s) => el("span", "def", s)]); for (const x of e.w || []) marks.push([x.at, x.t.length, (s) => he(s)]);
+          return [...(from && w ? [he(w.t), " "] : []), ...marked(e.text, from, String(e.text).trimEnd().length, marks)];
         },
         whole: (e, cited) => {
           // the entry's running text, its senses in their own nesting; the meanings the file marks are drawn as glosses
@@ -4927,7 +4940,11 @@
             const holder = several ? el("li", "") : into; if (several) into.append(holder);
             const cited = citedAt(id);
             const first = el("p", "line"); holder.append(first);
-            if (isB) first.append(...unabridgedFirst(F.unabridged[id], several)); else first.append(...DRAW[key].first(F.entries[key][id], cited));
+            if (isB) {
+              // the record's opening paragraph whole, as its pill says it; until its file is here, the meanings of its short line
+              const said = el("span", "", ...unabridgedFirst(F.unabridged[id], several)); first.append(said);
+              getFile(unFile(id)).then((U) => { const rec = (U.entries || {})[id], t = tidy(unabridgedOpening(rec)); if (t) said.replaceChildren(he(((rec.blocks[0].head || {}).headword || {}).t || ""), " ", rdHe(t)); }).catch((err) => fault(err.message));
+            } else first.append(...DRAW[key].first(F.entries[key][id], cited));
             if (cites(id)) first.append(el("span", "cited-note", isU ? (cited.very.size ? "cites this very word" : "cites this verse") : "cites this verse"));
             if (isB && numeralOther.has(id)) holder.append(el("p", "sub", `BDB numbers this another word of the same letters (${[numeralHere, F.unabridged[id].head.numeral].filter(Boolean).map((x) => `${x}.`).join(", ")})`));
             const btn = el("button", "open", "Open the whole entry"); btn.type = "button"; btn.setAttribute("aria-expanded", "false"); btn.dataset.src = key; btn.dataset.id = id;
@@ -5028,80 +5045,47 @@
       }
       return got;
     };
+    // A DICTIONARY'S DEFINITION IS ONE PILL, WHOLE (22 December 2026; the owner: «we should put the entire ... definition», of
+    // BDB at Israel, «n.pr.m. et gent. Israel ( Ēl persisteth , persevereth ) n.pr.m. second name of Jacob n.pr.gent. name of
+    // Hebrew nation»; and «lets not force a definition to be smaller just for aesthetics»). Strong's meaning and BDB's
+    // entry were cut at the marks their files lay on single words (<def>), so a note on where a name comes from stood as a
+    // definition. No mark of a file divides them now. Left off is only what names the entry and is said already on the
+    // card: BDB's headword and the count of its places that stands after it; an entry that opens otherwise stands as it is.
+    /** The Open Scriptures BDB: the entry's text, its head and every sense, as the file has it. */
+    const bdbWhole = (e) => String(e.text || "").slice(bdbFrom(e));
+    /** The unabridged BDB: its record's opening paragraph, up to the dash that leads to the paragraphs after it. */
+    const unabridgedOpening = (rec) => {
+      const b = ((rec && rec.blocks) || [])[0]; if (!b || !b.head || !b.head.k) return "";
+      const t = rec.k.slice(b.head.k[0], b.head.k[1] + 1).map((x) => (typeof x === "string" ? x : x[0] === "<" ? "" : x.slice(1).filter((y) => typeof y === "string").join(""))).join("");
+      const s = t.replace(/&amp;/gu, "&").replace(/\s*[;,]?\s*—\s*$/u, "");
+      return s.slice(pastHeadword(s, (b.head.headword || {}).t || ""));
+    };
     /** The strings «In the dictionaries» prints as an entry's meaning: its one line's, and the whole entry's. */
     const meaningsOf = (key, e) => {
       if (!e) return [];
       if (key === "stepbible_tbesh_gloss") return [e.Gloss];
-      if (key === "openscriptures_strongs") return e.meaning ? (e.meaning.defs || []).map((d) => e.meaning.t.slice(d[0], d[0] + d[1])) : [];
+      if (key === "openscriptures_strongs") return e.meaning && tidy(e.meaning.t) ? [e.meaning.t] : [];
       if (key === "openscriptures_lexical_index") return e.def !== undefined ? [e.def] : [];
       if (key === "unfoldingword_uhal") return (e.senses || []).flatMap((x) => (x.glosses || []).map((g) => g.t));
       if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).flatMap((m) => ((m.LEXSenses || [])[0] || {}).Glosses || []));
-      if (key === "openscriptures_bdb_1906") return [...bdbFirst(e), ...bdbMarked(e)];
-      if (key === "unabridged_bdb_1906") {
-        // the record's one line: its head's runs the file classes as the entry's meaning, else as its opening
-        const its = (e.head.italics || []).filter((x) => tidy(x.t));
-        const main = its.filter((x) => x.kind === "main_gloss");
-        return (main.length ? main : its.filter((x) => x.kind === "opening")).map((x) => x.t);
-      }
+      if (key === "openscriptures_bdb_1906") return [bdbWhole(e)];
+      if (key === "unabridged_bdb_1906") return [unabridgedOpening(e)];   // (its whole record, the file entries/u/)
       return [];
-    };
-    /** The Open Scriptures BDB's one line: the meanings of its first sense, as the line prints them (DRAW's first). */
-    const bdbFirst = (e) => {
-      const seen = new Set(); const groups = [];
-      for (const df of e.defs || []) { if (df.phrase) { if (seen.has(df.phrase.at)) continue; seen.add(df.phrase.at); } const k = df.sense ? df.sense.join(".") : ""; let g = groups[groups.length - 1]; if (!g || g.key !== k) { g = { key: k, d: [] }; groups.push(g); } g.d.push(df.phrase ? df.phrase.t : df.joined ? df.joined.whole : df.t); }
-      return groups[0] ? groups[0].d : [];
     };
     /** A dictionary's one line on the card (DRAW[key].first): the readings its record shows first. Where the card offers
      *  each source's own line as its reading pills (the owner, 29 November 2026: «add the up to 12 M/D cards ... add their
      *  R pills ... when the R pill is selected it shows that M/D card»), these are a dictionary's pills. */
     const firstLineOf = (key, e) => {
       if (!e) return [];
-      if (key === "openscriptures_bdb_1906") return bdbFirst(e);
       if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => { const m = (b.LEXMeanings || [])[0]; return m ? (((m.LEXSenses || [])[0] || {}).Glosses || []) : []; });
       if (key === "unfoldingword_uhal") return uhalFirst(e).slice(0, 6);
       return meaningsOf(key, e);
     };
-    // SENSES BY STEM (30 November 2026; the owner: «right lets avoid senses, i can live with bara not having cut down», and of
-    // «cut down» by stem: «(by piel i assume)»). A pill is the surface default of a source's entry, never a deeper sense.
-    // The Unlocked Hebrew and Aramaic Lexicon numbers its senses and names no stem: its pills are its first sense that
-    // gives glosses (uhalFirst). The unabridged BDB names its stems in its own headings (Qal, Niph`al, Pi`el): at a word
-    // whose stem is known (host.stems), a record whose first stem is another gives the opening of its own section of
-    // this word's stem (stemOpening); where the record's first stem is this one, or the record has no section of it,
-    // its one line stands. A stem is compared by its letters alone, lower case, as each source writes it.
+    // THE SURFACE DEFAULT (30 November 2026; the owner: «right lets avoid senses, i can live with bara not having cut down»).
+    // The Unlocked Hebrew and Aramaic Lexicon numbers its senses: its pills are its first sense that gives glosses
+    // (uhalFirst). BDB's stems need no pick of their own since 22 December: its one pill holds every stem its entry gives.
     /** The glosses of the lexicon's first sense that gives any, as the file writes them. */
     const uhalFirst = (e) => { const s = ((e && e.senses) || []).find((x) => (x.glosses || []).some((g) => tidy(g.t))); return s ? s.glosses.map((g) => g.t).filter((t) => tidy(t)) : []; };
-    const stemLetters = (x) => String(x || "").normalize("NFD").replace(/[^A-Za-z]/gu, "").toLowerCase();
-    /** The stem the page knows this form by (host.stems: a book and the form as our text writes it, giving the stems its
-     *  places carry), where it gives one; else null. */
-    const stemAt = (book, s) => { const st = typeof host.stems === "function" ? host.stems(book, s) : null; return Array.isArray(st) && st.length === 1 ? stemLetters(st[0]) || null : null; };
-    /** A whole record of the unabridged BDB (its file entries/u/): the opening of its section of `stem`, the italics its
-     *  file classes as a meaning or an opening in the stem's own head (the unit its heading stands in, after the heading)
-     *  or else in the unit that follows the heading (the section's first point); null where the record's first stem
-     *  heading is that stem, where it has no heading of it, or where neither unit opens with a meaning. A run that is
-     *  one letter and a stop («a.») is an outline letter, as the file classes such runs elsewhere, and no meaning. */
-    const stemOpening = (rec, stem) => {
-      const heads = []; for (const blk of (rec && rec.blocks) || []) for (const h of blk.stems || []) heads.push([blk, h]);
-      if (!heads.length || stemLetters(heads[0][1].s) === stem) return null;
-      const at = heads.find(([, h]) => stemLetters(h.s) === stem); if (!at) return null;
-      const [blk, h] = at; const next = (blk.stems || []).filter((x) => x.k > h.k).sort((x, y) => x.k - y.k)[0]; const to = next ? next.k : blk.k[1];
-      const units = [blk.head, ...(blk.head.sub || []), ...(blk.points || []).flatMap((p) => [p, ...(p.sub || [])])].filter(Boolean).sort((x, y) => x.k[0] - y.k[0]);
-      const own = units.filter((u) => u.k[0] <= h.k).pop(), after = units.find((u) => u.k[0] > h.k && u.k[0] < to);
-      for (const u of [own, after]) { const its = ((u && u.italics) || []).filter((x) => x.k > h.k && x.k < to && MEANT.includes(x.kind) && tidy(x.t) && !/^\(?\p{L}\)?\.?$/u.test(tidy(x.t))); if (its.length) return its.map((x) => x.t); }
-      return null;
-    };
-    /** The meanings the Open Scriptures BDB's whole entry prints (DRAW.openscriptures_bdb_1906.whole, by marked): each
-     *  run of its text (its head, then each sense up to its first sub-sense), the marks inside the run in order, a mark
-     *  that starts inside the one before it skipped; a meaning mark prints the entry's own letters at its place. */
-    const bdbMarked = (e) => {
-      const marks = [...(e.defs || []).map((d) => [d.at, d.t.length, 1]), ...(e.w || []).map((w) => [w.at, w.t.length, 0])];
-      const out = []; const top = e.senses || [];
-      const run = (from, to) => { let at = from; for (const [a, n, def] of marks.filter((m) => m[0] >= from && m[0] + m[1] <= to).sort((x, y) => x[0] - y[0])) { if (a < at) continue; if (def) out.push(e.text.slice(a, a + n)); at = a + n; } };
-      run(0, top.length ? top[0].at : e.text.length);
-      const sense = (x) => { const kids = x.senses || []; run(x.at, kids.length ? kids[0].at : x.at + x.len); kids.forEach(sense); };
-      top.forEach(sense);
-      return out;
-    };
-    const MEANT = ["main_gloss", "opening"];
     /** UBS's own phrase mark: the glosses of the meanings the entries under a number give under a collocation (their
      *  LEXCollocations), where no meaning of those entries without one gives the same gloss. The page rests them shut by
      *  the dictionary kinds record, except where UBS cites this very word. */
@@ -5163,20 +5147,18 @@
         // its record is one the card holds as this word's under the number (thisWords, as «In the dictionaries» draws them)
         const held = new Map(line ? INDEX.dictionaries.map((key) => [key, thisWords(key, line, e.f, F, recordsShown(key, line, e.f), tag)]) : []);
         const holds = (key, id) => (held.get(key) || []).includes(id);
-        for (const bl of h.b || []) if (bl[9] === tag && holds("unabridged_bdb_1906", bl[0])) for (const [txt, kind] of bl[6]) if (MEANT.includes(kind)) put("unabridged_bdb_1906", txt, `unabridged BDB ${bl[0]}, its line that cites this verse`, true);
-        for (const o of h.o || []) if (o[4] === tag && holds("openscriptures_bdb_1906", o[0])) for (const d of o[3]) put("openscriptures_bdb_1906", d, `Open Scriptures BDB ${o[0]}, its sense that cites this verse`, true);
+        const citesHere = (key, id) => (key === "unabridged_bdb_1906" ? (h.b || []).some((x) => x[9] === tag && x[0] === id) : key === "openscriptures_bdb_1906" && (h.o || []).some((x) => x[4] === tag && x[0] === id));
         const coll = line ? ubsCollocations(recordsShown("ubs_sdbh_hebrew_v0_9_2", line, e.f).map((id) => ((F.entries || {}).ubs_sdbh_hebrew_v0_9_2 || {})[id])) : new Set();
-        // the unabridged records' sections of this form's stem, where the page knows the stem (SENSES BY STEM)
-        const stem = (held.get("unabridged_bdb_1906") || []).length ? stemAt(doc.book, f.s !== undefined ? f.s : e.s) : null;
-        const opening = new Map();
-        if (stem) for (const id of held.get("unabridged_bdb_1906")) { try { const U = await getFile(unFile(id)); const o = stemOpening((U.entries || {})[id], stem); if (o) opening.set(id, o); } catch (err) { fault(err.message); } }
         for (const [key, ids] of held) for (const id of ids) {
-          const ent = key === "unabridged_bdb_1906" ? (F.unabridged || {})[id] : ((F.entries || {})[key] || {})[id];
-          const own = opening.get(id) || null;
-          if (own) for (const txt of own) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}, its section of this word's stem`, false, false, true);
-          const firstLine = new Set(own ? [] : firstLineOf(key, ent).map(tidy));
-          for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}`, false, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
+          let ent = ((F.entries || {})[key] || {})[id];
+          if (key === "unabridged_bdb_1906") { try { ent = ((await getFile(unFile(id))).entries || {})[id]; } catch (err) { fault(err.message); } }
+          const cites = citesHere(key, id), firstLine = new Set(firstLineOf(key, ent).map(tidy));
+          for (const txt of meaningsOf(key, ent)) put(key, txt, `${SRC[key][0]} ${id}, under ${tag}${cites ? ", which cites this verse" : ""}`, cites, key === "ubs_sdbh_hebrew_v0_9_2" && coll.has(tidy(txt)), firstLine.has(tidy(txt)));
         }
+        // BDB IS ONE PILL (22 December 2026; the owner: «you can do bdb the same as strong and just mash it on 1 R pill»): two files
+        // hold the one lexicon. Where the Open Scriptures file gives its definition, that is BDB's pill, and the unabridged
+        // record stands under it on the card (showPlaceCards); where it gives none, the unabridged opening is the pill
+        if (lists.get("openscriptures_bdb_1906").some((x) => tidy(x[0]))) lists.set("unabridged_bdb_1906", []);
         const ORDER = ["ubs_sdbh_hebrew_v0_9_2", "openscriptures_bdb_1906", "unabridged_bdb_1906"];
         for (const key of [...ORDER, ...INDEX.dictionaries.filter((k) => !ORDER.includes(k))]) {
           const list = lists.get(key) || [];
@@ -7373,7 +7355,7 @@
     // a hidden card that keeps its pop replays it the moment it is shown
     // again, before anything has measured it; the tether starts the pop
     hud.classList.remove("pop");
-    activeEl = null; hudAnchor = null; openNav = null; hudPressHeld = null;
+    activeEl = null; hudAnchor = null; openNav = null; hudPressHeld = null; hudPressWord = null;
     // a closed card stands on no run: its words are asked as a run's words no longer (runWordAsked)
     openRunWords = null;
     if (release) { hudMoved = false; hud.classList.remove("moved"); }
@@ -9150,6 +9132,8 @@
   // the open card a pill was pressed on (its word's anchor): it stands where it stood, at its cap (A PILL PRESSED HOLDS
   // THE CARD WHERE IT STANDS); the clamp keeps it on the screen and does not place it again
   let hudPressHeld = null;
+  // where that word's block stood in the window when the card stood beneath it at the press (null: it stood elsewhere)
+  let hudPressWord = null;
   // Two rules, and which one applies depends on who moved the card.
   //
   // A card the page placed is kept whole on screen: the reader did not ask for
@@ -9716,8 +9700,25 @@
   // opened took one, and the card held still)
   const AT_WORD = 12;
   const holdCard = (c) => { if (c && c.gap !== null && c.gap <= AT_WORD) hudHeld = { y: window.scrollY, word: c.word, foot: c.foot }; };
+  // A LONG READING PRESSED MAKES THE WORD'S OWN LINE TALLER, AND THE CARD STANDS UNDER IT (22 December 2026). A
+  // dictionary's meaning is one pill, whole, and pressed it prints whole under its word: at Obadiah 1:1 on a phone the
+  // word's block ran from 130px to 315px, under a card held at 138px. So a held card that stood beneath its word keeps
+  // its foot and gives its top: while the word stands where it stood, the card's top follows the foot of the word's
+  // block, down for a long reading and back up for a short one, and the card is capped to the room left. A word its
+  // verse carried to another line is not followed, and where that room is under the floor the card is placed again.
+  const followFoot = () => {
+    if (hudPressWord === null || hudMoved || !hudAnchor || !hudAnchor.isConnected) return;
+    const a = ((hudAnchor.closest && hudAnchor.closest(".wb")) || hudAnchor).getBoundingClientRect();
+    if (Math.abs(a.top - hudPressWord) > 1) return;
+    const top = parseFloat(hud.style.top) || 0;
+    if (Math.abs(top - a.bottom - 8) <= 4) return;
+    const room = window.innerHeight - 8 - a.bottom - 8;
+    if (room < (hud.classList.contains("place") ? 320 : 200)) { placeHud(); return; }
+    hud.style.top = `${a.bottom + 8}px`;
+    hud.style.maxHeight = `${Math.floor(room)}px`;
+  };
   const placeInBounds = (...a) => {
-    if (hudPressHeld && hudPressHeld === hudAnchor && !hud.hidden) { placeInBoundsOnly(...a); snapBandsNow(); return; }
+    if (hudPressHeld && hudPressHeld === hudAnchor && !hud.hidden) { followFoot(); placeInBoundsOnly(...a); snapBandsNow(); return; }
     const was = cardAtWord();
     holdCard(was);
     const held = was && hudHeld && (hudHeld.y === window.scrollY || Math.abs(hudHeld.word - was.word) <= 1) ? hudHeld : null;
@@ -9924,8 +9925,12 @@
   const OUT = 4.5;   // outline-offset + outline-width
   const frustumFor = (a, h) => {
     const L = a.left - OUT, R = a.right + OUT, T = a.top - OUT, B = a.bottom + OUT;
-    if (h.top >= B - 1) return { lines: [[L, T, h.left, h.top], [R, T, h.right, h.top]], at: [(h.left + h.right) / 2, h.top] };
-    if (h.bottom <= T + 1) return { lines: [[L, B, h.left, h.bottom], [R, B, h.right, h.bottom]], at: [(h.left + h.right) / 2, h.bottom] };
+    // OFF THE WORDS BESIDE IT (the owner, 20 December 2026, of a phone at Isaiah 30:29: the two lines ran through the
+    // words beside the held one). From the box's edge that faces the card: a card below is reached from the box's
+    // bottom corners and a card above from its top corners, so the lines leave the box into the space between the
+    // rows and never cross the row the word stands in (until then they left from the far edge, down through it)
+    if (h.top >= B - 1) return { lines: [[L, B, h.left, h.top], [R, B, h.right, h.top]], at: [(h.left + h.right) / 2, h.top] };
+    if (h.bottom <= T + 1) return { lines: [[L, T, h.left, h.bottom], [R, T, h.right, h.bottom]], at: [(h.left + h.right) / 2, h.bottom] };
     if (h.left >= R - 1) return { lines: [[L, T, h.left, h.top], [L, B, h.left, h.bottom]], at: [h.left, (h.top + h.bottom) / 2] };
     if (h.right <= L + 1) return { lines: [[R, T, h.right, h.top], [R, B, h.right, h.bottom]], at: [h.right, (h.top + h.bottom) / 2] };
     return null;
@@ -10532,7 +10537,11 @@
       const asked = PLACE_SHOWS.get(listing);
       const every = asked === null;
       const pick = every ? null : placeCardPick(listing, asked).pick;
-      for (const row of listing.querySelectorAll(".row")) if (row.querySelector(":scope > .src")) row.hidden = !every && row !== pick;
+      // BDB's one pill opens BDB: the unabridged record of the same number stands right under the row shown (BDB IS ONE PILL)
+      const srcOf = (row) => { const h = row && row.querySelector(":scope > .src"); return h ? h.dataset.src : null; };
+      const mate = pick && srcOf(pick) === "openscriptures_bdb_1906" && pick.parentElement.dataset.part === "entries"
+        ? [...pick.parentElement.children].find((row) => srcOf(row) === "unabridged_bdb_1906" && [...row.querySelectorAll(".line")].some((x) => shownIn(row, x))) || null : null;
+      for (const row of listing.querySelectorAll(".row")) if (row.querySelector(":scope > .src")) row.hidden = !every && row !== pick && row !== mate;
       for (const x of listing.querySelectorAll("h3, .form-h, .say")) x.hidden = !every;
       // nor a sentence of ours on the card that stands (the owner, of the card at Leviticus 1:1 word 3: «lots of added
       // words do we even need any commentary at the top of cards?»): what a row says of itself («This number reaches 2
@@ -10542,7 +10551,7 @@
       // cards say»): under one card, its source's line of the short credits alone (the place card's c-credit, a line a
       // source by its key), so the card of the Unlocked Hebrew and Aramaic Lexicon carries its own asked credit
       const pickSrc = pick ? (pick.querySelector(":scope > .src") || {}).dataset?.src || null : null;
-      for (const x of listing.querySelectorAll(".c-credit > span[data-src]")) x.hidden = !every && x.dataset.src !== pickSrc;
+      for (const x of listing.querySelectorAll(".c-credit > span[data-src]")) x.hidden = !every && x.dataset.src !== pickSrc && !(mate && x.dataset.src === srcOf(mate));
       for (const x of listing.querySelectorAll(".c-credit")) x.hidden = !every && !pickSrc;
       // (what the listing shows, for a check to read: the source whose card stands and where, or null for every card;
       // and the record that source's card stands for: the store's label of its M, the name the export prints for it,
@@ -13609,7 +13618,8 @@
       nn.textContent = "a name: the witness reading this place and the entry it belongs to name it alike, so the name leads; the derivation the entry gives first stands among the readings below";
       now.append(nn);
     }
-    const paintNow = (line, whenBare) => {
+    const paintNow = (line0, whenBare) => {
+      const line = line0 ? handHeld(line0) : line0;   // as the line under the word draws it (THE HANDWRITTEN TABLE)
       const bare = !line || !line.replace(/[—\s+]/g, "");
       nowV.textContent = bare ? (whenBare || "no reading in the catalog for this form") : line;
       nowV.classList.toggle("none", bare);
@@ -15147,6 +15157,8 @@
       // are kept, and the clamp keeps it on the screen and places it no more until it is shut (hudPressHeld)
       const choose = (route) => {
         const held = { top: hud.style.top, left: hud.style.left, cap: hud.style.maxHeight };
+        const stood = cardAtWord();
+        hudPressWord = stood && stood.foot === null && stood.gap !== null && stood.gap <= AT_WORD ? stood.word : null;
         remember(route);
         rungRuled(); markRuled();
         selectedRecordRef.m = index.m_sources[route.records[0][3]] || null;
@@ -15276,7 +15288,8 @@
         // at the head of each of STEP's TAHOT files say it (STEPBible-Data 5de0a47f, «English translation»), byte for
         // byte, a sentence for each kind of bracket that stands here, above the pills. Another source's brackets are
         // that source's own and draw no legend; nor do STEP's other signs, which its notes do not key there.
-        { let lg = readRow.querySelector(".step-legend");
+        { const card = readRow.closest("#hud") || readRow;
+          let lg = card.querySelector(".step-legend");
           const stepRow = (row) => row[3] === "PIECE:TAHOT" || ((index.m_sources || {})[row[3]] || {}).key === "stepbible_tahot_aligned_translation";
           const texts = [...sorted.filter((r) => r.records.some(stepRow)).map((r) => spanJoin(r.text)),
             ...[...readRow.querySelectorAll('.r-piece[data-who="tahot"] > b, .r-dflt[data-src="step"] > b')].map((x) => x.textContent)];
@@ -15289,7 +15302,11 @@
             lg.title = "STEP's own key, as the notes at the head of each of its TAHOT files give it (STEPBible-Data 5de0a47f)";
             // the handwritten table's change note and STEP's own credit, under STEP's key (THE HANDWRITTEN TABLE)
             for (const h of hands) lg.append(Object.assign(document.createElement("span"), { className: "hand-note", textContent: ` ${h.note} ${h.credit} ${h.from}` }));
-            readRow.insertBefore(lg, pills.parentNode === readRow ? pills : null);
+            // UNDER THE CARD'S MAIN CONTENT (the owner, 20 December 2026: «i wouldn't put it at the top fo the card above
+            // the r pills i'd put it under the main stuff»): above the credits where the card has them, else after the pills
+            const credit = card.querySelector(".place-card .c-credit");
+            if (credit && credit.parentElement) credit.parentElement.parentElement.insertBefore(lg, credit.parentElement);
+            else readRow.append(lg);
           } else if (lg) lg.remove(); }
         // the pool as sorted, said on the row and exposed, so a check can ask
         // the page what it offered rather than read it off the pills

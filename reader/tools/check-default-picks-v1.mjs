@@ -363,6 +363,10 @@ const packed = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).
 // check-same-product-v1 holds too): since 7 December 2026 the signs as STEP printed them, «<on> + thousands + his»;
 // until then a piece that is a sign alone, beside pieces that carry words, was the hidden sign's gap
 const drawnStep = (t) => restDrawn(packed(t));
+// the handwritten table (zone.html, THE HANDWRITTEN TABLE, ship 41): at rest the page draws STEP's reader's «[the]» where
+// STEP's data reads «<obj.>» («licensed pills only» off, as every visit opens); a line drawn so still draws STEP's words
+const HAND = [["<obj.>", "[the]"]];
+const handDrawn = (t) => String(t).split(" + ").map((x) => { const h = HAND.find(([d]) => x.trim() === d); return h ? x.replace(h[0], h[1]) : x; }).join(" + ");
 // a line read off the page that draws no words: none, or only the hidden sign's gap
 const blank = (t) => !String(t || "").replace(/\u200b/gu, "").trim();
 // a line and a pill read alike: a "/" and a "+" both a joint, a closing stop dropped
@@ -1111,7 +1115,7 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
         const p = slim(b).places[n - 1];
         judgedPlaces += 1;
         const u = p ? lineOver(rec, p) : null;
-        if (!p || !u || u[1] !== 1 || u[3] !== MOF("step") || u[2] !== drawnStep(words)) faults.push(`${b} ${p ? p.label : `n ${n}`}: the record draws ${u ? `${said(u[2], 30)} [${u[3]}]${u[1] !== 1 ? ` over ${u[1]} entries` : ""}` : "no line"}, and STEP's reading stands here: ${said(drawnStep(words), 30)} [${MOF("step")}]`);
+        if (!p || !u || u[1] !== 1 || u[3] !== MOF("step") || (u[2] !== drawnStep(words) && u[2] !== handDrawn(drawnStep(words)))) faults.push(`${b} ${p ? p.label : `n ${n}`}: the record draws ${u ? `${said(u[2], 30)} [${u[3]}]${u[1] !== 1 ? ` over ${u[1]} entries` : ""}` : "no line"}, and STEP's reading stands here: ${said(drawnStep(words), 30)} [${MOF("step")}]`);
       }
     }
     check("D21 (node) at each place where STEP's own reading stands, every record read with this index draws STEP's words as the line draws them, a line of its own under STEP's credit, whatever today's line was",
