@@ -1,0 +1,6 @@
+// the lines of every zone, one tree against another: how many read otherwise, over 60 characters, and a spread of them
+import fs from "node:fs"; import zlib from "node:zlib"; const [A, B, per = "6"] = process.argv.slice(2); const rd = (p) => { const b = fs.readFileSync(p); return JSON.parse(b[0] === 0x1f ? zlib.gunzipSync(b) : b); };
+let all = 0, moved = 0; for (const f of fs.readdirSync(`${B}/reader/data/zones`).filter((x) => /\.bin$/.test(x) && !/lattice|orders/.test(x)).sort()) { let a, b; try { a = rd(`${A}/reader/data/zones/${f}`).gloss; b = rd(`${B}/reader/data/zones/${f}`).gloss; } catch (e) { console.log(f, String(e).slice(0, 90)); continue; } if (!a || !b) continue;
+  const K = Object.keys(b), mv = K.filter((k) => a[k] !== b[k]), over = (o) => Object.values(o).filter((v) => String(v).length > 60).length; all += K.length; moved += mv.length; const lost = Object.keys(a).filter((k) => !(k in b)).length;
+  console.log(`${f} keys ${K.length} moved ${mv.length} lost ${lost} over60 ${over(a)} => ${over(b)} · ` + mv.filter((_, i) => i % Math.max(1, Math.ceil(mv.length / Number(per))) === 0).map((k) => `«${String(a[k]).slice(0, 40)}» => «${String(b[k]).slice(0, 60)}»`).join(" · ")); }
+console.log("ALL", all, "moved", moved);

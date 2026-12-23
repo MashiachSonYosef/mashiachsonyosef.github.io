@@ -1,0 +1,7 @@
+// the commentary lines a reader meets most: live against the new build, by the number of words that read them
+import fs from "node:fs"; import zlib from "node:zlib"; const [A, B, top = "120"] = process.argv.slice(2); const rd = (p) => { const b = fs.readFileSync(p); return JSON.parse(b[0] === 0x1f ? zlib.gunzipSync(b) : b); };
+const n = new Map(), was = new Map(), now = new Map(), mw = new Map(), mn = new Map(); let words = 0, diff = 0;
+for (const f of fs.readdirSync(`${B}/reader/data/zones`).filter((x) => /\.commentary\.bin$/.test(x))) { const a = rd(`${A}/reader/data/zones/${f}`), b = rd(`${B}/reader/data/zones/${f}`);
+  for (const w of Object.values(b.units).flatMap((u) => Object.values(u).flat()).flatMap((u) => u.words || [])) { if (!w.k) continue; const x = (a.gloss || {})[w.k], y = (b.gloss || {})[w.k]; if (y === undefined && x === undefined) continue; words += 1; n.set(w.k, (n.get(w.k) || 0) + 1); was.set(w.k, x); now.set(w.k, y); mw.set(w.k, (a.gloss_m || {})[w.k]); mn.set(w.k, (b.gloss_m || {})[w.k]); if (x !== y) diff += 1; } }
+console.log("words with a line", words, "read otherwise", diff); const src = (m) => (m ? `${(m.by || []).join(",")} ${m.wy || ""}` : "-");
+let i = 0; for (const [k, c] of [...n].sort((p, q) => q[1] - p[1])) { if (was.get(k) === now.get(k)) continue; if (i++ >= Number(top)) break; console.log(`${c}\t${k}\t«${was.get(k)}» => «${now.get(k)}»\t${src(mw.get(k))}\t${src(mn.get(k))}`); }

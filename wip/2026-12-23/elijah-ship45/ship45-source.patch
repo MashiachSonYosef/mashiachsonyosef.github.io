@@ -6722,7 +6722,7 @@ index f7a769b1c0..48c8a9f3a3 100644
  
  await b.close();
 diff --git a/reader/tools/check-default-picks-v1.mjs b/reader/tools/check-default-picks-v1.mjs
-index ead3246e55..cfdf923d54 100644
+index ead3246e55..ab4cc56dfe 100644
 --- a/reader/tools/check-default-picks-v1.mjs
 +++ b/reader/tools/check-default-picks-v1.mjs
 @@ -16,8 +16,8 @@
@@ -6813,17 +6813,20 @@ index ead3246e55..cfdf923d54 100644
  //   D20 (node) the receipt's pills the card prints (picks_printed) are this
  //       check's: under each first and its second, each source's pills where
  //       its words print (STEP's own words only where they print, read off the
-@@ -153,7 +155,8 @@
+@@ -153,7 +155,11 @@
  //   D19 (node) the source words the page prints whole: at rest none holds a
  //       "/"; under each source none is a text a TAHOT (M4) row prints in that
  //       book; and the rows of the whole store that print one of them are the
 -//       two measured on 14 November, listed
 +//       ones measured, listed (two on 14 November 2026; one over the store of
-+//       ship 45, where UBS's glosses stand in a field of their meaning's row)
++//       ship 45, where UBS's glosses stand in a field of their meaning's row);
++//       and no line of a zone's table is one of them with STEP's aligned
++//       translation behind it (a line of another source prints its own "/"
++//       whole under every switch since ship 45)
  //
  // PAGE LAWS, on works found from the data, never named here: w1 the smallest
  // work (fewest places) holding a place both STEP and its second leave; w2 the
-@@ -259,8 +262,9 @@
+@@ -259,8 +265,9 @@
  //
  // THE FAULT HARNESS (--self-test): each law is run again on a fault and must
  // go red, said "  ok  Hn the law went red as it should". Node side, on copies
@@ -6835,7 +6838,7 @@ index ead3246e55..cfdf923d54 100644
  // the other way (D3), H5 a sign alone and BDB's picks with no words counted
  // as lines, and that fault only (D3), H13 an index whose has.step counts the
  // places where STEP's line rests bare (D3), H14 a record whose hidden sign's
-@@ -286,7 +290,7 @@
+@@ -286,7 +293,7 @@
  // printed holds Hebrew: a text from a source is printed with any Hebrew as
  // U+ codes.
  //
@@ -6844,7 +6847,7 @@ index ead3246e55..cfdf923d54 100644
  import { readFileSync, existsSync } from "node:fs";
  import { dirname, join } from "node:path";
  import { fileURLToPath } from "node:url";
-@@ -298,8 +302,7 @@ import { zonesOnDisk } from "./zones-on-disk-v1.mjs";
+@@ -298,8 +305,7 @@ import { zonesOnDisk } from "./zones-on-disk-v1.mjs";
  import { linesOnPage, readRecord, recordPath } from "./resting-lines-v1.mjs";
  import { DEFAULT_PICKS_RULE_ID } from "./bake-default-picks-v1.mjs";
  import { defaultsNotAtRest } from "./bake-resting-lines-v1.mjs";
@@ -6854,7 +6857,7 @@ index ead3246e55..cfdf923d54 100644
  import { lineOfPill } from "./card-readings-v1.mjs";
  
  const HERE = dirname(fileURLToPath(import.meta.url));
-@@ -343,8 +346,8 @@ const FIXED_SOURCES = [
+@@ -343,8 +349,8 @@ const FIXED_SOURCES = [
    { id: "ubs", pill: "UBS", m: "M18" },
    { id: "bdb", pill: "BDB", m: "M46" },
  ];
@@ -6865,7 +6868,16 @@ index ead3246e55..cfdf923d54 100644
  // a share as the note prints it: 0, all, under a tenth, over 99.9, else floored to one decimal
  const pct = (c, all) => {
    if (!all || !c || c <= 0) return "0%";
-@@ -612,9 +615,7 @@ const chooserSays = (first, second, counts, on = IDS) => (IDS.some((y) => y !==
+@@ -423,7 +429,7 @@ const placesOf = (zone) => {
+ const slimOf = new Map();
+ /** A book's places, its work's name and the texts of its baked table, read once. */
+ const slim = (b) => {
+-  if (!slimOf.has(b)) { const z = zoneRead(b); slimOf.set(b, { places: placesOf(z), work: z.work || b, gloss: Object.values(z.gloss || {}).filter((v) => typeof v === "string" && v.includes("/")), sections: (z.sections || []).map((s) => ({ label: String(s.label), words: (s.words || []).length })) }); }
++  if (!slimOf.has(b)) { const z = zoneRead(b); slimOf.set(b, { places: placesOf(z), work: z.work || b, gloss: Object.entries(z.gloss || {}).filter(([, v]) => typeof v === "string" && v.includes("/")).map(([k, v]) => ({ v, by: ((z.gloss_m || {})[k] || {}).by || [] })), sections: (z.sections || []).map((s) => ({ label: String(s.label), words: (s.words || []).length })) }); }
+   return slimOf.get(b);
+ };
+ /** A source's line at a place, as the rule reads it from the book file: true for STEP (whose words the line prints
+@@ -612,9 +618,7 @@ const chooserSays = (first, second, counts, on = IDS) => (IDS.some((y) => y !==
  })) : []);
  
  // ---- the ledger, parsed here ------------------------------------------------------------------------------------
@@ -6876,7 +6888,7 @@ index ead3246e55..cfdf923d54 100644
  const ledgerFile = (rel) => join(LEDGER, rel);
  // the ledger is here only where the folder --ledger names holds every pinned file; --ledger naming a folder that
  // does not, or naming none, is a fault said under D1 and D2, never a machine without the ledger
-@@ -623,85 +624,42 @@ const ledgerHere = !!LEDGER && !ledgerLacks.length;
+@@ -623,85 +627,42 @@ const ledgerHere = !!LEDGER && !ledgerLacks.length;
  const ledgerFault = LEDGER_ASKED && !ledgerHere
    ? (LEDGER ? `--ledger names ${LEDGER}, which holds no ${ledgerLacks.slice(0, 3).join(", ")}${ledgerLacks.length > 3 ? ` and ${ledgerLacks.length - 3} more` : ""}` : "--ledger names no folder")
    : null;
@@ -6983,7 +6995,7 @@ index ead3246e55..cfdf923d54 100644
      const bdb = bdbList.length ? bdbList.map((x) => [senseOf(x), hasText(x[5]) ? x[5] : 0]) : 0;
      const slots = [step.length ? step : 0, mac, ubs, bdb];
      out[p.n - 1] = slots.every((s) => s === 0) ? null : slots;
-@@ -718,7 +676,7 @@ const expectedPlaces = (book, lines, zp, { skip = null, refs = null } = {}) => {
+@@ -718,7 +679,7 @@ const expectedPlaces = (book, lines, zp, { skip = null, refs = null } = {}) => {
        bdb: bdbList.filter((x, j) => j === 0 || hasText(x[5])).map((x) => rowsOf(x[4])),
      };
    });
@@ -6992,7 +7004,7 @@ index ead3246e55..cfdf923d54 100644
  };
  /** Where a book file's places differ from the ledger's, each place's BDB words read through bdb_words. */
  const placesDiffer = (book, bf, want) => {
-@@ -777,91 +735,81 @@ for (const r of PIN.relays || []) {
+@@ -777,91 +738,81 @@ for (const r of PIN.relays || []) {
  if (SPLIT_HELD.fault) keptFaults.push(SPLIT_HELD.fault);
  const LEDGER_BOOKS = new Map();   // book -> its parsed ledger lines, kept only for the harness's book
  const NAMED = new Map();   // book -> per place (n - 1), the rows each pill's pick names, per source (expectedPlaces): D20
@@ -7135,7 +7147,7 @@ index ead3246e55..cfdf923d54 100644
  }
  
  // ---- D2 · every named row re-resolves ----------------------------------------------------------------------------
-@@ -869,90 +817,61 @@ const STORE = join(K3, "data", "route-store");
+@@ -869,90 +820,61 @@ const STORE = join(K3, "data", "route-store");
  const shardOf = (key) => sha256(Buffer.from(key, "utf8")).slice(0, 2);
  const shard = (sh) => { const p = join(STORE, "shards", `${sh}.bin`); return existsSync(p) ? readGz(p) : {}; };
  const rowsUnder = (served, [key, rank, m, h]) => (served[key] || []).filter((x) => Array.isArray(x) && x[0] === rank && x[3] === m && typeof x[1] === "string" && sha256(Buffer.from(x[1], "utf8")).slice(0, 16) === h);
@@ -7265,7 +7277,7 @@ index ead3246e55..cfdf923d54 100644
  
  // ---- D3 · the index's counts ------------------------------------------------------------------------------------
  /** The index's counts held to this check's, and the second of every first to the receipt's. `tie` (the fault H4,
-@@ -1124,6 +1043,36 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
+@@ -1124,6 +1046,36 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
    }
  }
  
@@ -7302,7 +7314,7 @@ index ead3246e55..cfdf923d54 100644
  // ---- D5 (node) · beside STEP's words, the hidden sign's gap --------------------------------------------------------
  /** The line a record draws over a place: the unit standing over its entry, or null. */
  const recordLineOver = (rec, p) => ((rec.sections[p.i] || [])[1] || []).find((x) => p.e >= x[0] && p.e < x[0] + x[1]) || null;
-@@ -1192,7 +1141,7 @@ const pillsOf = (bf, p, src) => {
+@@ -1192,7 +1144,7 @@ const pillsOf = (bf, p, src) => {
    // x has none and y fills; STEP's own words only where they print, never where they only may; STEP's picks 2..n are
    // text at rest, pills under another first), and those the card makes: no row of the pill's own source that the
    // store holds under a key the card asks there (the word's own, its pieces') prints it whole. With the ledger, each
@@ -7311,7 +7323,7 @@ index ead3246e55..cfdf923d54 100644
    // of the pill's own source among them, another source's row only, or none; and printed whole by a row it names that
    // stands under a key the card asks there (the row as the served store holds it, read as the card reads a pill)
    const got = Object.fromEntries(IDS.map((x) => [x, {}]));
-@@ -1277,7 +1226,7 @@ const sourceWords = (b, first, second) => {
+@@ -1277,7 +1229,7 @@ const sourceWords = (b, first, second) => {
    }
    return out;
  };
@@ -7320,16 +7332,28 @@ index ead3246e55..cfdf923d54 100644
  {
    const atRest = [], all = new Set(), perBook = new Map();
    for (const b of BOOKS) {
-@@ -1303,7 +1252,7 @@ const MEASURED_COLLISIONS = [["M3", "thumbs/big toes of"], ["M17", "juice of pur
-   for (const b of BOOKS) for (const v of slim(b).gloss) if (perBook.get(b).has(v)) glossHits.push(`${b} ${said(v)}`);
+@@ -1299,13 +1251,16 @@ const MEASURED_COLLISIONS = [["M3", "thumbs/big toes of"], ["M17", "juice of pur
+   }
+   const inBook = [];
+   for (const [key, t] of m4) for (const b of BOOKS) if (perBook.get(b).has(t) && slim(b).places.some((p) => p.keys.includes(key))) inBook.push(`${b} ${said(t)}`);
+-  const glossHits = [];
+-  for (const b of BOOKS) for (const v of slim(b).gloss) if (perBook.get(b).has(v)) glossHits.push(`${b} ${said(v)}`);
++  // a line of the table prints the same whatever source stands: with STEP's aligned translation credited its "/" parts
++  // pieces and draws " + ", and a source's words that read alike would print the line whole; with it not credited the "/"
++  // is that source's own stroke and the page prints it whole always (zone.html WHOLE_WORDS, ship 45)
++  const glossHits = [], ownStroke = [];
++  for (const b of BOOKS) for (const { v, by } of slim(b).gloss) if (perBook.get(b).has(v)) { if (!by.length || by.includes("M4")) glossHits.push(`${b} ${said(v)}`); else ownStroke.push(`${b} ${said(v)} [${by.join(" ")}]`); }
    const got = [...new Set(hits.map(([m, t]) => `${m} ${t}`))].sort();
    const want = MEASURED_COLLISIONS.map(([m, t]) => `${m} ${t}`).sort();
 -  check("D19 (node) the source words the page prints whole: none at rest; under each source none a TAHOT row prints in that book; the store's rows that print one are the two measured, and no zone's table holds one",
-+  check("D19 (node) the source words the page prints whole: none at rest; under each source none a TAHOT row prints in that book; the store's rows that print one are the ones measured, and no zone's table holds one",
++  check("D19 (node) the source words the page prints whole: none at rest; under each source none a TAHOT row prints in that book; the store's rows that print one are the ones measured, and no zone's table holds one that STEP's aligned translation is credited with",
      !atRest.length && !inBook.length && same(got, want) && !glossHits.length,
-     `${n0(all.size)} texts with a "/" over ${BOOKS.length} books · at rest ${atRest.length ? first(atRest) : "none"} · TAHOT rows ${inBook.length ? first(inBook) : "none"} · store rows ${got.map((x) => said(x, 40)).join(", ") || "none"}${same(got, want) ? " (as measured)" : ` (measured: ${want.map((x) => said(x, 40)).join(", ")})`} · zone tables ${glossHits.length ? first(glossHits) : "none"}`);
+-    `${n0(all.size)} texts with a "/" over ${BOOKS.length} books · at rest ${atRest.length ? first(atRest) : "none"} · TAHOT rows ${inBook.length ? first(inBook) : "none"} · store rows ${got.map((x) => said(x, 40)).join(", ") || "none"}${same(got, want) ? " (as measured)" : ` (measured: ${want.map((x) => said(x, 40)).join(", ")})`} · zone tables ${glossHits.length ? first(glossHits) : "none"}`);
++    `${n0(all.size)} texts with a "/" over ${BOOKS.length} books · at rest ${atRest.length ? first(atRest) : "none"} · TAHOT rows ${inBook.length ? first(inBook) : "none"} · store rows ${got.map((x) => said(x, 40)).join(", ") || "none"}${same(got, want) ? " (as measured)" : ` (measured: ${want.map((x) => said(x, 40)).join(", ")})`} · zone tables ${glossHits.length ? first(glossHits) : "none"}${ownStroke.length ? `; a line that is another source's own words, printed whole: ${first(ownStroke)}` : ""}`);
  }
-@@ -2367,15 +2316,29 @@ if (SELF_TEST) {
+ 
+ // ==== THE PAGE ====================================================================================================
+@@ -2367,15 +2322,29 @@ if (SELF_TEST) {
      copy.places[at][0][0][1] = `${copy.places[at][0][0][1]} (a fault)`;
      const red1 = placesDiffer(hb, copy, want.places);
      went("H1", !base.length, red1.length === 1 && red1[0].includes(`n ${at + 1}:`), `one STEP pick's words changed in ${hb} at n ${at + 1}: D1 (b) finds ${red1.length} place(s)`);
@@ -7367,7 +7391,7 @@ index ead3246e55..cfdf923d54 100644
      }
    }
    // H3: D2 on one row with its sha16 flipped
-@@ -2387,7 +2350,7 @@ if (SELF_TEST) {
+@@ -2387,7 +2356,7 @@ if (SELF_TEST) {
    }
    // H4, H5: D3
    // H4: a tie for a second broken the other way, the later source put before the earlier; where no second ties in

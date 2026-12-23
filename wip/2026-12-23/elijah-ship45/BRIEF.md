@@ -4,7 +4,7 @@ S = /tmp/claude-0/-home-user-mashiachsonyosef-github-io/c72302ec-11e7-5b6d-a5ab-
 
 ## The ground
 - S/s45 : the ship-45 tree (branch ship45: live main a49d478e7a plus ship 44's source). The reader and its pipeline are in S/s45/reader. ALL ship-45 work happens here.
-- S/s13 : ship 44's tree, UNDER TEST RIGHT NOW. S/old : an older baseline. S/notes-a : the notes worktree. Never write in these three.
+- S/s13 : ship 44, LIVE since 13:00 UTC 23 December (main 972b032c88): the page readers have now. S/old : an older baseline. S/notes-a : the notes worktree. Never write in these three.
 - S/mo/moses-v246 … v252 : the corpus lane's (Moses') files, already verified against his letters, read only. Letters: S/mo/moses-vNNN/v2/letters/*/FOR-ELIJAH-vNNN.md (the long tail of each is a file list; skip it with grep -v ', sha256 '). RULE*.md beside the data say how it was made.
 - S/mo-earlier/moses-v230.1 … v245 : his earlier ships (v236: the store before, with round 27 and the lists the v246 pins still need; v234: the Masoretic source; v235-v245: each dictionary's legend).
 - Local git branch whole-entries-v2 (read with git show / git diff 1a712358d9 whole-entries-v2 -- reader/tools reader/zone.html): an earlier, abandoned landing of whole rows (v230.x). Its data is obsolete; its TOOL changes (row-strikes-follow, made spaces, checks) may be worth taking.
