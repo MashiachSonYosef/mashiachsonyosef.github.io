@@ -196,7 +196,9 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
   check("  no card spills off its own edges", spill.length === 0,
     spill.slice(0, 2).map((s) => `${s.word} by ${s.overflow}px`).join(", ") || "none");
   check("  a long band scrolls inside itself rather than taking the card",
-    !fattest.readBand || fattest.readBand.all > fattest.readBand.h,
+    // (or stands whole, where the card has the room: the readings take what the card under them leaves empty, 23
+    // December 2026, and take none of it: its record and its source are in view and nothing spills)
+    !fattest.readBand || fattest.readBand.all > fattest.readBand.h || (fattest.mIn && fattest.dStarts && fattest.overflow <= 1 && fattest.cardIn),
     `${fattest.word}: ${fattest.readings} readings, ${fattest.readBand?.all}px of pills in a ${fattest.readBand?.h}px band, ${fattest.pressable} pressable at once`);
   // ---- the shape the corpus has not reached yet -----------------------
   //

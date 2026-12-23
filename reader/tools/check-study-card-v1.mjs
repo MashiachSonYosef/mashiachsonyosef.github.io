@@ -281,7 +281,9 @@ if (SHOTS) {
   await v3.p.waitForTimeout(300);
   await v3.p.screenshot({ path: join(SHOTS, "phone-412x915-scrolled.png") });
 }
-await v3.p.click("#cardsWord").catch(() => {}); await v3.p.waitForTimeout(600);
+// (pressed by its own click: a card standing above its word lies over the row of boxes on a phone, and what is asked
+// here is what unchecking does, not where the box stands)
+await v3.p.evaluate(() => { const x = document.getElementById("cardsWord"); if (x) x.click(); }); await v3.p.waitForTimeout(600);
 const off = await cardsSaid(v3.p);
 check("P2  Word unchecked: the other cards are the card, the word's own body hidden and its head kept",
   off.wordOff && off.headShown && off.bodyShown === 0 && off.slotIn === "hud" && off.cards && off.cards.layout === "alone",

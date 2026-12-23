@@ -942,6 +942,7 @@
   #wcard .d-card { margin-top:.55rem; border-top:1px solid var(--line); padding-top:.45rem;
     flex:0 0 auto; display:flex; flex-direction:column; overflow:hidden; max-height:32vh; }
   #wcard .d-body { flex:1 1 auto; min-height:1.2rem; overflow-y:auto; color:var(--ink); font-size:.86rem; }
+  #wcard .d-note { font-size:.72rem; color:var(--muted); }
   #wcard .d-foot { flex:0 0 auto; padding-top:.15rem; color:var(--muted); font-size:.78rem; }
   #wcard .d-foot a { color:var(--link); }
   #wcard .lic-chip { display:inline-block; margin-inline-start:.45rem; padding:.02rem .5rem;
@@ -1675,7 +1676,7 @@
   // the same pills in the same order, the same one pressed, and under each the one row of the card its press shows.
   // A word with no place in the text opens with none. The record comes with the first card, as the attribution table
   // does, and by an address that changes with its bytes.
-  var CARDS_URL = "/reader/data/title-cards-v1.json?v=d69e2d7e3b5c";
+  var CARDS_URL = "/reader/data/title-cards-v1.json?v=0d4c3f6a705d";
   var CARDS_P = null;
   function loadCards() {
     if (!CARDS_P) CARDS_P = fetch(CARDS_URL)
@@ -1881,6 +1882,8 @@
     if (!c) { if (pill.shows) foot.append(pill.shows); return; }
     var line = document.createElement("p"); line.className = "d-line";
     c.line.forEach(function (s) {
+      if (s[0] === "br") { line.append(document.createElement("br")); return; }
+      if (s[0] === "note") { var nt = document.createElement("small"); nt.className = "d-note"; nt.textContent = s[1]; line.append(" ", nt); return; }
       if (s[0] !== "he") { line.append(s[1]); return; }
       var h = document.createElement("span"); h.className = "he"; h.setAttribute("lang", "he"); h.setAttribute("dir", "rtl");
       h.textContent = s[1]; line.append(h);

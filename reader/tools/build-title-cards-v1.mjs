@@ -74,7 +74,10 @@ const rowsInPage = async ([want, perPillMs]) => {
   const turn = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
   const pillsNow = () => [...hud.querySelectorAll(":scope > .rows > .b-read > .r-pills > button")];
   const cardOf = (x) => (window.__placeCard && typeof window.__placeCard.cardOf === "function" ? window.__placeCard.cardOf(x) : null);
-  // a row's own words, the Hebrew apart: [["he", text] | ["t", text]], the source's head, its buttons and its unopened entry left out
+  // a row's own words, the Hebrew apart: [["he", text] | ["t", text] | ["note", text] | ["br", ""]], the source's head, its
+  // buttons and its unopened entry left out. A definition and the legend of its signs stand on lines of their own in the
+  // reader (its classes defn and signs), so a break stands before each and after; what the page says about a row in its small
+  // letters (the legend, «cites this very word») is a note (23 December 2026: one flat text ran them into one another)
   const segsOf = (row) => {
     const out = [];
     const put = (kind, t) => { if (!t) return; const last = out[out.length - 1]; if (last && last[0] === kind && kind === "t") last[1] += t; else out.push([kind, t]); };
@@ -85,10 +88,16 @@ const rowsInPage = async ([want, perPillMs]) => {
       if (n.classList.contains("he")) { put("he", n.textContent); return; }
       // the sign between a word's parts, which the card spaces by its style alone
       if (n.classList.contains("plus")) { put("t", ` ${n.textContent.trim()} `); return; }
+      if (n.classList.contains("cited-note")) { put("note", n.textContent); return; }
+      if (n.classList.contains("signs")) { put("br", " "); put("note", n.textContent); put("br", " "); return; }
+      if (n.classList.contains("defn")) { put("br", " "); for (const c of n.childNodes) walk(c); put("br", " "); return; }
       for (const c of n.childNodes) walk(c);
     };
     for (const c of row.childNodes) walk(c);
-    return out.map(([k, t]) => [k, k === "t" ? t.replace(/\s+/gu, " ") : t]).filter(([k, t]) => k === "he" || t.trim()).map(([k, t], i, all) => [k, k === "t" && i === 0 ? t.replace(/^\s+/u, "") : k === "t" && i === all.length - 1 ? t.replace(/\s+$/u, "") : t]);
+    const segs = out.map(([k, t]) => [k, k === "t" ? t.replace(/\s+/gu, " ") : t]).filter(([k, t]) => k === "he" || k === "br" || t.trim())
+      .filter(([k], i, all) => k !== "br" || (i > 0 && i < all.length - 1 && all[i + 1][0] !== "br"));
+    const edge = (x) => !x || x[0] === "br";
+    return segs.map(([k, t], i) => { if (k === "br") return [k, ""]; if (k !== "t") return [k, t]; let s = t; if (edge(segs[i - 1])) s = s.replace(/^\s+/u, ""); if (edge(segs[i + 1])) s = s.replace(/\s+$/u, ""); return [k, s]; });
   };
   const out = [];
   for (const w of want) {
