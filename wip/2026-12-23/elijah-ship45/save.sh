@@ -3,7 +3,7 @@
 S=/tmp/claude-0/-home-user-mashiachsonyosef-github-io/c72302ec-11e7-5b6d-a5ab-47bb077585fe/scratchpad
 exec 9>$S/v45/save.lock; flock 9
 D=$S/notes-a/wip/2026-12-23/elijah-ship45; mkdir -p $D/plan
-cp $S/v45/*.md $S/v45/*.sh $D/ 2>/dev/null
+mkdir -p $D/done; cp $S/v45/done/*.md $D/done/ 2>/dev/null; cp $S/v45/*.py $S/v45/*.md $S/v45/*.sh $D/ 2>/dev/null
 # the plans and their small drafts only: never an agent's bulk data
 rm -rf $D/plan; mkdir -p $D/plan
 (cd $S/v45/plan && { find . -maxdepth 2 -type f -size -200k \( -name '*.md' -o -name '*.mjs' -o -name '*.py' \); find ./legends-draft -maxdepth 1 -type f -size -200k -name '*.json' -not -name '*.tmp.*'; } | tar -T - -cf - ) | tar -xf - -C $D/plan

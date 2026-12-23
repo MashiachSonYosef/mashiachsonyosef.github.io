@@ -1,5 +1,5 @@
 diff --git a/reader/zone.html b/reader/zone.html
-index db60d9cc68..b205147bdc 100644
+index db60d9cc68..fe82b961b0 100644
 --- a/reader/zone.html
 +++ b/reader/zone.html
 @@ -19957,6 +19957,42 @@
@@ -156,7 +156,21 @@ index db60d9cc68..b205147bdc 100644
    // THE READING PLACE (the owner, 2026-10-09). Three questions were put to the owner.
    // (1) Should the address follow you as you read, /amos/7 to /amos/8,
    // with no reload and no extra back-button steps? "seems like yes if that
-@@ -23435,7 +23505,7 @@
+@@ -23399,10 +23469,13 @@
+   // said, the kept verse still holds the place, and the next rest tries
+   // again.
+   let barCh = "", barAsks = !!QUERY.get("at");
++  // the address the bar has just left: a reload already under way asks for that one (leave, below)
++  let barFrom = null;
+   const nameChapter = (ch) => {
+     const was = barCh;
+     barCh = ch;
+     try {
++      barFrom = { path: location.pathname, when: performance.now() };
+       const q = new URLSearchParams(location.search);
+       for (const k of ["at", "c", "t"]) q.delete(k);
+       const rest = String(q);
+@@ -23435,7 +23508,7 @@
    // the bar names that place's chapter as it lands. Not where the address
    // asks the page to open something (?c=open, ?t=open): that carries the
    // reader on from the kept place, and the bar waits for them to move.
@@ -165,7 +179,7 @@ index db60d9cc68..b205147bdc 100644
    // (3) A link that named a place in another chapter than the kept verse
    // has landed where it says, above, and offers the way back: the kept verse
    // as it stood at load (spotKept), by its own label. A tap goes there as
-@@ -23486,7 +23556,7 @@
+@@ -23486,7 +23559,7 @@
      placeBack.addEventListener("click", () => {
        const target = document.getElementById(byLabel.get(spotKept));
        placeBack.remove(); placeBack = null;
@@ -174,7 +188,7 @@ index db60d9cc68..b205147bdc 100644
      });
      // it stands down while a word's card is open, as the bar does, so only
      // one thing ever asks for a tap
-@@ -23502,12 +23572,42 @@
+@@ -23502,12 +23575,43 @@
      if (placeBack && backGone()) { placeBack.remove(); placeBack = null; }
    };
    let scrollRest = 0;
@@ -186,13 +200,14 @@ index db60d9cc68..b205147bdc 100644
 +  let wentOn = false;
 +  const leave = () => {
 +    if (!wentOn) return;
-+    const path = location.pathname;   // the address a reload already under way will ask for
++    // the address a reload already under way will ask for: the one in the bar, or the one the bar left a moment ago
++    const asked = [location.pathname, ...(barFrom && performance.now() - barFrom.when < 5000 ? [barFrom.path] : [])];
 +    atRest();
 +    // (a page going away is hidden as well, so this runs twice: both runs' addresses are kept for the one verse)
 +    try {
 +      if (!readerMoved || !spotLast) { sessionStorage.removeItem("fh.left"); return; }
 +      const was = JSON.parse(sessionStorage.getItem("fh.left") || "null");
-+      const paths = [...new Set([...(was && was.at === spotLast && Array.isArray(was.paths) ? was.paths : []), path, location.pathname])].slice(-4);
++      const paths = [...new Set([...(was && was.at === spotLast && Array.isArray(was.paths) ? was.paths : []), ...asked, location.pathname])].slice(-4);
 +      sessionStorage.setItem("fh.left", JSON.stringify({ at: spotLast, paths }));
 +    } catch { /* the kept place still stands */ }
 +  };

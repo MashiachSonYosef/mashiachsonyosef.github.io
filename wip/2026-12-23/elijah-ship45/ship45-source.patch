@@ -1,9 +1,332 @@
+diff --git a/reader/tools/apply-made-spaces-v1.mjs b/reader/tools/apply-made-spaces-v1.mjs
+index 3b99a790c4..9f80e8ae90 100644
+--- a/reader/tools/apply-made-spaces-v1.mjs
++++ b/reader/tools/apply-made-spaces-v1.mjs
+@@ -152,6 +152,7 @@
+ // (tools/step-moment-v1.mjs); with none it is the clock's. Its last line of
+ // counts is its figures as JSON, for a script that holds a run to what was
+ // rehearsed.
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+ import { join, dirname } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -324,7 +325,7 @@ const WB = new Map();   // `${m}\u0001${key}\u0001${rank}` -> { m, key, rank, te
+ let wbList = null;
+ {
+   const recordPath = join(LISTS, "..", RECORD_FILE);
+-  const rounds = existsSync(recordPath) ? (JSON.parse(readFileSync(recordPath, "utf8")).rounds || []) : [];
++  const rounds = existsSync(recordPath) ? (readRowStrikesFile(recordPath).rounds || []) : [];
+   const took = rounds.map((r) => ({ r, rows: (r.rows || []).filter((x) => x.action === "retext" && x.from_slot === "words_back") })).filter((x) => x.rows.length);
+   if (took.length) {
+     const d = (pin.words_back || {}).derived || {};
+diff --git a/reader/tools/apply-name-rows-v1.mjs b/reader/tools/apply-name-rows-v1.mjs
+index aaacbb802c..4633d3ac89 100644
+--- a/reader/tools/apply-name-rows-v1.mjs
++++ b/reader/tools/apply-name-rows-v1.mjs
+@@ -129,7 +129,7 @@ for (const L of lists) {
+     let k = l.k, rankNow;
+     if (L.follow) {
+       const went = following(() => L.follow.nowOf([l.k, l.rank, l.m, l.sha]));
+-      if (went.state === "struck" || went.state === "withheld") { L.gone.push(went); return; }
++      if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { L.gone.push(went); return; }
+       if (went.state === "re-keyed") L.rekeyed.push(went);
+       [k, rankNow] = went.name;
+     } else {
+diff --git a/reader/tools/apply-row-entries-v1.mjs b/reader/tools/apply-row-entries-v1.mjs
+index 0ccbd94b8e..0e4109bd99 100644
+--- a/reader/tools/apply-row-entries-v1.mjs
++++ b/reader/tools/apply-row-entries-v1.mjs
+@@ -258,7 +258,7 @@ for (const x of lines) {
+     const name = [x.k, rank, m, sha], facts = factsFor(m, entries, numbers);
+     if (facts) GIVEN_BY_THE_LEDGER.add(m);
+     const went = following(() => follow.nowOf(name));
+-    if (went.state === "struck" || went.state === "withheld") {
++    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") {
+       goneLines.push(went);
+       const twinKey = twinKeyOf(name, went);
+       if (twinKey) twinLines.push({ from: name, key: twinKey, facts, by: went.by });
+@@ -375,7 +375,7 @@ for (const l of pin.lists || []) {
+     }
+     if (facts.n && facts.n.some((y) => !/^H[1-9]\d*$/u.test(y))) refuse(`${where} carries a number that is not H and digits: ${JSON.stringify(facts.n)}`);
+     const went = following(() => followL.nowOf([c[0], rank, m, sha]));
+-    if (went.state === "struck" || went.state === "withheld") { run.gone.push(went); continue; }
++    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { run.gone.push(went); continue; }
+     const [k, rankNow, , shaNow] = went.name;
+     const rows = listed.get(k) || listed.set(k, new Map()).get(k);
+     const id = `${rankNow} ${m} ${shaNow}`;
+diff --git a/reader/tools/apply-sense-openings-v1.mjs b/reader/tools/apply-sense-openings-v1.mjs
+index ab71d97f61..bd85204553 100644
+--- a/reader/tools/apply-sense-openings-v1.mjs
++++ b/reader/tools/apply-sense-openings-v1.mjs
+@@ -140,7 +140,7 @@ lines.forEach((l, at) => {
+   const acted = [...ruled].sort().map((m) => following(() => follow.nowOf([l.key, l.rank, m, sha]))).filter((went) => went.state !== "served");
+   if (acted.length > 1) refuse(`${where}: rounds since the store was ${readAt} acted on rows of ${acted.length} sources of the ruling's ledger under its key, rank and words, and the line names no source`);
+   const went = acted[0] || { state: "served", name: [l.key, l.rank] };
+-  if (went.state === "struck" || went.state === "withheld") { goneLines.push(went); return; }
++  if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneLines.push(went); return; }
+   if (went.state === "re-keyed") rekeyedLines.push(went);
+   if (went.state === "retexted") retextedLines.push(went);
+   const [k, rankNow] = went.name;
+diff --git a/reader/tools/apply-ubs-collocations-v1.mjs b/reader/tools/apply-ubs-collocations-v1.mjs
+index 17a9777174..2b83739dae 100644
+--- a/reader/tools/apply-ubs-collocations-v1.mjs
++++ b/reader/tools/apply-ubs-collocations-v1.mjs
+@@ -110,7 +110,7 @@ lines.forEach((l, at) => {
+   asRead.add(id);
+   if (l.picked_at.length) withPlaces += 1;
+   const went = following(() => follow.nowOf([l.k, l.rank, l.m, l.sha]));
+-  if (went.state === "struck" || went.state === "withheld") { goneLines.push(went); return; }
++  if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneLines.push(went); return; }
+   if (went.state === "re-keyed") rekeyedLines.push(went);
+   if (went.state === "retexted") retextedLines.push(went);
+   const [k, rankNow, , shaNow] = went.name;
+diff --git a/reader/tools/check-audit-calls-v1.mjs b/reader/tools/check-audit-calls-v1.mjs
+index db4006809e..65727575bc 100644
+--- a/reader/tools/check-audit-calls-v1.mjs
++++ b/reader/tools/check-audit-calls-v1.mjs
+@@ -121,6 +121,7 @@
+ //       ubs_collocations) A12 is not judged, and the check exits 3
+ //
+ // Run: node tools/check-audit-calls-v1.mjs [--store data/route-store] [--record data/row-strikes-v1.json]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, readdirSync, existsSync } from "node:fs";
+ import { gunzipSync } from "node:zlib";
+ import { dirname, join } from "node:path";
+@@ -179,7 +180,7 @@ check("A1  the lane's rule, receipt, counts, second count and lists are the byte
+   pinFaults.length ? first(pinFaults) : `relay ${pin.relay} · 4 files and ${Object.keys(lists).length} lists (${nf(Object.values(lists).reduce((a, l) => a + l.length, 0))} lines) · ${twoPins}`);
+ 
+ // ---- the record's rounds, and the store's keys and the rows this check asks of it ------------------
+-const record = existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, "utf8")) : { rounds: [] };
++const record = existsSync(RECORD) ? readRowStrikesFile(RECORD) : { rounds: [] };
+ const rounds = Array.isArray(record.rounds) ? record.rounds : [];
+ const landing = (call) => (pin.landings || []).find((l) => l.call === call) || { leave_off: [] };
+ const roundsOf = (k) => rounds.filter((r) => r.list && r.list.sha256 === ((pin.lists || {})[k] || {}).sha256);
+@@ -271,6 +272,13 @@ check("A3  no key of the store ends in a maqaf", maqafKeys.length === 0, maqafKe
+     const by = a.by ? a.by.list || `the round of ${a.by.ran_at}` : "";
+     // a later round took it: named, not failed
+     if (a.state === "struck" || a.state === "withheld") { since.push(`line ${line}: ${a.state} since by ${by}`); continue; }
++    if (a.state === "folded") { since.push(`line ${line}: folded since by ${by} into ${JSON.stringify(a.into)}`); continue; }   // a fold names where the row's words went (v230.2)
++    // moved by call 5 and made whole by a later round (v230.2): it stands once under its moved key with the later words
++    if (a.state === "retexted" && a.moved) {
++      const n = standing(e.m, a.name[0], a.name[1], a.text).length;
++      if (n === 1) since.push(`line ${line}: retexted since by ${by}, under its moved key`); else faults.push(`line ${line}: ${e.m} at ${a.name[0]} rank ${a.name[1]} was retexted by ${by} and its words stand ${n} times`);
++      continue;
++    }
+     if (a.state !== "re-keyed") { faults.push(`line ${line}: the follower finds the row ${a.state} as the list names it, and call 5's round moved it`); continue; }
+     const [key, rank] = a.name, again = key !== x.to_key || rank !== x.to_rank;
+     if (again) since.push(`line ${line}: moved again to ${key} rank ${rank} by ${by}`);
+@@ -323,7 +331,13 @@ const heldLaw = (law, name, call, L, found) => {
+     }
+     if (took) { faults.push(`${where} was ${took.y.action === "strike" ? "struck" : "withheld"} by ${took.r.list ? took.r.list.file : "a round with no list"}`); return; }
+     const rows = standing(e.m, e.key, e.rank, e.route);
+-    if (rows.length !== 1) faults.push(`${where} stands ${rows.length} times in the store`); else stand += 1;
++    if (rows.length === 1) { stand += 1; return; }
++    // a round that made the source's rows whole (v230.2, kind whole_unit) keeps what a held call holds: the piece stands
++    // inside its dictionary's own unit, at its rank or in the row it was folded into, and that is read here off the store
++    const made = rounds.flatMap((r) => (r.rows || []).filter((y) => y.action === "retext" && y.kind === "whole_unit" && y.m === e.m && y.key === e.key && y.rank === e.rank && y.route === e.route))[0] || null;
++    const into = !made ? [] : made.folded_into ? made.folded_into.map((t) => (rowsAt.get(e.key) || []).find((r) => r[0] === t.rank && String(r[3]) === String(t.m))) : standing(e.m, e.key, e.rank, made.to_text);
++    if (rows.length === 0 && into.length && into.every(Boolean) && into.some((r) => String(r[1]).includes(e.route))) { said.push(`line ${i + 1}, ${e.m} rank ${e.rank} «${e.route}», stands inside its dictionary's whole unit (rank ${into[0][0]})`); return; }
++    faults.push(`${where} stands ${rows.length} times in the store`);
+   });
+   check(`${law}  ${name} is held: the pin records it so, with the reason; no round of the record landed its list; and every line's row stands in the store as the list names it, struck or withheld by no round${(want.leave_off || []).length ? ", but the line the pin leaves off, a row call 5's own round struck" : ""}`,
+     L.length > 0 && faults.length === 0, faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${L.length} lines · ${stand} rows stand${said.length ? ` · ${said.join("; ")}` : ""} · held on ${h.on}: ${h.why}`);
+@@ -458,7 +472,7 @@ else {
+   const rowOf = (lk, i) => {
+     const a = now7.get(`${lk} ${i}`);
+     if (!a || a.fault) return { fault: a ? a.fault : "not followed" };
+-    if (a.state === "struck" || a.state === "withheld") return { gone: a.state };
++    if (a.state === "struck" || a.state === "withheld" || a.state === "folded") return { gone: a.state };
+     const [key, rank, m, h] = a.name;
+     const rows = (rowsAt.get(key) || []).filter((r) => r[0] === rank && String(r[3]) === m && sha16Of(r[1]) === h);
+     return rows.length === 1 ? { row: rows[0] } : { fault: `${rows.length} rows stand under the name the follower gives it` };
+diff --git a/reader/tools/check-dictionary-kinds-v1.mjs b/reader/tools/check-dictionary-kinds-v1.mjs
+index 3c620c7474..ddcbf00eeb 100644
+--- a/reader/tools/check-dictionary-kinds-v1.mjs
++++ b/reader/tools/check-dictionary-kinds-v1.mjs
+@@ -330,7 +330,7 @@ const K6 = { entry: rec.rests_off.find((e) => e.fact === "collocations") || null
+     if (f) K6.lines.forEach((l, i) => {
+       try {
+         const a = f.nowOf([l.k, l.rank, String(l.m), l.sha]);
+-        if (a.state === "struck" || a.state === "withheld") { K6.faults.push(`line ${i + 1} (${l.m} ${l.k} rank ${l.rank}) names a row ${a.state} since the facts were laid`); return; }
++        if (a.state === "struck" || a.state === "withheld" || a.state === "folded") { K6.faults.push(`line ${i + 1} (${l.m} ${l.k} rank ${l.rank}) names a row ${a.state} since the facts were laid`); return; }
+         l.now = a.name;
+         K6.wanted.add(a.name[0]);
+       } catch (e) { if (!(e instanceof FollowFault)) throw e; K6.faults.push(`line ${i + 1}: ${e.message}`); }
+diff --git a/reader/tools/check-entry-gate-v1.mjs b/reader/tools/check-entry-gate-v1.mjs
+index 1f510d1da9..dcdd62ebd8 100644
+--- a/reader/tools/check-entry-gate-v1.mjs
++++ b/reader/tools/check-entry-gate-v1.mjs
+@@ -345,7 +345,7 @@ if (pin.moves) {
+       moves.push(x);
+       // where the row the line names stands now: as named, under the key a round moved it to, or nowhere
+       const went = follow ? follow.nowOf([x.k, x.rank, x.m, sha16Of(x.text)]) : { state: "served", name: [x.k, x.rank] };
+-      if (went.state === "struck" || went.state === "withheld") { x.gone = went; continue; }
++      if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { x.gone = went; continue; }
+       [x.k_now, x.rank_now] = went.name;
+       // a row retexted since stands under the words it took
+       x.text_now = went.state === "retexted" ? went.text : x.text;
+@@ -535,7 +535,7 @@ else {
+       ledgerRows += 1;
+       const name = [x.k, r[0], String(r[1]), r[2]], facts = wantOf(String(r[1]), r[4], r[5]);
+       const went = follow.nowOf(name);
+-      if (went.state === "struck" || went.state === "withheld") { goneLines += 1; const key = twinKeyOf(name, went); if (key) struckTwins.push({ key, m: name[2], sha: name[3], facts }); continue; }
++      if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneLines += 1; const key = twinKeyOf(name, went); if (key) struckTwins.push({ key, m: name[2], sha: name[3], facts }); continue; }
+       const want = wantAt.get(went.name[0]) || wantAt.set(went.name[0], new Map()).get(went.name[0]);
+       // under the name the row has now: a row retexted since by the sha16 of the words it took
+       const id = `${went.name[1]} ${r[1]} ${went.name[3]}`;
+@@ -753,7 +753,7 @@ else {
+         const facts = {};
+         for (const key of ["n", "t", "b"]) { const from = key in fromBeside ? fromBeside[key] : under; if (l.facts.includes(key) && Array.isArray(from[key]) && from[key].length) facts[key] = from[key]; }
+         const went = followL.nowOf([c[0], Number(c[1]), c[2], sha16Of(c[iT])]);
+-        if (went.state === "struck" || went.state === "withheld") { gone += 1; continue; }
++        if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { gone += 1; continue; }
+         if (!Object.keys(facts).length) continue;   // a line that gives nothing its entry lands
+         give += 1;
+         const at = want.get(went.name[0]) || want.set(went.name[0], new Map()).get(went.name[0]);
+diff --git a/reader/tools/check-fold-strike-landing-v1.mjs b/reader/tools/check-fold-strike-landing-v1.mjs
+index a8432c0e57..1b25710048 100644
+--- a/reader/tools/check-fold-strike-landing-v1.mjs
++++ b/reader/tools/check-fold-strike-landing-v1.mjs
+@@ -47,6 +47,7 @@
+ //       its words
+ //
+ // Run: node tools/check-fold-strike-landing-v1.mjs [--store data/route-store] [--record data/row-strikes-v1.json]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, existsSync } from "node:fs";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -117,7 +118,7 @@ check("F2  the two derived lists are the bytes the pin names; between them they
+   landed.length > 0 && derivedFaults.length === 0, derivedFaults.length ? `${derivedFaults.length} · ${first(derivedFaults)}` : `${nf(landed.length)} lines land (${derived.landed.file} ${String(derived.landed.sha256).slice(0, 12)}) · ${notLanded.length} do not (${derived.not_landed.file} ${String(derived.not_landed.sha256).slice(0, 12)})`);
+ 
+ // ---- F3: the round ---------------------------------------------------------------------------------
+-const record = existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, "utf8")) : { rounds: [] };
++const record = existsSync(RECORD) ? readRowStrikesFile(RECORD) : { rounds: [] };
+ const rounds = Array.isArray(record.rounds) ? record.rounds : [];
+ const mine = rounds.filter((r) => r.list && r.list.sha256 === (derived.landed || {}).sha256);
+ const round = mine[0] || { rows: [], counts: {}, list: {} };
+@@ -169,12 +170,15 @@ const holes = (readStruckRanks(STORE) || { keys: {} }).keys;
+ 
+ // ---- F6, F7: the lines not landed ---------------------------------------------------------------------
+ {
+-  const printsOf = (key, text) => (store.routesFor(key) || []).filter((r) => r[1] === text || spaced(r[1]) === spaced(text));
++  // a whole unit keeps the full stop its dictionary closes it with («woe.», Strong's King James list, v230): the words
++  // are the line's, and the page's own reading key drops that one stop too
++  const unstopped = (t) => spaced(t).replace(/\.$/u, "");
++  const printsOf = (key, text) => (store.routesFor(key) || []).filter((r) => r[1] === text || unstopped(r[1]) === unstopped(text));
+   const forWords = notLanded.filter((x) => x.kind === "printed_under_its_key"), forKey = notLanded.filter((x) => x.kind === "its_key_ends_in_a_maqaf");
+   const faults = [];
+   if (forWords.length + forKey.length !== notLanded.length) faults.push(`${notLanded.length - forWords.length - forKey.length} line(s) not landed give no kind this check knows`);
+   for (const x of forWords) if (!printsOf(x.key, x.route).length) faults.push(`line ${x.from.line}: ${x.m} ${x.key} «${String(x.route).slice(0, 40)}» is not landed, and no row under its key prints its words`);
+-  check("F6  every line not landed for its words has those words printed under its key now, by bytes or with white space read as one space", faults.length === 0,
++  check("F6  every line not landed for its words has those words printed under its key now, by bytes or with white space read as one space and a closing full stop dropped", faults.length === 0,
+     faults.length ? `${faults.length} · ${first(faults)}` : `${forWords.length} lines · ${forWords.filter((x) => x.same_source).length} printed by a row of their own source, ${forWords.filter((x) => !x.same_source).length} by another's`);
+   const named = ((derived.lines_under_a_key_that_ends_in_a_maqaf || {}).lines) || [], keyFaults = [];
+   if (!same(named.map((l) => [l.line, l.m, l.key, l.rank, l.route]), forKey.map((x) => [x.from.line, x.m, x.key, x.rank, x.route]))) keyFaults.push(`the pin names ${named.length} line(s) under a key that ends in a maqaf, and the list of lines not landed holds ${forKey.length} of that kind, or other ones`);
+diff --git a/reader/tools/check-form-of-v1.mjs b/reader/tools/check-form-of-v1.mjs
+index d09cee5637..a4e385f215 100644
+--- a/reader/tools/check-form-of-v1.mjs
++++ b/reader/tools/check-form-of-v1.mjs
+@@ -351,7 +351,7 @@ const placedSince = (key, row) => {
+     const where = `line ${r.line}: ${r.m} rank ${r.rank} at ${r.key} «${String(r.text).slice(0, 40)}»`;
+     let went;
+     try { went = follow.nowOf([r.key, r.rank, r.m, sha16Of(r.text)]); } catch (e) { if (e instanceof FollowFault) { faults.push(`${where}: ${e.message}`); continue; } throw e; }
+-    if (went.state === "struck" || went.state === "withheld") { faults.push(`${where} was ${went.state} by ${went.by.list} since the map was made`); continue; }
++    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { faults.push(`${where} was ${went.state} by ${went.by.list} since the map was made`); continue; }
+     if (went.state === "re-keyed") { followed += 1; movedRows.add(tupleId(r.key, r.rank, r.m, r.text)); }
+     const rows = (store.routesFor(went.name[0]) || []).filter((x) => x[0] === went.name[1] && String(x[3]) === r.m && String(x[1]) === r.text);
+     if (rows.length !== 1) faults.push(`${where} stands ${rows.length} times at ${went.name[0]} rank ${went.name[1]}`);
+diff --git a/reader/tools/check-landings-v1.mjs b/reader/tools/check-landings-v1.mjs
+index 64cbd3a98f..01a5857703 100644
+--- a/reader/tools/check-landings-v1.mjs
++++ b/reader/tools/check-landings-v1.mjs
+@@ -41,6 +41,7 @@
+ //
+ // The words are found in the data, never named. A tree with no pin of the landings is skipped (exit 3).
+ // Run: node tools/check-landings-v1.mjs [--store data/route-store]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, existsSync } from "node:fs";
+ import { gunzipSync } from "node:zlib";
+ import { join, dirname } from "node:path";
+@@ -73,7 +74,7 @@ const pin = JSON.parse(readFileSync(join(HOME, "PIN.json"), "utf8"));
+ const lists = Array.isArray(pin.lists) ? pin.lists : [];
+ const store = openRouteStore(STORE);
+ const index = store.index;
+-const record = existsSync(join(DATA, RECORD_FILE)) ? JSON.parse(readFileSync(join(DATA, RECORD_FILE), "utf8")) : { rounds: [] };
++const record = existsSync(join(DATA, RECORD_FILE)) ? readRowStrikesFile(join(DATA, RECORD_FILE)) : { rounds: [] };
+ const rounds = record.rounds || [];
+ 
+ // ---- G1: the pin and its bytes ---------------------------------------------------------------------------------------
+diff --git a/reader/tools/check-made-spaces-v1.mjs b/reader/tools/check-made-spaces-v1.mjs
+index 9f35dd4126..9365c52895 100644
+--- a/reader/tools/check-made-spaces-v1.mjs
++++ b/reader/tools/check-made-spaces-v1.mjs
+@@ -120,6 +120,7 @@
+ //       note.words, credited to the provider the pin names
+ //
+ // Run: node tools/check-made-spaces-v1.mjs
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, readdirSync, existsSync } from "node:fs";
+ import { gunzipSync } from "node:zlib";
+ import { createHash } from "node:crypto";
+@@ -307,7 +308,7 @@ const WB = new Map();   // `${m}\u0001${key}\u0001${rank}` -> { text, closes, pr
+ const wbFaults = [];
+ {
+   const recordPath = join(LISTS, "..", RECORD_FILE);
+-  const rounds = existsSync(recordPath) ? (JSON.parse(readFileSync(recordPath, "utf8")).rounds || []) : [];
++  const rounds = existsSync(recordPath) ? (readRowStrikesFile(recordPath).rounds || []) : [];
+   const took = rounds.map((r) => ({ r, rows: (r.rows || []).filter((x) => x.action === "retext" && x.from_slot === "words_back") })).filter((x) => x.rows.length);
+   if (took.length) {
+     const d = (pin.words_back || {}).derived || {};
+@@ -376,6 +377,9 @@ for (const f of readdirSync(join(STORE, "shards")).filter((x) => x.endsWith(".bi
+     // what the source's rows still print before a comma once closed, over every row of the source (M5); a row that took
+     // its words back is counted apart, as its closes are above: no relay's receipt counts its new words
+     if (wb) {
++      // and as a receipt that read this store counts it: its own lists close nothing in these words, so the text as stored
++      if (comma.test(String(row[1] ?? ""))) c.rawRouteFromWordsBack = (c.rawRouteFromWordsBack || 0) + 1;
++      if (comma.test(String(row[2] ?? ""))) c.rawRecordFromWordsBack = (c.rawRecordFromWordsBack || 0) + 1;
+       if (comma.test(routePrinted(row))) c.stillRouteFromWordsBack = (c.stillRouteFromWordsBack || 0) + 1;
+       if (row[2] && comma.test(recordPrinted(row))) c.stillRecordFromWordsBack = (c.stillRecordFromWordsBack || 0) + 1;
+     } else {
+@@ -459,7 +463,10 @@ for (const [m, L] of LISTED) {
+   // the receipt's five counts, each less what a road takes from it (nothing, on the first road)
+   const pairsLess = (less) => [["rows with a close on the route text", c.route, stated.field_1_holds_a_close - less.route], ["on the definition text", c.definition, stated.field_2_holds_a_close - less.definition], ["on either", c.either, stated.either_holds_a_close - less.either],
+     ["rows whose route still prints a space before a comma", c.stillRoute, (sc.field_1 || {}).rows_that_still_print_one_after_closing - less.stillRoute], ["rows whose definition still does", c.stillRecord, (sc.field_2 || {}).rows_that_still_print_one_after_closing - less.stillRecord]];
+-  const pairs = pairsLess({ route: 0, definition: 0, either: 0, stillRoute: 0, stillRecord: 0 });
++  // a receipt that read this very store (v230.3) counted the rows that took their words back with the rest: its counts
++  // of what still prints a space are held to both together (its counts of closes are of its own lists, which close none)
++  const withBack = reachedByThisRuleAlone(L.readAt) && !L.readAtIs;
++  const pairs = pairsLess({ route: 0, definition: 0, either: 0, stillRoute: withBack ? c.rawRouteFromWordsBack || 0 : 0, stillRecord: withBack ? c.rawRecordFromWordsBack || 0 : 0 });
+   const differing = pairs.filter(([, here, there]) => here !== there).map(([what, here, there]) => `${m}: ${what} ${here} here, ${there} in the corpus lane's receipt`);
+   const said = `${m} ${nf(c.route)}/${nf(c.definition)}/${nf(c.either)} rows close, ${c.stillRoute} and ${c.stillRecord} still print a space before a comma${c.stillRouteFromWordsBack || c.stillRecordFromWordsBack ? ` (and of the rows that took their words back, counted apart, ${c.stillRouteFromWordsBack || 0} and ${c.stillRecordFromWordsBack || 0})` : ""}`;
+   const rec = (ms && ms.sources && ms.sources[m]) || null;
+diff --git a/reader/tools/check-names-gate-v1.mjs b/reader/tools/check-names-gate-v1.mjs
+index d0e32e3707..233ffb739c 100644
+--- a/reader/tools/check-names-gate-v1.mjs
++++ b/reader/tools/check-names-gate-v1.mjs
+@@ -276,7 +276,7 @@ for (const L of lists) {
+       if (found.length !== 1) { followFaults.push(`relay ${L.relay}: the row of ${l.m} (${l.sha}) under its key stands ${found.length} times in the store as it stands`); continue; }
+       went = { state: "served", name: [l.k, found[0][0]] };
+     }
+-    if (went.state === "struck" || went.state === "withheld") { L.gone.push(went); continue; }
++    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { L.gone.push(went); continue; }
+     if (went.state === "re-keyed") L.rekeyed.push(went);
+     const mine = listedNow.get(went.name[0]) || listedNow.set(went.name[0], new Map()).get(went.name[0]);
+     const id = `${went.name[1]} ${l.m} ${l.sha}`;
+@@ -490,7 +490,7 @@ check("N5  in every book the list as laid names, each listed place marks the wor
+     (byKind[l.kind] ||= {})[l.m] = ((byKind[l.kind] || {})[l.m] || 0) + 1;
+     let went = { state: "served", name: [l.k, l.rank] };
+     if (f2) try { went = f2.nowOf([l.k, l.rank, l.m, l.sha]); } catch (e) { if (e instanceof FollowFault) { faults.push(e.message); return; } throw e; }
+-    if (went.state === "struck" || went.state === "withheld") { faults.push(`${where}: its row (${id}) was ${went.state} by ${went.by.list} since the addendum was read, and the addendum's rows are to stand`); return; }
++    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { faults.push(`${where}: its row (${id}) was ${went.state} by ${went.by.list} since the addendum was read, and the addendum's rows are to stand`); return; }
+     (wanted.get(went.name[0]) || wanted.set(went.name[0], []).get(went.name[0])).push({ l, rank: went.name[1], where, id });
+   });
+   let stand = 0;
 diff --git a/reader/tools/check-reading-place-v1.mjs b/reader/tools/check-reading-place-v1.mjs
 new file mode 100644
-index 0000000000..75bddac4c8
+index 0000000000..83114c1b74
 --- /dev/null
 +++ b/reader/tools/check-reading-place-v1.mjs
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,156 @@
 +#!/usr/bin/env node
 +// RUN: tree
 +// GUARDS: reading-place-rule-v1-a-book-comes-back-to-the-word-it-was-left-on
@@ -30,6 +353,9 @@ index 0000000000..75bddac4c8
 +//   P5  P1, P3 and P4 again in a browser that does not hold a page's place
 +//       by itself (overflow-anchor off)
 +//   P6  no page errors
++//   P7  a scroll made in the same frame as a verse above grows, just after the
++//       book has opened, is the reader's: the page goes as far as it was sent
++//       and is not carried back to the word it opened on
 +//
 +// The book is the first served book that has chapter addresses, never named
 +// here (check-scope-derived S1).
@@ -134,16 +460,379 @@ index 0000000000..75bddac4c8
 +  check("P2  left the moment a swipe crossed into another chapter, the page loaded again stands at the verse it was left on", was.at.startsWith("3:") && now.at === was.at, `left at ${was.at}, back at ${now.at}, ${new URL(v.p.url()).pathname}`);
 +  await v.ctx.close();
 +};
-+await Promise.all([run(true), run(false), crossing()]);
++// the hold must never undo a scroll (the first writing of it did: a swipe within the first seconds was carried back)
++const sent = async (holds) => {
++  const v = await visit(`/${BOOK}/2/`, holds), out = [];
++  for (const grow of [0, 300]) {
++    await v.p.reload({ waitUntil: "domcontentloaded" }); await v.ready(); await v.p.waitForTimeout(600);
++    out.push(await v.p.evaluate(async (px) => {
++      const raf = () => new Promise((done) => requestAnimationFrame(done));
++      const secs = [...document.querySelectorAll("section.seg")], at = secs.findIndex((s) => s.getBoundingClientRect().bottom > 80);
++      await raf(); await raf();
++      const y = secs[at].getBoundingClientRect().top;
++      window.scrollBy(0, 500); secs[Math.max(0, at - 2)].style.paddingBottom = `${px}px`;
++      for (let i = 0; i < 12; i += 1) await raf();
++      return Math.round(secs[at].getBoundingClientRect().top - y);
++    }, grow));
++  }
++  check(`P7  a scroll made as a verse above grows goes as far as it was sent${holds ? "" : ", the browser not holding its place"}`, out.every((d) => Math.abs(d + 500) <= 40), `sent 500px: the text went ${out.map((d) => -d).join("px and ")}px`);
++  await v.ctx.close();
++};
++await Promise.all([run(true), run(false), crossing(), sent(true), sent(false)]);
 +check("P6  no page errors", !errors.length, errors.slice(0, 2).join(" · "));
 +await b.close(); srv.close();
 +console.log(bad ? `\n${bad} FAILED` : "\nall laws hold");
 +process.exit(bad ? 1 : 0);
+diff --git a/reader/tools/check-sense-openings-v1.mjs b/reader/tools/check-sense-openings-v1.mjs
+index 72e57dcb56..937f1b4d92 100644
+--- a/reader/tools/check-sense-openings-v1.mjs
++++ b/reader/tools/check-sense-openings-v1.mjs
+@@ -182,7 +182,7 @@ for (const [k, mine] of listed) for (const [id, opens] of mine) {
+     if (acted.length > 1) { followFaults.push(`rounds since acted on rows of ${acted.length} sources of the ruling's ledger under one line's key, rank and words (rank ${rank})`); continue; }
+     if (acted.length) went = acted[0];
+   } catch (e) { if (e instanceof FollowFault) { followFaults.push(e.message); continue; } throw e; }
+-  if (went.state === "struck" || went.state === "withheld") { goneLines.push(went); continue; }
++  if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneLines.push(went); continue; }
+   if (went.state === "re-keyed") rekeyedLines.push(went);
+   // a row a round retexted since (relay v187's words back, row-strike-rule-v7) stands at its key and rank under the words
+   // it took (the follower's answer, row-strikes-follow-rule-v2), and keeps its mark
+diff --git a/reader/tools/check-stems-carried-v1.mjs b/reader/tools/check-stems-carried-v1.mjs
+index ca6f7f3e9f..2edb68cb2e 100644
+--- a/reader/tools/check-stems-carried-v1.mjs
++++ b/reader/tools/check-stems-carried-v1.mjs
+@@ -41,6 +41,7 @@
+ // check-stems-extension-v1 (B4). The words are found in the data, never named.
+ //
+ // Run: node tools/check-stems-carried-v1.mjs [--row-stems <row-stems-v2.jsonl>]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, existsSync } from "node:fs";
+ import { gunzipSync } from "node:zlib";
+ import { createHash } from "node:crypto";
+@@ -58,7 +59,7 @@ const ZONES = join(K3, "data", "zones");
+ const RETEXTS = new Map();
+ {
+   const rec = join(K3, "data", "row-strikes-v1.json");
+-  if (existsSync(rec)) for (const r of JSON.parse(readFileSync(rec, "utf8")).rounds || []) for (const x of r.rows || []) {
++  if (existsSync(rec)) for (const r of readRowStrikesFile(rec).rounds || []) for (const x of r.rows || []) {
+     if (x.action !== "retext" || x.folded_into || typeof x.to_text !== "string") continue;
+     const at = `${x.key}\u0001${x.m}\u0001${x.rank}`;
+     (RETEXTS.get(at) || RETEXTS.set(at, []).get(at)).push([x.route, x.to_text]);
+diff --git a/reader/tools/check-store-continuity-v1.mjs b/reader/tools/check-store-continuity-v1.mjs
+index ce7ae523f7..85e28827c4 100644
+--- a/reader/tools/check-store-continuity-v1.mjs
++++ b/reader/tools/check-store-continuity-v1.mjs
+@@ -64,6 +64,7 @@
+ //
+ // Run: node tools/check-store-continuity-v1.mjs [--store data/route-store]
+ //        [--pre <a pre-strike store index.json, for C1/C2/C5>]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, existsSync, readdirSync } from "node:fs";
+ import { gunzipSync } from "node:zlib";
+ import { join } from "node:path";
+@@ -140,7 +141,7 @@ const admissionStruck = num(rec && rec.cumulative && rec.cumulative.routes_struc
+ // version 4 a restore lands a folded row back (routes_restored), and the
+ // arithmetic takes it: rows before, less struck, plus restored.
+ const rwPath = (index.row_strikes && index.row_strikes.record && existsSync(index.row_strikes.record)) ? index.row_strikes.record : "data/row-strikes-v1.json";
+-const rw = existsSync(rwPath) ? JSON.parse(readFileSync(rwPath, "utf8")) : null;
++const rw = existsSync(rwPath) ? readRowStrikesFile(rwPath) : null;
+ const rowStruck = num(rw && rw.cumulative && rw.cumulative.routes_struck) || 0;
+ const rowRekeyed = num(rw && rw.cumulative && rw.cumulative.routes_rekeyed) || 0;
+ const rowRestored = num(rw && rw.cumulative && rw.cumulative.routes_restored) || 0;   // rows a restore put back (version 4): counted with the rows, never with the ranks
+diff --git a/reader/tools/check-words-back-v1.mjs b/reader/tools/check-words-back-v1.mjs
+index af53304ecb..529cc76b5e 100644
+--- a/reader/tools/check-words-back-v1.mjs
++++ b/reader/tools/check-words-back-v1.mjs
+@@ -62,6 +62,7 @@
+ // been retexted yet, and guard the untouched rows after the build.
+ //
+ // Run: node tools/check-words-back-v1.mjs
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, readdirSync, existsSync } from "node:fs";
+ import { gunzipSync } from "node:zlib";
+ import { dirname, join } from "node:path";
+@@ -91,7 +92,7 @@ if (!existsSync(join(HOME, "PIN.json"))) { console.log("SKIPPED — no made-spac
+ const pin = JSON.parse(readFileSync(join(HOME, "PIN.json"), "utf8"));
+ const wb = pin.words_back || null;
+ const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf8"));
+-const record = existsSync(join(DATA, RECORD_FILE)) ? JSON.parse(readFileSync(join(DATA, RECORD_FILE), "utf8")) : { rounds: [] };
++const record = existsSync(join(DATA, RECORD_FILE)) ? readRowStrikesFile(join(DATA, RECORD_FILE)) : { rounds: [] };
+ const rounds = record.rounds || [];
+ 
+ // ---- W1: the pins ----------------------------------------------------------------------------------------------------
+@@ -244,8 +245,10 @@ const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] ==
+ // status whose text is a line of each list. The rows the round took are those less the rows held, status by status
+ {
+   const faults = [];
+-  const v178 = (pin.relays || []).find((r) => r.relay === "v178");
+-  const withMeets = (pin.relays || []).find((r) => r.meets && r.meets.file);
++  // a relay replaced since (v230.3 took their place) is kept, and named under the one that replaced it
++  const ever = (pin.relays || []).flatMap((r) => { const out = []; for (let x = r; x; x = x.replaces) out.push(x); return out; });
++  const v178 = ever.find((r) => r.relay === "v178");
++  const withMeets = ever.find((r) => r.meets && r.meets.file);
+   const linesOf = (file) => new Set(readFileSync(join(HOME, v178.folder, file), "utf8").split("\n").filter(Boolean).map((x) => String(JSON.parse(x).text)));
+   const out = [];
+   if (!v178 || !withMeets) faults.push("the pin names no relay v178 or no meets file");
+diff --git a/reader/tools/derive-fold-strike-landing-v1.mjs b/reader/tools/derive-fold-strike-landing-v1.mjs
+index caa6bf273f..c47adb9118 100644
+--- a/reader/tools/derive-fold-strike-landing-v1.mjs
++++ b/reader/tools/derive-fold-strike-landing-v1.mjs
+@@ -75,6 +75,7 @@
+ //
+ // Usage: node tools/derive-fold-strike-landing-v1.mjs [--store data/route-store]
+ //          [--record data/row-strikes-v1.json] [--dry]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+ import { join, dirname } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -111,7 +112,7 @@ try {
+ 
+ // ---- the store this is derived on: as it stands after call 5, and before anything else ---------
+ if (!existsSync(RECORD)) refuse(`the row-strikes record is not here (${RECORD})`);
+-const record = JSON.parse(readFileSync(RECORD, "utf8"));
++const record = readRowStrikesFile(RECORD);
+ const rounds = Array.isArray(record.rounds) ? record.rounds : [];
+ const after = pin.lands_after;
+ const at = rounds.findIndex((r) => r.list && r.list.sha256 === after.sha256);
+diff --git a/reader/tools/derive-landings-v1.mjs b/reader/tools/derive-landings-v1.mjs
+index 7ce7c89ac6..9faead6cd4 100644
+--- a/reader/tools/derive-landings-v1.mjs
++++ b/reader/tools/derive-landings-v1.mjs
+@@ -68,6 +68,7 @@
+ // Run twice on the same store it writes the same bytes: it holds no clock. The summary ends in one line of its
+ // figures as JSON (`figures {...}`).
+ // Usage: node tools/derive-landings-v1.mjs --list <id of a list in data/landings/PIN.json> [--store data/route-store] [--record data/row-strikes-v1.json] [--dry]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+ import { join, dirname } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -157,7 +158,7 @@ if (L.re_reads !== undefined) {
+ 
+ // ---- the store this is derived on: after the list before it has landed, and before this one has ----------------
+ if (!existsSync(RECORD)) refuse(`the row-strikes record is not here (${RECORD})`);
+-const rounds = (JSON.parse(readFileSync(RECORD, "utf8")).rounds || []);
++const rounds = (readRowStrikesFile(RECORD).rounds || []);
+ const landedSha = (l) => ((l.derived || {}).landed || {}).sha256 || null;
+ const roundOf = (l) => rounds.findIndex((r) => r.list && r.list.sha256 === landedSha(l));
+ if (roundOf(L) >= 0) refuse(`the row-strikes record holds the landing of "${ID}" already (round ${roundOf(L) + 1}): its list is derived on the store before it lands`);
+diff --git a/reader/tools/derive-ubs-collocations-v1.mjs b/reader/tools/derive-ubs-collocations-v1.mjs
+index 675868d3e7..0a80c238cb 100644
+--- a/reader/tools/derive-ubs-collocations-v1.mjs
++++ b/reader/tools/derive-ubs-collocations-v1.mjs
+@@ -220,7 +220,7 @@ const nowOfRow = (r) => {
+   let now = join1(name);
+   if (!named.has(now)) {
+     const went = pinned(() => follow.nowOf(name));
+-    if (went.state === "struck" || went.state === "withheld") { goneAnswers.push(went); now = null; }
++    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneAnswers.push(went); now = null; }
+     else if (went.state === "re-keyed" || went.state === "retexted") {
+       (went.state === "re-keyed" ? rekeyed : retexted).push(went);
+       now = join1(went.name);
+@@ -275,8 +275,8 @@ const b7Class = {};
+ for (const [i, l] of b7.entries()) {
+   if (typeof l.k !== "string" || !Number.isInteger(l.rank) || l.m !== M || !/^[0-9a-f]{16}$/u.test(String(l.sha))) refuse(`${b7Pin.file} line ${i + 1} names no row of ${M} by key, rank and sha16`);
+   const went = pinned(() => follow7b.nowOf([l.k, l.rank, l.m, l.sha]));
+-  if (went.state !== "struck" && went.state !== "withheld" && !named.has(join1(went.name))) refuse(`${b7Pin.file} line ${i + 1} (${l.m}, rank ${l.rank}, ${l.sha}) is ${went.state} by the row-strikes record, and the store does not hold it under that name`);
+-  const cls = went.state === "struck" || went.state === "withheld" ? went.state : named.get(join1(went.name));
++  if (went.state !== "struck" && went.state !== "withheld" && went.state !== "folded" && !named.has(join1(went.name))) refuse(`${b7Pin.file} line ${i + 1} (${l.m}, rank ${l.rank}, ${l.sha}) is ${went.state} by the row-strikes record, and the store does not hold it under that name`);
++  const cls = went.state === "struck" || went.state === "withheld" || went.state === "folded" ? went.state : named.get(join1(went.name));
+   b7Class[cls] = (b7Class[cls] || 0) + 1;
+ }
+ 
+diff --git a/reader/tools/emit-call5-rekey-map-v1.mjs b/reader/tools/emit-call5-rekey-map-v1.mjs
+index 56df5aacfa..8e18964b21 100644
+--- a/reader/tools/emit-call5-rekey-map-v1.mjs
++++ b/reader/tools/emit-call5-rekey-map-v1.mjs
+@@ -38,6 +38,7 @@
+ // rows to the store as it stands.
+ //
+ // Usage: node tools/emit-call5-rekey-map-v1.mjs [--record data/row-strikes-v1.json] [--dry]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, writeFileSync, existsSync } from "node:fs";
+ import { join, dirname } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -62,7 +63,7 @@ let lines;
+ try { lines = readPinnedLines(join(HOME, pin.folder, listPin.file), listPin, `${pin.folder}/${listPin.file}`); }
+ catch (e) { if (e instanceof PinFault) refuse(e.message); throw e; }
+ if (!existsSync(RECORD)) refuse(`the row-strikes record is not here (${RECORD})`);
+-const round = (JSON.parse(readFileSync(RECORD, "utf8")).rounds || []).find((r) => r.list && r.list.sha256 === listPin.sha256);
++const round = (readRowStrikesFile(RECORD).rounds || []).find((r) => r.list && r.list.sha256 === listPin.sha256);
+ if (!round) refuse(`no round of the row-strikes record landed ${listPin.file}: the map is read out of that round`);
+ 
+ const moved = new Map();   // the round's re-keys, by the name the list gives the row
+diff --git a/reader/tools/made-spaces-second-road-v1.mjs b/reader/tools/made-spaces-second-road-v1.mjs
+index 24c0076e45..e5c1df4be5 100644
+--- a/reader/tools/made-spaces-second-road-v1.mjs
++++ b/reader/tools/made-spaces-second-road-v1.mjs
+@@ -65,6 +65,7 @@
+ //        retexted   m id -> the rows that stay with other words, { key, rank, route, definition (the old texts), to_text, list }
+ //        back       m id -> the rows another list landed since, { key, rank, route, definition, list }
+ //   fallOf(road, m, text) -> [rows fewer as the route text, rows fewer as the definition text]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, existsSync } from "node:fs";
+ import { join, dirname } from "node:path";
+ import { readPinnedLines, PinFault } from "./pinned-v1.mjs";
+@@ -82,7 +83,7 @@ export const secondRoad = ({ data, index, readAt, listed }) => {
+   const since = new Set(history.slice(at + 1).map((h) => h.now));
+   const recordPath = join(data, "row-strikes-v1.json");
+   if (!existsSync(recordPath)) return shut("the row-strikes record is not here");
+-  const rounds = (JSON.parse(readFileSync(recordPath, "utf8")).rounds || []).filter((r) => r.store_version && r.store_version.now !== r.store_version.was && since.has(r.store_version.now));
++  const rounds = (readRowStrikesFile(recordPath).rounds || []).filter((r) => r.store_version && r.store_version.now !== r.store_version.was && since.has(r.store_version.now));
+   // the landing: its pin, the list derived from it that the page lands, the lines it does not
+   const pinPath = join(data, "made-spaces", landing.pin);
+   if (!existsSync(pinPath)) return shut(`the landing's pin is not here (${landing.pin})`);
+@@ -123,7 +124,8 @@ export const secondRoad = ({ data, index, readAt, listed }) => {
+     }
+     const taken = x.action === "strike" || x.action === "withhold" || ((x.action === "re-key" || x.action === "retext") && !!x.folded_into);
+     if (!taken) continue;   // a re-key that lands, a re-heading: the row stays, text and all
+-    (gone.get(m) || gone.set(m, []).get(m)).push({ key: x.key, rank: x.rank, route: String(x.row[1] ?? ""), definition: String(x.row[2] ?? ""), action: x.action, list });
++    // a fold of v230.2 is written by its name and folded_into alone (to keep the record under 100 MB): its route is its own
++    (gone.get(m) || gone.set(m, []).get(m)).push({ key: x.key, rank: x.rank, route: String((x.row ? x.row[1] : x.route) ?? ""), definition: String((x.row ? x.row[2] : "") ?? ""), action: x.action, list });
+   }
+   return { open: true, base, landing: { relay: landing.relay, list: derived.landed.file, not_landed: derived.not_landed.file }, rounds: rounds.map((r) => ({ list: r.list ? r.list.file : null, ran_at: r.ran_at })), gone, notLanded, retexted, back };
+ };
+diff --git a/reader/tools/project-lattice-v12-v1.mjs b/reader/tools/project-lattice-v12-v1.mjs
+index 4d9f8b7350..0cd24965b4 100644
+--- a/reader/tools/project-lattice-v12-v1.mjs
++++ b/reader/tools/project-lattice-v12-v1.mjs
+@@ -161,6 +161,7 @@
+ //        --lattice <dir with positions-<book>-v12.jsonl.gz, routes-<book>-v12.jsonl.gz, lattice-<book>-v12.json>
+ //        --stamp YYYY-MM-DD --out build/lattice/genesis.bin [--sidecar data/zones/genesis.lattice.bin]
+ //        [--delta <the folder holding the lists data/lattice-delta/PIN.json names>]
++import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+ import { readFileSync, writeFileSync, createReadStream, statSync, existsSync } from "node:fs";
+ import { createHash } from "node:crypto";
+ import { gzipSync, gunzipSync, createGunzip } from "node:zlib";
+@@ -406,7 +407,7 @@ if (rowStemsPath) {
+   const recordPath = join(storeDir, "..", RECORD_FILE);
+   const retextsOf = new Map();   // `${key}\u0001${m}\u0001${rank}` -> [[route, to_text], ...] in the record's order
+   if (existsSync(recordPath)) {
+-    for (const r of JSON.parse(readFileSync(recordPath, "utf8")).rounds || []) for (const x of r.rows || []) {
++    for (const r of readRowStrikesFile(recordPath).rounds || []) for (const x of r.rows || []) {
+       if (x.action !== "retext" || x.folded_into || typeof x.to_text !== "string" || !Object.prototype.hasOwnProperty.call(stemsByKey, x.key)) continue;
+       const at = `${x.key}\u0001${x.m}\u0001${x.rank}`;
+       (retextsOf.get(at) || retextsOf.set(at, []).get(at)).push([x.route, x.to_text]);
+diff --git a/reader/tools/row-strikes-follow-v1.mjs b/reader/tools/row-strikes-follow-v1.mjs
+index 31162cebbf..07c381d9a9 100644
+--- a/reader/tools/row-strikes-follow-v1.mjs
++++ b/reader/tools/row-strikes-follow-v1.mjs
+@@ -100,7 +100,10 @@
+ //   -> { readAt, rounds, nowOf(name), thenOf(name), gone, landed, rekeyed, retexted }
+ //        nowOf    { state: "served" | "re-keyed", name } | { state: "struck" | "withheld", by, row }
+ //                 | { state: "retexted", name, text, was, by }: name the row's name now, text its route text
+-//                 now, was the route text the name was read with
++//                 now, was the route text the name was read with; moved
++//                 is there where an earlier round re-keyed it first
++//                 | { state: "folded", by, into, row }: into names the row
++//                 that holds its words now
+ //        thenOf   { state: "served" | "re-keyed", name } | { state: "landed after", by, row }
+ //                 | { state: "retexted", name, text, was, by }: name the row's name at the older store
+ //        rounds   the rounds since, in order: { round, ran_at, list, list_sha256 }
+@@ -120,8 +123,9 @@
+ //     a check counts again: the rounds, and how many lines and rows took
+ //     each answer, by the list of the round that gave it
+ //   followedSaid(record)                   the same, in words
++import { gunzipSync } from "node:zlib";
+ import { readFileSync, existsSync } from "node:fs";
+-import { join } from "node:path";
++import { join, dirname } from "node:path";
+ import { sha256Of } from "./pinned-v1.mjs";
+ 
+ export const ROW_FOLLOW_RULE_ID = "row-strikes-follow-rule-v2-a-name-read-at-an-older-store-is-followed-through-the-rounds-since-and-never-guessed-a-retexted-row-is-followed-to-its-new-words";
+@@ -175,7 +179,7 @@ const readRound = (r, n) => {
+     const m = String(x.m), name = [x.key, x.rank, m, sha16Of(x.route)];
+     if (x.action === "strike" || x.action === "withhold") put(left, name, { went: x.action === "strike" ? "struck" : "withheld", by: by(x), row: x.row });
+     else if (x.action === "re-key") {
+-      if (x.folded_into) { put(left, name, { went: "folded", by: by(x), row: x.row }); continue; }
++      if (x.folded_into) { put(left, name, { went: "folded", by: by(x), row: x.row, into: x.folded_into }); continue; }
+       if (typeof x.to_key !== "string" || !Number.isInteger(x.to_rank)) throw new FollowFault(`${where} re-keyed ${said(name)} and does not say the key and the rank it took`);
+       const to = [x.to_key, x.to_rank, m, name[3]];
+       put(left, name, { went: "re-keyed", by: by(x), row: x.row, to });
+@@ -183,7 +187,7 @@ const readRound = (r, n) => {
+     } else if (x.action === "retext") {
+       // a retext keeps the row's key and rank and names it by the route text it took; one that folded the row into
+       // the same source's row of those words is refused where it is met, as a re-key's fold is
+-      if (x.folded_into) { put(left, name, { went: "folded", by: by(x), row: x.row }); continue; }
++      if (x.folded_into) { put(left, name, { went: "folded", by: by(x), row: x.row, into: x.folded_into }); continue; }
+       if (typeof x.to_text !== "string" || !x.to_text) throw new FollowFault(`${where} retexted ${said(name)} and does not say the text it took`);
+       const to = [x.key, x.rank, m, sha16Of(x.to_text)];
+       put(left, name, { went: "retexted", by: by(x), row: x.row, to, text: x.to_text, was: x.route });
+@@ -213,10 +217,15 @@ export const follower = ({ record, index, readAt }) => {
+         return { state: hit.went, by: hit.by, row: hit.row };
+       }
+       if (hit.went === "re-keyed") { if (retext) throw both(cur, R); cur = hit.to; moved = hit.by; continue; }
+-      if (hit.went === "retexted") { if (moved) throw both(cur, R); cur = hit.to; retext = { by: hit.by, text: hit.text, was: retext ? retext.was : hit.was }; continue; }
+-      throw new FollowFault(`${said(cur)} was ${hit.went === "folded" ? "folded into another row by a re-key or a retext" : "taken into a rejoined row"} in ${R.where}, and no plan names the answer for such a row`);
++      // MOVED, THEN RETEXTED (v230.2): the row stands under its moved key with the words the later round gave it. The
++      // answer is «retexted», its name the name it has now, and `moved` says which round moved it first
++      if (hit.went === "retexted") { cur = hit.to; retext = { by: hit.by, text: hit.text, was: retext ? retext.was : hit.was }; continue; }
++      // A FOLD IS AN ANSWER (the corpus lane's v230.2, 21 December 2026): a round that folds a row into another names
++      // the row that now holds its words (folded_into); the row is gone from its name, and where its words went is said
++      if (hit.went === "folded") return { state: "folded", by: hit.by, into: hit.into ?? null, row: hit.row };
++      throw new FollowFault(`${said(cur)} was taken into a rejoined row in ${R.where}, and no plan names the answer for such a row`);
+     }
+-    if (retext) return { state: "retexted", name: cur, text: retext.text, was: retext.was, by: retext.by };
++    if (retext) return { state: "retexted", name: cur, text: retext.text, was: retext.was, by: retext.by, ...(moved ? { moved } : {}) };
+     return moved ? { state: "re-keyed", name: cur, by: moved } : { state: "served", name: cur };
+   };
+   // a name of the store as it stood after the round before `before`, followed back through the rounds before it
+@@ -243,12 +252,12 @@ export const follower = ({ record, index, readAt }) => {
+     // the lists say how the whole store differs from the older one: a round since that did what no answer names
+     // makes them short, so they are refused whole, whichever row it was
+     for (const R of rounds) {
+-      for (const hit of R.left.values()) if (hit.went === "folded" || hit.went === "rejoined") throw new FollowFault(`${said(hit.name)} was ${hit.went === "folded" ? "folded into another row by a re-key or a retext" : "taken into a rejoined row"} in ${R.where}, and no plan names the answer for such a row: how the store differs from the one read at ${readAt} cannot be listed`);
++      for (const hit of R.left.values()) if (hit.went === "rejoined") throw new FollowFault(`${said(hit.name)} was ${hit.went === "folded" ? "folded into another row by a re-key or a retext" : "taken into a rejoined row"} in ${R.where}, and no plan names the answer for such a row: how the store differs from the one read at ${readAt} cannot be listed`);
+       for (const hit of R.came.values()) if (hit.how === "restored") throw new FollowFault(`${said(hit.name)} was put back by a restore in ${R.where}, and no plan names the answer for such a row: how the store differs from the one read at ${readAt} cannot be listed`);
+     }
+     rounds.forEach((R, i) => {
+       for (const hit of R.left.values()) {
+-        if (hit.went !== "struck" && hit.went !== "withheld") continue;
++        if (hit.went !== "struck" && hit.went !== "withheld" && hit.went !== "folded") continue;   // a fold leaves its name as a strike does (v230.2)
+         const then = walkBack(hit.name, i);   // a row a round since landed and a later one took was never the older store's
+         if (then.state !== "landed after") gone.push({ name: then.name, state: hit.went, by: hit.by, row: hit.row });
+       }
+@@ -276,10 +285,36 @@ export const follower = ({ record, index, readAt }) => {
+   };
+ };
+ 
++// THE ROUNDS BESIDE THE RECORD (the corpus lane's v230.2, 21 December 2026, on the owner's word). A round that would
++// carry the record near GitHub's 100 MB limit is shipped in a gzipped file of its own beside it, and the route store's
++// index names each such file in row_strikes.rounds_beside_the_record ({ round, file }). The record is the record file's
++// rounds and then those, in their round's order; every tool reads it here, so none reads half of it.
++export const readRowStrikes = (data) => {
++  const path = join(data, RECORD_FILE);
++  if (!existsSync(path)) return null;
++  const record = JSON.parse(readFileSync(path, "utf8"));
++  let index = null;
++  try { index = JSON.parse(readFileSync(join(data, "route-store", "index.json"), "utf8")); } catch { index = null; }
++  const beside = (((index || {}).row_strikes || {}).rounds_beside_the_record || []).slice().sort((a, b) => a.round - b.round);
++  for (const b of beside) {
++    const file = join(data, String(b.file).replace(/^reader\/data\//u, ""));
++    if (!existsSync(file)) throw new FollowFault(`the round the index keeps beside the record is not here (${file})`);
++    const x = JSON.parse(gunzipSync(readFileSync(file)).toString("utf8"));
++    if ((record.rounds || []).some((r) => r.round === x.round_number)) continue;
++    record.rounds = [...(record.rounds || []), x.round];
++    // the totals the record would carry with this round inside it
++    if (x.cumulative_with_this_round) record.cumulative = x.cumulative_with_this_round;
++  }
++  return record;
++};
++
++// the same, asked by the record file's own path
++export const readRowStrikesFile = (path) => readRowStrikes(dirname(path));
++
+ export const openFollower = ({ data, index, readAt }) => {
+   const path = join(data, RECORD_FILE);
+   if (!existsSync(path)) throw new FollowFault(`the row-strikes record is not here (${path})`);
+-  return follower({ record: JSON.parse(readFileSync(path, "utf8")), index, readAt });
++  return follower({ record: readRowStrikes(data), index, readAt });
+ };
+ 
+ // answers counted by the list of the round that gave each, in the order of the rounds
 diff --git a/reader/zone.html b/reader/zone.html
-index db60d9cc68..f5b3f732ad 100644
+index db60d9cc68..fe82b961b0 100644
 --- a/reader/zone.html
 +++ b/reader/zone.html
-@@ -19957,6 +19957,34 @@
+@@ -19957,6 +19957,42 @@
    // kept its scroll in pixels, so the reader was carried off to another verse. The word at the reading line before
    // the change (the line the reading place is read by, 80 pixels down) stands at the same height after it. The page
    // moves itself here, which is not the reader's own move (THE READING PLACE), so the kept verse is not rewritten
@@ -151,24 +840,32 @@ index db60d9cc68..f5b3f732ad 100644
 +  // the owner, 23 December 2026: «leviticus still lost my spot when i came back
 +  // to it»). Sections are built as they come within reach, the faces and the lines' files arrive late, and each lays the
 +  // verses again at another height; one correction, or four in a third of a second, let the word go before the last of
-+  // them. So the word is put back at its height each time the page's own height changes, for eight seconds (a slow phone is still building at two). A scroll while
-+  // the page's height stands is the reader's (or a press's own jump): the word is held where that leaves it, and let go
-+  // once it is a window away. A card that opens lets it go
++  // them. So the word is put back at its height each time the page's own height changes, for eight seconds (a slow phone
++  // is still building at two). A scroll is the reader's (or a press's own jump) and is never undone: the word's height
++  // goes with it, by as much as the window went, whether or not the page grew in the same frame (a section is laid at
++  // its own height only as it comes within reach, so a swipe and a new height nearly always come together). A browser
++  // that holds a page's place itself (overflow-anchor) would move the window too, and its move could not be told from
++  // the reader's, so that rests while the word is held. The word is let go once it is two windows away, or a card opens
 +  let held = null;
-+  const letGo = () => { if (!held) return; held.ro.disconnect(); clearTimeout(held.t); held = null; };
-+  const pageTall = () => document.documentElement.scrollHeight;
++  const letGo = () => { if (!held) return; held.ro.disconnect(); clearTimeout(held.t); held = null; document.documentElement.style.overflowAnchor = ""; };
 +  const keepAt = (find, y) => {
 +    letGo();
-+    const h = held = { tall: pageTall(), card: !hud.hidden, ro: null, t: 0 };
++    document.documentElement.style.overflowAnchor = "none";
++    const h = held = { card: !hud.hidden, ro: null, t: 0, moved: null };
++    let from = window.scrollY;
++    h.moved = () => {
++      const went = window.scrollY - from; if (!went) return;
++      from += went; y -= went;
++      if (Math.abs(y) > 2 * window.innerHeight) letGo();
++    };
 +    const settle = () => {
 +      if (held !== h) return;
 +      const el = find();
 +      if (!el || !el.isConnected || (!h.card && !hud.hidden)) { letGo(); return; }
 +      const r = el.getBoundingClientRect();
-+      h.tall = pageTall();
-+      if (r.height > 0 && Math.abs(r.top - y) > 1) window.scrollBy(0, r.top - y);
++      h.moved(); if (held !== h) return;
++      if (r.height > 0 && Math.abs(r.top - y) > 1) { window.scrollBy(0, r.top - y); from = window.scrollY; }
 +    };
-+    h.moved = () => { const el = find(), r = el && el.getBoundingClientRect(); if (!r || !r.height || pageTall() !== h.tall) return; if (Math.abs(r.top) > 2 * window.innerHeight) letGo(); else y = r.top; };
 +    h.ro = new ResizeObserver(settle); h.ro.observe(document.body);
 +    h.t = setTimeout(letGo, 8000);
 +    settle(); requestAnimationFrame(() => { settle(); requestAnimationFrame(settle); });
@@ -178,7 +875,7 @@ index db60d9cc68..f5b3f732ad 100644
    const holdPlace = (change) => {
      const LINE = 80, secs = document.querySelectorAll("section.seg");
      // the word itself, not its verse: a section the page has not laid, or a word it hides, measures nothing, so
-@@ -19972,8 +20000,7 @@
+@@ -19972,8 +20008,7 @@
      const top0 = anchor ? anchor.getBoundingClientRect().top : 0;
      change();
      if (!anchor) return;
@@ -188,7 +885,7 @@ index db60d9cc68..f5b3f732ad 100644
    };
    const chooseLine = (k, on) => {
      if (LINES[k] === on) return;
-@@ -21235,6 +21262,11 @@
+@@ -21235,6 +21270,11 @@
    // offer the place the reader left, not the one they are reading now.
    const SPOT_KEY = BOOK ? `fh.at.${BOOK}` : "";
    const spotKept = (() => { try { return SPOT_KEY ? String(keptForEase(SPOT_KEY) || "") : ""; } catch { return ""; } })();
@@ -200,7 +897,7 @@ index db60d9cc68..f5b3f732ad 100644
    // A verse label's chapter is what stands before its colon ("7:14" is
    // chapter "7"). That is the door build's cut for the chapter addresses
    // wherever a label has a colon. A label with no colon, which the build
-@@ -21251,7 +21283,17 @@
+@@ -21251,7 +21291,17 @@
    // the chapter meta gives way; ?at= and a #v hash name a verse, and still
    // win outright.
    const keptInChapter = !QUERY.get("at") && !hashAt && !!AT_META && verseChapterOf(spotKept) === AT_META.trim();
@@ -219,7 +916,7 @@ index db60d9cc68..f5b3f732ad 100644
    // ?palette=tabernacle used to live here, as a link somebody followed on
    // purpose so the page every other reader got stayed untouched. The owner
    // looked at it and ruled it in on 2026-09-10, so there is nothing left to
-@@ -23050,6 +23092,13 @@
+@@ -23050,6 +23100,13 @@
    // where the arrival landed, at which line, in which chapter, and whether
    // on the kept place: THE READING PLACE, below, works from these
    let landedEl = null, landedLine = 0, landedCh = "", landedKept = false;
@@ -233,7 +930,7 @@ index db60d9cc68..f5b3f732ad 100644
    // the card on the word an address names, once the lanes are laid and the
    // verse is built (a card opened before the lanes would close when they lay)
    const openWordAt = (target, n, land = null) => {
-@@ -23101,7 +23150,7 @@
+@@ -23101,7 +23158,7 @@
      if (label) {
        const target = document.getElementById(byLabel.get(label));
        if (target) {
@@ -242,7 +939,7 @@ index db60d9cc68..f5b3f732ad 100644
          // the kept place is where the reader was, not a verse anyone asked
          // for, so it wears no mark
          if (!kept) target.querySelector(".vnum")?.classList.add("at");
-@@ -23318,19 +23367,17 @@
+@@ -23318,19 +23375,17 @@
    let readerMoved = false;
    for (const type of ["wheel", "touchmove", "keydown", "pointerdown", "click"])
      window.addEventListener(type, (e) => { if (e.isTrusted) readerMoved = true; }, { capture: true, passive: true });
@@ -267,7 +964,7 @@ index db60d9cc68..f5b3f732ad 100644
    }
    let spotLast = "";
    const rememberSpot = () => {
-@@ -23350,6 +23397,21 @@
+@@ -23350,6 +23405,21 @@
        }
      }
    };
@@ -289,7 +986,21 @@ index db60d9cc68..f5b3f732ad 100644
    // THE READING PLACE (the owner, 2026-10-09). Three questions were put to the owner.
    // (1) Should the address follow you as you read, /amos/7 to /amos/8,
    // with no reload and no extra back-button steps? "seems like yes if that
-@@ -23435,7 +23497,7 @@
+@@ -23399,10 +23469,13 @@
+   // said, the kept verse still holds the place, and the next rest tries
+   // again.
+   let barCh = "", barAsks = !!QUERY.get("at");
++  // the address the bar has just left: a reload already under way asks for that one (leave, below)
++  let barFrom = null;
+   const nameChapter = (ch) => {
+     const was = barCh;
+     barCh = ch;
+     try {
++      barFrom = { path: location.pathname, when: performance.now() };
+       const q = new URLSearchParams(location.search);
+       for (const k of ["at", "c", "t"]) q.delete(k);
+       const rest = String(q);
+@@ -23435,7 +23508,7 @@
    // the bar names that place's chapter as it lands. Not where the address
    // asks the page to open something (?c=open, ?t=open): that carries the
    // reader on from the kept place, and the bar waits for them to move.
@@ -298,7 +1009,7 @@ index db60d9cc68..f5b3f732ad 100644
    // (3) A link that named a place in another chapter than the kept verse
    // has landed where it says, above, and offers the way back: the kept verse
    // as it stood at load (spotKept), by its own label. A tap goes there as
-@@ -23486,7 +23548,7 @@
+@@ -23486,7 +23559,7 @@
      placeBack.addEventListener("click", () => {
        const target = document.getElementById(byLabel.get(spotKept));
        placeBack.remove(); placeBack = null;
@@ -307,7 +1018,7 @@ index db60d9cc68..f5b3f732ad 100644
      });
      // it stands down while a word's card is open, as the bar does, so only
      // one thing ever asks for a tap
-@@ -23502,12 +23564,38 @@
+@@ -23502,12 +23575,43 @@
      if (placeBack && backGone()) { placeBack.remove(); placeBack = null; }
    };
    let scrollRest = 0;
@@ -315,14 +1026,18 @@ index db60d9cc68..f5b3f732ad 100644
 +  // LEAVING IS A REST TOO (23 December 2026). A swipe into the next chapter and out of the page at once left the kept verse
 +  // in one chapter and the address in the one before it, and the address led: the book came back at the top of a
 +  // chapter already read. What the rest writes is written as the page is left
++  // (a page the reader pressed on but never scrolled leaves nothing new: the kept verse and the address stand as they were)
++  let wentOn = false;
 +  const leave = () => {
-+    const path = location.pathname;   // the address a reload already under way will ask for
++    if (!wentOn) return;
++    // the address a reload already under way will ask for: the one in the bar, or the one the bar left a moment ago
++    const asked = [location.pathname, ...(barFrom && performance.now() - barFrom.when < 5000 ? [barFrom.path] : [])];
 +    atRest();
 +    // (a page going away is hidden as well, so this runs twice: both runs' addresses are kept for the one verse)
 +    try {
 +      if (!readerMoved || !spotLast) { sessionStorage.removeItem("fh.left"); return; }
 +      const was = JSON.parse(sessionStorage.getItem("fh.left") || "null");
-+      const paths = [...new Set([...(was && was.at === spotLast && Array.isArray(was.paths) ? was.paths : []), path, location.pathname])].slice(-4);
++      const paths = [...new Set([...(was && was.at === spotLast && Array.isArray(was.paths) ? was.paths : []), ...asked, location.pathname])].slice(-4);
 +      sessionStorage.setItem("fh.left", JSON.stringify({ at: spotLast, paths }));
 +    } catch { /* the kept place still stands */ }
 +  };
@@ -342,6 +1057,7 @@ index db60d9cc68..f5b3f732ad 100644
      // when the throttle swallowed the event that arrived there; the address
      // follows only here, once per rest (nameChapter, above)
 -    clearTimeout(scrollRest); scrollRest = setTimeout(() => { onScrolled(); followChapter(); }, 160);
++    if (readerMoved) wentOn = true;
 +    restAt = null;   // a page still moving has no word at rest: the phone turned in the middle of a swipe goes by the browser
 +    clearTimeout(scrollRest); scrollRest = setTimeout(atRest, 160);
      const t = performance.now();
