@@ -4520,6 +4520,22 @@ index 4a3b8d3891..a49177650b 100644
  the verse-by-verse join proved by `form_key` — and, where the ledger carries
  `i` and `j`, **prove `j` distinct and ascending and never key on `i`**, which
  repeats across the parts of a maqaf compound (42,627 times over the 39 books); the receipt at `emitted_from.toggles.<name>` with `rule`, `source`
+diff --git a/reader/tools/apply-held-places-v1.mjs b/reader/tools/apply-held-places-v1.mjs
+index ce58a392d7..da1d661ffa 100644
+--- a/reader/tools/apply-held-places-v1.mjs
++++ b/reader/tools/apply-held-places-v1.mjs
+@@ -100,9 +100,9 @@ for (const g of groups.values()) {
+   const m = matchHeld(g, hits);
+   if (m.fault) { fault(`${where}: ${m.fault}`); continue; }
+   // the zone's own line for the key is the store's, so the line under the hold is of the store the zone reads
+-  const unheld = z.store.glossFor(g.key).text;
++  const lead = Object.hasOwn(z.zone.gloss_lead || {}, g.key) ? z.zone.gloss_lead[g.key] : null, unheld = lead || z.store.glossFor(g.key).text;
+   if ((z.zone.gloss || {})[g.key] !== (unheld ?? undefined)) { fault(`${where}: ${s.file} reads ${JSON.stringify((z.zone.gloss || {})[g.key] ?? null)} under the key and the store ${JSON.stringify(unheld)}: read the commentary's line again first (tools/regloss-zone.mjs)`); continue; }
+-  for (const [j, rows] of m.at) z.laid.push({ g, unit: g.unit, word: hits[j].word, at: hits[j].i, rows, unheld, ph: placeHoldOf(rows, lineUnderHold(z.store, g.key, rows)) });
++  for (const [j, rows] of m.at) z.laid.push({ g, unit: g.unit, word: hits[j].word, at: hits[j].i, rows, unheld, ph: placeHoldOf(rows, lineUnderHold(z.store, g.key, rows, lead)) });
+ }
+ if (faults.length) refuse();
+ 
 diff --git a/reader/tools/apply-ledger-divisions-v1.mjs b/reader/tools/apply-ledger-divisions-v1.mjs
 index 40ef8ccd4b..556a922c43 100644
 --- a/reader/tools/apply-ledger-divisions-v1.mjs
@@ -6071,6 +6087,43 @@ index e80a508893..7b5d6361d0 100644
  const ix = JSON.parse(readFileSync(join(FROM, "index.json"), "utf8"));
  if (!["span-store-v2", "span-store-v2.1"].includes(ix.schema_version)) stop(`not a span store v2 or v2.1 build: ${ix.schema_version}`);
  const lines = (f) => readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+diff --git a/reader/tools/bake-step-most-read-v1.mjs b/reader/tools/bake-step-most-read-v1.mjs
+new file mode 100644
+index 0000000000..941e9664b1
+--- /dev/null
++++ b/reader/tools/bake-step-most-read-v1.mjs
+@@ -0,0 +1,31 @@
++// Synthesis lane · language-lead-rule-v1-a-commentary-word-reads-step-first-in-its-works-own-language
++// GUARDS: language-lead-rule-v1-a-commentary-word-reads-step-first-in-its-works-own-language
++// LEDGER: -
++// no frame letter. What STEP reads for each run of letters at the places of the thirty-nine books, most often first, counted
++// apart where STEP marks the word Aramaic: data/step-most-read-v1.json.gz, for the keys the commentaries hold. One STEP word
++// over one written word alone is counted; among equals the first by its letters. Usage: node tools/bake-step-most-read-v1.mjs
++import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
++import { gunzipSync, gzipSync } from "node:zlib";
++import { join } from "node:path";
++import { COUNTS_FILE, LANGUAGE_LEAD_RULE_ID } from "./language-leads-v1.mjs";
++import { zonesServed } from "./zones-on-disk-v1.mjs";
++const read = (p) => JSON.parse(gunzipSync(readFileSync(p)).toString("utf8"));
++const PAGE = "data/place-answers-v1/page", MOST = 4, want = new Set();
++for (const f of readdirSync("data/zones").filter((x) => x.endsWith(".commentary.bin") && !x.startsWith("fixture-"))) for (const k of Object.keys(read(join("data/zones", f)).gloss || {})) want.add(k);
++const by = { aramaic: new Map(), hebrew: new Map() }; let places = 0;
++for (const book of zonesServed("data/zones").filter((b) => existsSync(join(PAGE, b))).sort()) {
++  const words = new Map((read(`data/zones/${book}.bin`).sections || []).map((s) => [s.label, s.words]));
++  for (const f of readdirSync(join(PAGE, book)).sort()) for (const v of Object.values(read(join(PAGE, book, f)).verses)) {
++    const ws = words.get(v.l) || [];
++    for (const e of v.e || []) for (const x of e.f || []) {
++      if (!x.t || !x.t.p || x.t.w !== 1) continue;
++      const w = ws[e.i]; if (!w || !w.k || !want.has(w.k)) continue;
++      const m = by[x.t.lg === "a" ? "aramaic" : "hebrew"], t = x.t.p.map((p) => p[0]).join("/");
++      if (!m.has(w.k)) m.set(w.k, new Map()); m.get(w.k).set(t, (m.get(w.k).get(t) || 0) + 1); places += 1;
++    }
++  }
++}
++const said = (m) => Object.fromEntries([...m].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, q]) => [k, [...q].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, MOST).map(([t]) => t)]));
++const out = { rule: LANGUAGE_LEAD_RULE_ID, from: "data/place-answers-v1/page: STEPBible TAHOT, CC BY 4.0", places, aramaic: said(by.aramaic), hebrew: said(by.hebrew) };
++const b = gzipSync(Buffer.from(JSON.stringify(out)), { level: 9 }); writeFileSync(join("data", COUNTS_FILE), b);
++console.log(`${COUNTS_FILE}: ${places} places · ${Object.keys(out.aramaic).length} Aramaic keys, ${Object.keys(out.hebrew).length} Hebrew · ${b.length} bytes`);
 diff --git a/reader/tools/bake-transliteration-v1.mjs b/reader/tools/bake-transliteration-v1.mjs
 index 6e174fe02e..32475f7e7e 100644
 --- a/reader/tools/bake-transliteration-v1.mjs
@@ -7665,7 +7718,7 @@ index 68bf388a81..743f4da740 100644
          if (!drew) { R.faults.push(`${b}: the page drew no word within a minute${errors.length ? ` (it threw: ${errors[0]})` : ""}`); continue; }
          let got = null;
 diff --git a/reader/tools/check-dictionary-kinds-v1.mjs b/reader/tools/check-dictionary-kinds-v1.mjs
-index 3c620c7474..095caf216a 100644
+index 3c620c7474..acbfe98b89 100644
 --- a/reader/tools/check-dictionary-kinds-v1.mjs
 +++ b/reader/tools/check-dictionary-kinds-v1.mjs
 @@ -1,5 +1,6 @@
@@ -7799,7 +7852,17 @@ index 3c620c7474..095caf216a 100644
        for (const words of wordListsOf(zone)) for (const w of words) {
          if (!w || typeof w.hg !== "string" || !w.hm || !w.h) continue;
          k3.headwords += 1;
-@@ -693,7 +726,7 @@ if (storeAtRest && rule) {
+@@ -668,7 +701,8 @@ if (storeAtRest && rule) {
+     // K3e: the line rebuilt over the zone's own keys, of the store it was baked over
+     {
+       const st = rests ? storeAtRest : storeWhole;
+-      const names = zone.gloss_names || {};
++      // (and a commentary's leads by its own language, held to their rule by check-language-leads-v1)
++      const names = { ...(zone.gloss_names || {}), ...(zone.gloss_lead || {}) };
+       let wrong = 0, ex = "", bare = 0;
+       for (const k of keys) {
+         const g = st.glossFor(k);
+@@ -693,7 +727,7 @@ if (storeAtRest && rule) {
      // K3f: the lattice sidecar
      const sp = join(ZONES, `${name}.lattice.bin`);
      if (existsSync(sp)) {
@@ -7808,7 +7871,7 @@ index 3c620c7474..095caf216a 100644
        k3.sidecars += 1;
        if (!rests) { if (side.rests_off) k3.sideFaults.push(`${name}.lattice.bin names a record of what rests shut, and the record does not rest ${name} shut`); }
        else if (!side.rests_off || side.rests_off.sha256 !== kinds.sha256 || side.rests_off.version !== rec.version) k3.sideFaults.push(`${name}.lattice.bin ${side.rests_off ? `names the record at ${String(side.rests_off.sha256).slice(0, 12)}…` : "names no record of what rests shut"}: its leaders were not baked at rest under this one`);
-@@ -773,6 +806,7 @@ if (rule) {
+@@ -773,6 +807,7 @@ if (rule) {
      const errors = [];
      try {
        const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
@@ -7816,7 +7879,7 @@ index 3c620c7474..095caf216a 100644
        const p = await ctx.newPage();
        p.on("pageerror", (e) => errors.push(String(e && e.message)));
        // (the BSB's file for the book was held here until the press below, since its landing built the first card again
-@@ -881,7 +915,9 @@ if (rule) {
+@@ -881,7 +916,9 @@ if (rule) {
          check("K4  after the press, the card built again shows its press, pressed, where a reader can press it, and it holds the focus",
            opened.seen.length === 1 && opened.seen[0].where === (opened.tight ? "label" : "line") && opened.seen[0].pressed === "true" && opened.seen[0].focused,
            `${sayPress(opened)} · ${opened.landing}`);
@@ -7827,7 +7890,7 @@ index 3c620c7474..095caf216a 100644
          await settle();
          const s2 = await stateOf();
          check("K4  a reload keeps them open, and the rail's chips are switches", s2.kinds === "open" && !!s2.block && s2.block.opts.open === "true" && s2.block.chips.length > 0 && s2.block.chips.every((c) => !c.disabled),
-@@ -1134,6 +1170,7 @@ if (rule) {
+@@ -1134,6 +1171,7 @@ if (rule) {
        } else if (!OTHER) side("K4  the other work not judged: every served work rests shut, and no work is held off the site");
        else {
          const ctx2 = await browser.newContext({ viewport: { width: 412, height: 915 } });
@@ -7835,7 +7898,7 @@ index 3c620c7474..095caf216a 100644
          const q = await ctx2.newPage();
          q.on("pageerror", (e) => errors.push(String(e && e.message)));
          await q.goto(`${tree.base}/zone.html?b=${OTHER}`, { waitUntil: "networkidle" });
-@@ -1198,6 +1235,7 @@ if (rule) {
+@@ -1198,6 +1236,7 @@ if (rule) {
          // the keys whose line stands on sources shut whole alone: what a gated card would hold back, every reading of it
          const tkeys = Object.entries(cz.gloss_m || {}).filter(([k, m]) => cz.gloss && cz.gloss[k] && m && Array.isArray(m.by) && m.by.length && m.by.every((id) => SHUT_IDS.has(String(id)))).map(([k]) => k);
          const ctx3 = await browser.newContext({ viewport: { width: 412, height: 915 } });
@@ -7843,7 +7906,7 @@ index 3c620c7474..095caf216a 100644
          const t = await ctx3.newPage();
          t.on("pageerror", (e) => errors.push(String(e && e.message)));
          await t.goto(`${tree.base}/zone.html?b=${TBOOK}&commentary=on`, { waitUntil: "networkidle" });
-@@ -1271,38 +1309,27 @@ if (rule) {
+@@ -1271,38 +1310,27 @@ if (rule) {
    // the chain names a source by the fingerprint of its label, taken here with node's own sha256
    const short = (x) => createHash("sha256").update(String(x), "utf8").digest("hex").slice(0, CHAIN_SHORT);
    const shutShorts = new Set([...SHUT_LABELS].filter((l) => !shutLabelShared.includes(l)).map(short));
@@ -8557,6 +8620,20 @@ index 57da295203..9856924b6c 100644
  //
  import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
  const pw = await loadPlaywright();
+diff --git a/reader/tools/check-held-places-v1.mjs b/reader/tools/check-held-places-v1.mjs
+index 13a8ab5cca..4ac325bd82 100644
+--- a/reader/tools/check-held-places-v1.mjs
++++ b/reader/tools/check-held-places-v1.mjs
+@@ -170,7 +170,8 @@ const placed = new Map();   // the word object -> the rows the list holds there
+     if (!stores.has(at.file)) { const r = restsOffIn(kinds.rec, z); stores.set(at.file, openRouteStore(STORE, { atRest: r, signLast: r })); }
+     const store = stores.get(at.file), rows = placed.get(w);
+     if (!rows) continue;
+-    const unheld = store.glossFor(at.key).text, want = lineUnderHold(store, at.key, rows);
++    // (a commentary's word leads by its work's own language where the rule stands, language-lead-rule-v1)
++    const lead = Object.hasOwn(z.gloss_lead || {}, at.key) ? z.gloss_lead[at.key] : null, unheld = lead || store.glossFor(at.key).text, want = lineUnderHold(store, at.key, rows, lead);
+     if ((z.gloss || {})[at.key] !== (unheld ?? undefined)) faults.push(`${at.file} ${at.unit}: the zone reads ${JSON.stringify((z.gloss || {})[at.key] ?? null)} under the key and the store ${JSON.stringify(unheld)}`);
+     if (w[PLACE_HOLD_FIELD].g !== want) faults.push(`${at.file} ${at.unit}: the word's line under the hold is ${JSON.stringify(w[PLACE_HOLD_FIELD].g)}, and the store's pool less the rows held there leads with ${JSON.stringify(want)}`);
+     if (want !== unheld) moved += 1;
 diff --git a/reader/tools/check-kq-declared-weld-v1.mjs b/reader/tools/check-kq-declared-weld-v1.mjs
 index 6723d6229f..6b7cf7fdb5 100644
 --- a/reader/tools/check-kq-declared-weld-v1.mjs
@@ -8795,6 +8872,82 @@ index 8ad8e5f50f..a3aa8f18a9 100644
    sidecarWant[name] = files.filter((f) => f.endsWith(suffix)).length;
  const sidecarBad = Object.entries(sidecarWant).filter(([n, want]) => ((s.shelf.sidecars || {})[n] || {}).books !== want);
  check("S7  every kind of sidecar is counted, including the kinds with none",
+diff --git a/reader/tools/check-language-leads-v1.mjs b/reader/tools/check-language-leads-v1.mjs
+new file mode 100644
+index 0000000000..3a7275f708
+--- /dev/null
++++ b/reader/tools/check-language-leads-v1.mjs
+@@ -0,0 +1,70 @@
++// RUN: tree
++// Synthesis lane · language-lead-rule-v1-a-commentary-word-reads-step-first-in-its-works-own-language
++// GUARDS: language-lead-rule-v1-a-commentary-word-reads-step-first-in-its-works-own-language
++//
++// A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE (tools/language-leads-v1.mjs), counted a second time:
++//   L1  the counts file is what the page's own places say today: for each key, STEP's readings of one STEP word over one
++//       written word, Aramaic apart from Hebrew by STEP's own mark, most often first
++//   L2  where the rule stands every commentary carries its leads, and no book does; where it does not, none does
++//   L3  each lead is the zone's line, a reading a store row under its key gives, credited to a source that gives it, and
++//       never a whole entry
++//   L4  each lead is the rule's: in an Aramaic work the first of STEP's Aramaic readings the store has, else a dictionary of
++//       Aramaic's, else STEP's Hebrew one; in a Hebrew work STEP's Hebrew one; and a key with such a reading leads with it
++// Run: node tools/check-language-leads-v1.mjs [--zones <dir>]
++import { readFileSync, readdirSync, existsSync } from "node:fs";
++import { gunzipSync } from "node:zlib";
++import { join } from "node:path";
++import { openRouteStore, readingKey } from "./gloss-store-v1.mjs";
++import { isEntryRow } from "./line-rule-v1.mjs";
++import { LANGUAGE_LEAD_RULE_ID } from "./language-leads-v1.mjs";
++import { isSidecar, zonesServed } from "./zones-on-disk-v1.mjs";
++const i = process.argv.indexOf("--zones"), ZONES = i > 0 ? process.argv[i + 1] : "data/zones";
++let bad = 0; const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? `  ·  ${d}` : ""}`); };
++const gz = (p) => JSON.parse(gunzipSync(readFileSync(p)).toString("utf8")), nf = (n) => n.toLocaleString("en-US"), few = (a) => `${nf(a.length)} · ${a.slice(0, 3).join(" | ")}`;
++const stands = existsSync("data/commentary-lead-v1.json") && JSON.parse(readFileSync("data/commentary-lead-v1.json", "utf8")).stands === true;
++const files = readdirSync(ZONES).filter((f) => f.endsWith(".commentary.bin") && !f.startsWith("fixture-")).sort(), Z = new Map(files.map((f) => [f, gz(join(ZONES, f))]));
++const keys = new Set([...Z.values()].flatMap((z) => Object.keys(z.gloss || {})));
++// L1
++const tally = { a: {}, h: {} };
++for (const b of zonesServed("data/zones")) {
++  const dir = `data/place-answers-v1/page/${b}`; if (!existsSync(dir)) continue;
++  const secs = Object.fromEntries((gz(`data/zones/${b}.bin`).sections || []).map((s) => [s.label, s.words]));
++  for (const f of readdirSync(dir)) for (const v of Object.values(gz(join(dir, f)).verses)) for (const e of v.e || []) for (const x of e.f || []) {
++    const t = x.t, k = t && t.p && t.w === 1 && ((secs[v.l] || [])[e.i] || {}).k; if (!k || !keys.has(k)) continue;
++    const say = t.p.map(([p]) => p).join("/"), at = (tally[t.lg === "a" ? "a" : "h"][k] ||= {}); at[say] = (at[say] || 0) + 1;
++  }
++}
++const best = (o) => Object.keys(o).sort((a, b) => o[b] - o[a] || (a < b ? -1 : 1)).slice(0, 4);
++const kept = gz("data/step-most-read-v1.json.gz"), off = [];
++for (const [mine, theirs] of [[tally.a, kept.aramaic], [tally.h, kept.hebrew]]) for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) if (JSON.stringify(best(mine[k] || {})) !== JSON.stringify(theirs[k] || [])) off.push(k);
++check("L1  the counts are what the places say, Aramaic apart from Hebrew, most often first", !off.length, off.length ? few(off) : `${nf(Object.keys(tally.a).length)} Aramaic keys and ${nf(Object.keys(tally.h).length)} Hebrew`);
++// L2
++const l2 = files.filter((f) => !!Z.get(f).gloss_lead !== stands).map((f) => `${f} ${Z.get(f).gloss_lead ? "carries leads" : "carries none"}`);
++for (const f of readdirSync(ZONES).filter((x) => x.endsWith(".bin") && !isSidecar(x) && !x.startsWith("fixture-"))) if (gz(join(ZONES, f)).gloss_lead) l2.push(`${f}, a book, carries leads`);
++for (const [f, z] of Z) if (z.gloss_lead && ((z.emitted_from || {}).language_lead_layer || {}).rule !== LANGUAGE_LEAD_RULE_ID) l2.push(`${f} carries leads and no receipt of the rule`);
++check(`L2  the rule ${stands ? "stands, and every commentary carries its leads and no book does" : "does not stand, and no zone carries leads"}`, files.length > 0 && !l2.length, l2.length ? few(l2) : `${files.length} commentaries`);
++// L3 and L4
++if (stands) {
++  const store = openRouteStore("data/route-store"), S = store.index.m_sources, l3 = [], l4 = []; let n = 0, words = 0;
++  const step = Object.keys(S).filter((m) => S[m].key === "stepbible_tahot_aligned_translation"), aram = Object.keys(S).filter((m) => /Aramaic dictionary/u.test(S[m].label));
++  for (const [f, z] of Z) {
++    const aramaic = z.works.every((w) => w.id.startsWith("targum/")), lead = z.gloss_lead || {};
++    for (const k of Object.keys(z.gloss || {})) {
++      const rows = store.routesFor(k) || [], says = (r, t) => store.readingsOf(r).some((x) => readingKey(x) === readingKey(t)), t = lead[k];
++      const stepSays = (list) => (list || []).find((x) => rows.some((r) => step.includes(String(r[3])) && says(r, x))) || null;
++      const a = aramaic ? stepSays(kept.aramaic[k]) : null, h = stepSays(kept.hebrew[k]);
++      if (t === undefined) { if (a || h) l4.push(`${f} ${k}: STEP reads «${a || h}» and the line leads with none of its own`); continue; }
++      n += 1;
++      const by = rows.filter((r) => says(r, t)), m = (z.gloss_m || {})[k] || {};
++      if (z.gloss[k] !== t) l3.push(`${f} ${k}: the lead is «${t}» and the line «${z.gloss[k]}»`);
++      else if (!by.length || !(m.by || []).length || !m.by.every((id) => by.some((r) => String(r[3]) === id))) l3.push(`${f} ${k}: «${t}» is credited to ${(m.by || []).join(" ") || "nobody"}, and ${[...new Set(by.map((r) => r[3]))].join(" ") || "no row"} gives it`);
++      else if (by.every(isEntryRow)) l3.push(`${f} ${k}: «${t.slice(0, 40)}» is a whole entry`);
++      const dict = aramaic && by.some((r) => aram.includes(String(r[3])));
++      if (a ? readingKey(t) !== readingKey(a) : !(dict || (h && readingKey(t) === readingKey(h)))) l4.push(`${f} ${k}: the line leads with «${t}», and the rule with «${a || h || "none"}»`);
++    }
++    for (const u of Object.values(z.units || {})) for (const e of Object.values(u).flat()) for (const w of e.words || []) if (w.k && lead[w.k]) words += 1;
++  }
++  check("L3  each lead is the line, a gloss a store row gives under its key, credited to who gives it", n > 0 && !l3.length, l3.length ? few(l3) : `${nf(n)} leads over ${nf(words)} words`);
++  check("L4  each lead is the rule's: STEP's reading in the work's own language, a dictionary of Aramaic's, or STEP's Hebrew one", !l4.length, l4.length ? few(l4) : "every key asked");
++}
++console.log(bad ? `\n${bad} FAILED` : "\nall checks passed"); process.exit(bad ? 1 : 0);
 diff --git a/reader/tools/check-lattice-delta-v1.mjs b/reader/tools/check-lattice-delta-v1.mjs
 deleted file mode 100644
 index 70de64d0fb..0000000000
@@ -13620,12 +13773,15 @@ index f5da9dc6be..93b62c69ae 100644
  // A4 · the asked words
  {
 diff --git a/reader/tools/check-zone-single-pass-receipts-v1.mjs b/reader/tools/check-zone-single-pass-receipts-v1.mjs
-index 8e79c5b1be..ded7f58849 100644
+index 8e79c5b1be..28ceab888a 100644
 --- a/reader/tools/check-zone-single-pass-receipts-v1.mjs
 +++ b/reader/tools/check-zone-single-pass-receipts-v1.mjs
-@@ -153,6 +153,7 @@ const PATCH_MARKS = {
+@@ -152,7 +152,10 @@ const PATCH_MARKS = {
+   "licence_orders_layer": "tools/regloss-zone.mjs",
    "proper_names_layer": "tools/regloss-zone.mjs",
    "gloss_names": "tools/regloss-zone.mjs",
++  "gloss_lead": "tools/regloss-zone.mjs",
++  "language_lead_layer": "tools/regloss-zone.mjs",
    "witnessed_order": "tools/bake-witnessed-order-v1.mjs",
 +  "orders_sidecar": "tools/bake-witnessed-order-v1.mjs",
    "gloss_layer.language_admission": "tools/redrive-zone-gloss-v1.mjs",
@@ -14156,6 +14312,25 @@ index cd0c2e0f8d..5fdfccbf1a 100644
      // Every order ends in the same tie-break, so two readings the order cannot
      // separate come out in the order rule 4 gives them rather than in whatever
      // order the shards happened to be read in.
+diff --git a/reader/tools/held-places-v1.mjs b/reader/tools/held-places-v1.mjs
+index bc5c296ff0..025fbd415a 100644
+--- a/reader/tools/held-places-v1.mjs
++++ b/reader/tools/held-places-v1.mjs
+@@ -144,10 +144,12 @@ export const isHeldRow = (row, rows) => rows.some((r) => String(row[3]) === r.m
+ 
+ /** The line a held place reads: the first reading of the key's pool less the held rows, in the store's own order (oldest
+  *  first: zone-gloss-rule), or null where none is left. `store` is tools/gloss-store-v1.mjs's reader, opened as the
+- *  line of the zone is read (regloss-zone). */
+-export const lineUnderHold = (store, key, rows) => {
++ *  line of the zone is read (regloss-zone). `lead`: the reading the key leads with by its work's language
++ *  (language-lead-rule-v1), which stands where a row not held gives it. */
++export const lineUnderHold = (store, key, rows, lead = null) => {
+   const all = store.routesFor(key) || [];
+   const pool = store.readingPool(all.filter((row) => !isHeldRow(row, rows)), "oldest");
++  if (lead && pool.some((g) => g.text === lead)) return lead;
+   return pool.length ? pool[0].text : null;
+ };
+ 
 diff --git a/reader/tools/import-witnessed-orders-v1.mjs b/reader/tools/import-witnessed-orders-v1.mjs
 index ac2cc330ef..cbaa1d9a69 100644
 --- a/reader/tools/import-witnessed-orders-v1.mjs
@@ -14410,6 +14585,75 @@ index 0000000000..7da6c49361
 +for (const f of books) writeFileSync(join(SPAN, f), bytes.get(f));
 +writeFileSync(join(SPAN, "index.json"), JSON.stringify(index, null, 1));
 +console.log(`written: ${books.length} book files and the index. Run next: node tools/apply-span-grade-v1.mjs`);
+diff --git a/reader/tools/language-leads-v1.mjs b/reader/tools/language-leads-v1.mjs
+new file mode 100644
+index 0000000000..af32e9096e
+--- /dev/null
++++ b/reader/tools/language-leads-v1.mjs
+@@ -0,0 +1,63 @@
++// Synthesis lane · language-lead-rule-v1-a-commentary-word-reads-step-first-in-its-works-own-language
++// LEDGER: -
++// no frame letter. Which reading leads the line under a word of a commentary, where STEP reads those letters.
++//
++// THE RULE (asked of the owner, 23 December 2026, ship 45; data/commentary-lead-v1.json says whether it stands). A word of a
++// commentary has no place of its own in STEP, so its line read whatever word of any language led the list of its letters:
++// the Targum's «because» read «a lion» 1,176 times, its «when» «pitcher», David «love». STEP says of every word of the
++// Bible whether it is Hebrew or Aramaic, so a commentary's word reads first:
++//   in an Aramaic work   1. what STEP reads most often where these letters stand as an Aramaic word of the Bible
++//                        2. the first reading of a dictionary of Aramaic
++//                        3. what STEP reads most often where they stand as a Hebrew word
++//   in a Hebrew work     3 alone
++// and where none of them answers, the line the table gives (gloss-store-v1). A lead is a reading some row of the store gives
++// under the letters, printed as that row writes it and credited to it (gloss-m-rule-v1): STEP's words with no such row do
++// not lead. A dictionary's words that only say what form or what kind of name a word is («a male given name», «absolute state
++// of …») do not lead. The table lists its leads (zone.gloss_lead), and the card opens on the line's reading, as ever.
++//
++// A work's language is its shelf's: a work under targum/ is Aramaic, any other here Hebrew.
++import { readFileSync, existsSync } from "node:fs";
++import { gunzipSync } from "node:zlib";
++import { join } from "node:path";
++import { readingKey, opensWithStrongSign } from "./gloss-store-v1.mjs";
++import { isEntryRow } from "./line-rule-v1.mjs";
++
++export const LANGUAGE_LEAD_RULE_ID = "language-lead-rule-v1-a-commentary-word-reads-step-first-in-its-works-own-language";
++export const SWITCH_FILE = "commentary-lead-v1.json", COUNTS_FILE = "step-most-read-v1.json.gz";
++const ONLY_SAYS_WHAT = /\bgiven name\b|\bsurname\b|\bstate of\b|\bform of\b|\bspelling of\b|\bplural of\b|\bsingular of\b/iu;
++export const languageOf = (workId) => (/^targum\//u.test(String(workId || "")) ? "aramaic" : "hebrew");
++/** The store's sources that are dictionaries of Aramaic, by their own label. */
++export const aramaicSources = (index) => new Set(Object.entries(index.m_sources).filter(([, s]) => /\bAramaic dictionary\b/u.test(s.label || "")).map(([m]) => m));
++
++/** The leads of a commentary's table: { rule, language, leads: { key: text }, counts }, or null where the zone is no commentary,
++ *  the rule does not stand, or its works are of two languages (one table is by letters alone). keys: the table's own. */
++export const languageLeadsFor = (store, zone, keys, data = "data") => {
++  if (!Array.isArray(zone.works) || !zone.works.length || !zone.units) return null;
++  const sw = existsSync(join(data, SWITCH_FILE)) ? JSON.parse(readFileSync(join(data, SWITCH_FILE), "utf8")) : null;
++  if (!sw || sw.stands !== true) return null;
++  const langs = [...new Set(zone.works.map((w) => languageOf(w.id)))];
++  if (langs.length !== 1) return null;
++  const at = JSON.parse(gunzipSync(readFileSync(join(data, COUNTS_FILE))).toString("utf8"));
++  const aramaic = aramaicSources(store.index), step = Object.keys(store.index.m_sources).find((m) => store.index.m_sources[m].key === "stepbible_tahot_aligned_translation");
++  const leads = {}, counts = { keys: 0, step_aramaic: 0, aramaic_dictionary: 0, step_hebrew: 0, as_the_table: 0 };
++  const own = (rows, texts) => {
++    for (const t of texts || []) for (const r of rows) if (String(r[3]) === step) { const x = store.readingsOf(r).find((y) => readingKey(y) === readingKey(t)); if (x) return x; }
++    return null;
++  };
++  for (const k of keys) {
++    const rows = store.routesFor(k) || [];
++    if (!rows.length) continue;
++    counts.keys += 1;
++    let lead = null, how = null;
++    if (langs[0] === "aramaic") {
++      lead = own(rows, at.aramaic[k]); how = "step_aramaic";
++      if (!lead) {
++        how = "aramaic_dictionary";
++        for (const r of rows) { if (!aramaic.has(String(r[3])) || isEntryRow(r)) continue; const x = store.readingsOf(r).find((y) => !ONLY_SAYS_WHAT.test(y) && !opensWithStrongSign(y)); if (x) { lead = x; break; } }
++      }
++    }
++    if (!lead) { lead = own(rows, at.hebrew[k]); how = "step_hebrew"; }
++    if (lead) { leads[k] = lead; counts[how] += 1; } else counts.as_the_table += 1;
++  }
++  return { rule: LANGUAGE_LEAD_RULE_ID, language: langs[0], leads, counts };
++};
 diff --git a/reader/tools/lattice-delta-v1.mjs b/reader/tools/lattice-delta-v1.mjs
 deleted file mode 100644
 index ee5e59b332..0000000000
@@ -16103,7 +16347,7 @@ index 1f8b7c079f..5d41762fce 100644
  // A SOURCE THE RECORD HOLDS BACK STAYS STRUCK (22 November 2026, the corpus lane's relay v210, which corrects v207).
  // The own-language list of v210 carries PanLex's lines beside the translation tables', and PanLex waits on a ruling
 diff --git a/reader/tools/regloss-zone.mjs b/reader/tools/regloss-zone.mjs
-index 174d3c856e..fa7ef6449d 100644
+index 174d3c856e..273c651226 100644
 --- a/reader/tools/regloss-zone.mjs
 +++ b/reader/tools/regloss-zone.mjs
 @@ -65,6 +65,12 @@
@@ -16119,7 +16363,14 @@ index 174d3c856e..fa7ef6449d 100644
  
  import { readFileSync } from "node:fs";
  import { createHash } from "node:crypto";
-@@ -80,7 +86,7 @@ import { cellsOf } from "./span-slice-v1.mjs";
+@@ -74,13 +80,14 @@ import { glossMFor, sourceSwitchCosts, jointSwitchCosts, GLOSS_M_RULE_ID, licenc
+ import { nameLeadsFor, PROPER_NAME_RULE_ID, PROPER_NAME_RULE_TEXT } from "./proper-name-v1.mjs";
+ import { existsSync as existsSync_ } from "node:fs";
+ import { join, dirname } from "node:path";
++import { languageLeadsFor } from "./language-leads-v1.mjs";
+ import { formsOfRun, WELD_FORMS_RULE_ID } from "./weld-forms-v1.mjs";
+ import { SWITCH_RULE_ID } from "./gloss-store-v1.mjs";
+ import { cellsOf } from "./span-slice-v1.mjs";
  import { require_ } from "./zone-lib-v1.mjs";
  import { wordListsOf } from "./zone-walk-v1.mjs";
  import { typePostBuildWrite, writeZone } from "./zone-post-build-v1.mjs";
@@ -16128,7 +16379,32 @@ index 174d3c856e..fa7ef6449d 100644
  
  const arg = (f, d = null) => { const i = process.argv.indexOf(f); return i >= 0 ? process.argv[i + 1] : d; };
  const inPath = arg("--zone");
-@@ -282,124 +288,34 @@ zone.emitted_from.no_names_layer = {
+@@ -193,6 +200,11 @@ const names = nameLeadsFor(store, zone, gloss);
+ const noname = {};
+ for (const [k, t] of Object.entries(names.leads)) if (gloss[k] !== undefined && gloss[k] !== t) noname[k] = gloss[k];
+ for (const [k, t] of Object.entries(names.leads)) gloss[k] = t;
++// A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE (language-lead-rule-v1, tools/language-leads-v1.mjs), where
++// data/commentary-lead-v1.json says the rule stands: the leads are baked over the table's first readings, as a name is,
++// and listed beside it (gloss_lead)
++const language = languageLeadsFor(store, zone, Object.keys(gloss));
++if (language) for (const [k, t] of Object.entries(language.leads)) { if (gloss[k] === t) language.counts.the_tables_own = (language.counts.the_tables_own || 0) + 1; gloss[k] = t; }
+ const sha256 = createHash("sha256").update(JSON.stringify(gloss)).digest("hex");
+ 
+ // ---- rule 2 · only the gloss layer moves ---------------------------------
+@@ -220,6 +232,12 @@ delete previous.base_table_sha256_before_names;
+ zone.gloss = gloss;
+ zone.gloss_m = glossM;
+ zone.gloss_names = names.leads;
++delete zone.gloss_lead; delete zone.emitted_from.language_lead_layer;
++if (language) {
++  zone.gloss_lead = language.leads;
++  zone.emitted_from.language_lead_layer = { rule: language.rule, projected_on: stamp, projected_by: "tools/regloss-zone.mjs", language: language.language,
++    what_the_zone_carries: "gloss_lead: every key whose line is what STEP, or a dictionary of the work's own language, reads for its letters; the reading's M and carriers stand in gloss_m as for every reading", counts: language.counts };
++}
+ zone.emitted_from.proper_names_layer = {
+   rule: `${PROPER_NAME_RULE_ID}: ${PROPER_NAME_RULE_TEXT}`,
+   projected_on: stamp, projected_by: "tools/regloss-zone.mjs",
+@@ -282,124 +300,34 @@ zone.emitted_from.no_names_layer = {
    what_the_zone_carries: "gloss_orders.noname — for every key of gloss_names whose base reading the name displaced, that base reading (the table store.tableFor projects, the derivation the oldest entry gives first); its M in gloss_m_orders.noname, derived with the other columns'; the page's \"no names\" switch lays it over the line of every word the name still leads under the order in force",
    counts: { names: Object.keys(names.leads).length, displaced: Object.keys(noname).length, base_is_the_name: Object.keys(names.leads).length - Object.keys(noname).length },
  };
@@ -16271,7 +16547,7 @@ index 174d3c856e..fa7ef6449d 100644
    }
    zone.gloss_m_orders = Object.fromEntries(Object.entries(ordersM).map(([o, r]) => [o, r.gloss_m]));
    zone.emitted_from.gloss_m_orders_layer = {
-@@ -408,9 +324,6 @@ if (zone.gloss_orders && typeof zone.gloss_orders === "object") {
+@@ -408,9 +336,6 @@ if (zone.gloss_orders && typeof zone.gloss_orders === "object") {
        readings: Object.keys(zone.gloss_orders[o] || {}).length,
        carry_their_m: Object.keys(r.gloss_m).length,
        no_route_stands_on: r.drift,
@@ -16281,7 +16557,7 @@ index 174d3c856e..fa7ef6449d 100644
        ...(r.no_route_dropped ? { no_route_dropped: r.no_route_dropped } : {}),
      }])),
    };
-@@ -488,7 +401,7 @@ zone.emitted_from.toggles.sources = {
+@@ -488,7 +413,7 @@ zone.emitted_from.toggles.sources = {
    rule: SWITCH_RULE_ID,
    projected_on: stamp,
    projected_by: "tools/regloss-zone.mjs",
@@ -16290,7 +16566,7 @@ index 174d3c856e..fa7ef6449d 100644
    what_the_rail_reads: "sources — per ledger id: the source's own key and label, its licence name, and on THIS book: leads (keys whose printed reading it carries), carries (keys where any reading is its), changes (keys whose line moves when it alone is off), darkens (keys whose line has no successor when it alone is off)",
    counts: {
      keys: Object.keys(gloss).length,
-@@ -534,7 +447,7 @@ if (atRest) {
+@@ -534,7 +459,7 @@ if (atRest) {
      rule: store.atRest.rule, record: store.atRest.record, version: store.atRest.version, sha256: store.atRest.sha256,
      projected_on: stamp, projected_by: "tools/regloss-zone.mjs",
      scope: kinds.rec.scope.say,
@@ -16299,17 +16575,17 @@ index 174d3c856e..fa7ef6449d 100644
      keys_bare_at_rest: counts.every_reading_rests_shut,
      entries,
    };
-@@ -549,7 +462,7 @@ else delete zone.emitted_from.signs_rest_last;
+@@ -549,7 +474,7 @@ else delete zone.emitted_from.signs_rest_last;
  // Merged, not replaced: the enrichment and the respan lane type theirs too.
  typePostBuildWrite(zone, {
    tool: "tools/regloss-zone.mjs",
 -  fields: ["gloss_layer.reprojected", "gloss_m", "emitted_from.toggles", "gloss_orders", "emitted_from.licence_orders_layer", "emitted_from.reader_orders_layer", "gloss_names", "emitted_from.proper_names_layer", "emitted_from.no_names_layer", ...(ordersM ? ["gloss_m_orders", "emitted_from.gloss_m_orders_layer"] : []), ...(witnessedDrops || witnessedTyped ? ["emitted_from.witnessed_order"] : []), ...(atRest ? ["emitted_from.rests_off", "emitted_from.signs_rest_last"] : [])],
-+  fields: ["gloss_layer.reprojected", "gloss_m", "emitted_from.toggles", "gloss_orders", "emitted_from.licence_orders_layer", "emitted_from.reader_orders_layer", "gloss_names", "emitted_from.proper_names_layer", "emitted_from.no_names_layer", ...(ordersM ? ["gloss_m_orders", "emitted_from.gloss_m_orders_layer"] : []), ...(atRest ? ["emitted_from.rests_off", "emitted_from.signs_rest_last"] : [])],
++  fields: ["gloss_layer.reprojected", "gloss_m", "emitted_from.toggles", "gloss_orders", "emitted_from.licence_orders_layer", "emitted_from.reader_orders_layer", "gloss_names", "emitted_from.proper_names_layer", ...(language ? ["gloss_lead", "emitted_from.language_lead_layer"] : []), "emitted_from.no_names_layer", ...(ordersM ? ["gloss_m_orders", "emitted_from.gloss_m_orders_layer"] : []), ...(atRest ? ["emitted_from.rests_off", "emitted_from.signs_rest_last"] : [])],
    why: "the gloss layer is a projection of the route store over this zone's own keys, re-run here at cell grain after the component layer was projected",
    expires: "with this zone's rebuild by a build-zone run that writes its gloss layer in its single pass",
    stamp,
 diff --git a/reader/tools/round-v1.sh b/reader/tools/round-v1.sh
-index e5c2e0c8ce..9378a83340 100755
+index e5c2e0c8ce..547d49728e 100755
 --- a/reader/tools/round-v1.sh
 +++ b/reader/tools/round-v1.sh
 @@ -54,10 +54,10 @@
@@ -16363,7 +16639,7 @@ index e5c2e0c8ce..9378a83340 100755
      --stems) STEMS="${2:?--stems needs a folder}"; shift 2 ;;
      --stems-extension) EXTENSION="${2:?--stems-extension needs a file}"; shift 2 ;;
      --default-picks) DEFAULT_PICKS="${2:?--default-picks needs a folder}"; shift 2 ;;
-@@ -166,7 +165,11 @@ if has zones; then
+@@ -166,10 +165,16 @@ if has zones; then
      node tools/regloss-zone.mjs --zone "$WORK/zones/$b.baked.bin" --out "$WORK/zones/$b.bin" --stamp "$STAMP" > "$WORK/zones/$b.regloss.log" 2>&1 \
        || { echo "round-v1: regloss failed on $b" >&2; tail -5 "$WORK/zones/$b.regloss.log" >&2; exit 1; }
    done
@@ -16376,7 +16652,12 @@ index e5c2e0c8ce..9378a83340 100755
  
    echo "── zones · the commentary beside each book, its line read again ────────"
    rm -rf "$WORK/commentary" && mkdir -p "$WORK/commentary"
-@@ -190,18 +193,14 @@ if has zones; then
++  # what STEP reads most often for the letters the commentaries hold, by language (language-lead-rule-v1)
++  node tools/bake-step-most-read-v1.mjs || { echo "round-v1: STEP's readings were not counted" >&2; exit 1; }
+   for f in data/zones/*.commentary.bin; do
+     [ -f "$f" ] || continue
+     n="$(basename "$f")"
+@@ -190,18 +195,14 @@ if has zones; then
      echo "── zones · the lattice projected over each book it grades ──────────────"
      [ -n "$STEMS" ] || { echo "round-v1: --lattice needs --stems (the binyan files the projection reads)" >&2; exit 2; }
      [ -n "$EXTENSION" ] || { echo "round-v1: --lattice needs --stems-extension (the file data/stems-extension/PIN.json names; the projection reads it beside the binyan files)" >&2; exit 2; }
