@@ -7,3 +7,5 @@ Status: facts verified so far (trial tree being built in plan/drafts/store-trial
 - apply-sense-openings must NOT run as it is: it would lay `opens` on whole BDB entries (a retexted row keeps key and rank) or crash on a fold.
 - apply-row-entries needs two --list files that are NOT on this machine: facts-slot-wiktionary-v1.1.tsv (b16c45ce...) and facts-slot-t-v1.1.tsv (a6e3271c...). Checking for a way round.
 - Shard rows: slot 11 (label) on 81,953 rows; slot 10 is null on 4,708 rows that have a label; slot 7 empty everywhere; `opens` on none.
+- PROVED on the trial: `plan/drafts/patches/rounds-beside.patch` (the whole-entries-v2 changes to 24 tools: read the rounds beside the record; the follower answers "folded") applies clean on s45; `plan/drafts/land-v246-store.mjs` lands shards + struck ranks + rounds 25-28 + merged index; the follower then walks 2882324f8ff3 -> 3f355ab8a0d0 without a fault (168,717 gone, 43,813 landed, 36,748 retexted).
+- Davidson: v246 writes 1855 on his 112 rows; our years list (relay v165) and HELD.json say 1848 (owner, 8 Nov: "i trust your findings 1848 makes sense"). A conflict to put to the owner / the lead.
