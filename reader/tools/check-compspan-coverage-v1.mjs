@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: pieces
 // check-compspan-coverage-v1 · every word its source divides opens a card that offers the division
 //
 // GUARDS: compspan-coverage-rule-v1-a-word-its-source-divides-opens-with-its-divisions
@@ -43,13 +44,14 @@
 //       block carries the source's line
 //
 // Run: node tools/check-compspan-coverage-v1.mjs [url]
+import { asked, PIECES } from "./older-card-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
 
 const pw = await loadPlaywright();
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
-const URL = defaultZoneUrl();
+const URL = asked(defaultZoneUrl(), PIECES);
 const PER = 4;   // cards opened per piece count and kind
 const b = await pw.chromium.launch(launchOptions());
 const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
@@ -228,7 +230,7 @@ check("C2  each card opens offering every complete division, its finest the sour
   picks.length > 0 && noDiv.length === 0 && wrongFinest.length === 0,
   `${picks.length} cards: ${kinds.join(", ")}` + (noDiv.length ? ` · ${noDiv.slice(0, 3).join("; ")}` : "") + (wrongFinest.length ? ` · ${wrongFinest.slice(0, 3).join("; ")}` : ""));
 check("C3  the source's set is one reading of its division, never fanned out, never on the whole form; its card opens on the core block, the set on top",
-  picks.length > 0 && notLed.length === 0,
+  picks.length > noDiv.length && notLed.length === 0,
   notLed.length ? notLed.slice(0, 3).join("; ") : `${picks.filter((c) => c.core >= 0).length} cards opened on the set's core block and ${picks.filter((c) => c.core < 0).length} on the set whole; every block of the set's division kept the set on top and none offered it; no whole form offered a divided reading or the source's line`);
 
 await b.close();

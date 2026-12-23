@@ -1,4 +1,5 @@
 // RUN: page
+// TABLED: spelling-card
 // GUARDS: kq-declared-weld-v1-the-written-form-is-defined-by-what-is-read
 //
 // THE WRITTEN FORM OF A PAIR IS DEFINED BY WHAT IS READ.
@@ -38,7 +39,9 @@
 //
 // Sites are derived from the zones on disk, never typed here.
 // Run: SERVE_PORT=<port> node tools/check-kq-declared-weld-v1.mjs
+import { restOnOlderCard } from "./older-card-v1.mjs";
 import { readFileSync } from "node:fs";
+import { openRouteStore } from "./gloss-store-v1.mjs";
 import { gunzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -77,7 +80,7 @@ for (const slug of zonesServed(ZONES)) {
       if (!sites.homograph && kLead && reads.length > 1 && reads.map((r) => r.k).join("") === spelled && spelled && reads.map((r) => r.k).join("") !== writes.map((r) => r.k).join(""))
         sites.homograph = { slug, addr, s: w.s, k: w.kq.k, q: w.kq.q, reads: reads.map((r) => bare(r.s || r.k)), place: w.pg.map((p) => String(p.g).trim()).join(" + "), kLead };
       if (!sites.noPlace && !spelled && kLead && qLead && kLead !== qLead && reads.length === 1 && writes.length === 1)
-        sites.noPlace = { slug, addr, s: w.s, k: w.kq.k, q: w.kq.q, kLead, qLead };
+        sites.noPlace = { slug, addr, qk: reads[0].k, s: w.s, k: w.kq.k, q: w.kq.q, kLead, qLead };
     }
   }
   if (sites.homograph && sites.noPlace && sites.plain) break;
@@ -93,6 +96,7 @@ if (!sites.homograph || !sites.plain) { console.log("SKIPPED \u2014 no served pa
 const { chromium } = await loadPlaywright();
 const browser = await chromium.launch(launchOptions());
 const ctx = await browser.newContext({ viewport: { width: 1100, height: 1400 } });
+await restOnOlderCard(ctx);
 const p = await ctx.newPage();
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
@@ -201,8 +205,11 @@ if (sites.noPlace) {
   const N = sites.noPlace;
   await openAt(N.slug, N.addr);
   const lineN = await cell();
+  // the read half's lead, or another reading its own letters have: STEP's own words stand at the first such pair on disk
+  // since ship 45 gave both halves a lead there (Judges 1:27, «[the] inhabitants of»), and they are the read word's
+  const st = openRouteStore(join(HERE, "..", "data", "route-store")), qAll = new Set((st.routesWhole(N.qk) || []).flatMap((r) => st.readingsOf(r)).map((t) => fold(String(t).replace(/\s*\/\s*/gu, " + "))));
   check("KW6  at a pair with no place reading, the line never prints the baked lead of the written letters",
-    !!lineN && fold(lineN.en) !== fold(N.kLead) && (fold(lineN.en) === fold(N.qLead) || !lineN.en),
+    !!lineN && fold(lineN.en) !== fold(N.kLead) && (fold(lineN.en) === fold(N.qLead) || qAll.has(fold(lineN.en)) || !lineN.en),
     `${N.slug} ${N.addr} · line "${lineN && lineN.en}" · written letters' lead "${N.kLead}" · read half's lead "${N.qLead}"`);
 } else console.log("  --  KW6 not witnessed: no pair on disk without a place reading whose two halves both have a lead");
 

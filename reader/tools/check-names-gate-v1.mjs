@@ -11,7 +11,7 @@
 // entry their own source marks a name, and the word places of the
 // thirty-nine books that are a name (relay v177; data/names/).
 // tools/apply-name-rows-v1.mjs marks the rows (the facts slot: name),
-// tools/project-lattice-v12-v1.mjs marks the places on each word (np), and
+// tools/project-lattice-v13-v1.mjs marks the places on each word (np), and
 // the page asks, with the entry and before the pointing, whether the place
 // is a name (tools/names-gate-v1.mjs holds the gate's own function, and the
 // page carries it under the same name).
@@ -50,7 +50,11 @@
 //       of the name rows; each finds exactly one row of the store where the
 //       record says it stands, with the line's own route and definition; no
 //       such row carries the mark (tools/apply-name-rows-v1.mjs never reads
-//       this list); and the lines are counted source by source as names v1's
+//       this list); a line whose row a round folded since (ship 45, 23
+//       December 2026: relay v246 folds Hiperbiblia's rows into UBS's
+//       meanings, and 9 of the 26 lines name one) finds its words in the row
+//       the fold names, which stands (tools/folded-rows-v1.mjs), and that
+//       row's mark is its own source's to give, not this list's; and the lines are counted source by source as names v1's
 //       own receipt counts its rows partly a name and unreached
 //   N8  on the page, at a place that is not a name whose key carries a row
 //       given as a name: under the default the card withholds exactly those
@@ -94,6 +98,7 @@
 // checkout's data)
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { unpackLeaders } from "./lattice-lib-v1.mjs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,6 +108,7 @@ import { placeEntry, placeTags, bdbEntriesAt, entryVerdict } from "./entry-gate-
 import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
 import { nameRowLists, namePlaces } from "./name-lists-v1.mjs";
 import { openFollower, followedRecord, FollowFault } from "./row-strikes-follow-v1.mjs";
+import { foldedRows } from "./folded-rows-v1.mjs";
 import { gradeRow, heldByPointing } from "./pointing-grade-v1.mjs";
 import { isOtherStem } from "./stem-family-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
@@ -276,7 +282,7 @@ for (const L of lists) {
       if (found.length !== 1) { followFaults.push(`relay ${L.relay}: the row of ${l.m} (${l.sha}) under its key stands ${found.length} times in the store as it stands`); continue; }
       went = { state: "served", name: [l.k, found[0][0]] };
     }
-    if (went.state === "struck" || went.state === "withheld") { L.gone.push(went); continue; }
+    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { L.gone.push(went); continue; }
     if (went.state === "re-keyed") L.rekeyed.push(went);
     const mine = listedNow.get(went.name[0]) || listedNow.set(went.name[0], new Map()).get(went.name[0]);
     const id = `${went.name[1]} ${l.m} ${l.sha}`;
@@ -373,7 +379,7 @@ for (const z of served) {
   const said = (((zone.emitted_from || {}).toggles || {}).lattice || {}).names || null;
   const mine = placesOf.get(z) || null;
   let marks = 0, hit = 0, missing = 0;
-  const grades = (existsSync(join(ZONES, `${z}.lattice.bin`)) && (more("notAName") || more("aName") || more("pointer"))) ? gz(join(ZONES, `${z}.lattice.bin`)) : null;
+  const grades = (existsSync(join(ZONES, `${z}.lattice.bin`)) && (more("notAName") || more("aName") || more("pointer"))) ? unpackLeaders(gz(join(ZONES, `${z}.lattice.bin`))) : null;
   for (const [si, sec] of (zone.sections || []).entries()) {
     const words = sec.words || [];
     const numbered = words.filter((w) => !w.mark);
@@ -477,6 +483,8 @@ check("N5  in every book the list as laid names, each listed place marks the wor
   // each line's row, where the record says it stands: the addendum was read at its own receipt's store
   const [f2, why2] = theirsToo ? followerSince((((theirsToo.inputs || {}).store || {}).store_version) || null) : [null, ""];
   if (theirsToo && !f2) faults.push(why2);
+  const foldedAt = f2 ? foldedRows({ store, follow: f2 }) : null;
+  let folded = 0;
   const wanted = new Map();   // key now -> the lines to find under it
   const seen = new Set(), byKind = {};
   lines.forEach((l, at) => {
@@ -490,6 +498,12 @@ check("N5  in every book the list as laid names, each listed place marks the wor
     (byKind[l.kind] ||= {})[l.m] = ((byKind[l.kind] || {})[l.m] || 0) + 1;
     let went = { state: "served", name: [l.k, l.rank] };
     if (f2) try { went = f2.nowOf([l.k, l.rank, l.m, l.sha]); } catch (e) { if (e instanceof FollowFault) { faults.push(e.message); return; } throw e; }
+    if (went.state === "folded") {
+      const x = foldedAt([l.k, l.rank, l.m, l.sha], l.route);
+      if (x.lost.length || !x.held) faults.push(`${where}: its row (${id}) was folded by ${went.by.list} since the addendum was read, and ${x.lost.length ? "the row it was folded into does not stand" : "no row it was folded into holds its words"}`);
+      folded += 1;
+      return;
+    }
     if (went.state === "struck" || went.state === "withheld") { faults.push(`${where}: its row (${id}) was ${went.state} by ${went.by.list} since the addendum was read, and the addendum's rows are to stand`); return; }
     (wanted.get(went.name[0]) || wanted.set(went.name[0], []).get(went.name[0])).push({ l, rank: went.name[1], where, id });
   });
@@ -507,8 +521,8 @@ check("N5  in every book the list as laid names, each listed place marks the wor
   const said = (theirsPlaces && theirsPlaces.rows) || {};
   if (theirsPlaces && (!same(sorted(byKind["partly a name"]), sorted(said.partly_a_name)) || !same(sorted(byKind["not reached"]), sorted(said.unreached)) || Object.keys(byKind).some((kind) => kind !== "partly a name" && kind !== "not reached")))
     faults.push(`by kind and source the addendum holds ${JSON.stringify(byKind)}, and names v1's receipt counts partly a name ${JSON.stringify(said.partly_a_name)} and unreached ${JSON.stringify(said.unreached)}`);
-  check("N7  the addendum of rows names v1 counted and did not list: its list, rule and receipt are the bytes the pin names; every line is listed once and on no line of the name rows, finds exactly one row of the store with its own route and definition, and that row carries no mark; the lines are counted as names v1's receipt counts its rows partly a name and unreached", !!a && lines.length > 0 && faults.length === 0,
-    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `relay ${a.relay} · ${lines.length} lines (${String(a.list.sha256).slice(0, 12)}…) · ${stand} rows stand, none marked · ${Object.entries(byKind).map(([kind, by]) => `${kind} ${Object.values(by).reduce((x, y) => x + y, 0)}`).join(", ")} · read at store ${f2 ? f2.readAt : "?"}, ${f2 ? f2.rounds.length : 0} round(s) since`);
+  check("N7  the addendum of rows names v1 counted and did not list: its list, rule and receipt are the bytes the pin names; every line is listed once and on no line of the name rows, finds exactly one row of the store with its own route and definition, and that row carries no mark, or, folded since, finds its words in the row it was folded into; the lines are counted as names v1's receipt counts its rows partly a name and unreached", !!a && lines.length > 0 && faults.length === 0,
+    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `relay ${a.relay} · ${lines.length} lines (${String(a.list.sha256).slice(0, 12)}…) · ${stand} rows stand, none marked · ${folded} folded since, each word in the row that took it · ${Object.entries(byKind).map(([kind, by]) => `${kind} ${Object.values(by).reduce((x, y) => x + y, 0)}`).join(", ")} · read at store ${f2 ? f2.readAt : "?"}, ${f2 ? f2.rounds.length : 0} round(s) since`);
 }
 
 // ---- N8, N9: on the page -----------------------------------------------------------------------

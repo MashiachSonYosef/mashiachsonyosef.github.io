@@ -225,7 +225,7 @@ L.push("| kind | bins | route or schema | built by | written after its build by 
 L.push("|---|---|---|---|---|");
 const shelfTools = new Set();
 for (const [k, s] of shelf) {
-  const wrote = [...s.wrote.entries()].sort((a, b) => byCodePoint(a[0], b[0])).map(([t, n]) => { shelfTools.add(t); const bf = inABuildFile(t); return `${t} (${n}; ${bf ? `run by ${bf}` : "**no build file runs it**"})`; });
+  const wrote = [...s.wrote.entries()].sort((a, b) => byCodePoint(a[0], b[0])).map(([t, n]) => { shelfTools.add(t); const bf = inABuildFile(t); if (!files.has(t) && !existsSync(t)) return `${t.replace(/^tools\/|\.mjs$/gu, "")} (${n}; **a tool since removed**)`; return `${t} (${n}; ${bf ? `run by ${bf}` : "**no build file runs it**"})`; });
   const built = [...s.builders].map((b) => (b === "unnamed" ? "**unnamed**" : `${b} (${b.startsWith("tools/") && inABuildFile(b) ? `run by ${inABuildFile(b)}` : "no build file runs it"})`));
   L.push(`| ${k} | ${s.bins} | ${[...s.routes].join(", ")} | ${built.join(", ")} | ${wrote.join("; ") || "—"} |`);
 }

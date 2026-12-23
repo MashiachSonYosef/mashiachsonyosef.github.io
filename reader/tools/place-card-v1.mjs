@@ -26,7 +26,10 @@
 //
 // WHAT A PAGE HANDS IT (host):
 //   data    the address of data/place-answers-v1/page/, with its closing
-//           slash, as the page reaches it
+//           slash, as the page reaches it; beside that folder the block also
+//           asks data/legend-keys-v1/ (the abbreviations that stand in an
+//           entry, by its dictionary's own list) and, for a work UBS names by
+//           letters, UBS's legend in data/legends/
 //   fault   a function given one sentence when a file could not be fetched
 //   suggested  (where the page has it) a function given a book, a verse's
 //           label and a word's place among the verse's entries (marks
@@ -132,12 +135,60 @@ export const placeCardOf = (host) => {
     const t = ubsSays(ubsMeaning(m).DefinitionShort); if (!t) return [];
     const ds = m.LEXDomains || []; const names = ds.length === 1 && ds[0].Domain === "Names of People" ? UBS_SIGNS_PEOPLE : UBS_SIGNS;
     const here = Object.keys(names).filter((k) => t.includes(k));
-    return [ubsText("span", "defn", ubsMeaning(m).DefinitionShort), here.length ? el("span", "signs", here.map((k) => `${k} ${names[k]}`).join(" \u00b7 ")) : ""];
+    const signs = el("span", "signs", here.map((k) => `${k} ${names[k]}`).join(" \u00b7 "));
+    // (a text or a work the definition names by letters, {A:HALOT}, is said by UBS's own list of them where the list has it)
+    const works = once([...String(ubsMeaning(m).DefinitionShort).matchAll(/\{A:([^}]*)\}/gu)].map((x) => x[1]));
+    if (works.length) getFile("../../legends/ubs_sdbh_hebrew_v0_9_2.json").then((L) => { for (const k of works) { const w = L.the_dictionary_itself.abbreviations[k]; if (w) signs.append(signs.textContent ? " \u00b7 " : "", `${k} ${w}`); } }).catch((err) => fault(err.message));
+    return [ubsText("span", "defn", ubsMeaning(m).DefinitionShort), here.length || works.length ? signs : ""];
   };
   const lic = (s) => el("span", "lic", s);
   const pad3 = (n) => String(n).padStart(3, "0");
   const tagFile = (tag) => `entries/t/${pad3(Math.floor(Number(tag.slice(1, 5)) / FILED.tags_a_file))}.json.gz`;
   const unFile = (id) => `entries/u/${pad3(Math.floor(Number(id.slice(3)) / FILED.unabridged_records_a_file))}.json.gz`;
+  // UNDER AN ENTRY, THE ABBREVIATIONS THAT STAND IN IT, BY ITS OWN DICTIONARY'S LIST (23 December 2026; relays v237 and
+  // v247; the owner: an entry shows only the abbreviations that appear in it, in the source's own words). Which lines of
+  // BDB's list an entry meets is the corpus lane's finding; data/legend-keys-v1/ keeps, for each entry, their numbers
+  // alone (tools/bake-legend-keys-v1.mjs), so a card asks two small files. An item is a line's number; or [the number, the
+  // letters as the entry has them] where those are not the line's own; or [the letters, the lines] where they can be two
+  // things: both lines are said, and neither is chosen.
+  const KEYS = "../../legend-keys-v1/";
+  /** A line of the printed list, what the print raises (kept as ^{\u2026}) raised. */
+  const listLine = (s) => String(s).split(/\^\{([^}]*)\}/u).flatMap((x, i) => (i % 2 ? [el("sup", "", x)] : heRuns(x)));
+  const abbrKey = (nodes) => { const k = el("div", "abbr"); nodes.forEach((n, i) => { if (i) k.append(" \u00b7 "); k.append(n); }); return k; };
+  /** The key of a BDB entry: whole, or of its opening alone; null where nothing of the list stands in it (or, asked
+   *  whole, where its opening holds all of it, whose key stands above the opened entry). */
+  const bdbKey = async (key, id, part) => {
+    const [F, B] = await Promise.all([getFile(`${KEYS}${key === "unabridged_bdb_1906" ? unFile(id).slice("entries/".length).replace(".gz", "") : `o/${id.split(".")[0]}.json`}`), getFile(`${KEYS}bdb.json`)]);
+    const [whole, opening] = F.keys[id] || [[]]; const items = part === "opening" ? opening || whole : opening ? whole : [];
+    if (!items.length) return null;
+    const k = abbrKey(items.map((x) => {
+      const [as, ns] = typeof x === "number" ? ["", [x]] : Array.isArray(x[1]) ? x : [x[1], [x[0]]];
+      const one = el("span", "ab", as ? `${as}: ` : "", ...ns.flatMap((n, i) => [i ? " or " : "", ...listLine(B.lines[n])])); one.dataset.n = ns.join(" "); return one;
+    }));
+    if (F.by_the_rule.includes(id)) k.dataset.by = "rule";   // (an entry the lane's ship had no row of: its key is made here by the lane's rule)
+    // the credit the typed list asks wherever it is shown, its license's name the license's own address
+    const [before, after] = B.credit.words.split(B.credit.license); const deed = el("a", "", B.credit.license); deed.href = B.credit.license_href; deed.target = "_blank"; deed.rel = "license noopener";
+    k.append(" ", el("span", "ab-credit", before, deed, after)); return k;
+  };
+  /** Strong's abbreviations that stand in these words, by his own list, letter for letter: no letter before, no letter or point after. */
+  const strongsIn = (t, K) => Object.keys(K.abbreviations).filter((a) => new RegExp(`(?:^|[^\\p{L}\\p{M}])${a.replace(/\./gu, "\\.")}(?![\\p{L}.])`, "u").test(t));
+  /** The key of an entry of Strong's: of his meaning (or the derivation that stands in its place), or, whole, of what the
+   *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. */
+  const strongsKey = async (e, part) => {
+    const K = await getFile(`${KEYS}strongs.json`); const said = (f) => (f ? tidy(f.t) : "");
+    const nodes = (as) => as.map((a) => el("span", "ab", `${a} = ${K.abbreviations[a].join(", ")}`));
+    const first = strongsIn(said(e.meaning) || said(e.source), K); if (part === "opening") return first.length ? abbrKey(nodes(first)) : null;
+    const u = e.usage || {}, r = (u.renderings || []).filter((x) => !x.empty);
+    const more = strongsIn([said(e.source), ...r.map((x) => tidy(x.t)), said(u.after_list)].join("\n"), K).filter((a) => !first.includes(a));
+    const signs = Object.keys(K.signs).filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s));
+    return more.length + signs.length ? abbrKey([...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
+  };
+  /** An entry's key laid into `into` once its files are here; into.dataset.key says «asked», then «here» (a page that reads
+   *  the card waits on it). Every other dictionary states no abbreviation of its own, and has none (data/legends/on-the-cards-v1.json). */
+  const putKey = (into, key, id, e, part) => {
+    const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, part) : null; if (!ask) return;
+    into.dataset.key = "asked"; ask.then((k) => { if (k) into.append(k); }).catch((err) => fault(err.message)).then(() => { into.dataset.key = "here"; });
+  };
   const stepsOwn = (tag) => /^H9\d\d\d$/.test(tag);
   /** The number in a tag as STEP writes it (a written form's tag can come with its brackets and a blank). */
   const numberOf = (tag) => (/H\d{4}[A-Za-z]?/.exec(tag || "") || [null])[0];
@@ -343,7 +394,7 @@ export const placeCardOf = (host) => {
         const u = e.usage;
         if (u) {
           const r = (u.renderings || []).filter((x) => !x.empty);
-          out.push(kv("his list of renderings", `as he lists it${r.some((x) => x.sign) ? "; × marks a rendering from a Hebrew idiom, + one made with other words" : ""}`));
+          out.push(kv("his list of renderings", "as he lists it"));   // (his signs + and × are said in his own words at the entry's foot: strongsKey)
           const ol = el("ol", "rend");
           for (const x of r) {
             const li = el("li", "", x.sign ? el("span", "sign", x.sign) : "", tidy(x.t));
@@ -555,6 +606,7 @@ export const placeCardOf = (host) => {
             const said = el("span", "", ...unabridgedFirst(F.unabridged[id], several)); first.append(said);
             getFile(unFile(id)).then((U) => { const rec = (U.entries || {})[id], t = tidy(unabridgedOpening(rec)); if (t) said.replaceChildren(he(((rec.blocks[0].head || {}).headword || {}).t || ""), " ", rdHe(t)); }).catch((err) => fault(err.message));
           } else first.append(...DRAW[key].first(F.entries[key][id], cited));
+          const under = el("div", ""); holder.append(under); putKey(under, key, id, isB ? null : F.entries[key][id], "opening");
           if (cites(id)) first.append(el("span", "cited-note", isU ? (cited.very.size ? "cites this very word" : "cites this verse") : "cites this verse"));
           if (isB && numeralOther.has(id)) holder.append(el("p", "sub", `BDB numbers this another word of the same letters (${[numeralHere, F.unabridged[id].head.numeral].filter(Boolean).map((x) => `${x}.`).join(", ")})`));
           const btn = el("button", "open", "Open the whole entry"); btn.type = "button"; btn.setAttribute("aria-expanded", "false"); btn.dataset.src = key; btn.dataset.id = id;
@@ -566,6 +618,8 @@ export const placeCardOf = (host) => {
             try {
               if (isB) { whole.append(el("p", "how", "Opening the record…")); const U = await getFile(unFile(id)); whole.replaceChildren(...unabridgedWhole(U.entries[id], cited, (line.own || {})[id] || null)); }
               else whole.append(...DRAW[key].whole(F.entries[key][id], cited).filter(Boolean));
+              // (the short BDB prints one text, on the line and opened: its key stands under the line)
+              if (key !== "openscriptures_bdb_1906") { const foot = el("div", ""); whole.append(foot); putKey(foot, key, id, isB ? null : F.entries[key][id], "whole"); }
               whole.dataset.ready = "1";
             } catch (err) { whole.replaceChildren(el("p", "how", "The entry could not be fetched.")); delete whole.dataset.drawn; fault(err.message); }
           });
@@ -834,6 +888,7 @@ export const placeCardOf = (host) => {
       p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
       p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),
       p(el("b", "", "Brown-Driver-Briggs, unabridged. "), "The Brown-Driver-Briggs Hebrew and English Lexicon: a public domain document; formatting developed for use in marvel.bible by Eliran Wong; source provided by Tim Morton, the developer of Bible Analyzer; Scripture references parsed by Stephen Ku and his associates. ", link("https://github.com/eliranwong/unabridged-BDB-Hebrew-lexicon"), `, revision ${rev("unabridged_bdb_1906")}.`),
+      (() => { const n = p(el("b", "", "Brown-Driver-Briggs's own list of abbreviations. ")); getFile(`${KEYS}bdb.json`).then((B) => n.append(`${B.credit.words} `, link(B.credit.source_href, "en.wikisource.org"), ` ${B.credit.changed}`)).catch((err) => fault(err.message)); return n; })(),
       // (the credit its license asks, in its own words: «Original work available at https://door43.org/.», relay v225)
       p(el("b", "", `${TITLES.unfoldingword_uhal}. `), "© unfoldingWord (CC BY-SA 4.0). Original work available at ", link("https://door43.org/", "https://door43.org/"), `. The whole lexicon is read here: one entry under each Strong's number its own list names, with no letter, and unfoldingWord marks every entry as needing edits. Under a number it has no entry for, the card says so. Where its entry is, by its own reference to Brown-Driver-Briggs, another word of the number than the one STEP's letter names, the card says so and does not show it. Revision ${rev("unfoldingword_uhal")}.`),
       typeof host.suggested === "function" ? p(el("b", "", `${SRC.bsb[0]}. `), `${BSB_TERMS} `, link(CREDIT.bsb.href)) : null,
@@ -914,6 +969,9 @@ export const placeCardOf = (host) => {
     [".def", "font-family: 'reading', Georgia, serif; font-weight: 500; color: var(--tekhelet-ink);"],
     [".defn", "display: block; margin: 0.15rem 0 0; color: var(--ink);"],
     [".signs", "display: block; margin: 0.1rem 0 0.2rem; font-size: 0.72rem; line-height: 1.4; color: var(--muted);"],
+    [".abbr", "margin: 0.15rem 0 0.25rem; font-size: 0.72rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere;"],
+    [".abbr sup", "font-size: 0.82em; line-height: 0;"],
+    [".ab-credit", "display: block; margin-top: 0.1rem; font-size: 0.66rem; color: var(--faint);"],
     [".row .line small.ctx", "font-size: 0.72em; color: var(--muted);"],
     [".records[hidden], .more[hidden], .entry[hidden], .credits-full[hidden]", "display: none;"],
     [".more-btn", "display: block;"],

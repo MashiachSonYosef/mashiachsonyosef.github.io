@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card
 // GUARDS: source-switch-rule-v1-a-reading-remembers-who-carried-it
 // GUARDS: source-short-names-rule-v1-a-shelf-chip-wears-a-short-name-this-record-keeps-and-the-full-name-on-press
 //
@@ -44,6 +45,8 @@ import { onlyLeaders } from "./place-leaders-v1.mjs";
 import { lineOfPill } from "./card-readings-v1.mjs";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { join } from "node:path";
+import { unpackLeaders } from "./lattice-lib-v1.mjs";
 
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
@@ -56,7 +59,7 @@ for (const z of zonesServed()) {
 if (!ZONE) { console.log("SKIPPED — no served zone carries the source switches' receipt; run tools/regloss-zone.mjs"); process.exit(3); }
 const rec = zone.emitted_from.toggles.sources;
 // the lattice sidecar, for what the line reads under the default pointing
-const side = existsSync(`data/zones/${ZONE}.lattice.bin`) ? JSON.parse(gunzipSync(readFileSync(`data/zones/${ZONE}.lattice.bin`)).toString("utf8")) : null;
+const side = existsSync(`data/zones/${ZONE}.lattice.bin`) ? unpackLeaders(JSON.parse(gunzipSync(readFileSync(`data/zones/${ZONE}.lattice.bin`)).toString("utf8"))) : null;
 const spanJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/u, "");
 // WHAT THE LINE READS AND WHO CARRIES IT, for a word standing alone under
 // "oldest first" with the pointing kept ("only", the default): a graded
@@ -110,7 +113,7 @@ await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) l
 // check-line-reads-the-place-v1)
 await p.addInitScript(() => { try { if (!localStorage.getItem("fh.signs")) localStorage.setItem("fh.signs", "printed"); } catch { /* a device that remembers nothing still reads */ } });
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
+await p.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all`, { waitUntil: "networkidle" });
 await p.waitForSelector("section.seg .he-text .wb");
 await p.waitForTimeout(600);
 console.log(`— ${ZONE} —`);
@@ -156,8 +159,8 @@ const rail = await p.evaluate(() => {
     dead: row.classList.contains("dead"),
     n: chips.length,
     allOn: chips.every((c) => c.getAttribute("aria-pressed") === "true"),
-    // a ledger id (M12, MSAM1) or the piece store's (PIECE:TAHOT, the lane's m id)
-    withIds: chips.filter((c) => /^(M[A-Z]*\d+|PIECE:[A-Z]+)( (M[A-Z]*\d+|PIECE:[A-Z]+))*$/u.test(c.dataset.ids || "")).length,
+    // a ledger id (M12, MSAM1) or the piece store's (PIECE:TAHOT, the lane's m id), or the BSB's (data/source-suggested)
+    withIds: chips.filter((c) => /^(M[A-Z]*\d+|PIECE:[A-Z]+|BSB)( (M[A-Z]*\d+|PIECE:[A-Z]+|BSB))*$/u.test(c.dataset.ids || "")).length,
     keys: chips.map((c) => c.dataset.key),
     // what each chip says its switch costs, read off the chip — the two
     // numbers by value, in whatever words, never by the shape of a separator.
@@ -185,6 +188,9 @@ const said = (j) => (typeof j.lines_change === "number" ? { changes: Number(j.li
 for (const [k, ids] of idsByKey) { const j = joint && joint[[...ids].sort().join(" ")]; if (j) costOf.set(k, said(j)); }
 // a key only beside the store costs nothing on the line; a key the store
 // also carries keeps the store's price (its piece rows move no line)
+// (and the BSB, a chip since ship 31: its readings are a file of their own, data/source-suggested, and never the line at rest)
+const SUGGESTED = existsSync(join("data", "source-suggested", "index.json")) ? JSON.parse(readFileSync(join("data", "source-suggested", "index.json"), "utf8")).m || null : null;
+if (rail && rail.keys.includes("bsb") && SUGGESTED) { ovIds.add("BSB"); ovKeys.add("bsb"); }
 for (const k of ovKeys) if (!idsByKey.has(k)) costOf.set(k, { changes: 0, darkens: 0 });
 const wrongCost = rail ? rail.keys.filter((k) => {
   const want = costOf.get(k), said = (rail.said || {})[k] || [];

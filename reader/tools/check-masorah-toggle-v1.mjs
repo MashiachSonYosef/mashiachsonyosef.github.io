@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card
 // GUARDS: masorah-toggle-rule-v1-the-pointing-is-kept-the-gate-or-lifted-and-the-page-never-changes
 //
 // THE POINTING TOGGLE, PRESSED.
@@ -56,6 +57,7 @@ import { defaultZoneUrl, zonesServed } from "./zones-on-disk-v1.mjs";
 import { onlyLeaders } from "./place-leaders-v1.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { unpackLeaders } from "./lattice-lib-v1.mjs";
 
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
@@ -67,8 +69,8 @@ const ZONE = zonesServed().find((z) => {
 });
 if (!ZONE) { console.log("SKIPPED — no served zone carries the lattice layer, so check-masorah-toggle-v1 has nothing to press"); process.exit(3); }
 // the sidecar must carry the row-level leader this toggle reads
-const side = JSON.parse(gunzipSync(readFileSync(`data/zones/${ZONE}.lattice.bin`)).toString("utf8"));
-if (!side.first_under || !("l" in side.first_under)) { console.log(`SKIPPED — ${ZONE}.lattice.bin carries no o.l leader; re-project with tools/project-lattice-v12-v1.mjs`); process.exit(3); }
+const side = unpackLeaders(JSON.parse(gunzipSync(readFileSync(`data/zones/${ZONE}.lattice.bin`)).toString("utf8")));
+if (!side.first_under || !("l" in side.first_under)) { console.log(`SKIPPED — ${ZONE}.lattice.bin carries no o.l leader; re-project with tools/project-lattice-v13-v1.mjs`); process.exit(3); }
 
 const BASE = (defaultZoneUrl()).split("?")[0];
 const b = await pw.chromium.launch(launchOptions());
@@ -79,7 +81,7 @@ const p = await b.newPage({ viewport: { width: 412, height: 915 } });
 // has its own check (check-line-reads-the-place-v1). A stored choice is kept.
 await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); } catch { /* a device that remembers nothing still reads */ } });
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
+await p.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all`, { waitUntil: "networkidle" });
 await p.waitForSelector("section.seg .he-text .wb");
 await p.waitForTimeout(600);
 console.log(`— ${ZONE} —`);
@@ -200,7 +202,7 @@ check("M4  the line under the word is the sidecar's filter leader (o.l) at its p
     await ctx.addInitScript((off) => { try { localStorage.setItem("fh.def.order", "oldest"); localStorage.setItem("fh.sources.off", JSON.stringify(off)); } catch { /* a device that remembers nothing still reads */ } }, ids);
     const q = await ctx.newPage();
     q.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-    await q.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
+    await q.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all`, { waitUntil: "networkidle" });
     await q.waitForSelector("section.seg .he-text .wb");
     await q.waitForTimeout(600);
     r = await q.evaluate(async (i) => {
@@ -224,7 +226,7 @@ check("M4  the line under the word is the sidecar's filter leader (o.l) at its p
     ? norm(r.line) === norm(la[0]) && !!pressed && norm(pressed.t) === norm(la[0])
     : r.bare);
   check("M4b the filter's leader names its carriers, and with every one switched off the line reads the filter's own alternate (o.la) and the card opens pressed on it, or goes bare where none remains",
-    ok, !ids ? "the sidecar's o.l names no carriers; re-project with tools/project-lattice-v12-v1.mjs" : !r ? "no card" : `off ${ids.join(",")} · line "${r.line}"${r.bare ? " (bare)" : ""} · pressed "${pressed ? pressed.t : "—"}" · o.la "${la ? la[0] : "—"}" · pills credited only to the off ids: ${onlyOff}`);
+    ok, !ids ? "the sidecar's o.l names no carriers; re-project with tools/project-lattice-v13-v1.mjs" : !r ? "no card" : `off ${ids.join(",")} · line "${r.line}"${r.bare ? " (bare)" : ""} · pressed "${pressed ? pressed.t : "—"}" · o.la "${la ? la[0] : "—"}" · pills credited only to the off ids: ${onlyOff}`);
 }
 
 // M5

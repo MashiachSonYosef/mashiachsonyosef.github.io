@@ -1,4 +1,5 @@
 // RUN: page
+// TABLED: spelling-card
 // GUARDS: pointer-line-rule-v1-a-pointer-that-would-lead-a-line-prints-the-resolution-its-pill-prints
 // GUARDS: form-of-pills-rule-v3-the-pointer-stays-the-sources-bytes-the-resolution-rides-beside-it-a-pure-pointer-prints-the-english-the-lanes-map-carries-one-reading-one-pill, pointer-one-pill-rule-v1-a-pointer-whose-resolution-prints-as-another-reading-of-the-card-is-that-readings-pill-the-pointer-beside-it
 // A READING THAT POINTS AT ANOTHER WORD'S READING (the corpus lane's map of
@@ -118,12 +119,15 @@
 // Usage: node tools/check-form-of-v1.mjs [url-base]
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+// THE POINTERS ARE WIKTIONARY'S, which rests shut since the owner's twelve of 19 November 2026: every page these laws open
+// has the dictionaries that rest shut opened for the load (?kinds=open), on the older card, where such a pill stands.
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { zoneUrls, zoneIdOf } from "./zones-on-disk-v1.mjs";
 import { sha256Of } from "./pinned-v1.mjs";
 import { rulingsPinned } from "./rulings-v1.mjs";
 import { pointerMap } from "./pointer-map-v1.mjs";
 import { openFollower, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";
+import { holdsWords } from "./folded-rows-v1.mjs";
 import { openRouteStore, routePrinted, printedForm, readingKey } from "./gloss-store-v1.mjs";
 import { pageReading } from "./page-reading-v1.mjs";
 import { STATES, lineOfPill } from "./card-readings-v1.mjs";
@@ -320,20 +324,35 @@ const placedSince = (key, row) => {
   } catch (e) { if (e instanceof FollowFault) faults.push(e.message); else throw e; }
   // the lane's own tally of the 458 pure pointers that had no English of their own, against the record
   const tally = { ruled_print: 0, served: 0, unresolved: 0 }, off = [];
+  // (THE LANE'S LAST WORD ON EACH, ship 45, 23 December 2026: the 458 are listed by map v1.4, and a later receipt names,
+  // by its number in the map, a line whose state it changes: v1.6 gives 2 pointers their ruled print, their English now
+  // standing among the glosses of the pointer's own row. Each so named is held to the store: its row has to hold both)
   const the458 = laneMap ? laneMap.relays.flatMap((r) => r.files.the_458 || []) : [];
+  const later = new Map();
+  for (const r of laneMap ? laneMap.relays : []) for (const x of (r.files.receipt || {}).in_their_own_row_now || []) {
+    later.set(tupleId(x.key, x.m, x.text), x);
+    const own = (store.routesFor(x.key) || []).filter((row) => String(row[3]) === x.m && holdsWords(row, x.text) && holdsWords(row, x.english));
+    if (!own.length) off.push(`${x.key} ${x.m}: relay ${r.relay} says «${x.english}» stands in the pointer's own row, and no row of the store holds both`);
+  }
+  const met = new Set();
   for (const t of the458) {
+    const x = later.get(tupleId(t.key, t.m_id, t.text));
+    if (x) { met.add(x); if (x.from !== t.v1_4.state) off.push(`${t.key} ${t.m_id}: the later receipt moves it from ${x.from}, and v1.4 has it ${t.v1_4.state}`); }
+    const last = x ? { state: x.to, english: x.english } : t.v1_4;
     const e = (rec.keys[t.key] || []).find((x) => x.m === t.m_id && x.t === t.text);
     const state = !e || !e.resolved ? "unresolved" : e.resolved.ruled ? "ruled_print" : "served";
     tally[state] += 1;
-    if (state !== t.v1_4.state || (e && e.resolved && e.resolved.text !== t.v1_4.english)) off.push(`${t.key} ${t.m_id}: the lane says ${t.v1_4.state} «${String(t.v1_4.english).slice(0, 30)}», the record ${state}`);
+    if (state !== last.state || (e && e.resolved && e.resolved.text !== last.english)) off.push(`${t.key} ${t.m_id}: the lane says ${last.state} «${String(last.english).slice(0, 30)}», the record ${state}`);
   }
-  const lanes = (laneReceipt.the_458 || {}).v1_4 || null;
+  for (const x of later.values()) if (!met.has(x)) off.push(`${x.key} ${x.m}: a later receipt moves it, and it is none of the 458`);
+  // the tally of the lane's last map that gives one
+  const lanes = Object.entries(laneReceipt.the_458 || {}).filter(([v, x]) => /^v1_\d+$/u.test(v) && x && x.ruled_print).sort((a, b) => Number(b[0].slice(3)) - Number(a[0].slice(3))).map(([, x]) => x)[0] || null;
   const laneTally = lanes ? { ruled_print: lanes.ruled_print.lines, served: lanes.served.lines, unresolved: lanes.unresolved.lines } : null;
   if (the458.length && JSON.stringify(tally) !== JSON.stringify(laneTally)) off.push(`the record's tally ${JSON.stringify(tally)} is not the lane's receipt's ${JSON.stringify(laneTally)}`);
   check("F9  every ruled print the record prints is the lane's, byte for byte, credited to its pointer's own m id, served false, read from a file the lane's receipt names; every ruled print of the map, on every slot, is served by no row of its source that stood where the lane looked when the map was made; the lane's tally of the 458 is the record's",
     ruledPrinted.length > 0 && faults.length === 0 && off.length === 0,
     faults.length || off.length ? `${faults.length + off.length} · ${[...faults, ...off].slice(0, 3).join(" · ")}`
-      : `${ruledPrinted.length} ruled prints (${Object.entries(byFile).map(([f, n]) => `${f} ${n}`).join(", ")}) of the map's ${all} on every slot · the map made on store ${madeOn}; ${follow.rounds.length} round(s) of named lists since, ${named.length} row(s) they put where a ruled print's source now serves its text, on ${slots.size} slot(s) of ${linesNamed.size} line(s) (${namedPrinted} of the rows on ${slotsPrinted.size} slot(s) the record prints)${named.length ? `: ${named.slice(0, 3).join(" · ")}` : ""} · the 458: ${tally.ruled_print} ruled prints, ${tally.served} served, ${tally.unresolved} unresolved, as the lane's receipt says`);
+      : `${ruledPrinted.length} ruled prints (${Object.entries(byFile).map(([f, n]) => `${f} ${n}`).join(", ")}) of the map's ${all} on every slot · the map made on store ${madeOn}; ${follow.rounds.length} round(s) of named lists since, ${named.length} row(s) they put where a ruled print's source now serves its text, on ${slots.size} slot(s) of ${linesNamed.size} line(s) (${namedPrinted} of the rows on ${slotsPrinted.size} slot(s) the record prints)${named.length ? `: ${named.slice(0, 3).join(" · ")}` : ""} · the 458: ${tally.ruled_print} ruled prints, ${tally.served} served, ${tally.unresolved} unresolved, as the lane's receipt says${later.size ? `, ${later.size} of them moved by a later receipt than the list's` : ""}`);
   console.log(`--  F9 the text against the source's own file is not judged here: the lane's source files (${Object.keys(files).join(", ")}) are not kept in this tree; ${ruledPrinted.length} ruled prints counted`);
 }
 
@@ -351,7 +370,7 @@ const placedSince = (key, row) => {
     const where = `line ${r.line}: ${r.m} rank ${r.rank} at ${r.key} «${String(r.text).slice(0, 40)}»`;
     let went;
     try { went = follow.nowOf([r.key, r.rank, r.m, sha16Of(r.text)]); } catch (e) { if (e instanceof FollowFault) { faults.push(`${where}: ${e.message}`); continue; } throw e; }
-    if (went.state === "struck" || went.state === "withheld") { faults.push(`${where} was ${went.state} by ${went.by.list} since the map was made`); continue; }
+    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { faults.push(`${where} was ${went.state} by ${went.by.list} since the map was made`); continue; }
     if (went.state === "re-keyed") { followed += 1; movedRows.add(tupleId(r.key, r.rank, r.m, r.text)); }
     const rows = (store.routesFor(went.name[0]) || []).filter((x) => x[0] === went.name[1] && String(x[3]) === r.m && String(x[1]) === r.text);
     if (rows.length !== 1) faults.push(`${where} stands ${rows.length} times at ${went.name[0]} rank ${went.name[1]}`);
@@ -386,7 +405,7 @@ const MAX = 12, MAX_SLASHED = 6, MAX_RULED = 6;
       seen.add(w.k);
       const rows = (store.routesFor(w.k) || []).filter((r) => store.index.m_sources[r[3]]);
       const carried = (x) => x.resolved && store.carriersOf(rows, x.t).some((r) => String(r[3]) === x.m);
-      const here = { url: base ? `${base}/zone.html?b=${id}` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
+      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling&kinds=open` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
       const plain = plainOnes.length < MAX ? l.find((x) => !x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
       const slash = slashed.length < MAX_SLASHED ? l.find((x) => x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
       const ruled = ruledOnes.length < MAX_RULED ? l.find((x) => carried(x) && x.resolved.ruled) : null;
@@ -577,7 +596,7 @@ else {
         if (!pr.some((r) => String(r[3]) === x.m) || pr.some((r) => forbidsCut(r[3]) || !isPointer(r, x.t))) return false;
         return store.carriersOf(rows, x.resolved.text).some((r) => !forbidsCut(r[3]) && !isPointer(r, x.resolved.text));
       };
-      const here = { url: base ? `${base}/zone.html?b=${id}` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
+      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling&kinds=open` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
       const ef = wantFold ? l.find(folds13) : null;
       if (ef) { seenF.add(w.k); folds.push({ ...here, e: ef }); }
       const ea = l.find((x) => lineIs(x) && folds13(x));
@@ -660,7 +679,7 @@ else {
     const ctx = await b.newContext({ viewport: { width: 1100, height: 900 } });
     let letGo = () => {};
     try {
-      await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* a device that keeps nothing */ } }, STATES.lifted.keep);
+      await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* a device that keeps nothing */ } }, { ...STATES.lifted.keep, "fh.parked-2026-10-24": "1", "fh.pointing-stands-2026-11-06": "1" });
       const q = await ctx.newPage();
       q.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
       const held = new Promise((r) => { letGo = r; });
@@ -713,7 +732,7 @@ else {
       const row = (store.routesFor(w.k) || []).find((r) => !Array.isArray(r[7]) && !Array.isArray(r[8]) && mixedOf.get(w.k).some((l) => l.m_id === String(r[3]) && l.text === String(r[1])));
       if (!row) continue;
       seen.add(w.k);
-      picks.push({ url: base ? `${base}/zone.html?b=${zid}` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
+      picks.push({ url: base ? `${base}/zone.html?b=${zid}&rail=all&card=spelling&kinds=open` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
     }
   }
   const faults = [], judged = [];

@@ -26,7 +26,11 @@
 //       words, definition, year and headwords, and the entries (n, t, b) the line names, with what the index of
 //       the row entries says a struck row's line gave it as that row's twin and nothing else (the pointed forms
 //       own-pointing-rule-v1 lays after a bare row's own headwords are that rule's). A row a later round took,
-//       moved or retexted is followed there by the row-strikes record and counted, never guessed
+//       moved or retexted is followed there by the row-strikes record and counted, never guessed. Since ship 45
+//       (23 December 2026) a row folded or retexted by the rounds that made the dictionaries' rows whole has to
+//       have kept the line's words in a row that stands (tools/folded-rows-v1.mjs); and a row of a source the row
+//       entries ledger in force reads row by row may carry more of its own source's entries than its landing
+//       named, never fewer (relay v246's ledger was read at the store as served, landed rows and all)
 //   G5  each line not landed names the rows of its own source that print its words under its key, and such a
 //       row stands there now. Or it is held with its source (22 November 2026, the corpus lane's v210: a list's pin
 //       may hold sources back, held_sources, each with why): such a line stands only where the pin's list holds
@@ -41,6 +45,7 @@
 //
 // The words are found in the data, never named. A tree with no pin of the landings is skipped (exit 3).
 // Run: node tools/check-landings-v1.mjs [--store data/route-store]
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join, dirname } from "node:path";
@@ -48,6 +53,7 @@ import { fileURLToPath } from "node:url";
 import { openRouteStore, factsOf } from "./gloss-store-v1.mjs";
 import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
 import { openFollower, sha16Of, FollowFault, RECORD_FILE } from "./row-strikes-follow-v1.mjs";
+import { whereItStands } from "./folded-rows-v1.mjs";
 import { headwordsBeforeOwnPointing } from "./apply-own-pointing-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -73,7 +79,7 @@ const pin = JSON.parse(readFileSync(join(HOME, "PIN.json"), "utf8"));
 const lists = Array.isArray(pin.lists) ? pin.lists : [];
 const store = openRouteStore(STORE);
 const index = store.index;
-const record = existsSync(join(DATA, RECORD_FILE)) ? JSON.parse(readFileSync(join(DATA, RECORD_FILE), "utf8")) : { rounds: [] };
+const record = existsSync(join(DATA, RECORD_FILE)) ? readRowStrikesFile(join(DATA, RECORD_FILE)) : { rounds: [] };
 const rounds = record.rounds || [];
 
 // ---- G1: the pin and its bytes ---------------------------------------------------------------------------------------
@@ -206,20 +212,26 @@ const ROUND_OF = new Map();   // a list's id -> its round
   const given = new Map();
   const rec = index.row_entries || null;
   for (const p of (rec && rec.followed && Array.isArray(rec.followed.entries_given_to_a_twin)) ? rec.followed.entries_given_to_a_twin : []) if (Array.isArray(p.to)) given.set([p.to[0], p.to[1], String(p.to[2]), p.to[3]].join(sep), p.gave || {});
-  let stand = 0, withFacts = 0, twins = 0;
+  let stand = 0, withFacts = 0, twins = 0, readMore = 0;
+  // the sources whose every row the row entries ledger in force reads (relay v246: it was read at the store as served,
+  // so a landed row has its own line there): it may give a row more of its own source's entries than its landing named
+  const inLedger = new Set(Object.keys((() => { try { const p = JSON.parse(readFileSync(join(DATA, "row-entries", "PIN.json"), "utf8")); return JSON.parse(readFileSync(join(DATA, "row-entries", p.folder, p.receipt.file), "utf8")).by_source || {}; } catch { return {}; } })()));
   const since = {};
   for (const l of lists) {
     const got = READ.get(l.id), r = ROUND_OF.get(l.id);
     if (!got || !r) continue;
     let follow = null;
     try { follow = openFollower({ data: DATA, index, readAt: r.store_version.now }); } catch (e) { if (!(e instanceof FollowFault)) throw e; faults.push(`${l.id}: ${e.message}`); continue; }
+    const standsAt = whereItStands({ store, follow });
     for (const [i, x] of got.landed.entries()) {
       const where = `${l.id} line ${i + 1} (${x.m} rank ${x.rank})`;
       let now = null;
       try { now = follow.nowOf([x.key, x.rank, x.m, sha16Of(x.route)]); } catch (e) { if (!(e instanceof FollowFault)) throw e; faults.push(`${where}: ${e.message}`); continue; }
       if (now.state !== "served") {
-        // a later round took, moved or retexted it: that round's own check answers for the row
+        // a later round took or moved it: that round's own check answers for the row; one that made it whole (rounds 25 to
+        // 28: retexted, or folded into its entry or meaning) has to have kept the line's words, in a row that stands
         since[now.state] = (since[now.state] || 0) + 1;
+        if (now.state === "folded" || now.state === "retexted") { const w = standsAt([x.key, x.rank, x.m, sha16Of(x.route)], x.route); if (!w.ok) faults.push(`${where}: ${w.said}`); }
         continue;
       }
       const rows = (store.routesWhole(x.key) || []).filter((row) => String(row[3]) === x.m && row[1] === x.route);
@@ -231,13 +243,16 @@ const ROUND_OF = new Map();   // a list's id -> its round
       const gave = given.get([x.key, x.rank, x.m, sha16Of(x.route)].join(sep)) || null;
       const want = {};
       for (const k of FACTS) { const all = [...((x.facts || {})[k] || []), ...((gave || {})[k] || [])]; if (all.length) want[k] = all; }
-      if (!same(mineOf(factsOf(row)), mineOf(want))) faults.push(`${where}: its row carries ${JSON.stringify(mineOf(factsOf(row)))}, and its line${gave ? " with what its struck row's line gave" : ""} names ${JSON.stringify(mineOf(want))}`);
+      const has = mineOf(factsOf(row));
+      const allThere = has && FACTS.every((k) => (want[k] || []).every((v) => (has[k] || []).includes(v)));
+      if (!same(has, mineOf(want)) && allThere && inLedger.has(x.m)) readMore += 1;
+      else if (!same(has, mineOf(want))) faults.push(`${where}: its row carries ${JSON.stringify(mineOf(factsOf(row)))}, and its line${gave ? " with what its struck row's line gave" : ""} names ${JSON.stringify(mineOf(want))}`);
       stand += 1; if (mineOf(want)) withFacts += 1; if (gave) twins += 1;
     }
   }
   const moved = Object.keys(since).sort().map((s) => `${nf(since[s])} ${s} by a round since`).join(", ");
   check("G4  each landed line stands as one row under its key, at its rank, of its source, with the line's words, definition, year, headwords and entries, and what a struck row's line gave it as that row's twin", faults.length === 0 && ROUND_OF.size > 0,
-    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(stand)} rows stand · ${nf(withFacts)} carry entries · ${nf(twins)} given a struck row's entries as its twin${moved ? ` · ${moved}` : ""}`);
+    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(stand)} rows stand · ${nf(withFacts)} carry entries · ${nf(twins)} given a struck row's entries as its twin${readMore ? ` · ${nf(readMore)} given more of their own source's entries by the row entries ledger in force, which reads their source row by row` : ""}${moved ? ` · ${moved}` : ""}`);
 }
 
 // ---- G5: each line not landed is printed by its own source, or held with its source ---------------------------------

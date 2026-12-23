@@ -36,10 +36,20 @@
 //       and is counted so; a line whose row a round retexted since (relay
 //       v187's words back, row-strike-rule-v7) finds it at its key and rank
 //       under the words it took, as the follower answers
-//       (row-strikes-follow-rule-v2), and the row keeps its mark
+//       (row-strikes-follow-rule-v2), and the row keeps its mark.
+//       SINCE THE ENTRIES OF BDB STAND WHOLE (relay v236, round 27; ship 45,
+//       23 December 2026) no opening is a row of its own, and none may carry
+//       the mark: a whole entry is a reading, and the mark would take its
+//       pill off the card. A line whose row that round took finds its words
+//       in the entry, which stands: letter for letter, or, for a piece whose
+//       middle our build had cut out, word by word in their order; and the
+//       few that hold neither way are counted, and no more let stand than
+//       are known
 //   O4  the store's index names the rule, the pin, the list and the ruling,
 //       totals that are a recount's, and the rounds since as the record
-//       gives them, the rows retexted and followed among them
+//       gives them, the rows retexted and followed among them; or, where
+//       the tool has not run since the entries were made whole (it does not
+//       run on this store), its last run's own record, as its receipt has it
 //   O5  the store reader: a marked row gives no reading and names its sense
 //       as its line does, and the readings of a key that holds one are the
 //       readings of its other rows; the page's own functions, read out of
@@ -56,6 +66,12 @@
 //       words
 //   O8  a marked row the switches withhold is no note; under "keep" every
 //       marked row of the key is one
+//       O7 to O9 have nothing to ask of a store that marks no row; O10 is
+//       then asked in their place
+//   O10 on the page, at a word whose key holds a whole entry that took
+//       listed openings: the card prints no note of an opening, and no pill
+//       is an opening's words cut off again, unless another row of the key
+//       prints the same
 //   O9  where the switches keep marked rows and no reading, the notes stand
 //       in the readings' band (judged where a served word is so; said in
 //       words where none is)
@@ -73,6 +89,7 @@
 // Run: node tools/check-sense-openings-v1.mjs
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { cardOfRow, unpackLeaders } from "./lattice-lib-v1.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openRouteStore, factsOf, readingKey, routePrinted, senseOpened, SENSE_OPENINGS_RULE_ID, SENSE_OPENINGS_PRINT } from "./gloss-store-v1.mjs";
@@ -80,13 +97,14 @@ import { nameWithheld } from "./names-gate-v1.mjs";
 import { placeEntry, placeTags, bdbEntriesAt, entryVerdict } from "./entry-gate-v1.mjs";
 import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
 import { rulingsPinned, rulingOf, cited } from "./rulings-v1.mjs";
-import { openFollower, followedRecord, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";
+import { openFollower, followedRecord, sha16Of, readRowStrikesFile, RECORD_FILE, FollowFault } from "./row-strikes-follow-v1.mjs";
+import { whereItStands, holdsWordsInOrder } from "./folded-rows-v1.mjs";
 import { gradeRow, isPointed, heldByPointing } from "./pointing-grade-v1.mjs";
-import { fnv1a } from "./lattice-lib-v1.mjs";
 import { isOtherStem } from "./stem-family-v1.mjs";
 import { stemsId } from "./stems-extension-v1.mjs";
 import { openBesideTheStore, rowsBeside } from "./rows-beside-the-store-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
+import { openOrders } from "./zone-orders-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
 import { plainWord, openGatedCard } from "./gated-card-v1.mjs";
@@ -174,6 +192,13 @@ let follow = null, followWhy = "the lane's receipt was not read, so the version 
 if (theirs) try { follow = openFollower({ data: dirname(STORE), index, readAt: (((theirs.inputs || {}).route_store || {}).store_version) || null }); } catch (e) { if (e instanceof FollowFault) followWhy = e.message; else throw e; }
 const listedNow = new Map();   // key now -> "rank route" -> the entry and point the line gives
 const goneLines = [], rekeyedLines = [], retextedLines = [], followFaults = [];
+// the lines whose row the round that made BDB's entries whole took, each in its entry: key -> the openings' words under it
+const inTheEntry = { letter: 0, inOrder: [], not: [], at: new Map() };
+const standsAt = follow ? whereItStands({ store, follow }) : null;
+const WHOLE_ENTRY = "bdb_entry";
+// the lines whose words the entry holds neither letter for letter nor in their order, as known: our build had cut a witness's
+// sign in two («L» for BDB's ᵐ5L), so one word of each is no word of the entry
+const NOT_WORD_FOR_WORD = 9;
 for (const [k, mine] of listed) for (const [id, opens] of mine) {
   const [rank, route] = [Number(id.slice(0, id.indexOf("\u0001"))), id.slice(id.indexOf("\u0001") + 1)];
   let went = { state: "served", name: [k, rank] };
@@ -182,7 +207,17 @@ for (const [k, mine] of listed) for (const [id, opens] of mine) {
     if (acted.length > 1) { followFaults.push(`rounds since acted on rows of ${acted.length} sources of the ruling's ledger under one line's key, rank and words (rank ${rank})`); continue; }
     if (acted.length) went = acted[0];
   } catch (e) { if (e instanceof FollowFault) { followFaults.push(e.message); continue; } throw e; }
-  if (went.state === "struck" || went.state === "withheld") { goneLines.push(went); continue; }
+  if ((went.state === "folded" || went.state === "retexted") && went.by && went.by.kind === WHOLE_ENTRY) {
+    const m = [...ruled].sort().find((x) => { try { return follow.nowOf([k, rank, x, sha16Of(route)]).state !== "served"; } catch { return false; } });
+    const w = standsAt([k, rank, m, sha16Of(route)], route), where = `${k} (${m}, rank ${rank}) «${route.slice(0, 40)}»`;
+    if (!w.rows.length) followFaults.push(`${where}: ${w.said}`);
+    else if (w.ok) inTheEntry.letter += 1;
+    else if (w.rows.some((r) => holdsWordsInOrder(r, route))) inTheEntry.inOrder.push(where);
+    else inTheEntry.not.push(where);
+    (inTheEntry.at.get(k) || inTheEntry.at.set(k, []).get(k)).push({ m, route });
+    continue;
+  }
+  if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneLines.push(went); continue; }
   if (went.state === "re-keyed") rekeyedLines.push(went);
   // a row a round retexted since (relay v187's words back, row-strike-rule-v7) stands at its key and rank under the words
   // it took (the follower's answer, row-strikes-follow-rule-v2), and keeps its mark
@@ -217,15 +252,29 @@ const keysWithAMark = new Set();
   for (const [k, mine] of listedNow) for (const id of mine.keys()) { const n = met.get(`${k}\u0001${id}`) || 0; if (!n) none += 1; else if (n > 1) several += 1; }
   const t = (rec && rec.totals) || {};
   if (!ruled.size) faults.push("no source of the store is under the ruling's ledger");
+  if (inTheEntry.not.length > NOT_WORD_FOR_WORD) faults.push(`${nf(inTheEntry.not.length)} line(s) whose words their whole entry does not hold, and ${NOT_WORD_FOR_WORD} are known: ${inTheEntry.not.slice(0, 3).join(" · ")}`);
   if (none) faults.push(`${none} line(s) find no row, and no round of the row-strikes record struck, withheld or moved their row`);
   if (goneLines.length !== (t.lines_that_find_no_row || 0)) faults.push(`${goneLines.length} line(s) name a row a round struck or withheld since, and the index says ${t.lines_that_find_no_row || 0}`);
   if (several !== (t.lines_that_find_more_than_one_row || 0)) faults.push(`${several} line(s) find more rows than one, and the index says ${t.lines_that_find_more_than_one_row || 0}`);
-  check("O3  every listed line finds exactly one row among the rows of the ruling's ledger where the row-strikes record says its row stands, that row carries the line's entry and point, and no other row carries the mark; a line whose row a round struck or withheld since finds none", listed.size > 0 && faults.length === 0,
-    faults.length ? `${nf(faults.length)}${strays ? ` (${nf(strays)} rows carry the mark unlisted)` : ""} · ${first(faults)}` : `${nf(rows)} rows read · ${nf(ruledRows)} of ${[...ruled].sort().join(", ")} · ${nf(marked)} carry the mark, each a listed line's one row, under ${nf(keysWithAMark.size)} keys · since store ${follow.readAt}, ${follow.rounds.length} round(s): ${goneLines.length} line(s) name a row struck or withheld, ${rekeyedLines.length} followed to another key`);
+  check("O3  every listed line finds exactly one row among the rows of the ruling's ledger where the row-strikes record says its row stands, that row carries the line's entry and point, and no other row carries the mark; a line whose row a round struck or withheld since finds none, and one whose entry was made whole since finds its words in the entry, which carries no mark", listed.size > 0 && faults.length === 0,
+    faults.length ? `${nf(faults.length)}${strays ? ` (${nf(strays)} rows carry the mark unlisted)` : ""} · ${first(faults)}` : `${nf(rows)} rows read · ${nf(ruledRows)} of ${[...ruled].sort().join(", ")} · ${nf(marked)} carry the mark, each a listed line's one row, under ${nf(keysWithAMark.size)} keys · since store ${follow.readAt}, ${follow.rounds.length} round(s): ${goneLines.length} line(s) name a row struck or withheld, ${rekeyedLines.length} followed to another key${inTheEntry.at.size ? `, ${nf(inTheEntry.letter + inTheEntry.inOrder.length + inTheEntry.not.length)} in their whole entry (${nf(inTheEntry.letter)} letter for letter, ${nf(inTheEntry.inOrder.length)} word by word, ${nf(inTheEntry.not.length)} neither, as known)` : ""}`);
 }
+let beforeWhole = false;
 {
   const faults = [];
-  if (!rec) faults.push("the index holds no sense_openings record");
+  // the rounds that made the dictionaries' rows whole, and whether the tool has run since
+  const history = index.store_version_history || [], moveTo = (v) => history.map((h) => h.now).lastIndexOf(v), dayOf = (v) => (history[moveTo(v)] || {}).on || "";
+  const wholeAt = (() => { const r = (readRowStrikesFile(join(dirname(STORE), RECORD_FILE)) || { rounds: [] }).rounds.find((x) => (x.rows || []).some((y) => y.kind === WHOLE_ENTRY)); return r ? dayOf((r.store_version || {}).now) : null; })();
+  const before = !!rec && !!wholeAt && String(rec.applied_on) < String(wholeAt);
+  if (before) {
+    const RECEIPT = join(K3, "data", "sense-openings-receipt-v1.json");
+    const last = existsSync(RECEIPT) ? (JSON.parse(readFileSync(RECEIPT, "utf8")).runs || []).at(-1) : null;
+    if (rec.rule_id !== SENSE_OPENINGS_RULE_ID || rec.pin !== `${HOME}/PIN.json` || rec.relay !== pin.relay) faults.push("the record names another rule, pin or relay");
+    if (!last) faults.push("no receipt of the rule's runs is here (data/sense-openings-receipt-v1.json)");
+    else if (last.ran_at !== rec.applied_on || !same(last.totals, rec.totals) || !same(last.followed, rec.followed)) faults.push(`the record is not its last run's own (${rec.applied_on}; the receipt's last ran ${last.ran_at})`);
+    if (marked) faults.push(`${nf(marked)} rows carry the mark, and no run has laid it since the entries were made whole`);
+    beforeWhole = true;
+  } else if (!rec) faults.push("the index holds no sense_openings record");
   else {
     if (rec.rule_id !== SENSE_OPENINGS_RULE_ID) faults.push("the record names another rule");
     if (rec.pin !== `${HOME}/PIN.json` || rec.relay !== pin.relay) faults.push("the record names another pin or relay");
@@ -238,7 +287,7 @@ const keysWithAMark = new Set();
     if (!follow) faults.push(followWhy);
     else if (!same(rec.followed, followedRecord(follow, { left: goneLines, rekeyed: rekeyedLines, retexted: retextedLines }))) faults.push("the record's account of the rounds since the list was read is not the row-strikes record's");
   }
-  check("O4  the store's index names the rule, the pin, the list and the ruling, totals that are a recount's, and the rounds since as the row-strikes record gives them", faults.length === 0, faults.length ? first(faults) : `${nf(marked)} rows marked of ${nf(lines.length)} listed · ruling ${ruling ? ruling.n : "?"}`);
+  check("O4  the store's index names the rule, the pin, the list and the ruling, totals that are a recount's, and the rounds since as the row-strikes record gives them; or, its last run older than the round that made the entries whole, that run's own record, and no row marked", faults.length === 0, faults.length ? first(faults) : beforeWhole ? `the record of the run of ${String(rec.applied_on).slice(0, 10)}, as its receipt has it (${nf(rec.totals.rows_marked)} marked then) · none marked now` : `${nf(marked)} rows marked of ${nf(lines.length)} listed · ruling ${ruling ? ruling.n : "?"}`);
 }
 
 // ---- O5: the store reader, and the page's own functions ---------------------------------------
@@ -285,13 +334,12 @@ const pageGrades = (rows, w, side) => {
   const gr = (side.grades || {})[w.s] || null;
   const lat = gr && (side.routes || {})[gr.k] ? side.routes[gr.k] : null;
   if (!lat && !own) return rows.map(() => "-");
-  const at = lat ? new Map(lat.f.map((fp, i) => [fp, i])) : null;
+  const cardOf = lat ? cardOfRow(side, store, gr.k) : null;
   return rows.map((row) => {
     const sg = own ? gradeRow(row, w.s) : "-";
-    if (sg !== "-" || !at) return sg;
-    const m = index.m_sources[row[3]];
-    const i = at.get(fnv1a(`${row[1]}|${m ? m.label : ""}`));
-    return i === undefined ? "-" : (gr.g[i] || "-");
+    if (sg !== "-" || !cardOf) return sg;
+    const i = cardOf(row);
+    return i < 0 ? "-" : (gr.g[i] || "-");
   });
 };
 const served = zonesServed().filter((z) => existsSync(join(ZONES, `${z}.lattice.bin`)));
@@ -315,8 +363,10 @@ const noteWordsOnly = (k, st = store) => {
 };
 for (const z of served) {
   const zone = gz(join(ZONES, `${z}.bin`));
-  const side = gz(join(ZONES, `${z}.lattice.bin`));
+  const side = unpackLeaders(gz(join(ZONES, `${z}.lattice.bin`)));
   const namesRead = !!((((zone.emitted_from || {}).toggles || {}).lattice || {}).names);
+  // (the witnessed columns ride in the book's orders sidecar since ship 45)
+  const orders = { ...(zone.gloss_orders || {}), ...((openOrders(join(ZONES, `${z}.bin`), index) || {}).gloss_orders || {}) };
   o6.books += 1;
   const baked = restsOffIn(kindsRec, zone) ? storeAtRest : store;
   if (baked === storeAtRest) o6.atRest += 1;
@@ -327,7 +377,7 @@ for (const z of served) {
   };
   for (const k of keysWithAMark) {
     if (zone.gloss && k in zone.gloss) judge(k, zone.gloss[k], "the key's line");
-    for (const [order, col] of Object.entries(zone.gloss_orders || {})) if (col && k in col) judge(k, col[k], `the column ${order}`);
+    for (const [order, col] of Object.entries(orders)) if (col && k in col) judge(k, col[k], `the column ${order}`);
   }
   for (const [s, g] of Object.entries(side.grades || {})) {
     if (!g || !keysWithAMark.has(g.k)) continue;
@@ -336,6 +386,15 @@ for (const z of served) {
     for (const [tags, at] of Object.entries(g.e || {})) for (const name of ["l", "la"]) if (at && Array.isArray(at[name])) judge(g.k, at[name][0], `the leader ${name} of ${s} at ${tags}`);
   }
   // the words for the page: a word of one region its place does not divide, whose key holds a note
+  for (const [si, sec] of more("whole") ? (zone.sections || []).entries() : []) {
+    const words = sec.words || [];
+    for (const [e, w] of words.entries()) {
+      if (!more("whole") || w.mark || !inTheEntry.at.has(w.k) || !plainWord(words, e)) continue;
+      const others = new Set(store.readingPool(rowsOf(w.k), "oldest").map((g) => readingKey(g.text)));
+      const cut = inTheEntry.at.get(w.k).map((x) => readingKey(x.route)).filter((x) => !others.has(x));
+      if (cut.length && !(picks.whole || []).some((x) => x.k === w.k)) (picks.whole ||= []).push({ zone: z, section: si, entry: e, label: sec.label, s: w.s, k: w.k, tags: placeTags(w), rows: rowsOf(w.k).length, cut, openings: inTheEntry.at.get(w.k).length });
+    }
+  }
   for (const [si, sec] of (zone.sections || []).entries()) {
     const words = sec.words || [];
     for (const [e, w] of words.entries()) {
@@ -373,7 +432,8 @@ check("O6  no line stands on a note: in every served book, the line a key carrie
   o6.faults.length ? `${nf(o6.faults.length)} · ${first(o6.faults)}` : `${o6.books} books (${o6.atRest} asked of the store at rest, as the record rests them) · ${nf(o6.texts)} lines and leaders under the ${nf(keysWithAMark.size)} keys that hold a note · at rest ${nf(placesWithANote)} word places print a note on their own card, ${nf(placesWithOnlyNotes)} of them and no reading`);
 
 // ---- O7, O8, O9: on the page -------------------------------------------------------------------
-const lacking = ["withNotes", "withheld"].filter((kind) => !picks[kind]);
+const noneMarked = marked === 0 && beforeWhole;
+const lacking = noneMarked ? [] : ["withNotes", "withheld"].filter((kind) => !picks[kind]);
 if (lacking.length) check("O7–O8 on the page", false, `no served word was found: ${lacking.map((k) => (k === "withNotes" ? "whose key holds a note the switches keep, beside a reading" : "whose key holds a note the switches withhold")).join("; ")}`);
 else {
   const tree = await serveTree(K3);
@@ -394,7 +454,12 @@ else {
     && got.notes.spans.every(([, , , text], i) => text.endsWith(`${want[i].point} ${want[i].text}`));
   const pillWith = (got, words) => got.said.find(([text, , ownText]) => [text, ownText].some((t) => t && words.includes(readingKey(t)))) || null;
   const say = (got) => (got.notes ? `${got.notes.said.length} note(s) ${got.notes.where ? `with the ${got.notes.where}` : "nowhere"}: "${String(got.notes.text).slice(0, 110)}"` : "the card says nothing of notes");
-  try {
+  if (noneMarked) try {
+    const [pick, got] = await own(picks.whole);
+    check("O10 at a word whose key holds a whole entry that took listed openings, the card prints no note of an opening, and no pill is an opening's words cut off again", !!pick && !got.fault && !got.notes.said.length && !got.notes.counted && got.said.length > 0 && !pillWith(got, pick.cut),
+      !pick ? (picks.whole ? JOINED(picks.whole) : "no served word was found whose key holds such an entry") : got.fault || `${where(pick)} · ${pick.openings} opening(s) in the key's whole entries · ${say(got)} · ${got.said.length} pills, ${pillWith(got, pick.cut) ? "one of them an opening's words" : "none of them an opening's words"}`);
+  } finally { await browser.close().catch(() => {}); await tree.close(); }
+  else try {
     {
       const [pick, got] = await own(picks.withNotes);
       check("O7  the card prints exactly the marked rows its switches keep as its notes, in the store's order, each with its entry, its point and its words, with the record of the reading held; and no pill prints a note's words",

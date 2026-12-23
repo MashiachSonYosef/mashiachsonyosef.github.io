@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card pieces
 // GUARDS: megacompspan-rule-v1-one-maqaf-run-one-card, weld-forms-rule-v1-a-joined-run-is-offered-in-every-form-a-source-published-and-in-no-form-it-did-not
 //
 // A MAQAF RUN'S CARD HOLDS ITS LATTICE: AS WRITTEN, JOINED, AND WORD BY WORD.
@@ -113,7 +114,7 @@ await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("
 // anymore thats a subtoggle"); it leads wherever TAHOT reads the word, and it
 // has its own check (check-line-reads-the-place-v1). A stored choice is kept.
 await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); } catch { /* a device that remembers nothing still reads */ } });
-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
+await p.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all&pieces=on`, { waitUntil: "networkidle" });
 await p.waitForSelector("section.seg .he-text .wb");
 await p.evaluate(async () => { let g = 0; while (g < 4000) { const n = document.querySelector("section.seg.seg-wait"); if (!n) break; n.scrollIntoView({ block: "center" }); await new Promise((r) => setTimeout(r, 5)); g += 1; } });
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: word-senses spelling-card
 // GUARDS: word-senses-rule-v1-a-word-sense-is-not-a-definition-and-prints-only-under-the-word-senses-switch-which-rests-off
 // LEDGER: -
 // no frame letter. A check reads the record, the overlay and the page, and judges them; it is not the ledger for one.
@@ -61,6 +62,7 @@
 //       2026: «should it say that in purple somewhere if we are stripping the brackets»)
 //
 // Run: node tools/check-word-senses-v1.mjs
+import { restOnOlderCard } from "./older-card-v1.mjs";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -307,6 +309,7 @@ try {
     if (!places.length) continue;
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
     try {
+      await restOnOlderCard(ctx);   // W4 presses reset, which puts the card back to where the page rests
       const p = await ctx.newPage();
       // the records of word senses the first page asks for, and how each was answered
       if (w2.said === null) p.on("response", (q) => { const u = new URL(q.url()); if (u.pathname.startsWith("/data/word-senses/")) w2.asked.push(`${u.pathname} ${q.status()}`); });
@@ -410,6 +413,7 @@ try {
   if (w5.work) {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
     try {
+      await restOnOlderCard(ctx);   // W4 presses reset, which puts the card back to where the page rests
       const p = await ctx.newPage();
       await p.addInitScript(() => { try { if (!sessionStorage.getItem("ws-check5")) { localStorage.clear(); sessionStorage.setItem("ws-check5", "1"); } } catch { /* a page with no memory is a first visit */ } });
       await p.goto(`${tree.base}/zone.html?b=${w5.work}&default=ubs&kinds=open`, { waitUntil: "networkidle", timeout: 120000 });
@@ -458,6 +462,7 @@ const legendPlaces = (id, most) => {
       if (!places.length) continue;
       const ctx = await b6.newContext({ viewport: { width: 412, height: 915 } });
       try {
+        await restOnOlderCard(ctx);
         const p = await ctx.newPage();
         // the pointing lifted ("keep"), so Jastrow's records reach the cards where the verse points the word
         // otherwise than Jastrow's headword; the legend is asked of the record printed, whatever withheld others

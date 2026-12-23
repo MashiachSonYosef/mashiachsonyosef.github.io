@@ -77,7 +77,8 @@ const rowsInPage = async ([want, perPillMs]) => {
   // a row's own words, the Hebrew apart: [["he", text] | ["t", text] | ["note", text] | ["br", ""]], the source's head, its
   // buttons and its unopened entry left out. A definition and the legend of its signs stand on lines of their own in the
   // reader (its classes defn and signs), so a break stands before each and after; what the page says about a row in its small
-  // letters (the legend, «cites this very word») is a note (23 December 2026: one flat text ran them into one another)
+  // letters (the legend, the abbreviations that stand in the entry with the credit of their list, «cites this very word») is
+  // a note (23 December 2026: one flat text ran them into one another)
   const segsOf = (row) => {
     const out = [];
     const put = (kind, t) => { if (!t) return; const last = out[out.length - 1]; if (last && last[0] === kind && kind === "t") last[1] += t; else out.push([kind, t]); };
@@ -89,7 +90,7 @@ const rowsInPage = async ([want, perPillMs]) => {
       // the sign between a word's parts, which the card spaces by its style alone
       if (n.classList.contains("plus")) { put("t", ` ${n.textContent.trim()} `); return; }
       if (n.classList.contains("cited-note")) { put("note", n.textContent); return; }
-      if (n.classList.contains("signs")) { put("br", " "); put("note", n.textContent); put("br", " "); return; }
+      if (n.classList.contains("signs") || n.classList.contains("abbr")) { put("br", " "); put("note", n.textContent.replace(/\s+/gu, " ").trim()); put("br", " "); return; }
       if (n.classList.contains("defn")) { put("br", " "); for (const c of n.childNodes) walk(c); put("br", " "); return; }
       for (const c of n.childNodes) walk(c);
     };
@@ -107,6 +108,10 @@ const rowsInPage = async ([want, perPillMs]) => {
     const t0 = performance.now();
     while (performance.now() - t0 < perPillMs) { await turn(); const b = pillsNow().find((x) => x.textContent === w); if (b && b.getAttribute("aria-pressed") === "true" && cardOf(b) !== "wait") break; }
     const listing = hud.querySelector(":scope > .place-card");
+    // (the abbreviations under an entry land after it, from files of their own: tools/place-card-v1.mjs putKey)
+    const keysIn = () => !listing || !listing.querySelector('[data-key="asked"]');
+    while (!keysIn() && performance.now() - t0 < perPillMs) await turn();
+    if (!keysIn()) return { fault: `the abbreviations under «${w}» did not come` };
     // (BDB is one pill of two files, zone.html BDB IS ONE PILL: the press shows the entry its pill says and, under it, the
     // unabridged record of the same number; the pill's own entry is the card here)
     const shown = listing ? [...listing.querySelectorAll(".row")].filter((r) => r.querySelector(":scope > .src") && !r.hidden) : [];

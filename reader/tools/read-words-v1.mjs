@@ -210,9 +210,6 @@ export const receiptAgainst = ({ pin, receipt, amendment, secondAmendment }, pas
   return out;
 };
 
-/** The lattice positions file the lane read a book's places from, by its sha256, as the lane's receipt names it; null where it names none. */
-export const latticeRead = (receipt, book) => (((receipt && receipt.inputs) || {})[`lattice v12 ${book}`] || {}).sha256 || null;
-
 /** The readings the pin holds by name (named_readings): [{ book, ref, read_word, reads }], `reads` as the list gives the read word's pieces, a slash between them. */
 export const namedReadings = (pin) => (Array.isArray(pin.named_readings) ? pin.named_readings : []);
 // what the list gives the read word a named reading points at, written the same way; null where it gives no such read word

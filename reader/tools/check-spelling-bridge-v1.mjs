@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: pieces
 // GUARDS: spelling-bridge-rule-v1-where-our-text-spells-a-word-otherwise-and-step-names-our-spelling-the-place-reads-steps-own-words-for-it-cut-on-our-letters
 // LEDGER: -
 // no frame letter. A check reads the bridge's pin, the zones, the records of
@@ -88,7 +89,7 @@
 //       words it; and the part with its square and angle brackets taken
 //       out, its spaces closed and its ends trimmed, character by character,
 //       is v1's English for the piece on v1's own line
-//   B5  on the page as a first visit opens it, in each book the pin names a
+//   B5  on the page with a word's pieces asked for (?pieces=on, on the older card), in each book the pin names a
 //       reading of: the line under every laid place of the book is as B4
 //       owes it; and the card opened on a named place stands on the place's
 //       own division with its core block pressed, says the place's reading
@@ -328,7 +329,7 @@ if (NODE_ONLY) { console.log(bad ? `\n${bad} FAILED` : "\nall checks passed (the
         const p = await ctx.newPage();
         const errors = [];
         p.on("pageerror", (e) => errors.push(String(e && e.message)));
-        await p.goto(`${tree.base}/zone.html?b=${book}`, { waitUntil: "networkidle" });
+        await p.goto(`${tree.base}/zone.html?b=${book}&pieces=on&card=spelling`, { waitUntil: "networkidle" });
         const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);
         if (!drew) { faults.push(`${book}: the page drew no word within a minute${errors.length ? ` (it threw: ${errors[0]})` : ""}`); continue; }
         for (const x of list) {
@@ -378,7 +379,7 @@ if (NODE_ONLY) { console.log(bad ? `\n${bad} FAILED` : "\nall checks passed (the
     }
   } finally { await browser.close(); await tree.close(); }
   const due = at.filter((x) => books.includes(x.place.book)).length;
-  check("B5  on the page as a first visit opens it, in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
+  check("B5  on the page with a word's pieces asked for (?pieces=on, on the older card), in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
     faults.length === 0 && read.lines === due && read.cards.length === NAMED.length,
     faults.length ? `${faults.length} · ${first(faults, 4)}` : `${read.lines} lines in ${books.length} books are their place's pieces (${read.standing || 0} of them STEP's reading, which stands there) · the cards: ${read.cards.join(" · ")}`);
 }

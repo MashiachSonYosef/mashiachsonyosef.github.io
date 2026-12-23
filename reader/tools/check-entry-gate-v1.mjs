@@ -14,7 +14,7 @@
 // one in force) gives each row the entry its own source files it under;
 // tools/apply-row-entries-v1.mjs writes that on the row (the facts slot);
 // the lattice gives each place the entry that stands there, and
-// tools/project-lattice-v12-v1.mjs writes that on the word (tg) and bakes
+// tools/project-lattice-v13-v1.mjs writes that on the word (tg) and bakes
 // the leaders at each kind of place (grades[surface].e, keyed as
 // tools/place-leaders-v1.mjs says: the place's tags, and whether it is a
 // name, which the names gate asks beside this one); the page asks the entry
@@ -37,7 +37,18 @@
 //       pointed head form, 23 November 2026); opens an entry and the point of the numbered sense
 //       the row opens (tools/apply-sense-openings-v1.mjs; which rows carry it
 //       is check-sense-openings-v1's to hold); and no row ends in an empty
-//       slot
+//       slot. The facts the corpus lane's reissue wrote (relay v246; ship 45,
+//       23 December 2026) are known by name in tools/gloss-store-v1.mjs
+//       (FACTS_OF_THE_REISSUE), each on the sources that may carry it, and
+//       are held to what the relay's rule says each is: `work` stands on
+//       every row of the eight sources that print another's work and says
+//       whose; `senses` on every row of MACULA, TAHOT and TBESH, most places
+//       first; `also` names a source that reads the words and has no row of
+//       them under the key; `repeats` a row of the key that has the words;
+//       `ubs` and `read_at` stand on every row of UBS's dictionary; and
+//       `respelled`, which is ours, never stands without the source's own
+//       words as shown beside it. A key no list names is still refused, and
+//       so is one on a source it is not for
 //   E3  the store's index names the rule, the pin, the ledger and totals
 //       that are a recount's; its record of how the store has moved on since
 //       the ledger was read is the row-strikes record's own, counted again
@@ -162,11 +173,13 @@
 // Run: node tools/check-entry-gate-v1.mjs [--ledger <the pinned ledger>] [--ledger-was <the ledger it replaces>] [--list <a list the pin names>]... [--lattice <dir>]
 import { readFileSync, readdirSync, existsSync, createReadStream } from "node:fs";
 import { gunzipSync, createGunzip } from "node:zlib";
+import { unpackLeaders } from "./lattice-lib-v1.mjs";
+import { positionsFile } from "./lattice-v13-v1.mjs";
 import { createInterface } from "node:readline";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openRouteStore, factsOf, FACTS_SLOT, FACTS_WRITTEN_BY, readingKey } from "./gloss-store-v1.mjs";
+import { openRouteStore, factsOf, FACTS_SLOT, FACTS_WRITTEN_BY, readingKey, FACTS_OF_THE_REISSUE, reissueFactOn } from "./gloss-store-v1.mjs";
 import { ENTRY_GATE_RULE_ID, numberOf, tagOf, letteredOf, placeEntry, placeTags, lemmaEntries, entrySaid, bdbEntriesAt, entryVerdict } from "./entry-gate-v1.mjs";
 import { readKinds, restsOffIn } from "./dictionary-kinds-v1.mjs";
 import { nameWithheld } from "./names-gate-v1.mjs";
@@ -345,7 +358,7 @@ if (pin.moves) {
       moves.push(x);
       // where the row the line names stands now: as named, under the key a round moved it to, or nowhere
       const went = follow ? follow.nowOf([x.k, x.rank, x.m, sha16Of(x.text)]) : { state: "served", name: [x.k, x.rank] };
-      if (went.state === "struck" || went.state === "withheld") { x.gone = went; continue; }
+      if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { x.gone = went; continue; }
       [x.k_now, x.rank_now] = went.name;
       // a row retexted since stands under the words it took
       x.text_now = went.state === "retexted" ? went.text : x.text;
@@ -358,6 +371,35 @@ if (pin.moves) {
 // the facts some tool writes: the keys of the facts slot, as tools/gloss-store-v1.mjs names them in one place
 // (FACTS_WRITTEN_BY; ship 5 added UBS's collocations and picked_at)
 const KNOWN = new Set(Object.keys(FACTS_WRITTEN_BY));
+// the reissue's facts, each held to what relay v246's rule says it is (E2): a fault in words, or null
+const isText = (x) => typeof x === "string" && x.length > 0;
+const isTexts = (x) => Array.isArray(x) && x.length > 0 && x.every(isText) && new Set(x).size === x.length;
+const SENSE = /^H\d+[A-Za-z0-9.+/|-]*$/u;   // a source's own number for a sense: STEP's (H0001G, H5377/H4194, H1662+), MACULA's (H1696.1, H1886j|2050b)
+const isCounted = (x) => Array.isArray(x) && x.length > 0 && x.every((s) => Array.isArray(s) && s.length === 2 && SENSE.test(s[0]) && Number.isInteger(s[1]) && s[1] > 0) && x.every((s, i) => !i || x[i - 1][1] >= s[1]);
+const isNumbers = (x) => isTexts(x) && x.every((s) => SENSE.test(s));
+const sensesFit = (m, x) => (m === "M19" ? isNumbers(x) : isCounted(x));
+const wordsShown = (row) => { const f = factsOf(row) || {}; return f.shown ?? String(row[1] ?? ""); };
+const ON_EVERY_ROW = { work: Object.keys(FACTS_OF_THE_REISSUE.work), senses: FACTS_OF_THE_REISSUE.senses, ubs: ["M18"], read_at: ["M17", "M18"] };
+const REISSUE_SHAPE = {
+  work: (x, m) => (x === FACTS_OF_THE_REISSUE.work[m] ? null : `says the row is ${x}'s work, and ${m}'s rows are ${FACTS_OF_THE_REISSUE.work[m]}'s`),
+  senses: (x, m) => (sensesFit(m, x) ? null : "is no list of a source's own sense numbers, most places first"),
+  also: (x, m, row, rows) => (!Array.isArray(x) || !x.length || x.some((a) => !Array.isArray(a) || a.length !== 2 || !["M3", "M4", "M19"].includes(a[0]) || !sensesFit(a[0], a[1])) ? "is no list of a source and its senses"
+    : x.some((a) => a[0] === m || rows.some((o) => String(o[3]) === a[0] && o[1] === row[1])) ? "names a source that has a row of the same words under the key" : null),
+  shown: (x, m, row) => (isText(x) && x !== row[1] ? null : "is no text other than the row's own"),
+  repeats: (x, m, row, rows) => (!Array.isArray(x) || x.length !== 2 ? "is no rank and source"
+    : rows.some((o) => o !== row && o[0] === x[0] && String(o[3]) === x[1] && [o[1], wordsShown(o)].includes(wordsShown(row))) ? null : "names no row of the key that has the words shown"),
+  respelled: (x, m, row) => (isText(x) && isText((factsOf(row) || {}).shown) && x !== factsOf(row).shown ? null : "stands without the source's own words as shown, or is those words"),
+  nothing_shown: (x, m, row) => (x === 1 && !("shown" in factsOf(row)) ? null : "is not 1 alone"),
+  witness: (x) => (isText(x) ? null : "is no text"), moved: (x) => (x === 1 ? null : "is not 1"),
+  // UBS prints one meaning's gloss list with an empty place at its end (2 rows): the list is the source's own, so an empty gloss is let stand here, and no pill is made of one
+  ubs: (x) => (Array.isArray(x) && x.length && x.every((u) => Array.isArray(u) && u.length === 2 && /^\d{15}$/u.test(u[0]) && Array.isArray(u[1]) && u[1].every((g) => typeof g === "string") && u[1].some(isText)) && new Set(x.map((u) => u[0])).size === x.length ? null : "is no list of UBS's meanings, each its id and its glosses"),
+  read_at: (x) => (isTexts(x) && x.every((s) => ["M17", "M18"].includes(s)) ? null : "names no source UBS's meaning is read at"),
+  plus: (x) => (x && Array.isArray(x.plus_at) && x.plus_at.length && x.plus_at.every((n, i) => Number.isInteger(n) && n >= 0 && (!i || n >= x.plus_at[i - 1])) && isText(x.quoted_from) && isText(x.strongs_list) && x.strongs_list.includes("+") ? null : "is not Strong's list with its +, quoted from a named edition"),
+  strongs_definition: (x) => (x && isText(x.text) && isText(x.quoted_from) ? null : "is not Strong's words, quoted from a named edition"),
+  bdb_word: (x) => (isText(x) ? null : "is no word"), whose: (x) => (isTexts(x) ? null : "is no list of names"),
+  sense: (x, m) => ((m === "M7" ? isTexts(x) : isText(x)) ? null : "is no number of a sense"),
+  head: (x) => (isText(x) ? null : "is no text"), stem: (x) => (isText(x) ? null : "is no text"), after: (x) => (isText(x) ? null : "is no text"), phrase: (x) => (isText(x) ? null : "is no text"),
+};
 const tally = {};   // m id -> the recount
 const of = (m) => (tally[m] ||= { rows: 0, one: 0, several: 0, none: 0, t: 0, b: 0, slot: 0 });
 const byKeyId = new Map();   // for E5: key, then "rank m sha16" -> the facts the store's rows carry, as JSON
@@ -365,12 +407,13 @@ const listTally = new Map([...new Set(LIST_M.values())].map((l) => [l, { rows: 0
 const listRows = new Map();  // for E16: key, then "rank m sha16" -> the facts each row of a list's source carries, as JSON
 const mineOf = (f) => { if (!f) return null; const o = {}; for (const k of ["n", "t", "b"]) if (k in f) o[k] = f[k]; return Object.keys(o).length ? o : null; };
 {
-  const faults = [];
+  const faults = [], reissued = new Set();
   let rows = 0;
   for (const name of readdirSync(join(STORE, "shards")).filter((f) => f.endsWith(".bin")).sort()) {
     const body = gz(join(STORE, "shards", name));
     for (const [k, list] of Object.entries(body)) for (const row of list) {
       rows += 1;
+      for (const [key, on] of Object.entries(ON_EVERY_ROW)) if (on.includes(String(row[3])) && !((factsOf(row) || {})[key])) faults.push(`${k} (${row[3]}, rank ${row[0]}): no ${key}, which every row of ${row[3]} carries`);
       const m = String(row[3]);
       for (const x of movesByKey.get(k) || []) if (x.rank_now === row[0] && x.m === m && x.text_now === String(row[1] ?? "")) { x.found += 1; x.got = factsOf(row); }
       if (twinKeys.has(k)) for (const pair of twinsWanted.get(`${k}\u0001${m}\u0001${sha16Of(row[1])}`) || []) pair.rows.push(row);
@@ -382,7 +425,14 @@ const mineOf = (f) => { if (!f) return null; const o = {}; for (const k of ["n",
       if (f) {
         const keys = Object.keys(f);
         if (!keys.length) faults.push(`${where}: an empty facts object`);
-        for (const key of keys) if (!KNOWN.has(key)) faults.push(`${where}: a fact "${key}" no tool writes`);
+        for (const key of keys) {
+          if (KNOWN.has(key)) continue;
+          if (!Object.hasOwn(REISSUE_SHAPE, key)) { faults.push(`${where}: a fact "${key}" no tool writes`); continue; }
+          if (!reissueFactOn(key, m)) { faults.push(`${where}: the reissue's fact "${key}" on a source it is not for`); continue; }
+          reissued.add(key);
+          const why = REISSUE_SHAPE[key](f[key], m, row, list);
+          if (why) faults.push(`${where}: ${key} ${why} (${JSON.stringify(f[key]).slice(0, 80)})`);
+        }
         for (const key of ["n", "t", "b"]) if (key in f && (!Array.isArray(f[key]) || !f[key].length || new Set(f[key]).size !== f[key].length || f[key].some((x) => typeof x !== "string" || !x))) faults.push(`${where}: ${key} is not a list of distinct entries`);
         if (Array.isArray(f.n) && f.n.some((x) => !/^H[1-9]\d*$/u.test(x))) faults.push(`${where}: a number that is not H and digits`);
         if (Array.isArray(f.t)) {
@@ -421,7 +471,7 @@ const mineOf = (f) => { if (!f) return null; const o = {}; for (const k of ["n",
     }
   }
   check("E2  every row's facts are well formed, each on a row of a source that may carry it, and no row ends in an empty slot", faults.length === 0,
-    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(rows)} rows read · ${nf(Object.values(tally).reduce((a, t) => a + t.slot, 0))} carry an entry`);
+    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(rows)} rows read · ${nf(Object.values(tally).reduce((a, t) => a + t.slot, 0))} carry an entry · ${reissued.size} of the reissue's ${Object.keys(FACTS_OF_THE_REISSUE).length} facts met, each as its rule gives it`);
 }
 const sum = (f) => Object.values(tally).reduce((a, t) => a + t[f], 0);
 {
@@ -535,7 +585,7 @@ else {
       ledgerRows += 1;
       const name = [x.k, r[0], String(r[1]), r[2]], facts = wantOf(String(r[1]), r[4], r[5]);
       const went = follow.nowOf(name);
-      if (went.state === "struck" || went.state === "withheld") { goneLines += 1; const key = twinKeyOf(name, went); if (key) struckTwins.push({ key, m: name[2], sha: name[3], facts }); continue; }
+      if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneLines += 1; const key = twinKeyOf(name, went); if (key) struckTwins.push({ key, m: name[2], sha: name[3], facts }); continue; }
       const want = wantAt.get(went.name[0]) || wantAt.set(went.name[0], new Map()).get(went.name[0]);
       // under the name the row has now: a row retexted since by the sha16 of the words it took
       const id = `${went.name[1]} ${r[1]} ${went.name[3]}`;
@@ -753,7 +803,7 @@ else {
         const facts = {};
         for (const key of ["n", "t", "b"]) { const from = key in fromBeside ? fromBeside[key] : under; if (l.facts.includes(key) && Array.isArray(from[key]) && from[key].length) facts[key] = from[key]; }
         const went = followL.nowOf([c[0], Number(c[1]), c[2], sha16Of(c[iT])]);
-        if (went.state === "struck" || went.state === "withheld") { gone += 1; continue; }
+        if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { gone += 1; continue; }
         if (!Object.keys(facts).length) continue;   // a line that gives nothing its entry lands
         give += 1;
         const at = want.get(went.name[0]) || want.set(went.name[0], new Map()).get(went.name[0]);
@@ -813,7 +863,7 @@ const readingOnlyOf = (rows, isOfKind, wanted) => {
 };
 for (const z of served) {
   const zone = gz(join(ZONES, `${z}.bin`));
-  const side = gz(join(ZONES, `${z}.lattice.bin`));
+  const side = unpackLeaders(gz(join(ZONES, `${z}.lattice.bin`)));
   const grades = side.grades || {};
   const recount = { places_tagged: 0, read_words_tagged: 0 };
   // a place is a name where its word is marked; a book whose places were not read for names reads every place as one
@@ -824,9 +874,9 @@ for (const z of served) {
   const lostAt = new Map(lostTags.filter((l) => l.book === z).map((l) => [l.lattice.j, l]));
   // the lattice's own positions, by verse, where it is here
   let byRef = null;
-  if (LATTICE && existsSync(join(LATTICE, `positions-${z}-v12.jsonl.gz`))) {
+  if (LATTICE && existsSync(join(LATTICE, positionsFile(z)))) {
     byRef = new Map(); e7.books += 1;
-    const rl = createInterface({ input: createReadStream(join(LATTICE, `positions-${z}-v12.jsonl.gz`)).pipe(createGunzip()), crlfDelay: Infinity });
+    const rl = createInterface({ input: createReadStream(join(LATTICE, positionsFile(z))).pipe(createGunzip()), crlfDelay: Infinity });
     for await (const line of rl) { if (!line) continue; const p = JSON.parse(line); if (p.c0 !== "ON") continue; (byRef.get(p.ref) || byRef.set(p.ref, []).get(p.ref)).push(p); }
   }
   for (const [si, sec] of (zone.sections || []).entries()) {
@@ -1022,7 +1072,7 @@ check("E6  the page's own functions, read out of zone.html and run, give the mod
   let asked2 = 0;
   const faults = [];
   if (page) for (const z of served.slice(0, 3)) {
-    const side = gz(join(ZONES, `${z}.lattice.bin`));
+    const side = unpackLeaders(gz(join(ZONES, `${z}.lattice.bin`)));
     for (const [surface, gr] of Object.entries(side.grades || {})) for (const key of ["", PLACE_IS_A_NAME, "H0", `H0${PLACE_IS_A_NAME}`, ...Object.keys(gr.e || {})]) {
       // the kind of place a key names: its tags, and whether it is a name
       const named = key.endsWith(PLACE_IS_A_NAME), t = named ? key.slice(0, -PLACE_IS_A_NAME.length) : key, tags = t ? t.split(" ") : null;

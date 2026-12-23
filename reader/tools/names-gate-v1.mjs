@@ -21,7 +21,7 @@
 //
 // The rows' half rides on the row (its facts slot: name, written by
 // tools/apply-name-rows-v1.mjs); the places' half rides on the word (np,
-// projected by tools/project-lattice-v12-v1.mjs from the lane's list). A
+// projected by tools/project-lattice-v13-v1.mjs from the lane's list). A
 // source the lane did not read for names marks none, and its names stand.
 // The page carries this function under the same name.
 export const NAMES_GATE_RULE_ID = "names-gate-rule-v1-a-row-its-own-source-gives-as-a-name-is-withheld-where-the-word-on-the-page-is-not-a-name";

@@ -1,5 +1,5 @@
 // RUN: given
-// GUARDS: default-picks-rule-v1-each-source-prints-its-own-pick-and-the-source-that-fills-most-of-what-it-leaves-is-its-second, dictionary-kinds-rule-v1-each-dictionary-is-filed-by-what-it-says-it-is-and-a-kind-or-a-category-it-marks-in-its-own-data-may-rest-shut, audit-calls-landing-rule-v1-each-call-lands-as-its-landing-says-rows-through-the-row-strikes-tool-a-rule-under-its-own-id-or-held-with-the-reason, steps-reading-stands-rule-v1-where-step-spells-or-parts-the-word-otherwise-its-own-pick-1-is-the-line-credited-to-step, zone-gloss-rule-v8-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary, run-reads-its-words-rule-v1-a-run-whose-every-word-has-its-own-reading-at-the-place-reads-word-by-word-the-joined-reading-a-press-away, ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it, form-of-pills-rule-v3-the-pointer-stays-the-sources-bytes-the-resolution-rides-beside-it-a-pure-pointer-prints-the-english-the-lanes-map-carries-one-reading-one-pill, pointer-one-pill-rule-v1-a-pointer-whose-resolution-prints-as-another-reading-of-the-card-is-that-readings-pill-the-pointer-beside-it
+// GUARDS: default-picks-rule-v1-each-source-prints-its-own-pick-and-the-source-that-fills-most-of-what-it-leaves-is-its-second, dictionary-kinds-rule-v1-each-dictionary-is-filed-by-what-it-says-it-is-and-a-kind-or-a-category-it-marks-in-its-own-data-may-rest-shut, audit-calls-landing-rule-v1-each-call-lands-as-its-landing-says-rows-through-the-row-strikes-tool-a-rule-under-its-own-id-or-held-with-the-reason, steps-reading-stands-rule-v1-where-step-spells-or-parts-the-word-otherwise-its-own-pick-1-is-the-line-credited-to-step, zone-gloss-rule-v9-a-gloss-before-an-entry-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary, run-reads-its-words-rule-v1-a-run-whose-every-word-has-its-own-reading-at-the-place-reads-word-by-word-the-joined-reading-a-press-away, ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it, form-of-pills-rule-v3-the-pointer-stays-the-sources-bytes-the-resolution-rides-beside-it-a-pure-pointer-prints-the-english-the-lanes-map-carries-one-reading-one-pill, pointer-one-pill-rule-v1-a-pointer-whose-resolution-prints-as-another-reading-of-the-card-is-that-readings-pill-the-pointer-beside-it
 // LEDGER: -
 // no frame letter. A check reads what is served and judges it; it is not the ledger for one.
 // SAME PRODUCT (the rebuild, 2026-10-23: "a full rebuild, same product,
@@ -201,6 +201,7 @@
 //   changes pills or lines on purpose can name each difference in its notes
 import { writeFileSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { unpackLeaders } from "./lattice-lib-v1.mjs";
 import { existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -378,11 +379,11 @@ const entryRowsAt = (w, keys, text, ids) => {
   return out;
 };
 const fetchGz = async (u) => { try { const r = await fetch(u); return r.ok ? JSON.parse(gunzipSync(Buffer.from(await r.arrayBuffer())).toString("utf8")) : null; } catch { return null; } };
-const oldOf = async (z) => { if (!oldMemo.has(z)) oldMemo.set(z, { zone: await fetchGz(`${OLD}/reader/data/zones/${z}.bin`), side: await fetchGz(`${OLD}/reader/data/zones/${z}.lattice.bin`) }); return oldMemo.get(z); };
+const oldOf = async (z) => { if (!oldMemo.has(z)) oldMemo.set(z, { zone: await fetchGz(`${OLD}/reader/data/zones/${z}.bin`), side: unpackLeaders(await fetchGz(`${OLD}/reader/data/zones/${z}.lattice.bin`)) }); return oldMemo.get(z); };
 // the new build's zone and sidecar, from this tree (the build the gate stands in)
 const newMemo = new Map();
 const readGz = (path) => { try { return JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")); } catch { return null; } };
-const newOf = (z) => { if (!newMemo.has(z)) newMemo.set(z, { zone: readGz(join(SITE, "reader", "data", "zones", `${z}.bin`)), side: readGz(join(SITE, "reader", "data", "zones", `${z}.lattice.bin`)) }); return newMemo.get(z); };
+const newOf = (z) => { if (!newMemo.has(z)) newMemo.set(z, { zone: readGz(join(SITE, "reader", "data", "zones", `${z}.bin`)), side: unpackLeaders(readGz(join(SITE, "reader", "data", "zones", `${z}.lattice.bin`))) }); return newMemo.get(z); };
 // THE LEADERS A WORD'S LINE READS IN A BUILD, under "only": the place's own where the lattice grades the word
 // (onlyLeaders: its e[…].l, else o.l), and the table's line of each of its keys where it does not, or where the name
 // leads; each with its own carriers. Never an alternate (la, the table's alt): the line reads one only under the

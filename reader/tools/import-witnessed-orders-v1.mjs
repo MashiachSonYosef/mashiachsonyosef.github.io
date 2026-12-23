@@ -1,98 +1,52 @@
 #!/usr/bin/env node
-// GUARDS: witnessed-order-bake-rule-v2-three-columns-as-shipped-each-reading-with-its-own-credit-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one
+// GUARDS: witnessed-order-bake-rule-v3-every-entry-by-the-row-it-names-the-credit-the-lanes-the-second-readings-the-stores-at-rest-and-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one
 // LEDGER: M R
-// THE WITNESSED ORDER'S SHIPPED INPUT, KEPT BESIDE THE ZONES.
+// THE WITNESSED ORDERS' SHIPPED INPUT, KEPT BY THE ROWS IT NAMES (tools/witnessed-orders-v1.mjs says the shape).
 //
-// The corpus lane shipped the witnessed order as files (orders-witnessed-v2.7
-// under moses-orders-rebase-v2.1, 25 September 2026): for each served book
-// and each of the three columns, an order file (key -> the served row's whole
-// text, verbatim) and an M file (key -> the credit for that text, verbatim).
-// tools/bake-witnessed-order-v1.mjs read them once and baked each column as
-// the row's FIRST reading under the store's rule of the day; the whole text
-// it was cut from stayed only in the lane's files, in the relay store.
+// Reads the corpus lane's folder of one relay (index.json and one gzipped JSON a book, as v249 shipped them) and the
+// store those orders name, and writes the tree's copy: each entry by its row. It refuses a book whose file is not the
+// sha256 the lane's index gives, a column whose entries or credits are not the sums its own head gives, an entry whose
+// row does not stand in the store by rank, M and hash or whose text is not that row's, and any column that does not
+// come back, read over the store again, as the lane wrote it, letter for letter. The lane's own rule rides beside them.
 //
-// When the store's rule moves (the ledgers, 6 November 2026), a column must
-// be derived again from the whole text, and a column derived from the
-// already-cut piece drifts: the code review of 6 November found 508 readings
-// credited to a source that no longer gives them, and readings that walked
-// from "trouble" to "weariness" across three runs. So the shipped input
-// lives here, in the repository, and the bake reads it on every store
-// change:
-//
-//   data/witnessed-orders-v2.7/<book>.bin   gzipped JSON: the book's three
-//                                           columns, each with the lane's two
-//                                           files' names and sha256 and their
-//                                           entries and m_entries verbatim
-//                                           (the M files' trace is left out:
-//                                           it is the lane's working, not
-//                                           the credit)
-//   data/witnessed-orders-v2.7/index.json   what this is, where it came from,
-//                                           every book's file and sha256
-//
-// Each lane file's sha256 must equal the one the zone's receipt pinned when
-// the column was first baked (emitted_from.witnessed_order.columns[o]), or
-// this refuses: the input on disk is the input that was shipped, proved by
-// the bytes.
-//
-// Usage: node tools/import-witnessed-orders-v1.mjs --dir <orders-witnessed-v2.7> --taken-from "<R2 prefix>"
-//          [--zones data/zones] [--out data/witnessed-orders-v2.7] [--stamp YYYY-MM-DD]
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { gzipSync, gunzipSync } from "node:zlib";
-import { join, basename } from "node:path";
-import { zonesServed } from "./zones-on-disk-v1.mjs";
+// Run: node tools/import-witnessed-orders-v1.mjs --dir <the lane's folder> --relay v249 [--store data/route-store] [--out <dir>] --stamp YYYY-MM-DD
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { join } from "node:path";
+import { openRouteStore } from "./gloss-store-v1.mjs";
+import { WITNESSED_DIR, WITNESSED_COLUMNS, sha256, slimOf, openShipped } from "./witnessed-orders-v1.mjs";
 
-const RULE = "witnessed-order-bake-rule-v2-three-columns-as-shipped-each-reading-with-its-own-credit-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one";
-const COLUMNS = [["witnessed_same_place", "same-place"], ["witnessed_entry", "entry"], ["witnessed_entry_and_lists", "entry-and-lists"]];
+const RULE = "witnessed-order-bake-rule-v3-every-entry-by-the-row-it-names-the-credit-the-lanes-the-second-readings-the-stores-at-rest-and-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one";
 const arg = (f, d = null) => { const i = process.argv.indexOf(f); return i >= 0 ? process.argv[i + 1] : d; };
-const DIR = arg("--dir"), TAKEN_FROM = arg("--taken-from", ""), ZONES = arg("--zones", "data/zones"), OUT = arg("--out", "data/witnessed-orders-v2.7"), STAMP = arg("--stamp", new Date().toISOString().slice(0, 10));
-if (!DIR || !TAKEN_FROM) { console.error("usage: --dir <orders-witnessed-v2.7> --taken-from \"<the R2 prefix the files were read from>\" [--zones data/zones] [--out data/witnessed-orders-v2.7] [--stamp YYYY-MM-DD]"); process.exit(2); }
+const DIR = arg("--dir"), RELAY = arg("--relay"), STORE = arg("--store", "data/route-store"), OUT = arg("--out", WITNESSED_DIR), STAMP = arg("--stamp");
+if (!DIR || !RELAY || !STAMP) { console.error("usage: --dir <the lane's folder> --relay <vNNN> --stamp YYYY-MM-DD [--store data/route-store] [--out <dir>]"); process.exit(2); }
 const refuse = (msg) => { console.log(`REFUSED — ${msg}`); process.exit(1); };
-const sha = (b) => createHash("sha256").update(b).digest("hex");
+const store = openRouteStore(STORE), theirsBytes = readFileSync(join(DIR, "index.json")), theirs = JSON.parse(theirsBytes.toString("utf8"));
 mkdirSync(OUT, { recursive: true });
-
-const manifestName = "MANIFEST-witnessed-v2.7.json";
-const manifestBytes = existsSync(join(DIR, manifestName)) ? readFileSync(join(DIR, manifestName)) : null;
-const books = {};
-let entries = 0;
-for (const book of zonesServed(ZONES)) {
-  const zone = JSON.parse(gunzipSync(readFileSync(join(ZONES, `${book}.bin`))).toString("utf8"));
-  const rec = zone.emitted_from && zone.emitted_from.witnessed_order;
-  if (!rec || !rec.columns) continue;   // a book with no witnessed columns (the commentary zones) ships nothing here
-  const out = { schema_version: "WITNESSED_ORDERS_SHIPPED_V1", rule: RULE, book, taken_from: TAKEN_FROM, imported_on: STAMP, columns: {} };
-  const ixCols = {};
-  for (const [order, stem] of COLUMNS) {
-    const c = rec.columns[order];
-    if (!c) refuse(`${book}: the zone's receipt has no ${order} column`);
-    const of = join(DIR, `witnessed-${stem}-v2.7-${book}.json`), mf = join(DIR, `witnessed-${stem}-m-v2.7-${book}.json`);
-    if (basename(of) !== c.order_file || basename(mf) !== c.m_file) refuse(`${book} ${order}: the receipt names ${c.order_file} and ${c.m_file}`);
-    if (!existsSync(of) || !existsSync(mf)) refuse(`${book} ${order}: ${of} or ${mf} is not on disk`);
-    const ob = readFileSync(of), mb = readFileSync(mf);
-    if (sha(ob) !== c.order_sha256) refuse(`${book} ${order}: ${basename(of)} is ${sha(ob).slice(0, 12)}…, the receipt pins ${String(c.order_sha256).slice(0, 12)}…`);
-    if (sha(mb) !== c.m_sha256) refuse(`${book} ${order}: ${basename(mf)} is ${sha(mb).slice(0, 12)}…, the receipt pins ${String(c.m_sha256).slice(0, 12)}…`);
-    const o = JSON.parse(ob.toString("utf8")), m = JSON.parse(mb.toString("utf8"));
-    if (o.book !== book || o.order !== order || m.book !== book || m.order !== order) refuse(`${book} ${order}: the files are not this book's ${order}`);
-    const ents = o.entries || {}, ments = m.m_entries || {};
-    for (const k of Object.keys(ents)) if (!(k in ments)) refuse(`${book} ${order}: ${k} has a reading and no credit`);
-    out.columns[order] = {
-      order_file: basename(of), order_sha256: sha(ob), m_file: basename(mf), m_sha256: sha(mb),
-      version: o.version, build: o.build, store_version_rows_and_years: o.store_version_rows_and_years, values_are: o.values_are, m_rule: m.m_rule,
-      entries: ents, m_entries: ments,
-    };
-    ixCols[order] = { order_file: basename(of), order_sha256: sha(ob), m_file: basename(mf), m_sha256: sha(mb), shipped: Object.keys(ents).length };
-    entries += Object.keys(ents).length;
+const books = {}; let entries = 0;
+for (const [book, b] of Object.entries(theirs.books)) {
+  const raw = readFileSync(join(DIR, b.file));
+  if (sha256(raw) !== b.sha256) refuse(`${b.file} is ${sha256(raw).slice(0, 12)}…, the lane's index says ${String(b.sha256).slice(0, 12)}…`);
+  const z = JSON.parse(gunzipSync(raw).toString("utf8")), { columns, ...head } = z, out = { ...head, columns: {} }, ix = {};
+  if (z.book !== book) refuse(`${b.file} is ${z.book}'s`);
+  for (const [o] of WITNESSED_COLUMNS) {
+    const { entries: E, m_entries: ME, ...h } = columns[o];
+    if (h.store_version_rows_and_years !== store.index.store_version) refuse(`${book} ${o} names the rows of store ${h.store_version_rows_and_years}, and this is ${store.index.store_version}`);
+    if (sha256(JSON.stringify(E)) !== h.order_sha256 || sha256(JSON.stringify(ME)) !== h.m_sha256) refuse(`${book} ${o}: the entries or the credits are not the sums the column's head gives`);
+    if (Object.keys(E).join("\n") !== Object.keys(ME).join("\n")) refuse(`${book} ${o}: the entries and the credits are not of the same keys`);
+    out.columns[o] = { ...h, rows: Object.fromEntries(Object.entries(ME).map(([k, M]) => [k, slimOf(M)])) };
+    ix[o] = { order_sha256: h.order_sha256, m_sha256: h.m_sha256, entries: Object.keys(E).length }; entries += Object.keys(E).length;
   }
   const bytes = gzipSync(Buffer.from(JSON.stringify(out)), { level: 9 });
   writeFileSync(join(OUT, `${book}.bin`), bytes);
-  books[book] = { file: `${book}.bin`, sha256: sha(bytes), columns: ixCols };
+  try { openShipped(OUT, book, store); } catch (e) { refuse(String((e && e.message) || e)); }
+  books[book] = { file: `${book}.bin`, sha256: sha256(bytes), shipped: { file: b.file, sha256: b.sha256 }, columns: ix };
 }
-const index = {
-  schema_version: "WITNESSED_ORDERS_SHIPPED_INDEX_V1", rule: RULE, imported_on: STAMP, imported_by: "tools/import-witnessed-orders-v1.mjs",
-  what: "the corpus lane's witnessed order as shipped (orders-witnessed-v2.7, build moses-orders-rebase-v2.1): for each served book and each of its three columns, the lane's order file (key -> the served row's whole text, verbatim) and M file (key -> the credit, verbatim), kept here so tools/bake-witnessed-order-v1.mjs derives the columns from the shipped text on every store change; each lane file's sha256 is the one the zone's receipt pinned at the first bake",
-  taken_from: TAKEN_FROM, version: "v2.7", build: "moses-orders-rebase-v2.1",
-  manifest: manifestBytes ? { file: manifestName, sha256: sha(manifestBytes) } : null,
-  counts: { books: Object.keys(books).length, columns: Object.keys(books).length * COLUMNS.length, entries },
-  books,
-};
-writeFileSync(join(OUT, "index.json"), JSON.stringify(index, null, 1));
-console.log(`imported ${Object.keys(books).length} books · ${entries} shipped entries · ${OUT}`);
+const ruleText = readFileSync(join(DIR, "RULE.md")); writeFileSync(join(OUT, "RULE.md"), ruleText);
+writeFileSync(join(OUT, "index.json"), JSON.stringify({
+  schema_version: "WITNESSED_ORDERS_BY_ROWS_INDEX_V1", rule: RULE, imported_on: STAMP, imported_by: "tools/import-witnessed-orders-v1.mjs",
+  what: "the corpus lane's witnessed orders as shipped, each entry and each second reading by the row it names ([rank, M, the first 16 hex of the sha256 of the row's text]) and the sources that say its words; read over the store named here, each column is the lane's own, by its two sums",
+  relay: RELAY, version: theirs.version, their_rule: theirs.rule, their_rule_file: { file: "RULE.md", sha256: sha256(ruleText) }, their_index_sha256: sha256(theirsBytes), store: store.index.store_version,
+  counts: { books: Object.keys(books).length, columns: Object.keys(books).length * WITNESSED_COLUMNS.length, entries }, books,
+}, null, 1));
+console.log(`imported ${Object.keys(books).length} books · ${entries.toLocaleString("en-US")} entries by their rows, every column read back as the lane wrote it · store ${store.index.store_version} · ${OUT}`);

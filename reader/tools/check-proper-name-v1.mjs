@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card
 // GUARDS: proper-name-rule-v1-a-name-leads-with-the-name-when-the-witness-reading-the-place-and-the-entry-it-belongs-to-name-it-alike
 // LEDGER: -
 // no frame letter. A check reads the zones and the page and judges them; it
@@ -136,7 +137,7 @@ const openNamed = async (ctx) => {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
   // (the order and the sources switched off are kept on the device, which the page reads under ?rail=all alone, ship 32)
-  await p.goto(`${url}${url.includes("?") ? "&" : "?"}rail=all`, { waitUntil: "networkidle", timeout: 60000 });
+  await p.goto(`${url}${url.includes("?") ? "&" : "?"}rail=all&card=spelling`, { waitUntil: "networkidle", timeout: 60000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 30000 });
   await p.waitForTimeout(800);
   // every section built: the name is sought on its own, outside any run (a

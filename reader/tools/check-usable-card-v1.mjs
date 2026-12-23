@@ -18,10 +18,18 @@
 // its line of readings is the record and its head (the source and its
 // license) the source, and the listing is the box it scrolls in. The older
 // card keeps its record box, read as before.
+// WHAT STANDS UNDER THE WORD IS SAID ONCE (restated 23 December 2026): since ship
+// 29 the reading row («standing under the word») is not drawn where a pressed
+// pill already says it, so the law asks for the pressed pill in view, or for
+// the reading row where no pill is pressed.
+// THE DIVISIONS AND BLOCKS stand on the page only where asked for (?pieces=on,
+// data/tabled-v1.json), so every size is judged twice: at rest, where a card
+// whose word stands whole (#hud.whole-word) shows neither, and with them asked.
 // GUARDS: span-slice-rule-v1-compspan-template-exact-key
 //
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 const pw = await loadPlaywright();
+import { asked, PIECES } from "./older-card-v1.mjs";
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
 const { chromium } = pw;
 let bad = 0;
@@ -35,12 +43,13 @@ const VIEWPORTS = [
   { width: 900, height: 440, name: "a desktop window squashed flat" },
 ];
 const WORDS = 24;
+let sizes = 0;
 
 const b = await chromium.launch(launchOptions());
-for (const vp of VIEWPORTS) {
+for (const how of [{}, PIECES]) for (const vp of VIEWPORTS) {
   const p = await b.newPage({ viewport: { width: vp.width, height: vp.height } });
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad++; });
-  await p.goto(URL, { waitUntil: "networkidle" });
+  await p.goto(asked(URL, how), { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   // a bare word is the store's honest silence — only a word carrying a
 // reading has a record this check can open
@@ -50,7 +59,7 @@ const wbs = await p.$$("section.seg .he-text .wb:has(.g:not(.bare))");
 // a first word may carry none. The word for those walks is derived: the
 // first glossed word among the opening sixty whose card offers divisions.
 // None at all → those walks are skipped in words, not failed.
-const divIx = await p.evaluate(async () => {
+const divIx = how !== PIECES ? -1 : await p.evaluate(async () => {
   const ws = [...document.querySelectorAll("section.seg .he-text .wb:has(.g:not(.bare))")].slice(0, 60);
   for (let i = 0; i < ws.length; i += 1) {
     ws[i].click();
@@ -109,8 +118,13 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
         word: h.querySelector(".head b")?.textContent || "",
         readings: pills.length, pressable: pills.filter(pressable).length,
         divisions: divs.length, divisionsPressable: divs.filter(pressable).length,
-        nowIn: inside(h.querySelector(".r-now")),
-        nowText: (h.querySelector(".r-now .v")?.textContent || "").trim(),
+        ...(() => {
+          const now = h.querySelector(".r-now"), v = h.querySelector(".r-now .v"), drawn = !!v && v.getClientRects().length > 0;
+          const pill = pills.find((x) => x.getAttribute("aria-pressed") === "true") || null, box = h.querySelector(".r-pills"), r = pill && pill.getBoundingClientRect(), q = box && box.getBoundingClientRect();
+          const pillIn = !!pill && inside(pill) && r.bottom > q.top && r.top < q.bottom;
+          return { nowIn: drawn ? inside(now) : pillIn, nowText: (drawn ? v.textContent : pill ? pill.textContent : "").trim() };
+        })(),
+        whole: h.classList.contains("whole-word"),
         mIn: !!mEl && inside(mEl),
         // the same hit-test on the structural bands: a division you can see
         // but cannot hit is a division that is not there
@@ -151,7 +165,7 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
   }
 
   const noPress = seen.filter((s) => s.pressable < 1);
-  const noDiv = seen.filter((s) => s.divisions > 0 && s.divisionsPressable < 1);
+  const noDiv = seen.filter((s) => !s.whole && s.divisions > 0 && s.divisionsPressable < 1);
   const noNow = seen.filter((s) => !s.nowIn || !s.nowText);
   const noM = seen.filter((s) => !s.mIn);
   const noD = seen.filter((s) => !s.dStarts);
@@ -159,7 +173,8 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
   const worst = seen.reduce((a, s) => (a && a.pressable <= s.pressable ? a : s), null);
   const fattest = seen.reduce((a, s) => (a && a.readings >= s.readings ? a : s), null);
 
-  console.log(`— ${vp.name}, ${vp.width}×${vp.height}, ${seen.length} words —`);
+  console.log(`— ${vp.name}, ${vp.width}×${vp.height}, ${seen.length} words, ${how === PIECES ? `the pieces asked for (${seen.filter((s) => !s.whole && s.divisions > 0).length} with divisions)` : "at rest"} —`);
+  if (how === PIECES) check("  the pieces asked for stand on a card", seen.some((s) => !s.whole && s.divisions > 0));
   check("  every card opens with a reading the reader can press", noPress.length === 0,
     noPress.length ? noPress.slice(0, 2).map((s) => s.word).join(", ")
                    : `fewest ${worst.pressable} on ${worst.word} (${worst.readings} readings)`);
@@ -168,7 +183,7 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
   // a division of one block is the word itself: its row repeats the division
   // and the fit gives it up on a window too short for it (2026-10-23), so a
   // block to press is owed where a division has two or more
-  const noBlock = seen.filter((s) => s.blocks > 1 && s.blocksPressable < 1);
+  const noBlock = seen.filter((s) => !s.whole && s.blocks > 1 && s.blocksPressable < 1);
   check("  a division with blocks shows a block to press", noBlock.length === 0,
     noBlock.slice(0, 2).map((s) => `${s.word}: ${s.blocks} blocks, none pressable`).join("; ") || "all showing");
   const sliced = seen.filter((s) => s.sliced > 0);
@@ -350,8 +365,10 @@ const wbDiv = divIx >= 0 ? wbs[divIx] : null;
       r ? `scrollable ${r.reachable} · foot in view ${r.footInView}` : "nothing to reach");
     await p.keyboard.press("Escape");
   }
+  sizes += 1;
   await p.close();
 }
+check("four window sizes were judged, at rest and with the pieces asked for", sizes === 2 * VIEWPORTS.length && VIEWPORTS.length === 4, `${sizes} of 8`);
 await b.close();
 console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
 process.exit(bad ? 1 : 0);

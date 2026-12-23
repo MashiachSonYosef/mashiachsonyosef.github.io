@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: other-lines
 // GUARDS: served-line-rule-v1-the-zones-gloss-field-is-the-line-the-page-draws-and-no-lane-need-model-the-sort
 // LEDGER: -
 // no frame letter. A check reads the record and judges it; it is not the
@@ -82,7 +83,7 @@ const p = await b.newPage({ viewport: { width: 412, height: 915 } });
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
 // the order and the pointing position the field is the line under
 await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.def.order", "oldest"); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); localStorage.setItem("fh.parked-2026-10-24", "1"); localStorage.setItem("fh.signs", "printed"); } catch { /* a device that remembers nothing still reads */ } });
-await p.goto(`${BASE}?b=${BOOK}`, { waitUntil: "networkidle" });
+await p.goto(`${BASE}?b=${BOOK}&card=spelling&rail=all`, { waitUntil: "networkidle" });
 await p.waitForSelector("section.seg .he-text .wb");
 await p.waitForTimeout(2600);
 const drawn = await p.evaluate(() => [...document.querySelectorAll("section.seg")].flatMap((s) =>

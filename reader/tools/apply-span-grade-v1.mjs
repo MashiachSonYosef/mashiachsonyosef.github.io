@@ -180,7 +180,10 @@ if (startedAs(import.meta.url)) {
     laneReceipt = JSON.parse(readPinned(join(folder, pin.receipt.file), pin.receipt).toString("utf8"));
     for (const b of pin.beside || []) { const bytes = readPinned(join(folder, b.file), b); if (b.file === "verify-receipt-v1.json") laneVerify = JSON.parse(bytes.toString("utf8")); }
   } catch (e) { if (!(e instanceof PinFault)) throw e; fault(e.message); refuse(); }
-  const out0 = (laneReceipt.outputs || [])[0] || {};
+  // (since v250 the lane's receipt names its one output, output, and holds its second count inside it, verifier: the
+  // count is of the list the same receipt names, at every one of its lines)
+  const out0 = (laneReceipt.outputs || [])[0] || laneReceipt.output || {};
+  if (!laneVerify && laneReceipt.verifier) laneVerify = { verdict: laneReceipt.verifier.verdict, checked: { list: { sha256: (laneReceipt.verifier.places || {}).agree === out0.lines ? out0.sha256 : null } } };
   if (out0.sha256 !== pin.list.sha256 || out0.bytes !== pin.list.bytes || out0.lines !== pin.list.lines) fault(`the lane's receipt names its list ${out0.sha256} (${out0.bytes} bytes, ${out0.lines} lines), and the pin ${pin.list.sha256} (${pin.list.bytes} bytes, ${pin.list.lines} lines)`);
   if ((laneReceipt.rule || {}).sha256 !== pin.rule.sha256) fault(`the lane's receipt names its rule ${(laneReceipt.rule || {}).sha256}, and the pin ${pin.rule.sha256}`);
   if (!laneVerify || laneVerify.verdict !== "AGREE" || ((laneVerify.checked || {}).list || {}).sha256 !== pin.list.sha256) fault(`the lane's second count does not agree with the list the pin names (${laneVerify ? `${laneVerify.verdict}, of ${((laneVerify.checked || {}).list || {}).sha256}` : "no verify receipt beside it"})`);

@@ -39,12 +39,29 @@
 //   L3  on every such zone the FIRST title token is the openable one, so the
 //       press as written lands on a word and not on a token that opens nothing
 //   L4  with ?t=open the card is open once the page has settled
-//   L5  it is open on the title's first token: that token is marked pressed
-//       and the card's head reads the token's surface as the bin records it
-//   L6  the readings on the card stand oldest source first, in the page's own
-//       stated order
+//   L5  where the title stands in its book's first verse (the record
+//       data/title-cards-v1.json, its words' `at`), the card is the card of
+//       that word: the word of the first verse is the one pressed, and its
+//       pills are the record's, in order
+//   L6  on the older card («readings matched by spelling», card=spelling) the
+//       title's own record opens: its first token is marked pressed, the head
+//       reads it, and its readings stand oldest source first, glosses before
+//       entries, in the page's own stated order
 //   L7  without ?t=open the card stays shut after the same wait and no title
 //       token is marked pressed
+//   L8  a title that does not stand in its first verse (the record's
+//       no_place) says «No card: this title does not stand in its book's
+//       first verse.», and no title's card asks for the file of a chapter
+//       named NaN or says that what the sources say did not arrive
+//
+// WHAT CHANGED ON 23 DECEMBER 2026 (ship 45), AND WHY. Since the place card
+// (ship 23) a press of a title opened a card that asked for «NaN.json.gz» and
+// said the sources did not arrive, on every book; L6 was red for it from ship
+// 32 on and L5 passed over it, since the token was marked and the head read.
+// The page now opens the word where it stands (title-card-rule-v1, the home
+// page's rule), so L5 asks for that word and its pills; the order of the older
+// card's readings (the old L6) is asked where that card is asked for; and L8
+// is the fault itself, asked by name.
 //
 // L1 to L3 read the page and the shelf off disk. L4 to L7 open a page in a
 // browser. The zone handed to this run is used when its title opens at its
@@ -85,6 +102,7 @@ import { dirname, join, extname, normalize, resolve, relative, isAbsolute, basen
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl, zonesOnDisk, zoneIdOf } from "./zones-on-disk-v1.mjs";
+import { isEntryRow } from "./line-rule-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
@@ -193,7 +211,8 @@ const yearsFor = (key) => {
     try { d = JSON.parse(gunzipSync(readFileSync(join(SHARDS, `${shard}.bin`))).toString("utf8")); } catch { d = null; }
     shardCache.set(shard, d);
   }
-  const rows = (shardCache.get(shard) || {})[key] || [];
+  // (the years a card's order leads by: the gloss rows', where the key has one: line-rule-v1)
+  const all = (shardCache.get(shard) || {})[key] || [], gl = all.filter((r) => !isEntryRow(r)), rows = gl.length ? gl : all;
   return new Set(rows.filter((r) => mHeld.has(r[3])).map((r) => Number.parseInt(r[4], 10)).filter(Number.isInteger));
 };
 const severalYears = (s) => opensFirst(s) && yearsFor(titles.get(s)[0].k).size > 1;
@@ -265,14 +284,18 @@ p.on("pageerror", (e) => pageErrors.push(e.message));
 // One arrival. The title is drawn after the bin lands, so nothing can be
 // pressed before it exists; with ?t=open the wait continues until the card
 // is open and its readings row has settled one way or the other.
-const arrive = async (zoneSlug, withT) => {
-  const url = `${base}?b=${encodeURIComponent(zoneSlug)}${withT ? "&t=open" : ""}`;
+const asked = [];
+p.on("request", (r) => asked.push(r.url()));
+const arrive = async (zoneSlug, withT, query = "") => {
+  const url = `${base}?b=${encodeURIComponent(zoneSlug)}${withT ? "&t=open" : ""}${query}`;
+  // (a page of its own: an address that differs only past the # does not load again)
+  await p.goto("about:blank"); asked.length = 0;
   await p.goto(url, { waitUntil: "networkidle" });
   await p.waitForSelector("#workTitle .he-t .wb", { timeout: 30000 }).catch(() => {});
   if (withT) {
     await p.waitForFunction(() => { const h = document.getElementById("hud"); return !!h && !h.hidden; }, null, { timeout: 30000 }).catch(() => {});
     await p.waitForFunction(() => !!document.querySelector("#hud .r-pills button")
-      || [...document.querySelectorAll("#hud .b-read p")].some((x) => /route in the catalog/.test(x.textContent)),
+      || /route in the catalog|No card: |did not arrive/u.test((document.getElementById("hud") || {}).textContent || ""),
     null, { timeout: 30000 }).catch(() => {});
   } else {
     // the press, when there is one, polls every 60ms for up to 4s after load;
@@ -292,19 +315,26 @@ const arrive = async (zoneSlug, withT) => {
       activeAnywhere: document.querySelectorAll(".wb.active").length,
       head: head ? head.textContent.trim() : null,
       readLabel: ((document.querySelector("#hud .b-read .r-label") || {}).textContent || "").trim(),
-      pills: [...document.querySelectorAll("#hud .r-pills button")].map((b) => ({ text: b.textContent.trim(), title: b.title })),
+      pills: [...document.querySelectorAll("#hud .r-pills button")].map((b) => ({ text: b.textContent.trim(), title: b.title, entry: b.dataset.entry === "1", year: b.dataset.year || "" })),
       note: [...document.querySelectorAll("#hud .b-read p:not(.r-label)")].map((x) => x.textContent.trim()).join(" "),
+      says: hud ? hud.textContent : "",
+      // the word of the text that stands pressed, by its verse and its number there, marks not counted
+      at: (() => { const wb = document.querySelector("section.seg .wb.active"), sec = wb && wb.closest("section.seg"); if (!sec || !sec.__sec) return null;
+        const ws = [...sec.querySelectorAll(".he-text .wb")].filter((x) => !x.classList.contains("mark")); return { ref: sec.__sec.label, n: ws.indexOf(wb) + 1 }; })(),
     };
   });
 };
 
-// The order the page states, read back off the pills' hover text: year and
-// source, or "no source year" and source.
+// The order the page states, read back off the pills: the year each is
+// ordered by (data-year; a reading a gloss row and an entry both give is
+// ordered by its gloss rows' year, while its hover text says its oldest
+// witness's) and whether only an entry gives it (data-entry), with the hover
+// text to name them by.
 const orderOf = (pills) => {
   const seq = pills.map((b) => {
-    const y = Number.parseInt(String(b.title).split(" · ")[0], 10);
+    const y = Number.parseInt(String(b.year), 10);
     const yr = Number.isInteger(y) ? y : Infinity;
-    return { yr, tier: yr <= CUTOFF ? 0 : 1, title: b.title };
+    return { yr, tier: (b.entry ? 2 : 0) + (yr <= CUTOFF ? 0 : 1), title: b.title };
   });
   const breaks = [];
   for (let i = 1; i < seq.length; i += 1) {
@@ -319,28 +349,54 @@ const orderOf = (pills) => {
 };
 
 const got = await arrive(slug, true);
+const nanAsked = asked.filter((u) => /\/NaN\b/u.test(u)).length;
 
 // L4 — the card is open.
 check("L4  with ?t=open the card is open once the page has settled",
   got.open,
   got.open ? `open on ${slug}` : `shut on ${slug} · ${got.drawn} title token(s) drawn${got.drawn ? "" : " — nothing to press"}`);
 
-// L5 — and open on the title's first token, which the bin names.
-const onTitle = got.open && got.activeIndex === 0 && got.head === String(tok0.s ?? "").trim();
-check("L5  it is open on the title's first token",
-  onTitle,
-  onTitle
-    ? `token 0 is marked pressed and the card head reads ${got.head}`
-    : `pressed token index ${got.activeIndex} (${got.activeAnywhere} marked anywhere) · head ${JSON.stringify(got.head)} · bin says ${JSON.stringify(tok0.s ?? null)}${tok0.k ? "" : " with no key"} · page draws ${JSON.stringify(got.firstText)}`);
+// L5 — and open on the word the title stands as in its first verse, with the
+// record's pills. Asked of the zone in hand where its title stands there, and
+// of the first book of the record whose title does and is another
+const CARDS_REC = (() => { try { return JSON.parse(readFileSync(join(K3, "data", "title-cards-v1.json"), "utf8")); } catch { return {}; } })();
+const CARDS = CARDS_REC.books || {};
+const placedIn = Object.keys(CARDS).filter((s) => titles.has(s) && Array.isArray(CARDS[s].words) && CARDS[s].words.length);
+const noPlace = (CARDS_REC.no_place || []).filter((s) => titles.has(s));
+const firsts = [...new Set([...(placedIn.includes(slug) ? [slug] : []), ...placedIn])].slice(0, 2), said5 = [];
+for (const s of firsts) {
+  const g = s === slug ? got : await arrive(s, true), w = CARDS[s].words[0], want = (w.pills || []).map((x) => x.t), have = g.pills.map((x) => x.text);
+  const ok = g.open && !!g.at && g.at.ref === "1:1" && g.at.n === w.n && JSON.stringify(have) === JSON.stringify(want);
+  said5.push({ ok, say: `${s}: ${g.at ? `word ${g.at.ref}:${g.at.n}` : "no word of the text"} pressed (the record's 1:1:${w.n}) · ${have.length} pills (the record's ${want.length})${ok ? "" : ` ${JSON.stringify(have.slice(0, 3))} against ${JSON.stringify(want.slice(0, 3))}`}` });
+}
+check("L5  where the title stands in its first verse, the card is that word's card, its pills the record's, in order",
+  said5.length > 0 && said5.every((x) => x.ok), said5.length ? said5.map((x) => x.say).join("  |  ") : "the record of title cards names no title on this shelf");
+
+// L8 — the title with no place says so, and no title asks for a chapter named NaN
+{
+  const seen = [], faults = [];
+  for (const s of [...new Set([slug, ...firsts, ...noPlace.slice(0, 2)])]) {
+    const g = s === slug ? got : await arrive(s, true);
+    const nan = s === slug ? nanAsked : asked.filter((u) => /\/NaN\b/u.test(u)).length;
+    if (nan) faults.push(`${s}: ${nan} file(s) named NaN asked for`);
+    if (/did not arrive/u.test(g.says)) faults.push(`${s}: the card says the sources did not arrive`);
+    if (noPlace.includes(s)) { seen.push(s); if (!g.open || !/No card: this title does not stand in its book\u2019s first verse\./u.test(g.says) || g.pills.length) faults.push(`${s}: ${g.open ? `«${g.says.trim().slice(0, 90)}», ${g.pills.length} pills` : "no card opened"}`); }
+  }
+  check("L8  a title that does not stand in its first verse says so, and no title's card asks for a chapter named NaN or says the sources did not arrive",
+    faults.length === 0 && seen.length > 0, faults.length ? faults.join("  |  ") : seen.length ? `${seen.join(", ")} say so` : "the record names no title without a place on this shelf");
+}
 
 // L6 — the readings stand oldest source first. Asked of the handed zone when
 // its title carries several readings; otherwise of a zone whose title does.
-let ordered = { slug, pills: got.pills, label: got.readLabel, note: got.note };
-if (got.pills.length < 2) {
+// The order is the older card's, where every reading the catalog holds under the title's letters stands
+const older = await arrive(slug, true, "&card=spelling");
+const onTitle = older.open && older.activeIndex === 0 && older.head === String(tok0.s ?? "").trim();
+let ordered = { slug, pills: older.pills, label: older.readLabel, note: older.note };
+if (older.pills.length < 2) {
   const richer = openable.find((s) => s !== slug && severalYears(s));
   if (richer) {
-    console.log(`  --  ${slug}'s title carries ${got.pills.length} reading(s); the order law is asked of ${richer}`);
-    const again = await arrive(richer, true);
+    console.log(`  --  ${slug}'s title carries ${older.pills.length} reading(s); the order law is asked of ${richer}`);
+    const again = await arrive(richer, true, "&card=spelling");
     ordered = { slug: richer, pills: again.pills, label: again.readLabel, note: again.note };
   }
 }

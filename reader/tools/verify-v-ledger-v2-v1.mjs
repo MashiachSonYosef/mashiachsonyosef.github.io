@@ -13,9 +13,10 @@
 //
 // WHAT THIS CHECKS, and it is the one thing the serving lane owes the corpus
 // lane before anything is wired: that every anchor lands on the word THIS lane
-// draws. V points into lattice v12 by book + i + j; this lane's zones are
-// projected from the same lattice by the same join, so the two can be laid
-// against each other position by position:
+// draws. V points into lattice v12 by book + i + j. Lattice v13 (relay v251,
+// data/lattice-v13/), which this lane's zones are projected from since ship
+// 45, is v12's words line for line, with every fact v12 has of a word itself,
+// so the two can be laid against each other position by position:
 //
 //   V1  every anchored position is an ON position of the lattice
 //   V2  the reference V names is the reference the lattice gives that position
@@ -28,13 +29,14 @@
 // question. This file asks only whether the pointer points at what it says.
 //
 // Run: node tools/verify-v-ledger-v2-v1.mjs --ledger <dir with v-reverse-index-v2.jsonl.gz>
-//                                           --lattice <dir with positions-<book>-v12.jsonl.gz>
+//                                           --lattice <dir with positions-<book>-v13.jsonl.gz>
 //      Both live outside this repository. Without them this SKIPS by name.
 import { readFileSync, createReadStream, existsSync } from "node:fs";
 import { gunzipSync, createGunzip } from "node:zlib";
 import { createInterface } from "node:readline";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { positionsFile } from "./lattice-v13-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
@@ -71,7 +73,7 @@ let checked = 0, refOk = 0, surfaceOk = 0, drawnOk = 0, onPositions = 0, iRepeat
 const notOn = [], refBad = [], surfaceBad = [], notDrawn = [], jBad = [];
 for (const [book, rows] of byBook) {
   const zonePath = join(ZONES, `${book}.bin`);
-  const posPath = join(LATTICE, `positions-${book}-v12.jsonl.gz`);
+  const posPath = join(LATTICE, positionsFile(book));
   if (!existsSync(zonePath) || !existsSync(posPath)) { notOn.push(`${book}: no zone or no lattice file`); continue; }
   books += 1;
   const zone = JSON.parse(gunzipSync(readFileSync(zonePath)).toString("utf8"));

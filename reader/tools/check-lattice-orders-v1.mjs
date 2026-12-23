@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card
 // GUARDS: lattice-projection-rule-v1-the-lattice-is-projected-over-a-zones-own-positions-and-never-replaces-the-store
 //
 // The lattice orders answer on the page. A word opened on a book that
@@ -58,7 +59,7 @@ const p = await b.newPage({ viewport: { width: 412, height: 915 } });
 // has its own check (check-line-reads-the-place-v1). A stored choice is kept.
 await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); } catch { /* a device that remembers nothing still reads */ } });
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
+await p.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all`, { waitUntil: "networkidle" });
 await p.waitForSelector("section.seg .he-text .wb");
 await p.waitForTimeout(600);
 console.log(`— ${ZONE} —`);
@@ -138,7 +139,7 @@ await pressOrder("oldest first");
 const back = await pillsNow();
 check("  back at oldest first the readings are what they were", !!back && JSON.stringify(back) === JSON.stringify(base));
 
-// licence class as a sort
+// license class as a sort
 const licPress = await p.evaluate(() => {
   const btn = [...document.querySelectorAll(".rail .dfp, .rail button")].find((x) => /public domain/i.test(x.textContent || ""));
   if (!btn || btn.disabled) return false; btn.click(); return true;
@@ -150,9 +151,11 @@ const lic = await p.evaluate(() => {
   const row = h.querySelector(".r-pills");
   return { pills, firstClass: row ? row.dataset.firstLic : null, minClass: row ? row.dataset.minLic : null };
 });
+// (23 December 2026, ship 45: a gloss stands before an entry under every order, line-rule-v1, so the class that leads is
+// the lowest a gloss has; a public domain entry of Brown-Driver-Briggs no longer leads a gloss)
 // a class-0 reading leads when the pool has one; when it has none, the sort
 // changes nothing and says so by the numbers
-check("  license · public domain first: a sort that keeps every reading, and the lowest class the pool holds leads", licPress && lic.pills.length === base.length && lic.firstClass === (lic.minClass === "0" ? "0" : lic.minClass), `${lic.pills.length} readings · first reading's class ${lic.firstClass}, lowest in the pool ${lic.minClass}`);
+check("  license · public domain first: a sort that keeps every reading, and the lowest class among the pool's glosses leads", licPress && lic.pills.length === base.length && lic.firstClass === (lic.minClass === "0" ? "0" : lic.minClass), `${lic.pills.length} readings · first reading's class ${lic.firstClass}, lowest in the pool ${lic.minClass}`);
 await p.evaluate(() => { const btn = [...document.querySelectorAll(".rail .dfp, .rail button")].find((x) => /^any$/i.test((x.textContent || "").trim())); if (btn) btn.click(); });
 
 // the edition mark

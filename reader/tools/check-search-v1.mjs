@@ -52,6 +52,8 @@
 //   S16 a hit chosen with the keyboard leaves focus inside the card
 //   S17 with TAHOT switched off on the rail, a reading TAHOT gives no longer
 //       answers for the word it alone reads so, or its count drops
+//   S19 English that stands only inside a dictionary's whole entry is found
+//       there and says so (search-parts-rule-v1, WORDS OF AN ENTRY)
 //   S18 the index names the record of what each dictionary is
 //       (dictionary-kinds-rule-v1) it was baked under, by the sha256 of the
 //       record as served, and leaves out exactly the rows a category of
@@ -107,6 +109,8 @@ const wordsOf = (s) => String(s || "").split(/[\s\u05be]+/u).filter(Boolean);
 // period dropped
 const spanJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/u, "");
 const isNoDerivs = (key) => /(^|[^a-z])nd([^a-z]|$)/iu.test(String(key || "")) || /noderiv/iu.test(String(key || ""));
+// two sources whose files lost the reference a pointing word named («Kadesh. Compare») print the corpus lane's `shown`
+const LOST_REFERENCE = ["openscriptures_lexical_index", "biblicaltools_living_lexicon"];
 // the pieces a row prints: whole for a NoDerivatives source; as its row says for
 // a source under a ledger (ledger-division-rule-v2: the print slot row[8], else
 // the cuts in row[7], else whole); whole for a source with no ledger (7 November
@@ -115,7 +119,36 @@ const isNoDerivs = (key) => /(^|[^a-z])nd([^a-z]|$)/iu.test(String(key || "")) |
 // names for the route text are left out of the piece they fall in). Typed
 // here on its own, as the rest of this check's reading of a row is: the bake
 // runs the page's functions, and this is the second count beside them.
+// AND WHAT A ROW IS FOUND BY (search-parts-rule-v1, ship 45): its pills up to 80 characters, and their parts at a comma
+// or a semicolon outside brackets up to 60; a UBS row by its glosses, a meaning's on one line and each alone; an entry
+// or a definition (the field its row names in slot 11, but Strong's King James lists; Davidson's; a UBS meaning with no
+// gloss yet) only whole, up to 60. The bake says why; this is the second count of it
+const cutAtMarks = (t) => {
+  // (the marks outside every bracket: a mark whose brackets before it are balanced or over-closed)
+  const at = []; let open = 0;
+  [...t].forEach((c, i) => { if (/[([{<]/u.test(c)) open += 1; else if (/[)\]}>]/u.test(c)) open -= open > 0 ? 1 : 0; else if (open === 0 && (c === ";" || c === ",")) at.push(i); });
+  const u = [...t]; return [-1, ...at].map((i, n) => u.slice(i + 1, at[n] ?? u.length).join("").trim()).filter(Boolean);
+};
+// whether a row is an entry or a definition (the second count of the page's isEntryRow)
+const isEntry = (row) => { const u = (factsOf(row) || {}).ubs, says = String(row[11] || ""); return row[3] === "M97" || !!(row[10] && row[10].bdb_word) || (Array.isArray(u) && !u.some((x) => (x[1] || []).some((g) => String(g).trim() && String(g).trim() !== "NO DATA YET"))) || (!!says && !says.startsWith("gloss") && !says.startsWith("one expansion")); };
+// the English inside an entry (WORDS OF AN ENTRY, search-parts-rule-v1): each word of three letters or more, and each run of
+// two to four words between two marks
+const wordsInside = (t) => {
+  const out = new Set();
+  for (const m of fold(t).matchAll(/[a-z](?:[a-z'-]){2,}/gu)) { let w = m[0]; while (/['-]$/u.test(w)) w = w.slice(0, -1); if (w.length > 2) out.add(w); }
+  for (const x of t.replace(/\s-\s/gu, ";").split(/[;,:.=()\u2013\u2014]|\[|\]/u)) { const p = fold(x), n = p.split(" "); if (n.length > 1 && n.length < 5 && n.every((y) => /^[a-z][a-z'-]*$/u.test(y))) out.add(p); }
+  return out;
+};
+const findsOf = (row, src) => {
+  const u = (factsOf(row) || {}).ubs, given = Array.isArray(u) ? u.map((x) => (x[1] || []).map((g) => String(g).trim()).filter((g) => g && g !== "NO DATA YET")) : [];
+  const says = String(row[11] || ""), ofUbs = given.some((g) => g.length);
+  if (isNoDerivs(src.licensePosture)) return piecesOf(row, src);
+  if (row[3] === "M97" || (row[10] && row[10].bdb_word) || (Array.isArray(u) && !ofUbs) || (says && !says.startsWith("gloss") && !says.startsWith("one expansion") && !says.includes("usage list"))) return piecesOf(row, src).filter((x) => x.length <= 60);
+  const whole = ofUbs ? [...given.map((g) => [...new Set(g)].join(", ")), ...given.flat()] : piecesOf(row, src);
+  return [...new Set([...whole.filter((x) => x.length <= 80), ...whole.flatMap(cutAtMarks).filter((x) => x.length <= 60)])].filter(Boolean);
+};
 const piecesOf = (row, src) => {
+  if (LOST_REFERENCE.includes(src.key) && typeof (factsOf(row) || {}).shown === "string") return [String(factsOf(row).shown).trim()];
   const t = String(row[1]), shut = Array.isArray(row[9]) ? row[9][0] || [] : [];
   const part = (a, b) => { let s = ""; for (let i = a; i < b; i += 1) if (!shut.includes(i)) s += t[i]; return s; };
   if (isNoDerivs(src.licensePosture)) return [part(0, t.length)];
@@ -182,6 +215,7 @@ const loadModel = async (DATA) => {
   const perPlace = new Map();    // folded -> Map(letters -> Map(source -> Set(place key)))
   const perFolds = new Map();    // letters -> Map(source -> Set(folded))
   const routeBy = new Map();     // folded -> Map(letters -> Set(M))
+  const entryBy = new Map();     // folded -> Map(letters -> Set(M)): the words inside a whole entry, asked where nothing else answers
   const odd = { apos: new Map(), angleWhole: new Map(), anglePart: new Map() };   // folded -> what was printed
   const addPlace = (L, q) => { if (!places.has(L)) places.set(L, new Map()); places.get(L).set(q.pk, q); };
   const sawPrinted = (printed, f) => {
@@ -225,7 +259,8 @@ const loadModel = async (DATA) => {
         if (restsFact(row)) { kinds.factRows += 1; continue; }
         if (opensSense(row)) continue;
         const nd = isNoDerivs(src.licensePosture);
-        const pieces = piecesOf(row, src);
+        const pieces = findsOf(row, src);
+        if (!nd && isEntry(row)) for (const f of wordsInside(String(row[1]))) { if (!entryBy.has(f)) entryBy.set(f, new Map()); const byK = entryBy.get(f); if (!byK.has(K)) byK.set(K, new Set()); byK.get(K).add(m); }
         for (const piece of pieces) {
           const printed = spanJoin(piece), f = fold(printed);
           if (!f) continue;
@@ -250,6 +285,9 @@ const loadModel = async (DATA) => {
   for (const id of overlayIds) {
     const oix = await maybeJson(`${DATA}overlays/${id}/index.json`);
     if (!oix) continue;
+    // the overlays' own sources that rest shut whole are off with the store's, as the page joins the two indexes (23
+    // December 2026: Jastrow's were left on here, and «the other» counted three Hebrew words the page rightly leaves out)
+    kinds.ids = [...new Set([...kinds.ids, ...restsOffIds(kindsRec, { ...rix.m_sources, ...Object.fromEntries(Object.entries(oix.m_sources || {}).map(([m, s]) => [m, { ...s, overlay: id }])) })])];
     await inPool(HEX2, 16, async (h) => {
       const shard = await asGz(`${DATA}overlays/${id}/shards/${h}.bin`);
       for (const [K, rows] of Object.entries(shard || {})) {
@@ -261,7 +299,7 @@ const loadModel = async (DATA) => {
           // an overlay's division slots stand at 8 and 9 (its slot 7 is the
           // lane's own), read into 7 and 8 as the page reads them
           const served = row.length > 8 ? [...row.slice(0, 7), Array.isArray(row[8]) ? row[8] : null, Array.isArray(row[9]) ? row[9] : null] : row.slice(0, 7);
-          const pieces = piecesOf(served, src);
+          const pieces = findsOf(served, src);
           for (const piece of pieces) {
             const f = fold(spanJoin(piece));
             if (!f) continue;
@@ -287,7 +325,7 @@ const loadModel = async (DATA) => {
         if (!src || struck.has(m)) continue;
         if (restsFact(row)) { kinds.factRows += 1; continue; }
         if (opensSense(row)) continue;
-        const pieces = piecesOf(row, src);
+        const pieces = findsOf(row, src);
         for (const piece of pieces) {
           const f = fold(spanJoin(piece));
           if (!f) continue;
@@ -309,7 +347,7 @@ const loadModel = async (DATA) => {
   const forms = (L) => { const m = new Map(); for (const q of (places.get(L) || new Map()).values()) m.set(q.pt, (m.get(q.pt) || 0) + 1); return m; };
   const sorted = (L, book = null) => [...(places.get(L) || new Map()).values()].filter((q) => !book || q.book === book).sort(before);
   return {
-    dix, rix, six, kinds, ORDER, perM, places, kq, perPlace, perFolds, routeBy, odd, before, forms, sorted, shardOf,
+    dix, rix, six, kinds, ORDER, perM, places, kq, perPlace, perFolds, routeBy, entryBy, odd, before, forms, sorted, shardOf,
     // the rows that are these letters, a final letter matching its medial
     exactOf: (L) => { if (!exactMemo.has(L)) { const F = medial(L); exactMemo.set(L, (shardOf(L) || []).filter((r) => med.get(r) === F)); } return exactMemo.get(L); },
     // every other row that begins with these letters; a pointing typed puts
@@ -337,6 +375,11 @@ const loadModel = async (DATA) => {
       for (const [L, bySrc] of perPlace.get(f) || []) {
         if (!places.has(L)) continue;
         for (const [src, set] of bySrc) { if (off.has(src) || (perM[src] && off.has(perM[src]))) continue; const e = get(L); e.by.add(src); for (const pk of set) e.exact.add(pk); }
+      }
+      // nothing gives it as a reading, any source switched off or not: the entries that hold it, but for an apparatus word
+      if (![...(routeBy.get(f) || new Map()).keys(), ...(perPlace.get(f) || new Map()).keys()].some((L) => places.has(L))) {
+        const at = [...(entryBy.get(f) || [])].filter(([L]) => places.has(L));
+        if (at.length <= 60) for (const [L, ms] of at) for (const m of ms) if (!off.has(m)) get(L).by.add(m);
       }
       return out;
     },
@@ -702,6 +745,16 @@ for (const pr of pairs) {
 }
 check("S12 the fold's odd inputs answer alike: a curly and a straight apostrophe, a reading in angle brackets and its words bare, each as many words as the fold counts",
   pairs.length === 3 && s12.every((x) => x.ok), s12.map((x) => x.say).join("  |  ") || "no odd inputs in the data");
+
+// S19: English no source gives as a reading, standing inside a dictionary's entry, is found there and said to be
+{
+  await closeCard(p);
+  const only = [...M.entryBy.keys()].filter((f) => /^[a-z]{9,}$/u.test(f) && !M.routeBy.has(f) && !M.perPlace.has(f)).map((f) => [f, M.answers(f, OFF).size]).filter(([, n]) => n > 0 && n <= 12).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
+  const got = [];
+  for (const [f, n] of only) { const r = await type(p, f); got.push({ f, n, lab: (r.groups[0] || {}).lab || r.notes[0] || "", n1: num((r.groups[0] || {}).lab, /·\s*([\d,]+)\s+Hebrew word/u), said: r.hits.every((h) => /in a dictionary\u2019s entry/u.test(h.meta) && !!h.rd) }); }
+  check("S19 English that stands only inside a dictionary's entry is found there, as many words as are counted here, and says that it is in an entry and whose",
+    got.length === 3 && got.every((g) => g.n1 === g.n && /^in an entry:/u.test(g.lab) && g.said), got.map((g) => `"${g.f}": ${g.lab} (counted ${g.n})`).join("  |  "));
+}
 
 // S13: a ketiv/qere pasted from the page
 const zoneKq = await p.evaluate(() => { const out = []; for (const s of (window.__zone && window.__zone.sections) || []) for (const w of s.words || []) if (w.kq && /^\([^()]*\)\s*\[[^[\]]*\]$/u.test(String(w.s || "").trim())) out.push({ label: s.label, s: w.s }); return out; });

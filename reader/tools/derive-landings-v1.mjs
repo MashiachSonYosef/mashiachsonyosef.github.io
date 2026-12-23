@@ -68,6 +68,7 @@
 // Run twice on the same store it writes the same bytes: it holds no clock. The summary ends in one line of its
 // figures as JSON (`figures {...}`).
 // Usage: node tools/derive-landings-v1.mjs --list <id of a list in data/landings/PIN.json> [--store data/route-store] [--record data/row-strikes-v1.json] [--dry]
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -157,7 +158,7 @@ if (L.re_reads !== undefined) {
 
 // ---- the store this is derived on: after the list before it has landed, and before this one has ----------------
 if (!existsSync(RECORD)) refuse(`the row-strikes record is not here (${RECORD})`);
-const rounds = (JSON.parse(readFileSync(RECORD, "utf8")).rounds || []);
+const rounds = (readRowStrikesFile(RECORD).rounds || []);
 const landedSha = (l) => ((l.derived || {}).landed || {}).sha256 || null;
 const roundOf = (l) => rounds.findIndex((r) => r.list && r.list.sha256 === landedSha(l));
 if (roundOf(L) >= 0) refuse(`the row-strikes record holds the landing of "${ID}" already (round ${roundOf(L) + 1}): its list is derived on the store before it lands`);

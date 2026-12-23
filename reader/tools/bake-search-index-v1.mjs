@@ -118,9 +118,47 @@ const pageAt = (ix) => { try { return pageReading(zone, ix); } catch (e) { if (e
 // closed in either (made-spaces-rule-v1). The functions are the page's, run
 // against the index the row's source stands in: the store's, or an
 // overlay's own.
+// WHAT A ROW IS FOUND BY (search-parts-rule-v1, ship 45, 23 December 2026). The reissued store (relay v246) gives each
+// row its source's whole text, so a pill can be a list of thirty renderings or a page of a dictionary, which nobody
+// types. For finding only, and never on a card:
+//   - a pill's own text, up to 80 characters
+//   - each part of it, parted at a comma or a semicolon outside brackets, up to 60 characters: a list by each of its
+//     renderings, a UBS meaning by each of its glosses (a gloss with a comma of its own also whole)
+//   - an entry or a definition (the page's isEntryRow) is never parted, and is a key only where the whole of it is as
+//     short as a rendering (Strong's «to cover»); Strong's King James lists are lists
+//   - a NoDerivatives text is found whole, as it prints
+//   - WORDS OF AN ENTRY (23 December 2026, the review of ship 45): English that no pill, list or place gives is looked
+//     for inside the entries, each word of three letters or more and each run of up to four words between two marks, and
+//     such an answer says that it stands in an entry (a fifth field, 1). «lovingkindness» stood on a row of its own until
+//     the reissue put Brown-Driver-Briggs's entries back whole, and the search said that no source reads it. A word in the
+//     entries of more than ENTRY_WORDS_MOST Hebrew words is the dictionaries' own apparatus and answers nothing
+// tools/check-search-v1.mjs types the same rule on its own.
+const PILL_MAX = 80, PART_MAX = 60, ENTRY_WORDS_MOST = 60;
+const entryWords = (t) => {
+  const s = fold(String(t)), out = new Set();
+  for (const w of s.match(/[a-z][a-z'-]{2,}/gu) || []) out.add(w.replace(/['-]+$/u, ""));
+  for (const run of String(t).split(/[,;:.()[\]\u2014\u2013=]|\s-\s/u)) { const p = fold(run); if (/^[a-z][a-z'-]*( [a-z][a-z'-]*){1,3}$/u.test(p)) out.add(p); }
+  return [...out].filter((x) => x.length > 2);
+};
+const partsOf = (t) => {
+  const out = []; let depth = 0, from = 0;
+  for (let i = 0; i < t.length; i += 1) {
+    if ("([{<".includes(t[i])) depth += 1;
+    else if (")]}>".includes(t[i])) depth = Math.max(0, depth - 1);
+    else if ((t[i] === "," || t[i] === ";") && !depth) { out.push(t.slice(from, i)); from = i + 1; }
+  }
+  return [...out, t.slice(from)].map((x) => x.trim()).filter(Boolean);
+};
 const pillsUnder = (ix) => {
   const page = pageAt(ix);
-  return (row, src) => (page.senseOpened(row) ? [] : page.isNoDerivs(src.licensePosture) ? [page.routePrinted(row)] : page.readingsOfRow(row));
+  return (row, src) => {
+    if (page.senseOpened(row)) return [];
+    if (page.isNoDerivs(src.licensePosture)) return [page.routePrinted(row)];
+    const prints = page.readingsOfRow(row);
+    if (page.isEntryRow(row) && !/usage list/u.test(String(row[11] || ""))) return prints.filter((x) => x.length <= PART_MAX);
+    const glosses = page.ubsReadings(row) ? page.factsOf(row).ubs.flatMap(([, g]) => (g || []).map((x) => String(x).trim())).filter((x) => x && x !== "NO DATA YET") : [];
+    return [...new Set([...prints, ...glosses].flatMap((x) => [...(x.length <= PILL_MAX ? [x] : []), ...partsOf(x).filter((y) => y.length <= PART_MAX)]))];
+  };
 };
 
 const dix = JSON.parse(readFileSync(join(DATA, "dictionary-store/index.json"), "utf8"));
@@ -222,6 +260,8 @@ const add = (t, L, by, places) => {
     e.per.get(by).add(placeKey(q));
   }
 };
+const inEntries = new Map();   // folded -> Map(letters -> Set(source)): the words of the entries (WORDS OF AN ENTRY)
+const { isEntryRow, isNoDerivs, routePrinted } = pageAt(rix);
 let routeRows = 0, struckRows = 0, unnamedRows = 0, otherKeys = 0, pillCount = 0;
 const routes = readShards(join(DATA, "route-store/shards"), (rix.counts || {}).shards);
 for (const [K, rows] of Object.entries(routes)) {
@@ -237,6 +277,10 @@ for (const [K, rows] of Object.entries(routes)) {
     if (restsFact(row)) { factRows += 1; continue; }
     routeRows += 1;
     for (const p of pills(row, src)) { pillCount += 1; add(joinSpan(p), L, m, null); }
+    if (isEntryRow(row) && !isNoDerivs(src.licensePosture)) for (const f of entryWords(routePrinted(row))) {
+      if (!inEntries.has(f)) inEntries.set(f, new Map());
+      const at2 = inEntries.get(f); if (!at2.has(L)) at2.set(L, new Set()); at2.get(L).add(m);
+    }
   }
 }
 // THE OVERLAYS' ROWS ARE ROWS LIKE THE STORE'S (Jastrow, the Samaritan
@@ -309,11 +353,22 @@ for (const [f, m] of en) {
   if (!shards.has(h)) shards.set(h, {});
   shards.get(h)[f] = [...m].map(([L, e]) => [L, [...e.by].sort(), e.exact.size, Object.fromEntries([...e.per].sort().map(([s, set]) => [s, set.size]))]);
 }
+let entryKeys = 0, entryDropped = 0;
+for (const [f, m] of inEntries) {
+  if (en.has(f)) continue;
+  const at2 = [...m].filter(([L]) => he.has(L));
+  if (!at2.length) continue;
+  if (at2.length > ENTRY_WORDS_MOST) { entryDropped += 1; continue; }
+  const h = sha(Buffer.from(f, "utf8")).slice(0, 2);
+  if (!shards.has(h)) shards.set(h, {});
+  shards.get(h)[f] = at2.map(([L, by]) => [L, [...by].sort(), 0, {}, 1]);
+  entryKeys += 1;
+}
 for (const [h, obj] of [...shards].sort()) put(`en/${h}.bin`, obj);
 const index = {
   rule: "search-index-v1-hebrew-letters-and-english-readings-folded-arithmetic-over-served-stores",
   fold: "NFKC; lower case; U+2018 U+2019 U+201B U+2032 U+02BC as ' and U+201C U+201D U+201E U+2033 as \"; '/' and '+' as spaces; [ ] ( ) < > dropped, their words kept; white space runs one space; trimmed; one closing period dropped",
-  routes: "a route is indexed as the card draws it: the row's own division (ledger-division-rule-v2: the prints in row[8], else the pieces at the cuts in row[7], else the whole text; a source with no ledger whole), a no-derivatives text whole, each piece by spanJoin; only keys that are their own letters; only sources the store names and has not struck",
+  routes: "a route is indexed as the card draws it: the row's own division (ledger-division-rule-v2: the prints in row[8], else the pieces at the cuts in row[7], else the whole text; a source with no ledger whole; a row of the UBS dictionary by its meaning's glosses), a no-derivatives text whole, each piece by spanJoin; and for finding only (search-parts-rule-v1) by its parts, parted at a comma or a semicolon outside brackets: a pill's text up to 80 characters, a part up to 60, an entry or a definition never parted and only where it is 60 characters or fewer whole; only keys that are their own letters; only sources the store names and has not struck",
   ketiv_qere: "a place written '(ketiv) [qere]' stands in the row of each word of either side (split at a space or a maqaf), as that word is written there; a ketiv's letters may be no key of the dictionary store",
   runs: "a place of the span store (data/span-store/<book>.json) stands as a row keyed by its words' letters joined by one space, its face the words as printed there; its rows feed the English side as its card draws them",
   overlays: "data/overlays/*: each overlay's rows feed the English side as the card draws them, under the overlay's own source ids",
@@ -321,12 +376,12 @@ const index = {
   letters_key: dix.letters_key,
   he_shard_rule: "he/<the first letter's code point, 4 hex>.bin: [letters, places, pointed, book, ref, w, [[pointing, places]]] sorted by letters; letters are a dictionary-store key, a ketiv's letters, or a run's words' letters joined by one space; pointed is the most common print of the most common pointing",
   pointing: "NFD; the letters U+05D0 to U+05EA and the points U+05B0 to U+05BC, U+05BF, U+05C1, U+05C2, U+05C7, in order; cantillation and meteg dropped",
-  en_shard_rule: "en/<first two hex of sha256(utf8(folded))>.bin: { folded: [[letters, [source ids], places a source reads exactly these words, { per-place source: its places }]] }",
+  en_shard_rule: "en/<first two hex of sha256(utf8(folded))>.bin: { folded: [[letters, [source ids], places a source reads exactly these words, { per-place source: its places }, 1 where the words stand only inside the source's entry]] }",
   from: { dictionary_store_version: dix.store_version, route_store_version: rix.store_version, zone_split_sha256: sha(Buffer.from(pageReadingSource(zone))).slice(0, 12) },
   rests_off: { rule: DICTIONARY_KINDS_RULE_ID, record: DICTIONARY_KINDS_RECORD, version: kinds.rec.version, sha256: kinds.sha256,
     facts_left_out: factRows, entries_left_out: kinds.rec.rests_off.filter((e) => e.fact).map((e) => e.id),
     says: "a row a resting entry that names a fact shuts (a category inside a source) is left out of the index, open or shut, wherever a row of the store is read; a whole source a resting entry shuts stays in the index, and the page leaves it out while it rests shut (window.__restsOffIds), as it leaves out a source the reader switched off" },
-  counts: { letters: he.size, english: en.size, pairs: [...en.values()].reduce((n, m) => n + m.size, 0), route_rows: routeRows, route_pills: pillCount, struck_rows_left_out: struckRows, unnamed_rows_left_out: unnamedRows, other_keys_left_out: otherKeys, kq_places: kqSeen.size, kq_added_to_ketiv_rows: kqAdded.ketiv, kq_added_to_qere_rows: kqAdded.qere, overlay_rows: overlayRows, run_places: spanPlaces, run_rows: spanRows, piece_places_passed_over: piecePlacesPassedOver, files: files.length, bytes: files.reduce((n, f) => n + f.bytes, 0) },
+  counts: { letters: he.size, english: en.size, entry_words: entryKeys, entry_words_left_out: entryDropped, pairs: [...en.values()].reduce((n, m) => n + m.size, 0), route_rows: routeRows, route_pills: pillCount, struck_rows_left_out: struckRows, unnamed_rows_left_out: unnamedRows, other_keys_left_out: otherKeys, kq_places: kqSeen.size, kq_added_to_ketiv_rows: kqAdded.ketiv, kq_added_to_qere_rows: kqAdded.qere, overlay_rows: overlayRows, run_places: spanPlaces, run_rows: spanRows, piece_places_passed_over: piecePlacesPassedOver, files: files.length, bytes: files.reduce((n, f) => n + f.bytes, 0) },
   index_version: sha(Buffer.from(files.map((f) => f.sha256).join("\n"))).slice(0, 12),
   files,
 };

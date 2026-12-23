@@ -1,4 +1,5 @@
 // RUN: page
+// TABLED: spelling-card
 // check-overlays-v1 · an overlay's rows are rows like the store's, and its chips switch them
 //
 // GUARDS: overlay-rule-v2-an-overlay-row-is-a-row-like-the-stores
@@ -93,7 +94,7 @@ const CHIPS = '.rail .row[data-toggle="sources"] .dfp[data-ids], #kindsRow .kind
 
 // (each pass keeps the chips on the device, which the page reads under ?rail=all alone since ship 32: the pass opens there)
 const pass = async (state) => {
-  await p.goto(`${BASE}?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}?b=${BOOK}&rail=all&card=spelling`, { waitUntil: "networkidle" });
   await p.evaluate(({ ovs, ids, off, ver, kinds }) => {
     for (const id of ovs) localStorage.removeItem(`fh.overlay.${id}`);
     // a reader who has seen the resting-off defaults (source-defaults-rule-v1)
@@ -177,7 +178,7 @@ check("O5  the line under every word is the same on and off", diffLines === 0 &&
 const pick = on.cards.findIndex((c) => c.ov.some(Boolean));
 if (pick < 0) check("O6  an overlay's reading names its overlay in the card", false, `no overlay reading among the first ${SAMPLE} cards of ${BOOK}`);
 else {
-  await p.goto(`${BASE}?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}?b=${BOOK}&rail=all&card=spelling`, { waitUntil: "networkidle" });
   await p.evaluate(({ ver, kinds }) => { localStorage.setItem("fh.sources.defaults", ver); localStorage.setItem("fh.sources.off", "[]"); if (kinds) localStorage.setItem("fh.kinds", kinds); }, { ver: DEFAULTS_VER, kinds: KINDS_OPEN });
   await p.reload({ waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");

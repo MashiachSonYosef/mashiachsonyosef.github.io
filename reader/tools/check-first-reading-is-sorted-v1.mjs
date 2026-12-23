@@ -28,6 +28,16 @@
 // and if it serves the stored answer the rule is broken and every count that
 // rests on source order is wrong.
 //
+// GLOSSES FIRST (ship 45, 23 December 2026). Since the reissued store (relay
+// v246) a row is its source's whole entry, and the lead's decision of the same
+// day is that a line is a reading, never an entry (tools/line-rule-v1.mjs):
+// a row that is an entry, a definition or a list stands behind every row that
+// is a gloss, and oldest first runs among the glosses. So the sorted answer is
+// asked here of the key's gloss rows, and of all its rows where none is one;
+// and a UBS row is read by its glosses, as the store reads it. The law is what
+// it was: a page that serves the stored row, or the oldest entry over a
+// younger gloss, fails L2.
+//
 // Nothing here is typed. The book comes from the shelf, the key comes from
 // the store, and the expected reading is computed from the rows — a check
 // that named its own example would stop testing the day the store moved.
@@ -50,7 +60,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { zonesOnDisk, zonesServed } from "./zones-on-disk-v1.mjs";
-import { ERA_CUT_AD } from "./gloss-store-v1.mjs";
+import { ERA_CUT_AD, openRouteStore } from "./gloss-store-v1.mjs";
+import { isEntryRow } from "./line-rule-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
@@ -86,6 +97,8 @@ const rowsFor = (k) => {
 const yearOf = (r) => { const y = String(r[4]); return /^\d{4}$/.test(y) ? Number(y) : Infinity; };
 const tierOf = (r) => (yearOf(r) <= ERA_CUT_AD ? 0 : 1);
 const oldestFirst = (rs) => [...rs].sort((a, b) => tierOf(a) - tierOf(b) || yearOf(a) - yearOf(b) || a[0] - b[0])[0];
+// the rows a line may read from: the glosses, or every row where the key has none (line-rule-v1)
+const lineRows = (rs) => { const g = rs.filter((r) => !isEntryRow(r)); return g.length ? g : rs; };
 const storedFirst = (rs) => [...rs].sort((a, b) => a[0] - b[0])[0];
 
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -101,11 +114,11 @@ let site = null;
   if (site || !w.k) return;
   const rs = rowsFor(w.k);
   if (!rs || rs.length < 2) return;
-  const sorted = oldestFirst(rs), stored = storedFirst(rs);
+  const mine = lineRows(rs), sorted = oldestFirst(mine), stored = storedFirst(rs);
   // the two orders must disagree on the row's AGE, which is what L2 judges;
   // a key whose stored-first row is already the oldest cannot tell them apart
   if (norm(sorted[1]) === norm(stored[1])) return;
-  if (yearOf(stored) === Math.min(...rs.map(yearOf))) return;
+  if (yearOf(stored) === Math.min(...mine.map(yearOf))) return;
   site = { i, key: w.k, surface: w.s, sorted, stored, rows: rs.length };
 });
 
@@ -144,13 +157,14 @@ const first = norm(pool[0]);
 // oldest first must answer from the oldest year the key carries; an order
 // that serves the stored row answers from whatever year happens to sit at
 // rank one. This survives the division, the grouping and a tie.
-const from = (row) => { const r = norm(row[1]); return !!first && (first === r || r.includes(first) || first.includes(r)); };
-const rowsHere = rowsFor(site.key) || [];
+const store = openRouteStore(join(K3, "data", "route-store"));
+const from = (row) => [row[1], ...store.readingsOf(row)].some((t) => { const r = norm(t); return !!first && !!r && (first === r || r.includes(first) || first.includes(r)); });
+const rowsHere = lineRows(rowsFor(site.key) || []);
 const minYear = Math.min(...rowsHere.map(yearOf));
 const carriers = rowsHere.filter(from);
 const carrierYears = [...new Set(carriers.map(yearOf))].sort((a, b) => a - b);
 
-check("L2  the page serves a reading from the OLDEST year this key carries",
+check("L2  the page serves a reading from the OLDEST year this key's glosses carry",
   pool.length > 0 && carriers.length > 0 && carrierYears[0] === minYear,
   `first pill ${JSON.stringify(pool[0] ?? null)} · carried at ${carrierYears.join(", ") || "no row"} · oldest year on this key is ${minYear}`);
 

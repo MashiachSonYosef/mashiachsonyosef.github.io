@@ -220,7 +220,7 @@ const nowOfRow = (r) => {
   let now = join1(name);
   if (!named.has(now)) {
     const went = pinned(() => follow.nowOf(name));
-    if (went.state === "struck" || went.state === "withheld") { goneAnswers.push(went); now = null; }
+    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneAnswers.push(went); now = null; }
     else if (went.state === "re-keyed" || went.state === "retexted") {
       (went.state === "re-keyed" ? rekeyed : retexted).push(went);
       now = join1(went.name);
@@ -275,8 +275,8 @@ const b7Class = {};
 for (const [i, l] of b7.entries()) {
   if (typeof l.k !== "string" || !Number.isInteger(l.rank) || l.m !== M || !/^[0-9a-f]{16}$/u.test(String(l.sha))) refuse(`${b7Pin.file} line ${i + 1} names no row of ${M} by key, rank and sha16`);
   const went = pinned(() => follow7b.nowOf([l.k, l.rank, l.m, l.sha]));
-  if (went.state !== "struck" && went.state !== "withheld" && !named.has(join1(went.name))) refuse(`${b7Pin.file} line ${i + 1} (${l.m}, rank ${l.rank}, ${l.sha}) is ${went.state} by the row-strikes record, and the store does not hold it under that name`);
-  const cls = went.state === "struck" || went.state === "withheld" ? went.state : named.get(join1(went.name));
+  if (went.state !== "struck" && went.state !== "withheld" && went.state !== "folded" && !named.has(join1(went.name))) refuse(`${b7Pin.file} line ${i + 1} (${l.m}, rank ${l.rank}, ${l.sha}) is ${went.state} by the row-strikes record, and the store does not hold it under that name`);
+  const cls = went.state === "struck" || went.state === "withheld" || went.state === "folded" ? went.state : named.get(join1(went.name));
   b7Class[cls] = (b7Class[cls] || 0) + 1;
 }
 

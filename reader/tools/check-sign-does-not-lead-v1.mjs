@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
-// GUARDS: zone-gloss-rule-v8-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary, signed-rendering-rule-v1-on-the-books-the-kinds-record-reaches-a-rendering-that-opens-with-strongs-sign-follows-every-plain-one-in-every-order, witnessed-order-bake-rule-v2-three-columns-as-shipped-each-reading-with-its-own-credit-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one
+// GUARDS: zone-gloss-rule-v9-a-gloss-before-an-entry-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary, signed-rendering-rule-v1-on-the-books-the-kinds-record-reaches-a-rendering-that-opens-with-strongs-sign-follows-every-plain-one-in-every-order, witnessed-order-bake-rule-v2-three-columns-as-shipped-each-reading-with-its-own-credit-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one
 // LEDGER: -
 // no frame letter. A check reads the zones, their lattice sidecars, the
 // records of the resting lines, the store and the page, and judges them; it
@@ -53,8 +53,12 @@
 //       row by row, as the projector keeps them; e[...].l and .la: those rows
 //       after the place's entry and names gates; and hg, the line under «the
 //       headword»: the lattice's stack of cards for the headword, where the
-//       corpus lane's lattice is on this machine (--lattice <dir> or
-//       LATTICE_DIR), else said not judged
+//       corpus lane's lattice (v13, data/lattice-v13/) is on this machine
+//       (--lattice <dir> or LATTICE_DIR), else said not judged. A LINE IS A
+//       READING, NEVER AN ENTRY, and that comes before the sign (ship 45,
+//       tools/line-rule-v1.mjs): a signed gloss stands ahead of a plain
+//       entry, so a leader that is a gloss is held against the plain glosses
+//       of its pool, and one that is an entry against every plain reading
 //   G3  no piece of a resting line of a work of the scope opens with the
 //       sign where the pool at rest of a key the line's word reads (its own,
 //       its pieces' or its headword's) holds the piece as a reading and holds
@@ -64,8 +68,8 @@
 //       holds a plain reading; and the refusals each column's receipt types
 //       for the sign (strongs_sign_refused, strongs_sign_refused_keys) are
 //       this check's own, derived again from the shipped input
-//       (data/witnessed-orders-v2.7): the entries whose row, as the bake
-//       finds it, prints only signed readings where the key's pool at rest
+//       (data/witnessed-orders-whole-v1.3): the entries whose row, the one
+//       each names, prints only signed readings where the key's pool at rest
 //       holds a plain one; off the scope no receipt types any
 //
 // Run: node tools/check-sign-does-not-lead-v1.mjs [--zones <dir>] [--records <dir>] [--only <book,...>] [--page <file>] [--lattice <dir>]
@@ -77,16 +81,19 @@
 //   the check says so on a line of its own: a law judged on some works is
 //   not judged on all. --page reads the rule from another copy of the page
 //   (G1), to show the check refusing a page that does not carry it.
-import { readFileSync, readdirSync, existsSync, createReadStream } from "node:fs";
-import { gunzipSync, createGunzip } from "node:zlib";
-import { createInterface } from "node:readline";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openRouteStore, opensWithStrongSign, signsRestLastStamp, factsOf, readingKey, isGap, GLOSS_RULE_ID } from "./gloss-store-v1.mjs";
 import { readKinds, restsOffIn } from "./dictionary-kinds-v1.mjs";
 import { carriesReaderHebrew } from "./zones-on-disk-v1.mjs";
 import { licClass } from "./gloss-m-v1.mjs";
-import { fnv1a } from "./lattice-lib-v1.mjs";
+import { WITNESSED_DIR, openShipped } from "./witnessed-orders-v1.mjs";
+import { rowNamed, openOrders } from "./zone-orders-v1.mjs";
+import { cardOfRow, unpackLeaders } from "./lattice-lib-v1.mjs";
+import { LATTICE_HOME, positionsFile, readLatticePin, openLattice, readPositions, rowsOfCards } from "./lattice-v13-v1.mjs";
+import { glossKeys } from "./line-rule-v1.mjs";
 import { gradeRow, heldByPointing } from "./pointing-grade-v1.mjs";
 import { isOtherStem } from "./stem-family-v1.mjs";
 import { placeEntry, placeTags, bdbEntriesAt, entryVerdict } from "./entry-gate-v1.mjs";
@@ -103,7 +110,7 @@ const LATTICE = arg("lattice") || process.env.LATTICE_DIR || null;
 const ONLY = (() => { const i = process.argv.indexOf("--only"); return i > 0 && process.argv[i + 1] ? new Set(process.argv[i + 1].split(",").filter(Boolean)) : null; })();
 const judged = (name) => !ONLY || ONLY.has(String(name).split(".")[0]);
 const STORE = join(READER, "data", "route-store");
-const WITNESSED = join(READER, "data", "witnessed-orders-v2.7");
+const WITNESSED = join(READER, WITNESSED_DIR);
 const PAGE_RULE = "signed-rendering-rule-v1-on-the-books-the-kinds-record-reaches-a-rendering-that-opens-with-strongs-sign-follows-every-plain-one-in-every-order";
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
@@ -211,18 +218,24 @@ const poolAt = (k, omit = null) => {
   return poolCache.get(id);
 };
 const plainIn = (groups) => groups.some((g) => !opensWithStrongSign(g.text));
+// the readings of a key a gloss row gives at rest (line-rule-v1), read once
+const glossCache = new Map();
+const glossAt = (k) => { if (!glossCache.has(k)) glossCache.set(k, glossKeys(rest.routesFor(k) || [], rest.readingsOf, readingKey)); return glossCache.get(k); };
+// the plain reading that should have led before a signed one: a plain gloss, or any plain reading where the signed one is an entry's
+const aheadOf = (k, text, groups) => { const g = glossAt(k), mine = g.has(readingKey(text)); return groups.find((x) => !opensWithStrongSign(x.text) && (!mine || g.has(readingKey(x.text)))) || null; };
 
 // ---- G2: every baked leader --------------------------------------------------------------------------------------------
 {
   const faults = [], seen = new Map();   // what -> [leaders read, signed]
   let hgJudged = 0, hgBooks = 0;
-  const judge = (book, what, k, text, groups) => {
+  const judge = (book, what, k, text, groups, key = k) => {
     if (typeof text !== "string") return;
     const n = seen.get(what) || seen.set(what, [0, 0]).get(what);
     n[0] += 1;
     if (!opensWithStrongSign(text)) return;
     n[1] += 1;
-    if (plainIn(groups)) { n[2] = (n[2] || 0) + 1; faults.push(`${book} ${k}: ${what} ${short(text)} opens with Strong's sign, and its pool holds ${short(groups.find((g) => !opensWithStrongSign(g.text)).text)}`); }
+    const plain = aheadOf(key, text, groups);
+    if (plain) { n[2] = (n[2] || 0) + 1; faults.push(`${book} ${k}: ${what} ${short(text)} opens with Strong's sign, and its pool holds ${short(plain.text)}`); }
   };
   const classOf = (e) => Math.min(...e.by.map((id) => licClass((mSources[id] || {}).licensePosture)));
   for (const w of inScope) {
@@ -232,24 +245,24 @@ const plainIn = (groups) => groups.some((g) => !opensWithStrongSign(g.text));
     for (const [c, cls] of [["licence_pd", 0], ["licence_by", 1], ["licence_by_sa", 2]]) for (const [k, t] of Object.entries(orders[c] || {})) judge(w.name, `the column ${c}`, k, t, poolAt(k).filter((e) => classOf(e) === cls));
     for (const [k, m] of Object.entries(z.gloss_m || {})) if (m && m.alt && Array.isArray(m.by)) judge(w.name, "the table's alternate", k, m.alt.text, poolAt(k, new Set(m.by.map(String))));
     if (!w.sidecar) continue;
-    const s = gz(w.sidecar), routes = s.routes || {}, stems = s.stems || {};
+    const s = unpackLeaders(gz(w.sidecar)), stems = s.stems || {};
     // the rows a surface's leaders were drawn from, graded as the projector grades them (pointing-grade-rule-v5: the
     // row's own headwords, else its lattice card's grade by fingerprint), kept as it keeps them
     const rowsOf = new Map();
     const heldOf = (surface, gr) => {
       if (rowsOf.has(surface)) return rowsOf.get(surface);
-      const srows = rest.routesFor(gr.k) || [], fps = new Map(((routes[gr.k] || {}).f || []).map((fp, ix) => [fp, ix]));
+      const srows = rest.routesFor(gr.k) || [], cardOf = cardOfRow(s, rest, gr.k);
       const cache = new Map();
       const gradeOf = (row) => {
         if (cache.has(row)) return cache.get(row);
         let gc = gradeRow(row, surface);
-        if (gc === "-") { const ix = labelOf(row) ? fps.get(fnv1a(`${row[1]}|${labelOf(row)}`)) : undefined; gc = ix === undefined ? "-" : gr.g[ix] || "-"; }
+        if (gc === "-") { const ix = cardOf(row); gc = ix < 0 ? "-" : gr.g[ix] || "-"; }
         cache.set(row, gc); return gc;
       };
       const st = Array.isArray(gr.st) ? gr.st : null, rs = st ? stems[gr.k] || null : null;
       const otherStem = (row) => !!(rs && isOtherStem(rs[`${row[3]}\u0001${row[0]}\u0001${row[1]}`], st));
       const attested = srows.some((row) => mSources[row[3]] && gradeOf(row) === "m");
-      const held = { srows, gradeOf, otherStem, attested, fps };
+      const held = { srows, gradeOf, otherStem, attested, cardOf };
       rowsOf.set(surface, held);
       return held;
     };
@@ -262,7 +275,7 @@ const plainIn = (groups) => groups.some((g) => !opensWithStrongSign(g.text));
       // o.c and a verse's own c: the groups a citing card carries
       const citing = (names) => {
         const h = heldOf(surface, gr), ns = new Set(names || []);
-        return poolAt(k).filter((g) => rest.carriersOf(h.srows, g.text).some((row) => { const ix = labelOf(row) ? h.fps.get(fnv1a(`${row[1]}|${labelOf(row)}`)) : undefined; return ix !== undefined && ns.has(ix); }));
+        return poolAt(k).filter((g) => rest.carriersOf(h.srows, g.text).some((row) => ns.has(h.cardOf(row))));
       };
       if (Array.isArray(o.c)) judge(w.name, "o.c", k, o.c[0], opensWithStrongSign(o.c[0]) ? citing(gr.n) : []);
       for (const at of Object.values(gr.v || {})) if (at && Array.isArray(at.c)) judge(w.name, "a verse's own c", k, at.c[0], opensWithStrongSign(at.c[0]) ? citing(at.n) : []);
@@ -298,38 +311,25 @@ const plainIn = (groups) => groups.some((g) => !opensWithStrongSign(g.text));
         const h = heldOf(surface, gr), place = tags ? placeEntry(tags) : null;
         const bdbHere = place ? bdbEntriesAt(place, (rest.routesWhole(gr.k) || []).filter((row) => mSources[row[3]]).map(factsOf)) : null;
         const keeps = (row) => { const v = place ? entryVerdict(factsOf(row), place, bdbHere) : "none"; return v !== "other" && !nameWithheld(factsOf(row), isName) && (v === "this" || !h.attested || !heldByPointing(h.gradeOf(row))) && !h.otherStem(row); };
-        judge(w.name, "e[…].l", `${gr.k} at ${key}`, (at.l || [])[0], rest.readingPool(kept(h, keeps), "oldest"));
-        if (Array.isArray(at.l)) judge(w.name, "e[…].la", `${gr.k} at ${key}`, (at.la || [])[0], rest.readingPool(kept(h, keeps, new Set(at.l[4].map(String))), "oldest"));
+        judge(w.name, "e[…].l", `${gr.k} at ${key}`, (at.l || [])[0], rest.readingPool(kept(h, keeps), "oldest"), gr.k);
+        if (Array.isArray(at.l)) judge(w.name, "e[…].la", `${gr.k} at ${key}`, (at.la || [])[0], rest.readingPool(kept(h, keeps, new Set(at.l[4].map(String))), "oldest"), gr.k);
       }
     }
     // hg: the lattice's stack for the headword, where the lattice is on this machine
     const signedHg = [];
     for (const sec of z.sections || []) for (const word of sec.words || []) if (typeof word.hg === "string") { const n = seen.get("hg") || seen.set("hg", [0, 0]).get("hg"); n[0] += 1; if (opensWithStrongSign(word.hg)) { n[1] += 1; signedHg.push(word); } }
-    if (signedHg.length && LATTICE && existsSync(join(LATTICE, `positions-${w.name}-v12.jsonl.gz`)) && existsSync(join(LATTICE, `routes-${w.name}-v12.jsonl.gz`))) {
+    if (signedHg.length && LATTICE && existsSync(join(LATTICE, positionsFile(w.name)))) {
       hgBooks += 1;
-      const want = new Set(signedHg.map((x) => x.h));
-      const stacks = new Map(), cards = new Map();   // key -> the sorted stacks its places give; key -> its cards' texts
-      for await (const line of createInterface({ input: createReadStream(join(LATTICE, `positions-${w.name}-v12.jsonl.gz`)).pipe(createGunzip()), crlfDelay: Infinity })) {
-        if (!line) continue;
-        for (const m of JSON.parse(line).megacompspan || []) {
-          const L = m.lemma;
-          if (!L || !want.has(L.key) || !Array.isArray(L.sorted_route_index)) continue;
-          const id = L.sorted_route_index.join(",");
-          const list = stacks.get(L.key) || stacks.set(L.key, new Map()).get(L.key);
-          if (!list.has(id)) list.set(id, L.sorted_route_index);
-        }
-      }
-      for await (const line of createInterface({ input: createReadStream(join(LATTICE, `routes-${w.name}-v12.jsonl.gz`)).pipe(createGunzip()), crlfDelay: Infinity })) {
-        if (!line) continue;
-        const r = JSON.parse(line);
-        if (want.has(r.key)) cards.set(r.key, (r.routes || []).map((c) => c.text));
-      }
+      const want = new Set(signedHg.map((x) => x.h)), { receipt } = readLatticePin(join(READER, LATTICE_HOME, "PIN.json"));
+      const lattice = openLattice(LATTICE, receipt, want), stacks = new Map();   // key -> the orders its places give
+      await readPositions(LATTICE, receipt, w.name, (p) => { for (const m of p.megacompspan || []) { const L = m.lemma; if (L && want.has(L.key) && Number.isInteger(L.sort)) (stacks.get(L.key) || stacks.set(L.key, new Set()).get(L.key)).add(L.sort); } });
       for (const word of signedHg) {
         hgJudged += 1;
-        const texts = cards.get(word.h) || [], lists = [...(stacks.get(word.h) || new Map()).values()];
+        const cards = lattice.cards.get(word.h), texts = cards ? rowsOfCards(cards.rows, store.routesWhole(word.h) || []).rows.map((row) => (row ? store.readingsOf(row)[0] ?? null : null)) : [];
         // the headword's card steps past a signed card in the stack's own order: a signed hg stands only where some
-        // stack of its key holds no plain card
-        if (!lists.some((ix) => ix.every((i) => typeof texts[i] !== "string" || opensWithStrongSign(texts[i]))) && (seen.get("hg")[2] = (seen.get("hg")[2] || 0) + 1)) faults.push(`${w.name} ${word.h}: hg ${short(word.hg)} opens with Strong's sign, and every stack the lattice sorts for its headword holds a plain card`);
+        // stack of its key holds no plain card that should have led before it
+        const lists = [...(stacks.get(word.h) || [])].map((n) => lattice.sortOf(n).order);
+        if (!lists.some((ix) => !aheadOf(word.h, word.hg, ix.filter((i) => typeof texts[i] === "string").map((i) => ({ text: texts[i] })))) && (seen.get("hg")[2] = (seen.get("hg")[2] || 0) + 1)) faults.push(`${w.name} ${word.h}: hg ${short(word.hg)} opens with Strong's sign, and every stack the lattice sorts for its headword holds a plain card`);
       }
     } else if (signedHg.length) side(`G2  hg not judged on ${w.name}: ${signedHg.length} headword line(s) open with the sign, and the corpus lane's lattice is not on this machine (--lattice <dir> or LATTICE_DIR)`);
   }
@@ -374,6 +374,8 @@ const plainIn = (groups) => groups.some((g) => !opensWithStrongSign(g.text));
 }
 
 // ---- G4: the witnessed columns ----------------------------------------------------------------------------------------
+// (since ship 45 they ride in the book's orders sidecar, and an entry whose reading only an entry gives is named there by
+// its row: both are read, the reading of a named row being the one its pill prints)
 {
   const COLS = ["witnessed_same_place", "witnessed_entry", "witnessed_entry_and_lists"];
   const faults = [];
@@ -383,19 +385,21 @@ const plainIn = (groups) => groups.some((g) => !opensWithStrongSign(g.text));
     if (!rec) continue;
     books += 1;
     if (!w.scope) { for (const o of COLS) if (rec.columns && rec.columns[o] && ("strongs_sign_refused" in rec.columns[o])) faults.push(`${w.name} ${o}: the receipt types refusals for Strong's sign, and the record's scope does not reach ${w.name}`); continue; }
-    for (const o of COLS) for (const [k, t] of Object.entries((w.zone.gloss_orders || {})[o] || {})) { entries += 1; if (opensWithStrongSign(t) && plainIn(poolAt(k)) && ++signedEntries) faults.push(`${w.name} ${o} ${k}: ${short(t)} opens with Strong's sign, and the key's pool at rest holds ${short(poolAt(k).find((g) => !opensWithStrongSign(g.text)).text)}`); }
+    const side = openOrders(join(ZONES, `${w.name}.bin`), store.index);
+    if (!side) { faults.push(`${w.name} carries a witnessed order and no ${w.name}.orders.bin stands beside it`); continue; }
+    const baked = Object.fromEntries(COLS.map((o) => [o, { ...(side.gloss_orders[o] || {}), ...Object.fromEntries(Object.entries(side.entries[o] || {}).map(([k, named]) => { const row = rowNamed(store.routesWhole(k), named); return [k, row ? store.readingsOf(row)[0] || "" : ""]; })) }]));
+    for (const o of COLS) for (const [k, t] of Object.entries(baked[o])) { entries += 1; if (opensWithStrongSign(t) && plainIn(poolAt(k)) && ++signedEntries) faults.push(`${w.name} ${o} ${k}: ${short(t)} opens with Strong's sign, and the key's pool at rest holds ${short(poolAt(k).find((g) => !opensWithStrongSign(g.text)).text)}`); }
     // the refusals derived again from the shipped input, the row found as the bake finds it, over the store whole
     const shippedPath = join(WITNESSED, `${w.name}.bin`);
     if (!existsSync(shippedPath)) { faults.push(`${w.name} carries a witnessed order and ${shippedPath} is not on disk`); continue; }
-    const shipped = gz(shippedPath);
+    let shipped;
+    try { shipped = openShipped(WITNESSED, w.name, store); } catch (e) { faults.push(`${w.name}: ${String((e && e.message) || e)}`); continue; }
     for (const o of COLS) {
-      const c = (shipped.columns || {})[o] || {}, want = [];
-      for (const [k, text] of Object.entries(c.entries || {})) {
-        const M = (c.m_entries || {})[k];
-        if (typeof text !== "string" || !text || !(k in (w.zone.gloss || {})) || !M || typeof M !== "object" || !M.lic || !M.m) continue;
-        const ids = Array.isArray(M.by) ? M.by : store.mIdsOfLabel(M.m);
-        const row = store.rowOfText(k, text, ids);
-        const readings = row ? store.readingsOf(row) : [];
+      const c = shipped.columns[o], want = [];
+      for (const k of c.keys) {
+        const e = c.entry(k);
+        if (!e || !(k in (w.zone.gloss || {}))) continue;
+        const readings = store.readingsOf(e.row);
         if (readings.length && readings.every((x) => opensWithStrongSign(x)) && plainIn(poolAt(k))) want.push(k);
       }
       const r = (rec.columns || {})[o] || {};
@@ -406,7 +410,7 @@ const plainIn = (groups) => groups.some((g) => !opensWithStrongSign(g.text));
         const extra = got.filter((k) => !want.includes(k)), lost = want.filter((k) => !got.includes(k));
         faults.push(`${w.name} ${o}: the receipt refuses ${r.strongs_sign_refused} (${got.length} keys), this check ${want.length}${extra.length ? `; refused and not owed: ${extra.slice(0, 3).join(" ")}` : ""}${lost.length ? `; owed and not refused: ${lost.slice(0, 3).join(" ")}` : ""}`);
       }
-      for (const k of want) if (k in ((w.zone.gloss_orders || {})[o] || {})) faults.push(`${w.name} ${o} ${k}: refused for Strong's sign, and still in the column`);
+      for (const k of want) if (k in baked[o]) faults.push(`${w.name} ${o} ${k}: refused for Strong's sign, and still in the column`);
     }
   }
   check("G4  no witnessed entry opens with Strong's sign where the key's pool at rest holds a plain reading, and each column's receipt types for the sign the refusals the shipped input gives, and off the scope none",

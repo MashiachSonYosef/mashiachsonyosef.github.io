@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card pieces
 // GUARDS: stem-family-rule-v2-a-reading-of-another-stem-is-one-whose-stems-share-no-family-with-the-words
 // GUARDS: unpointed-row-rule-v1-a-row-its-source-does-not-point-qualifies-for-no-pointing-and-rests-held-back-where-the-gate-acts
 //
@@ -184,7 +185,7 @@ const open = async (w, masorah, wholeForm = false) => {
   await ctx.addInitScript((m) => { try { localStorage.clear(); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); if (m) localStorage.setItem("fh.masorah", m); } catch { /* fresh reader */ } }, masorah || null);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-  await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${w.zone}&at=${encodeURIComponent(w.label)}`, { waitUntil: "networkidle", timeout: 90000 });
+  await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${w.zone}&card=spelling&rail=all&pieces=on&at=${encodeURIComponent(w.label)}`, { waitUntil: "networkidle", timeout: 90000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
   await p.waitForTimeout(900);
   const r = await p.evaluate(async ({ s, label, wholeForm }) => {

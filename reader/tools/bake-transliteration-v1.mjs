@@ -43,6 +43,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { startedAs } from "./main-guard-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
 
@@ -64,14 +65,8 @@ export const STEP_FILES = Object.freeze([
   ["TAHOT Job-Sng - Translators Amalgamated Hebrew OT - STEPBible.org CC BY.txt", "e0416880bb78f467"],
   ["TAHOT Isa-Mal - Translators Amalgamated Hebrew OT - STEPBible.org CC BY.txt", "d5a609f5a4b9f775"],
 ]);
-/** STEP's book codes, as its references write them, to this site's work ids. */
-export const STEP_BOOKS = Object.freeze({
-  Gen: "genesis", Exo: "exodus", Lev: "leviticus", Num: "numbers", Deu: "deuteronomy", Jos: "joshua", Jdg: "judges", Rut: "ruth",
-  "1Sa": "i-samuel", "2Sa": "ii-samuel", "1Ki": "i-kings", "2Ki": "ii-kings", "1Ch": "i-chronicles", "2Ch": "ii-chronicles",
-  Ezr: "ezra", Neh: "nehemiah", Est: "esther", Job: "job", Psa: "psalms", Pro: "proverbs", Ecc: "ecclesiastes", Sng: "song-of-songs",
-  Isa: "isaiah", Jer: "jeremiah", Lam: "lamentations", Ezk: "ezekiel", Dan: "daniel", Hos: "hosea", Jol: "joel", Amo: "amos",
-  Oba: "obadiah", Jon: "jonah", Mic: "micah", Nam: "nahum", Hab: "habakkuk", Zep: "zephaniah", Hag: "haggai", Zec: "zechariah", Mal: "malachi",
-});
+/** STEP's book codes, as its references write them, to this site's work ids: the record of every source's codes. */
+export const STEP_BOOKS = Object.freeze(Object.fromEntries(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "place-answers-v1", "book-codes-v1.json"), "utf8")).books.map((x) => [x.step, x.book])));
 /** A row's reference: book, the English chapter and verse, the Hebrew ones where they differ, the word, the row's kind. */
 const REF = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\((\d+)\.(\d+)\))?#(\d+)=(\S+)$/u;
 /** A word's letters: its consonants alone, the final forms as written. */

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: spelling-card pieces
 // GUARDS: read-words-rule-v1-each-read-word-of-a-read-form-of-several-words-carries-its-own-entry-and-the-place-reads-their-pieces
 // LEDGER: -
 // no frame letter. A check reads the list's pin, the zones, the store and
@@ -381,7 +382,7 @@ if (at.length) {
         const p = await ctx.newPage();
         const errors = [];
         p.on("pageerror", (e) => errors.push(String(e && e.message)));
-        await p.goto(`${tree.base}/zone.html?b=${book}`, { waitUntil: "networkidle" });
+        await p.goto(`${tree.base}/zone.html?b=${book}&card=spelling&pieces=on`, { waitUntil: "networkidle" });
         const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);
         if (!drew) { lineFaults.push(`${book}: the page drew no word within a minute${errors.length ? ` (it threw: ${errors[0]})` : ""}`); cardFaults.push(`${book}: the page drew no word`); continue; }
         // the lines first, as the page rests: nothing pressed yet

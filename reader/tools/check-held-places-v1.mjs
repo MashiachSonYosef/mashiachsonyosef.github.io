@@ -170,7 +170,8 @@ const placed = new Map();   // the word object -> the rows the list holds there
     if (!stores.has(at.file)) { const r = restsOffIn(kinds.rec, z); stores.set(at.file, openRouteStore(STORE, { atRest: r, signLast: r })); }
     const store = stores.get(at.file), rows = placed.get(w);
     if (!rows) continue;
-    const unheld = store.glossFor(at.key).text, want = lineUnderHold(store, at.key, rows);
+    // (a commentary's word leads by its work's own language where the rule stands, language-lead-rule-v1)
+    const lead = Object.hasOwn(z.gloss_lead || {}, at.key) ? z.gloss_lead[at.key] : null, unheld = lead || store.glossFor(at.key).text, want = lineUnderHold(store, at.key, rows, lead);
     if ((z.gloss || {})[at.key] !== (unheld ?? undefined)) faults.push(`${at.file} ${at.unit}: the zone reads ${JSON.stringify((z.gloss || {})[at.key] ?? null)} under the key and the store ${JSON.stringify(unheld)}`);
     if (w[PLACE_HOLD_FIELD].g !== want) faults.push(`${at.file} ${at.unit}: the word's line under the hold is ${JSON.stringify(w[PLACE_HOLD_FIELD].g)}, and the store's pool less the rows held there leads with ${JSON.stringify(want)}`);
     if (want !== unheld) moved += 1;

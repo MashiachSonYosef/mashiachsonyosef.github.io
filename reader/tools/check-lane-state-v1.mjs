@@ -130,7 +130,7 @@ check("S6c  built_at is the round's day, not a clock time",
 // S7 · the sidecars, counted off the files rather than off the summary.
 const files = existsSync(ZONES) ? readdirSync(ZONES) : [];
 const sidecarWant = {};
-for (const [name, suffix] of [["commentary", ".commentary.bin"], ["hoh", ".hoh.bin"], ["lattice", ".lattice.bin"], ["volume", ".volume.bin"]])
+for (const [name, suffix] of [["commentary", ".commentary.bin"], ["hoh", ".hoh.bin"], ["lattice", ".lattice.bin"], ["volume", ".volume.bin"], ["orders", ".orders.bin"]])
   sidecarWant[name] = files.filter((f) => f.endsWith(suffix)).length;
 const sidecarBad = Object.entries(sidecarWant).filter(([n, want]) => ((s.shelf.sidecars || {})[n] || {}).books !== want);
 check("S7  every kind of sidecar is counted, including the kinds with none",

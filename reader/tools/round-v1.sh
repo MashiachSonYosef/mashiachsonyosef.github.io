@@ -54,10 +54,10 @@
 # the reader pages that stood there.
 #
 # WHAT IT NEEDS FROM OUTSIDE THE TREE, and only these: the corpus lane's
-# lattice (one file per book), the lists of its delta over that lattice
-# (pinned in data/lattice-delta/PIN.json, each by its size and sha256: the
-# projection reads a listed entry's names and grades from them, and is never
-# run without them once the tree pins them), its two binyan files and their
+# lattice v13 (a file of words for each book and four for the whole corpus,
+# pinned in data/lattice-v13/ by the lane's receipt, which names each by its
+# size and sha256: the projection reads no other bytes; it was made over the
+# store it names, and a card is a row of that store), its two binyan files and their
 # extension to
 # three more dictionaries (pinned in data/stems-extension/ by its size and
 # sha256), and its ledger of each source's own picks at every word place (the
@@ -100,16 +100,16 @@
 # change, takes --on as well, and reads its list through the row-strikes
 # follower (the module row-strikes-follow-v1), which follows each row the
 # list names through the row-strikes record to where it stands on this
-# store. The default picks' bake below reads its rows tables through the
-# same module. None of them is named here by its path: the pipeline's
+# store. The default picks' bake below follows nothing: since relay v248
+# its one rows table names the rows of the reissued store as they stand, and
+# a row not found as named refuses the bake. None of them is named here by its path: the pipeline's
 # manifest counts a path in this file as a tool the round runs.
 #
 #   usage:  tools/round-v1.sh --stamp YYYY-MM-DD
-#             [--lattice <folder holding lattice-<book>-v12.json and its positions and routes>]
-#             [--lattice-delta <folder holding the lists data/lattice-delta/PIN.json names>]
+#             [--lattice <the corpus lane's folder lattice-v13, holding positions-<book>-v13.jsonl.gz and the files of the whole corpus>]
 #             [--stems <folder holding place-stems-v2.jsonl and row-stems-v2.jsonl>]
 #             [--stems-extension <the corpus lane's row-stems-extension-v1.jsonl>]
-#             [--default-picks <folder holding default-picks-v1/, default-picks-v1.1/ and default-picks-v1.2/, and spans-v1/ where the tree pins the spans>]
+#             [--default-picks <folder holding default-picks-v2/, and spans-v1/ where the tree pins the spans>]
 #             [--tahot <folder holding STEP's four TAHOT files, as STEP's repository names them>]
 #             [--steps zones,stamps,search,defaults,translit,records,lines,chain,titles,door]   (default: all, in that order)
 #
@@ -118,12 +118,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-STAMP=""; LATTICE=""; LATTICE_DELTA=""; STEMS=""; EXTENSION=""; DEFAULT_PICKS=""; TAHOT=""; STEPS="zones,stamps,search,defaults,translit,records,lines,chain,titles,door"
+STAMP=""; LATTICE=""; STEMS=""; EXTENSION=""; DEFAULT_PICKS=""; TAHOT=""; STEPS="zones,stamps,search,defaults,translit,records,lines,chain,titles,door"
 while [ $# -gt 0 ]; do
   case "$1" in
     --stamp) STAMP="${2:?--stamp needs a date}"; shift 2 ;;
     --lattice) LATTICE="${2:?--lattice needs a folder}"; shift 2 ;;
-    --lattice-delta) LATTICE_DELTA="${2:?--lattice-delta needs a folder}"; shift 2 ;;
     --stems) STEMS="${2:?--stems needs a folder}"; shift 2 ;;
     --stems-extension) EXTENSION="${2:?--stems-extension needs a file}"; shift 2 ;;
     --default-picks) DEFAULT_PICKS="${2:?--default-picks needs a folder}"; shift 2 ;;
@@ -166,10 +165,16 @@ if has zones; then
     node tools/regloss-zone.mjs --zone "$WORK/zones/$b.baked.bin" --out "$WORK/zones/$b.bin" --stamp "$STAMP" > "$WORK/zones/$b.regloss.log" 2>&1 \
       || { echo "round-v1: regloss failed on $b" >&2; tail -5 "$WORK/zones/$b.regloss.log" >&2; exit 1; }
   done
-  for b in $(served); do cp "$WORK/zones/$b.bin" "data/zones/$b.bin"; done
+  # the witnessed orders ride beside the zone, in the sidecar the bake above writes (tools/zone-orders-v1.mjs)
+  for b in $(served); do
+    cp "$WORK/zones/$b.bin" "data/zones/$b.bin"
+    if [ -f "$WORK/zones/$b.orders.bin" ]; then cp "$WORK/zones/$b.orders.bin" "data/zones/$b.orders.bin"; fi
+  done
 
   echo "── zones · the commentary beside each book, its line read again ────────"
   rm -rf "$WORK/commentary" && mkdir -p "$WORK/commentary"
+  # what STEP reads most often for the letters the commentaries hold, by language (language-lead-rule-v1)
+  node tools/bake-step-most-read-v1.mjs || { echo "round-v1: STEP's readings were not counted" >&2; exit 1; }
   for f in data/zones/*.commentary.bin; do
     [ -f "$f" ] || continue
     n="$(basename "$f")"
@@ -190,18 +195,14 @@ if has zones; then
     echo "── zones · the lattice projected over each book it grades ──────────────"
     [ -n "$STEMS" ] || { echo "round-v1: --lattice needs --stems (the binyan files the projection reads)" >&2; exit 2; }
     [ -n "$EXTENSION" ] || { echo "round-v1: --lattice needs --stems-extension (the file data/stems-extension/PIN.json names; the projection reads it beside the binyan files)" >&2; exit 2; }
-    # the delta over the lattice: due where the tree pins it, and never handed to a tree that pins none (the projection refuses either way; said here first)
-    DELTA_ARGS=()
-    if [ -f data/lattice-delta/PIN.json ]; then
-      [ -n "$LATTICE_DELTA" ] || { echo "round-v1: this tree pins the lattice delta (data/lattice-delta/PIN.json), so --lattice needs --lattice-delta (the folder holding its lists)" >&2; exit 2; }
-      DELTA_ARGS=(--delta "$LATTICE_DELTA")
-    elif [ -n "$LATTICE_DELTA" ]; then echo "round-v1: --lattice-delta names a folder, and this tree pins no lattice delta" >&2; exit 2; fi
+    # the lattice before v13 is refused here first, in words: its files have other names, and the loop below would pass every book over
+    [ -f "$LATTICE/lattice-v13.json" ] || { echo "round-v1: --lattice names no lattice v13 (no lattice-v13.json in $LATTICE)" >&2; exit 2; }
     rm -rf "$WORK/lattice" && mkdir -p "$WORK/lattice"
     for b in $(served); do
-      [ -f "$LATTICE/lattice-$b-v12.json" ] || continue
-      node tools/project-lattice-v12-v1.mjs --zone "data/zones/$b.bin" --lattice "$LATTICE" --stamp "$STAMP" \
+      [ -f "$LATTICE/positions-$b-v13.jsonl.gz" ] || continue
+      node tools/project-lattice-v13-v1.mjs --zone "data/zones/$b.bin" --lattice "$LATTICE" --stamp "$STAMP" \
         --out "$WORK/lattice/$b.bin" --sidecar "$WORK/lattice/$b.lattice.bin" \
-        --place-stems "$STEMS/place-stems-v2.jsonl" --row-stems "$STEMS/row-stems-v2.jsonl" --row-stems-extension "$EXTENSION" "${DELTA_ARGS[@]}" > "$WORK/lattice/$b.log" 2>&1 \
+        --place-stems "$STEMS/place-stems-v2.jsonl" --row-stems "$STEMS/row-stems-v2.jsonl" --row-stems-extension "$EXTENSION" > "$WORK/lattice/$b.log" 2>&1 \
         || { echo "round-v1: the lattice projection failed on $b" >&2; tail -5 "$WORK/lattice/$b.log" >&2; exit 1; }
     done
     for f in "$WORK"/lattice/*.bin; do [ -f "$f" ] && cp "$f" "data/zones/$(basename "$f")"; done

@@ -1,4 +1,5 @@
 // RUN: page
+// TABLED: spelling-card pieces
 // THE PIECE STORE SERVED (Moses, FOR-ELIJAH-v77, 2026-10-17; the owner,
 // 2026-10-16: "each piece in the + sign is RMD (r pill, M license, D
 // definition)"; "share the record, never share the claim"; "no default
@@ -245,7 +246,7 @@ const pills = () => p.evaluate(() => [...document.querySelectorAll("#hud .band.b
 const press = async (sel, t, nth = 0) => { const ok = await p.evaluate(({ sel, t, nth }) => { const xs = [...document.querySelectorAll(sel)].filter((y) => y.textContent.trim() === t); const x = xs[nth]; if (x) x.click(); return !!x; }, { sel, t, nth }); await p.waitForTimeout(1100); return ok; };
 const CUT = "#hud .b-cut .s-pills button, #hud .b-chain .s-pills button", CELL = "#hud .b-cell .s-pills button";
 const land = async (book, at, query = "") => {
-  await p.goto(`${BASE}?b=${book}${query}#${at}`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}?b=${book}&card=spelling&pieces=on${query}#${at}`, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   const t0 = Date.now(); while (Date.now() - t0 < 15000 && !(await p.$("#hud .r-pills button"))) await p.waitForTimeout(100);
   await p.waitForTimeout(700);

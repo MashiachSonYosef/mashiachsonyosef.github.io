@@ -16,8 +16,8 @@
 // lit; every source carries a second, the one that fills the most of what it
 // leaves in the book, or the reader's own; where both leave a word, today's
 // line stands. tools/bake-default-picks-v1.mjs lays the corpus lane's picks
-// (default picks v1, with the v1.1 STEP mend and the v1.2 STEP and BDB
-// mends) on the zones; this check never imports its reader, its counter or
+// (default picks v2, relay v248: one ledger over the reissued store) on the
+// zones; this check never imports its reader, its counter or
 // its share function, only its rule id, and hashes with node's own sha256: a
 // check that reads the ledger the way the bake reads it proves only that one
 // function agrees with itself.
@@ -26,7 +26,7 @@
 // words are a line pick where they hold a letter or a digit and are not
 // «NO DATA YET»: a sign or a stop alone (UBS's «-», MACULA's «?» and «`») is
 // no pick for any source. At place n (WORD_N: one-based over every entry,
-// marks included, in section order): STEP has a line where its mended pick 1
+// marks included, in section order): STEP has a line where its pick 1
 // is a line pick, or where the zone's place pieces are all there and each
 // carries words, and where its line as it rests draws one; MACULA, UBS and
 // BDB have none at a ketiv/qere word; MACULA has one where its pick is a
@@ -75,32 +75,26 @@
 //       are the plan's fixed table (STEP M4 and M19, MACULA M3, UBS M18, BDB
 //       M46)
 //   D1  the bake is the ledger: (a) every pinned file and every ledger book
-//       file is the bytes named; (b) every place's picks are this check's own
-//       parse of the ledger with the mends applied, and a book file holds a
-//       place for every entry of its zone; (c) the kinds are the receipts':
-//       after v1.1, the variants and alternatives each as receipt-v1.1's
-//       in_v1 less those that fall together, the picks changed by kind as it
-//       says; after v1.2, the places, picks gained by kind, the variants
-//       behind a broken bar, the places with no STEP pick, the BDB mend and
-//       the rows as receipt-v1.2 says, and the kinds v1.1's with the gain
-//       (r 305,481, v 908, a 5,404); (d) every book file is the bytes the
-//       index names, and its zone (entries, places and the sha256 of its
-//       place labels) is the zone on disk (judged without the ledger too).
-//       --ledger naming a folder that does not hold the ledger is a fault
-//   D2  every row a pick names is found again in the served store under its
-//       key, with its rank, its source id and its text's sha256, or where
-//       the row-strikes record says it went since the store v1.2 read
-//       (tools/row-strikes-follow-v1.mjs): a row a round moved to another
-//       key is found under the name it has now; a row a round retexted
-//       (relay v187's words back, row-strike-rule-v7) is found at its key and
-//       rank under the words it took, named by their sha16
-//       (row-strikes-follow-rule-v2), and counted apart; a row a round struck is
-//       named by no pick any more; a row a round withheld is counted as
-//       withheld with the picks that name it; anything else is missing. The
-//       receipt's own account of those rows is this recount's. The picks
-//       that wait on call 5's re-key each name a row still under its key
-//       with a maqaf or one that now stands under the plain key its line
-//       names. A row found twice is counted and named
+//       file is the bytes named (a file the lane keeps gzipped weighed as what
+//       it holds); (b) every place's picks are this check's own parse of the
+//       ledger, and a book file holds a place for every entry of its zone;
+//       (c) the counts are receipt-v2's: the places, the picks, and for each
+//       source (STEP's by kind) its picks, those whose first row is its own
+//       source's, another source's or none, by the lane's why, and those
+//       naming several rows; the picks that name no row are, one for one, the
+//       lane's list of them; and the bake's receipt says the same; (d) every
+//       book file is the bytes the index names, and its zone (entries, places
+//       and the sha256 of its place labels) is the zone on disk (judged
+//       without the ledger too). --ledger naming a folder that does not hold
+//       the ledger is a fault
+//   D2  every row a pick names stands in the served store, once, under its
+//       key, with its rank, its source id and its text's sha256: nothing is
+//       followed. A pick whose rows are all another source's names one that
+//       says in `also` that the pick's own source reads the words there (the
+//       reissued store has one row where two sources say the same words), and
+//       STEP's reading's row holds the pick's words. THE CREDIT GOES BY THE
+//       PICK'S SOURCE, NEVER BY THE ROW'S (relay v248, section 3): D0 holds
+//       the index's M ids, which are what the page credits by
 //   D3  the index's counts (has, fills, the places STEP leaves, the places
 //       STEP's words may fill, and the places where STEP's own reading
 //       stands) are those this check counts from the book files, the zones
@@ -141,6 +135,14 @@
 //       whatever today's line was; a record read with another index is
 //       counted and not judged, and with none judged the law holds with
 //       nothing to judge and says so
+//   D22 (node) THE LINE AT REST IS STEP'S EASY READING, EVERYWHERE (the
+//       owner's ruling: STEP supplies the easy read on the line). Every record
+//       read with this index draws, over every word place of the 39 books, a
+//       line credited to STEP: the place's own TAHOT pieces, or STEP's own
+//       words (M4). The places where it does not are named here, one by one,
+//       with why (NOT_STEPS); the store's rows are whole entries since ship
+//       45, and a row that leads a line would print a dictionary's whole
+//       article under a word
 //   D20 (node) the receipt's pills the card prints (picks_printed) are this
 //       check's: under each first and its second, each source's pills where
 //       its words print (STEP's own words only where they print, read off the
@@ -153,7 +155,11 @@
 //   D19 (node) the source words the page prints whole: at rest none holds a
 //       "/"; under each source none is a text a TAHOT (M4) row prints in that
 //       book; and the rows of the whole store that print one of them are the
-//       two measured on 14 November, listed
+//       ones measured, listed (two on 14 November 2026; one over the store of
+//       ship 45, where UBS's glosses stand in a field of their meaning's row);
+//       and no line of a zone's table is one of them with STEP's aligned
+//       translation behind it (a line of another source prints its own "/"
+//       whole under every switch since ship 45)
 //
 // PAGE LAWS, on works found from the data, never named here: w1 the smallest
 // work (fewest places) holding a place both STEP and its second leave; w2 the
@@ -171,7 +177,8 @@
 // II Samuel 6:10:15-16 reads whole, and with it, its words).
 //   D4  a first visit: «STEP» alone is pressed, the pills are the index's in
 //       its order, the note is hidden, nothing is kept, the second is the one
-//       counted here, and the Menu mirrors the four pills and no chooser
+//       counted here, and the Menu holds none of the four (their row is
+//       tabled since ship 24, data/tabled-v1.json) and no chooser
 //   (The page model: a word of a unit held apart rests on STEP's own words where today's line is bare, and a sign
 //   alone beside STEP's own words is the hidden sign's gap, as the page draws both; first met at Daniel, 21 November
 //   2026, when the landings of ship 11c made Daniel the smallest work with a fill on a bare word.)
@@ -181,8 +188,9 @@
 //       own reading stands, a pair among them: there the second's line under
 //       the second's chip, or STEP's words under STEP's, and its card pressed
 //       on it
-//   D6  each pill, pressed on the row and in the Menu, leaves one lit; the
-//       choice is kept and a reload keeps it, ?default= is not kept; the note
+//   D6  each pill, pressed on the row, leaves one lit; the choice is kept on
+//       the device and a reload rests on STEP all the same (no kept choice is
+//       read at rest, ship 32), ?default= is not kept; the note
 //       shows by its rule, its shares are this check's of the index's counts,
 //       and it says only what is true of the line as drawn (STEP's: what its
 //       layer is, the line as it rests, STEP's own words where its reading
@@ -247,7 +255,8 @@
 //       first with no pieces that answer, where STEP has picks 2..n)
 //   D14 w4: no pills, no note, no book file asked, its lines the record's
 //   D15 the index is asked once, at boot; the book file not at rest, once at
-//       the first card, at load under a kept source; refused, every line is
+//       the first card, at load under ?default=, never for a source only kept
+//       on the device (no kept choice is read at rest, ship 32); refused, every line is
 //       the line as it rests (the layer under STEP), the note says it could
 //       not be fetched, nothing throws
 //   D16 no page error anywhere, and every reading came to rest
@@ -259,8 +268,9 @@
 //
 // THE FAULT HARNESS (--self-test): each law is run again on a fault and must
 // go red, said "  ok  Hn the law went red as it should". Node side, on copies
-// held in memory: H1 one STEP pick's words changed (D1), H2 v1.2's mend left
-// off at one place (D1), H3 one row's sha16 flipped (D2), H4 one tie broken
+// held in memory: H1 one STEP pick's words changed (D1), H2 one line left off the
+// lane's list of the picks with no row (D1 c), H16 one row's `also` emptied
+// (D2), H17 a record whose line at one place is a whole entry of BDB's (D22), H3 one row's sha16 flipped (D2), H4 one tie broken
 // the other way (D3), H5 a sign alone and BDB's picks with no words counted
 // as lines, and that fault only (D3), H13 an index whose has.step counts the
 // places where STEP's line rests bare (D3), H14 a record whose hidden sign's
@@ -286,7 +296,7 @@
 // printed holds Hebrew: a text from a source is printed with any Hebrew as
 // U+ codes.
 //
-// Run: node tools/check-default-picks-v1.mjs [--ledger <dir holding default-picks-v1/, default-picks-v1.1/ and default-picks-v1.2/>] [--node] [--self-test]
+// Run: node tools/check-default-picks-v1.mjs [--ledger <dir holding default-picks-v2/>] [--node] [--self-test]
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -298,8 +308,7 @@ import { zonesOnDisk } from "./zones-on-disk-v1.mjs";
 import { linesOnPage, readRecord, recordPath } from "./resting-lines-v1.mjs";
 import { DEFAULT_PICKS_RULE_ID } from "./bake-default-picks-v1.mjs";
 import { defaultsNotAtRest } from "./bake-resting-lines-v1.mjs";
-import { openFollower, FollowFault } from "./row-strikes-follow-v1.mjs";
-import { routePrinted, signsOff, restDrawn, signOnly, SIGN_GAP } from "./gloss-store-v1.mjs";
+import { factsOf, routePrinted, signsOff, restDrawn, signOnly, SIGN_GAP } from "./gloss-store-v1.mjs";
 import { lineOfPill } from "./card-readings-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -343,8 +352,8 @@ const FIXED_SOURCES = [
   { id: "ubs", pill: "UBS", m: "M18" },
   { id: "bdb", pill: "BDB", m: "M46" },
 ];
-// the cause receipt-v1.2 gives the one pick v1.2 adds where v1.1 had picks
-const BROKEN_BAR = "a second variant behind a broken bar";
+// the ledger's sources as receipt-v2 counts them, STEP's by kind, and the M whose row is each one's own
+const LEDGER_SOURCES = { step_r: "M4", step_v: "M19", step_a: "M19", macula: "M3", ubs: "M18", bdb: "M46" };
 // a share as the note prints it: 0, all, under a tenth, over 99.9, else floored to one decimal
 const pct = (c, all) => {
   if (!all || !c || c <= 0) return "0%";
@@ -423,7 +432,7 @@ const placesOf = (zone) => {
 const slimOf = new Map();
 /** A book's places, its work's name and the texts of its baked table, read once. */
 const slim = (b) => {
-  if (!slimOf.has(b)) { const z = zoneRead(b); slimOf.set(b, { places: placesOf(z), work: z.work || b, gloss: Object.values(z.gloss || {}).filter((v) => typeof v === "string" && v.includes("/")), sections: (z.sections || []).map((s) => ({ label: String(s.label), words: (s.words || []).length })) }); }
+  if (!slimOf.has(b)) { const z = zoneRead(b); slimOf.set(b, { places: placesOf(z), work: z.work || b, gloss: Object.entries(z.gloss || {}).filter(([, v]) => typeof v === "string" && v.includes("/")).map(([k, v]) => ({ v, by: ((z.gloss_m || {})[k] || {}).by || [] })), sections: (z.sections || []).map((s) => ({ label: String(s.label), words: (s.words || []).length })) }); }
   return slimOf.get(b);
 };
 /** A source's line at a place, as the rule reads it from the book file: true for STEP (whose words the line prints
@@ -612,9 +621,7 @@ const chooserSays = (first, second, counts, on = IDS) => (IDS.some((y) => y !== 
 })) : []);
 
 // ---- the ledger, parsed here ------------------------------------------------------------------------------------
-const PINNED = ["rule", "receipt", "rows", "amendment", "receipt_v1_1", "mend", "rows_added",
-  "amendment_v1_2", "receipt_v1_2", "mend_v1_2", "bdb_mend_v1_2", "rows_added_v1_2",
-  "picks_waiting_v1_2", "entry_gate_v1_2", "entry_gate_after_call5_v1_2", "call5_repoints_v1_2", "branch_merged_v1_2", "branch_small_letter_v1_2"];
+const PINNED = ["rule", "rule_amendment", "receipt", "rows", "picks_with_no_row"];
 const ledgerFile = (rel) => join(LEDGER, rel);
 // the ledger is here only where the folder --ledger names holds every pinned file; --ledger naming a folder that
 // does not, or naming none, is a fault said under D1 and D2, never a machine without the ledger
@@ -623,85 +630,42 @@ const ledgerHere = !!LEDGER && !ledgerLacks.length;
 const ledgerFault = LEDGER_ASKED && !ledgerHere
   ? (LEDGER ? `--ledger names ${LEDGER}, which holds no ${ledgerLacks.slice(0, 3).join(", ")}${ledgerLacks.length > 3 ? ` and ${ledgerLacks.length - 3} more` : ""}` : "--ledger names no folder")
   : null;
-const linesOfFile = (p) => readFileSync(p, "utf8").split("\n").filter((l) => l.length).map((l) => JSON.parse(l));
-let MEND11 = null, MEND12 = null, BDB12 = null, R1 = null, R11 = null, R12 = null;
+// a file the lane keeps gzipped is read, and weighed, as what it holds
+const heldBytes = (p) => (p.endsWith(".gz") ? gunzipSync(readFileSync(p)) : readFileSync(p));
+const linesOfFile = (p) => heldBytes(p).toString("utf8").split("\n").filter((l) => l.length).map((l) => JSON.parse(l));
+let R2 = null, NO_ROW = [];
 if (ledgerHere) {
-  R1 = JSON.parse(readFileSync(ledgerFile(PIN.receipt.file), "utf8"));
-  R11 = JSON.parse(readFileSync(ledgerFile(PIN.receipt_v1_1.file), "utf8"));
-  R12 = JSON.parse(readFileSync(ledgerFile(PIN.receipt_v1_2.file), "utf8"));
-  const byPlace = (k, slot) => new Map(linesOfFile(ledgerFile(PIN[k].file)).map((d) => [`${d.book} ${d.p}`, d[slot]]));
-  MEND11 = byPlace("mend", "step");
-  MEND12 = byPlace("mend_v1_2", "step");
-  BDB12 = byPlace("bdb_mend_v1_2", "bdb");
+  R2 = JSON.parse(readFileSync(ledgerFile(PIN.receipt.file), "utf8"));
+  NO_ROW = linesOfFile(ledgerFile(PIN.picks_with_no_row.file));
 }
 const senseOf = (x) => (x[2] === THE_ENTRY ? "" : (POINT.exec(String(x[2])) || [])[1]);
-const KINDS0 = () => ({ r: 0, v: 0, a: 0 });
-/** A book's places as this check reads the ledger: the slots each book-file place must hold, v1.1's mend applied
- *  over v1 and v1.2's over v1.1 (or, for the fault H2, v1.2's left off at `skip`); and the kinds of STEP's picks at
- *  each layer, with what each mend did: v1's variants and alternatives found again in v1.1's list by kind and
- *  entry (one not found fell together, one found with other words, rows or meaning was changed), and the places
- *  and picks v1.2 gains where v1.1 has none, or adds where it has some. */
-const REFS = new Map();   // row number -> how many picks name it after the mends, counted as D1 reads the books (for D2)
-const expectedPlaces = (book, lines, zp, { skip = null, refs = null } = {}) => {
-  const names = (list) => { if (refs) for (const r of Array.isArray(list) ? list : []) refs.set(r, (refs.get(r) || 0) + 1); };
+/** A book's places as this check reads the ledger: the slots each book-file place must hold, the rows each pill's pick
+ *  names (D20), and every pick by the ledger's source (STEP's by kind) with the rows it names, for D1 (c) and D2. */
+const expectedPlaces = (book, lines, zp) => {
   const words = zp.filter((p) => !p.mark);
-  const out = new Array(zp.length).fill(null), named = new Array(zp.length).fill(null);
+  const out = new Array(zp.length).fill(null), named = new Array(zp.length).fill(null), picks = [];
   const faults = [];
   if (words.length !== lines.length) faults.push(`${book}: the zone has ${n0(words.length)} words and the ledger ${n0(lines.length)} places`);
-  const kinds = { v1: KINDS0(), v1_1: KINDS0(), v1_2: KINDS0() };
-  const m11 = { changed: { v: 0, a: 0 }, merged: { v: 0, a: 0 } };
-  const m12 = { gained_places: 0, gained: KINDS0(), added: 0, added_not_v: 0, none_v1_1: 0, none_v1_2: 0 };
-  const bdbM = { places: 0, before: 0, after: 0 };
-  const per = { step: {}, macula: {}, ubs: {}, bdb: {} };
-  const tally = (s, k) => { const b = k >= 3 ? "3+" : String(k); per[s][b] = (per[s][b] || 0) + 1; };
-  const count = (into, list) => { for (const x of list) if (x[1] in into) into[x[1]] += 1; };
+  // a pick as the lane's list of the picks with no row names it: its source, its number and its unit (a MACULA piece's
+  // unit is its id and its number; the pick names the id)
+  const pick = (p, src, n, unit, text, rows) => picks.push({ at: p.label, src, n, unit, text, rows: Array.isArray(rows) ? rows : [] });
   words.forEach((p, i) => {
     const d = lines[i];
     if (!d || d.p !== p.label) { if (faults.length < 5) faults.push(`${book}: ledger line ${i + 1} is ${d ? d.p : "missing"} and the zone's word there is ${p.label}`); return; }
-    const key = `${book} ${d.p}`;
-    const v1 = Array.isArray(d.step) ? d.step : [];
-    count(kinds.v1, v1);
-    tally("step", v1.length);
-    const s11 = MEND11.has(key) ? MEND11.get(key) : v1;
-    if (MEND11.has(key)) {
-      let j = 0;
-      for (const x of v1) {
-        if (x[1] === "r") continue;
-        let k = j;
-        while (k < s11.length && !(s11[k][1] === x[1] && s11[k][2] === x[2])) k += 1;
-        if (k >= s11.length) { if (x[1] in m11.merged) m11.merged[x[1]] += 1; continue; }
-        if (!same(x.slice(1), s11[k].slice(1)) && x[1] in m11.changed) m11.changed[x[1]] += 1;
-        j = k + 1;
-      }
-    }
-    count(kinds.v1_1, s11);
-    if (!s11.length) m12.none_v1_1 += 1;
-    const mended = MEND12.has(key) && key !== skip;
-    const st = mended ? MEND12.get(key) : s11;
-    if (mended && !s11.length) { m12.gained_places += 1; count(m12.gained, st); }
-    else if (mended) for (const x of st.slice(s11.length)) { m12.added += 1; if (x[1] !== "v") m12.added_not_v += 1; }
-    count(kinds.v1_2, st);
-    if (!st.length) m12.none_v1_2 += 1;
+    const st = Array.isArray(d.step) ? d.step : [];
     const step = st.map((x) => { const it = [KIND_OF[x[1]], hasText(x[4]) ? x[4] : 0]; if (x[1] === "v") it.push(x[6][0]); return it; });
-    for (const x of st) names(x[5]);
-    if (d.macula && Array.isArray(d.macula[1])) for (const pc of d.macula[1]) names(Array.isArray(pc) ? pc[3] : null);
+    for (const x of st) pick(p, `step_${x[1]}`, x[0], x[2], x[4], x[5]);
+    if (d.macula && Array.isArray(d.macula[1])) d.macula[1].forEach((pc, j) => pick(p, "macula", j + 1, pc[0], pc[2], pc[3]));
     const mac = d.macula && hasText(d.macula[0]) ? d.macula[0] : 0;
-    tally("macula", d.macula ? 1 : 0);
-    const picks = [], parts = [];
-    let most = 0;
+    const ubsPicks = [], parts = [];
     (d.ubs || []).forEach((pc, pi) => {
       const list = pc[2] || [];
-      most = Math.max(most, list.length);
-      list.forEach((x) => { picks.push([pi, hasText(x[2]) ? x[2] : 0]); names(x[3]); });
+      list.forEach((x) => { ubsPicks.push([pi, hasText(x[2]) ? x[2] : 0]); pick(p, "ubs", x[0], x[1], null, x[3]); });
       if (list.length && linePick(list[0][2])) parts.push(list[0][2]);
     });
-    tally("ubs", most);
-    const ubs = picks.length ? [parts.length ? parts.join(" + ") : 0, picks] : 0;
-    const v1Bdb = d.bdb || [];
-    tally("bdb", v1Bdb.length);
-    const bdbList = BDB12.has(key) ? BDB12.get(key) : v1Bdb;
-    if (BDB12.has(key)) { bdbM.places += 1; bdbM.before += v1Bdb.length; bdbM.after += bdbList.length; }
-    for (const x of bdbList) names(x[4]);
+    const ubs = ubsPicks.length ? [parts.length ? parts.join(" + ") : 0, ubsPicks] : 0;
+    const bdbList = d.bdb || [];
+    for (const x of bdbList) pick(p, "bdb", x[0], x[1], null, x[4]);
     const bdb = bdbList.length ? bdbList.map((x) => [senseOf(x), hasText(x[5]) ? x[5] : 0]) : 0;
     const slots = [step.length ? step : 0, mac, ubs, bdb];
     out[p.n - 1] = slots.every((s) => s === 0) ? null : slots;
@@ -718,7 +682,7 @@ const expectedPlaces = (book, lines, zp, { skip = null, refs = null } = {}) => {
       bdb: bdbList.filter((x, j) => j === 0 || hasText(x[5])).map((x) => rowsOf(x[4])),
     };
   });
-  return { places: out, named, faults, kinds, m11, m12, bdbM, per };
+  return { places: out, named, faults, picks };
 };
 /** Where a book file's places differ from the ledger's, each place's BDB words read through bdb_words. */
 const placesDiffer = (book, bf, want) => {
@@ -777,91 +741,81 @@ for (const r of PIN.relays || []) {
 if (SPLIT_HELD.fault) keptFaults.push(SPLIT_HELD.fault);
 const LEDGER_BOOKS = new Map();   // book -> its parsed ledger lines, kept only for the harness's book
 const NAMED = new Map();   // book -> per place (n - 1), the rows each pill's pick names, per source (expectedPlaces): D20
+const PICKS = [];   // every pick of the ledger: { b, at, src, n, unit, text, rows }: D1 (c) and D2
+/** D1 (c): the ledger's figures by source, and the picks that name no row against the lane's list of them. */
+let judgeC = null, tableM = null;
 let harnessBook = null;
 if (ledgerHere) {
   for (const k of PINNED) {
     const e = PIN[k], p = ledgerFile(e.file);
-    const bytes = readFileSync(p);
+    const bytes = heldBytes(p);
     if (bytes.length !== e.bytes || sha256(bytes) !== e.sha256) D1.a.push(`${e.file}: ${bytes.length} bytes, sha ${sha256(bytes).slice(0, 12)}, pinned ${e.bytes} and ${e.sha256.slice(0, 12)}`);
     else if (Number.isInteger(e.lines) && bytes.toString("utf8").split("\n").filter((l) => l.length).length !== e.lines) D1.a.push(`${e.file}: not the ${n0(e.lines)} lines pinned`);
   }
-  const v1Dir = dirname(PIN.receipt.file);
-  const outputs = R1.outputs || [];
+  const ledgerDir = dirname(PIN.receipt.file);
+  const outputs = R2.outputs || [];
   const outBooks = outputs.map((o) => o.file.replace(/\.jsonl$/u, ""));
-  if (same([...outBooks].sort(), [...BOOKS].sort()) === false) D1.a.push(`receipt-v1 lists ${outBooks.length} books and the index ${BOOKS.length}`);
-  // the harness's book: the one with the fewest places among those v1.2's mend touches
-  harnessBook = [...BOOKS].filter((b) => [...MEND12.keys()].some((k) => k.startsWith(`${b} `))).sort((a, b) => IX.books[a].places - IX.books[b].places || (a < b ? -1 : 1))[0] || null;
-  const kinds = { v1: KINDS0(), v1_1: KINDS0(), v1_2: KINDS0() };
-  const m11 = { changed: { v: 0, a: 0 }, merged: { v: 0, a: 0 } };
-  const m12 = { gained_places: 0, gained: KINDS0(), added: 0, added_not_v: 0, none_v1_1: 0, none_v1_2: 0 };
-  const bdbM = { places: 0, before: 0, after: 0 };
-  const add = (into, from) => { for (const [k, v] of Object.entries(from)) if (typeof v === "number") into[k] = (into[k] || 0) + v; else add(into[k], v); };
-  const per = { step: {}, macula: {}, ubs: {}, bdb: {} };
+  if (same([...outBooks].sort(), [...BOOKS].sort()) === false) D1.a.push(`receipt-v2 lists ${outBooks.length} books and the index ${BOOKS.length}`);
+  // the harness's book: the one with the fewest places
+  harnessBook = [...BOOKS].sort((a, b) => IX.books[a].places - IX.books[b].places || (a < b ? -1 : 1))[0] || null;
   for (const o of outputs) {
     const book = o.file.replace(/\.jsonl$/u, "");
-    const p = ledgerFile(join(v1Dir, o.file));
+    const p = ledgerFile(join(ledgerDir, `${o.file}.gz`));
     if (!existsSync(p)) { D1.a.push(`${o.file} is not in the ledger`); continue; }
-    const bytes = readFileSync(p);
-    if (bytes.length !== o.bytes || sha256(bytes) !== o.sha256) { D1.a.push(`${o.file}: ${bytes.length} bytes, sha ${sha256(bytes).slice(0, 12)}, receipt-v1 names ${o.bytes} and ${o.sha256.slice(0, 12)}`); continue; }
+    const bytes = heldBytes(p);
+    if (bytes.length !== o.bytes || sha256(bytes) !== o.sha256) { D1.a.push(`${o.file}: ${bytes.length} bytes, sha ${sha256(bytes).slice(0, 12)}, receipt-v2 names ${o.bytes} and ${o.sha256.slice(0, 12)}`); continue; }
     if (!IX.books[book]) continue;
     const lines = bytes.toString("utf8").split("\n").filter((l) => l.length).map((l) => JSON.parse(l));
     if (book === harnessBook) LEDGER_BOOKS.set(book, lines);
-    const want = expectedPlaces(book, lines, slim(book).places, { refs: REFS });
+    const want = expectedPlaces(book, lines, slim(book).places);
     NAMED.set(book, want.named);
     D1.b.push(...want.faults, ...placesDiffer(book, bookRead(book), want.places));
-    add(kinds, want.kinds); add(m11, want.m11); add(m12, want.m12); add(bdbM, want.bdbM);
-    for (const s of Object.keys(per)) for (const [b, c] of Object.entries(want.per[s])) per[s][b] = (per[s][b] || 0) + c;
+    for (const x of want.picks) PICKS.push({ b: book, ...x });
   }
-  const cFaults = [];
-  const hold = (what, got, want, by) => { if (got !== want) cFaults.push(`${what} ${n0(got)} here; ${by} says ${n0(want)}`); };
-  // after v1.1: each kind on its own, from receipt-v1.1's own figures
-  const M = R11.mend || {}, inV = (M.variants || {}).in_v1, inA = (M.alternatives || {}).in_v1;
-  hold("v1's variants", kinds.v1.v, inV, "receipt-v1.1");
-  hold("v1's alternatives", kinds.v1.a, inA, "receipt-v1.1");
-  hold("the places v1.1's mend lists", MEND11.size, M.places_whose_step_picks_change, "receipt-v1.1");
-  hold("the variants v1.1 changes", m11.changed.v, (M.picks_changed_by_kind || {}).v, "receipt-v1.1");
-  hold("the alternatives v1.1 changes", m11.changed.a, (M.picks_changed_by_kind || {}).a, "receipt-v1.1");
-  hold("the picks that fall together", m11.merged.v + m11.merged.a, M.picks_that_fall_together, "receipt-v1.1");
-  hold("the variants after v1.1", kinds.v1_1.v, inV - m11.merged.v, "receipt-v1.1's in_v1 less those that fall together");
-  hold("the alternatives after v1.1", kinds.v1_1.a, inA - m11.merged.a, "receipt-v1.1's in_v1 less those that fall together");
-  hold("the readings after v1.1", kinds.v1_1.r, kinds.v1.r, "v1 (v1.1 changes no reading)");
-  // after v1.2: receipt-v1.2's own figures, and the kinds that follow from them
-  const S = R12.step || {}, B = R12.bdb || {}, RW = R12.rows || {};
-  hold("the places v1.2's STEP mend lists", MEND12.size, S.places_changed, "receipt-v1.2");
-  hold("the places that gain STEP picks", m12.gained_places, S.places_gaining_picks, "receipt-v1.2");
-  for (const k of ["r", "v", "a"]) hold(`the picks of kind ${k} they gain`, m12.gained[k], (S.picks_gained_by_kind || {})[k], "receipt-v1.2");
-  hold("the picks v1.2 adds where v1.1 has some", m12.added, (S.places_changed_by_cause || {})[BROKEN_BAR], "receipt-v1.2 (variants behind a broken bar)");
-  hold("of them not a variant", m12.added_not_v, 0, "the amendment");
-  hold("the places with no STEP pick after v1.1", m12.none_v1_1, S.places_with_no_step_pick_v11, "receipt-v1.2");
-  hold("the places with no STEP pick after v1.2", m12.none_v1_2, S.places_with_no_step_pick_v12, "receipt-v1.2");
-  for (const k of ["r", "v", "a"]) hold(`STEP's picks of kind ${k} after v1.2`, kinds.v1_2[k], kinds.v1_1[k] + m12.gained[k] + (k === "v" ? m12.added : 0), "v1.1's with the picks gained and added");
-  hold("the places v1.2's BDB mend lists", BDB12.size, B.places_changed, "receipt-v1.2");
-  hold("BDB's picks there before", bdbM.before, B.picks_before, "receipt-v1.2");
-  hold("BDB's picks there after", bdbM.after, B.picks_after, "receipt-v1.2");
-  hold("the rows of v1.1's tables", PIN.rows.lines + PIN.rows_added.lines, RW.v1_1_table, "receipt-v1.2");
-  hold("the rows v1.2 adds", PIN.rows_added_v1_2.lines, RW.added, "receipt-v1.2");
-  hold("the places", BOOKS.reduce((a, b) => a + IX.books[b].places, 0), R12.places, "receipt-v1.2");
-  for (const s of Object.keys(per)) {
-    const want = (R1.picks_per_place || {})[s] || {};
-    for (const b of new Set([...Object.keys(want), ...Object.keys(per[s])])) if ((want[b] || 0) !== (per[s][b] || 0)) cFaults.push(`${PILL[s] || s} has ${n0(per[s][b] || 0)} places with ${b} picks; receipt-v1 says ${n0(want[b] || 0)}`);
+  tableM = linesOfFile(ledgerFile(PIN.rows.file)).map((r) => r[2]);
+  judgeC = (list) => {
+    const faults = [], got = {};
+    const inc = (o, k) => { o[k] = (o[k] || 0) + 1; };
+    const listed = new Map(list.map((d) => [JSON.stringify([d[0], d[1], d[2], d[3], d[2] === "macula" ? String(d[4]).split(" ")[0] : d[4]]), d[6]]));
+    if (listed.size !== list.length) faults.push(`the lane's list of the picks with no row names ${n0(list.length - listed.size)} pick(s) twice`);
+    let met = 0;
+    for (const x of PICKS) {
+      const g = (got[x.src] = got[x.src] || {}), why = listed.get(JSON.stringify([x.b, x.at, x.src, x.n, x.unit]));
+      inc(g, "picks");
+      if (!x.rows.length) {
+        inc(g, "no_row");
+        if (why === undefined) { if (faults.length < 20) faults.push(`${x.b} ${x.at}: ${x.src} pick ${x.n} names no row and is not on the lane's list`); } else { met += 1; inc(g, `no_row, ${why}`); }
+        continue;
+      }
+      if (why !== undefined && faults.length < 20) faults.push(`${x.b} ${x.at}: ${x.src} pick ${x.n} names a row and is on the lane's list of those that name none`);
+      inc(g, tableM[x.rows[0]] === LEDGER_SOURCES[x.src] ? "first_row_of_its_own_source" : "first_row_of_another_source");
+      if (x.rows.length > 1) inc(g, "with_several_rows");
+    }
+    if (met !== listed.size) faults.push(`${n0(listed.size - met)} line(s) of the lane's list of the picks with no row name no pick that names none`);
+    return { faults, got };
+  };
+  const C = judgeC(NO_ROW), F2 = R2.figures || {};
+  if (PICKS.length !== F2.picks) C.faults.push(`${n0(PICKS.length)} picks here; receipt-v2 says ${n0(F2.picks)}`);
+  const placesHere = BOOKS.reduce((a, b) => a + IX.books[b].places, 0);
+  if (placesHere !== F2.places) C.faults.push(`${n0(placesHere)} places here; receipt-v2 says ${n0(F2.places)}`);
+  for (const s of new Set([...Object.keys(C.got), ...Object.keys(F2.by_source || {})])) {
+    const g = C.got[s] || {}, w = (F2.by_source || {})[s] || {}, r = (((RECEIPT || {}).picks || {}).by_source || {})[s] || {};
+    for (const k of new Set([...Object.keys(g), ...Object.keys(w)])) if ((g[k] || 0) !== (w[k] || 0)) C.faults.push(`${s}, ${k.replace(/_/gu, " ")}: ${n0(g[k] || 0)} here; receipt-v2 says ${n0(w[k] || 0)}`);
+    for (const k of ["picks", "first_row_of_its_own_source", "first_row_of_another_source", "with_several_rows", "no_row"]) if (RECEIPT && (r[k] || 0) !== (g[k] || 0)) C.faults.push(`${s}, ${k.replace(/_/gu, " ")}: ${n0(g[k] || 0)} here; the bake's receipt says ${n0(r[k] || 0)}`);
   }
-  D1.c = { kinds, m11, m12, bdbM, faults: cFaults };
+  D1.c = C;
 }
-check("D1  the bake is the ledger: (d) every book file is the bytes the index names and of the zone on disk, the kept rules and receipts are the pinned bytes, and the pin names every relay's letter", !D1.d.length && !keptFaults.length,
+check("D1  the bake is the ledger: (d) every book file is the bytes the index names and of the zone on disk, the kept rule, amendment and receipt are the pinned bytes, and the pin names every relay's letter", !D1.d.length && !keptFaults.length,
   D1.d.length || keptFaults.length ? first([...D1.d, ...keptFaults]) : `${BOOKS.length} book files, their entries, places and place labels the zones', ${PINNED.filter((k) => PIN[k] && PIN[k].kept).length} kept files, call 4's list (${SPLIT_HELD.set.size} places it writes with « | »), and the letters of relays ${(PIN.relays || []).join(", ")}`);
 if (ledgerFault) check("D1  (a, b, c) the ledger --ledger names is here", false, ledgerFault);
-else if (!ledgerHere) side("D1  (a, b, c) not judged here: the ledger is not on this machine", "give --ledger <dir holding default-picks-v1/, default-picks-v1.1/ and default-picks-v1.2/>");
+else if (!ledgerHere) side("D1  (a, b, c) not judged here: the ledger is not on this machine", "give --ledger <dir holding default-picks-v2/>");
 else {
-  const k3 = (k) => `r ${n0(k.r)}, v ${n0(k.v)}, a ${n0(k.a)}`;
-  check("D1  (a) every pinned file and every ledger book file is the bytes named", !D1.a.length, D1.a.length ? first(D1.a) : `${PINNED.length} pinned files and ${(R1.outputs || []).length} book files`);
-  check("D1  (b) every place's picks are this check's own parse of the ledger, the mends applied, and a place for every entry", !D1.b.length,
+  check("D1  (a) every pinned file and every ledger book file is the bytes named", !D1.a.length, D1.a.length ? first(D1.a) : `${PINNED.length} pinned files and ${(R2.outputs || []).length} book files, those the lane keeps gzipped weighed as what they hold`);
+  check("D1  (b) every place's picks are this check's own parse of the ledger, and a place for every entry", !D1.b.length,
     D1.b.length ? `${D1.b.length} places differ · ${first(D1.b, 2)}` : `${n0(BOOKS.reduce((a, b) => a + IX.books[b].entries, 0))} entries in ${BOOKS.length} books`);
   const C = D1.c;
-  check("D1  (c) the kinds are the receipts': after v1.1 each kind as receipt-v1.1 says; after v1.2 the places, the picks gained and added, the BDB mend and the rows as receipt-v1.2 says", !C.faults.length,
-    `${C.faults.length ? `${C.faults.length} · ${first(C.faults)} · ` : ""}after v1.1 ${k3(C.kinds.v1_1)} (changed v ${C.m11.changed.v}, a ${n0(C.m11.changed.a)}; fall together v ${C.m11.merged.v}, a ${C.m11.merged.a}); after v1.2 ${k3(C.kinds.v1_2)} (${C.m12.gained_places} places gain ${k3(C.m12.gained)}, ${C.m12.added} added behind a broken bar; no STEP pick at ${C.m12.none_v1_1}, then ${C.m12.none_v1_2}; BDB ${C.bdbM.places} places, ${C.bdbM.before} picks before, ${C.bdbM.after} after); picks per place as receipt-v1 counts them`);
-  const r1s = R1.step || {};
-  if (r1s.variant_picks !== C.kinds.v1_1.v || r1s.alternative_picks !== C.kinds.v1_1.a) side("D1  (c) receipt-v1's own STEP counts are not held", `it says v ${n0(r1s.variant_picks)}, a ${n0(r1s.alternative_picks)}; v1's book files hold v ${n0(C.kinds.v1.v)}, a ${n0(C.kinds.v1.a)} (question 2 to the corpus lane, answered in relay v195: counted before the builder joined picks)`);
-  side("D1  (c) the measure of relay v195's landing", "after v1.2: r 305,481, v 908, a 5,404");
+  check("D1  (c) the counts are receipt-v2's and the bake's receipt's: the places, the picks, and by source those whose first row is its own source's, another source's or none, by why; the picks that name no row are, one for one, the lane's list of them", !C.faults.length,
+    C.faults.length ? `${C.faults.length} · ${first(C.faults)}` : `${n0(PICKS.length)} picks · ${Object.entries(C.got).map(([s, g]) => `${s} ${n0(g.picks)} (own row ${n0(g.first_row_of_its_own_source || 0)}, another's ${n0(g.first_row_of_another_source || 0)}, none ${n0(g.no_row || 0)})`).join(", ")} · ${n0(NO_ROW.length)} lines of picks with no row`);
 }
 
 // ---- D2 · every named row re-resolves ----------------------------------------------------------------------------
@@ -869,90 +823,61 @@ const STORE = join(K3, "data", "route-store");
 const shardOf = (key) => sha256(Buffer.from(key, "utf8")).slice(0, 2);
 const shard = (sh) => { const p = join(STORE, "shards", `${sh}.bin`); return existsSync(p) ? readGz(p) : {}; };
 const rowsUnder = (served, [key, rank, m, h]) => (served[key] || []).filter((x) => Array.isArray(x) && x[0] === rank && x[3] === m && typeof x[1] === "string" && sha256(Buffer.from(x[1], "utf8")).slice(0, 16) === h);
-/** Every row of the tables found again: as named, or where `follow` (the row-strikes record, from the store the
- *  tables were read at) says it went. A row a round moved is found under the name it has now; a row a round struck or
- *  withheld is set apart; a row found twice is said; anything else is missing. `refs` counts the picks naming a row.
- *  `keep`, where given, takes the served row found for each (the first, where it is found twice, as the bake takes it;
- *  a row a round moved, the row under its name now), for D20's count by the rows a pick names. */
-const resolveRows = (rows, { follow = null, refs = null, keep = null } = {}) => {
-  const missing = [], twice = [], notAsNamed = [], followed = [], retexted = [], struck = [], withheld = [];
-  const byShard = new Map();
+/** Every row of the table as the served store holds it: found once under its key with its rank, its source id and its
+ *  text's sha256, or missing. `keep`, where given, takes the served row found for each. */
+const resolveRows = (rows, { keep = null } = {}) => {
+  const missing = [], byShard = new Map();
   rows.forEach((r, i) => { const sh = shardOf(r[0]); if (!byShard.has(sh)) byShard.set(sh, []); byShard.get(sh).push(i); });
   for (const sh of [...byShard.keys()].sort()) {
     const served = shard(sh);
     for (const i of byShard.get(sh)) {
       const found = rowsUnder(served, rows[i]);
-      if (!found.length) notAsNamed.push(i);
-      else if (found.length > 1) twice.push(i);
-      if (keep && found.length) keep[i] = found[0];
+      if (found.length !== 1) missing.push(i);
+      else if (keep) keep[i] = found[0];
     }
   }
-  const cache = new Map();
-  const servedAt = (key) => { const sh = shardOf(key); if (!cache.has(sh)) cache.set(sh, shard(sh)); return cache.get(sh); };
-  for (const i of notAsNamed) {
-    const went = follow ? follow.nowOf(rows[i]) : { state: "served" };
-    if (went.state === "struck") struck.push(i);
-    else if (went.state === "withheld") withheld.push(i);
-    else if (went.state === "re-keyed" && rowsUnder(servedAt(went.name[0]), went.name).length === 1) { followed.push(i); if (keep) keep[i] = rowsUnder(servedAt(went.name[0]), went.name)[0]; }
-    // a row a round retexted since (relay v187's words back, row-strike-rule-v7): at its key and rank under the words it
-    // took, named by their sha16 (row-strikes-follow-rule-v2)
-    else if (went.state === "retexted" && rowsUnder(servedAt(went.name[0]), went.name).length === 1) { retexted.push(i); if (keep) keep[i] = rowsUnder(servedAt(went.name[0]), went.name)[0]; }
-    else missing.push(i);
-  }
-  const picks = (list) => list.reduce((a, i) => a + ((refs && refs.get(i)) || 0), 0);
-  return { missing, twice, followed, retexted, struck, withheld, still_named: struck.filter((i) => refs && refs.get(i)), picks: { followed: picks(followed), retexted: picks(retexted), withheld: picks(withheld) } };
+  return { missing };
 };
 let ROWS = null;
-// each row of the tables as the served store holds it: its source id and its text as the card prints it, null where it
+// each row of the table as the served store holds it: its source id and its text as the card prints it, null where it
 // is not found (D2 says so); for D20's count by the rows a pick names, as the bake counts it
 let ROW_M = null, ROW_TEXT = null;
-if (ledgerFault) check("D2  every row a pick names is found again in the served store", false, ledgerFault);
+// the sources a row's `also` names, and D2's judgment of the picks under another source's row (the harness hands it
+// another reading of the rows)
+let KEPT_ROWS = null, judgeAlso = null;
+const alsoOf = (row) => { const a = (factsOf(row) || {}).also; return Array.isArray(a) ? a.map((x) => (Array.isArray(x) ? x[0] : null)) : []; };
+if (ledgerFault) check("D2  every row a pick names stands in the served store", false, ledgerFault);
 else if (ledgerHere) {
-  ROWS = [PIN.rows, PIN.rows_added, PIN.rows_added_v1_2].flatMap((e) => linesOfFile(ledgerFile(e.file)));
+  ROWS = linesOfFile(ledgerFile(PIN.rows.file));
   const storeIndex = readJson(join(STORE, "index.json"));
   const mSources = storeIndex.m_sources || {};
-  const kept = new Array(ROWS.length).fill(null);
+  KEPT_ROWS = new Array(ROWS.length).fill(null);
   const unnamed = [...new Set(ROWS.map((r) => r[2]))].filter((m) => !mSources[m]);
-  // where the rows the tables name have gone since the store v1.2 read, by the row-strikes record
-  let follow = null, D2 = null, followWhy = "";
-  try {
-    follow = openFollower({ data: join(K3, "data"), index: storeIndex, readAt: (((R12.inputs || {}).page_store || {}).store_version) || null });
-    D2 = resolveRows(ROWS, { follow, refs: REFS, keep: kept });
-  } catch (e) { if (e instanceof FollowFault) followWhy = e.message; else throw e; }
-  ROW_M = kept.map((r) => (r ? r[3] : null));
-  ROW_TEXT = kept.map((r) => (r ? routePrinted(r) : null));
-  if (!D2) check("D2  every row a pick names is found again in the served store, as named or where the row-strikes record says it went", false, followWhy);
-  else {
-    const mine = { rows_re_keyed_and_found_under_their_new_name: { rows: D2.followed.length, picks_naming_them: D2.picks.followed }, rows_struck_since_that_no_pick_names: D2.struck.length - D2.still_named.length, rows_withheld_since: { rows: D2.withheld.length, picks_naming_them: D2.picks.withheld },
-      // the receipt names the rows retexted since only where there are some, as the bake writes it
-      ...(D2.retexted.length || ((((RECEIPT || {}).rows || {}).followed || {}).rows_retexted_and_found_under_their_new_name) ? { rows_retexted_and_found_under_their_new_name: { rows: D2.retexted.length, picks_naming_them: D2.picks.retexted } } : {}) };
-    const said = ((RECEIPT || {}).rows || {}).followed || null;
-    const off = !RECEIPT ? [] : !said ? ["the receipt gives no account of the rows followed"] : Object.keys(mine).filter((k) => !same(typeof mine[k] === "object" ? { rows: (said[k] || {}).rows, picks_naming_them: (said[k] || {}).picks_naming_them } : said[k], mine[k])).map((k) => `the receipt's ${k} is ${JSON.stringify(said[k])} and this recount gives ${JSON.stringify(mine[k])}`);
-    check("D2  every row a pick names is found again in the served store under its key, rank, source id and text, or where the row-strikes record says it went since the store v1.2 read: moved and found there, struck and named by no pick, or withheld and counted so; the receipt's account of them is this recount's", !D2.missing.length && !D2.still_named.length && !unnamed.length && !off.length,
-      `${n0(ROWS.length)} rows (${n0(PIN.rows.lines)} of v1, ${n0(PIN.rows_added.lines)} added by v1.1, ${n0(PIN.rows_added_v1_2.lines)} by v1.2) · ${D2.missing.length} missing${D2.missing.length ? ` (${D2.missing.slice(0, 3).map((i) => `row ${n0(i)} ${ROWS[i][2]} rank ${ROWS[i][1]}`).join(", ")})` : ""}${unnamed.length ? ` · source ids the store does not name: ${unnamed.join(", ")}` : ""} · since store ${follow.readAt}, ${follow.rounds.length} round(s): ${n0(D2.followed.length)} rows moved to another key and found there (${n0(D2.picks.followed)} picks name them), ${n0(D2.struck.length)} struck${D2.still_named.length ? `, ${n0(D2.still_named.length)} OF THEM STILL NAMED BY A PICK (${D2.still_named.slice(0, 3).map((i) => `row ${n0(i)} ${ROWS[i][2]} rank ${ROWS[i][1]}`).join(", ")})` : " and named by no pick"}, ${n0(D2.withheld.length)} withheld (${n0(D2.picks.withheld)} picks name them)${off.length ? ` · ${first(off)}` : ""}`);
-    side("D2  rows found more than once", D2.twice.length ? D2.twice.map((i) => `row ${n0(i)} (${ROWS[i][2]}, rank ${ROWS[i][1]})`).join(", ") : "none");
-    // the picks that wait on call 5's re-key: each names a row still under its key with a maqaf, or one that now stands under the plain key its line names
-    const waits = linesOfFile(ledgerFile(PIN.picks_waiting_v1_2.file)).filter((x) => x && x.status === "WAITS_FOR_CALL5_REKEY");
-    const W = { picks: waits.length, rows: 0, rows_now_under_their_plain_key: 0, picks_whose_row_now_stands_under_its_plain_key: 0 }, faults = [], all = new Set(), moved = new Set();
-    const cache = new Map();
-    const servedAt = (key) => { const sh = shardOf(key); if (!cache.has(sh)) cache.set(sh, shard(sh)); return cache.get(sh); };
-    try {
-      for (const x of waits) {
-        if (!Array.isArray(x.call5_row) || typeof x.to_key !== "string") { faults.push(`${x.book} ${x.p}: names no row and key`); continue; }
-        const id = JSON.stringify(x.call5_row), went = follow.nowOf(x.call5_row);
-        all.add(id);
-        if (went.state === "served") { if (rowsUnder(servedAt(x.call5_row[0]), x.call5_row).length !== 1) faults.push(`${x.book} ${x.p}: its row is not under its key with a maqaf, and the record does not say it moved`); continue; }
-        if (went.state !== "re-keyed" || went.name[0] !== x.to_key || rowsUnder(servedAt(went.name[0]), went.name).length !== 1) { faults.push(`${x.book} ${x.p}: its row was ${went.state}, and does not stand under the plain key its line names`); continue; }
-        moved.add(id); W.picks_whose_row_now_stands_under_its_plain_key += 1;
+  const D2 = resolveRows(ROWS, { keep: KEPT_ROWS });
+  ROW_M = KEPT_ROWS.map((r) => (r ? r[3] : null));
+  ROW_TEXT = KEPT_ROWS.map((r) => (r ? routePrinted(r) : null));
+  const saidRows = (RECEIPT || {}).rows || null, off = !RECEIPT ? [] : ["named", "found_once"].filter((k) => !saidRows || saidRows[k] !== ROWS.length).map((k) => `the receipt's ${k} is ${saidRows ? saidRows[k] : "unsaid"}`);
+  check("D2  every row a pick names stands in the served store, once, under its key, rank, source id and text's sha256; none is followed", !D2.missing.length && !unnamed.length && !off.length,
+    `${n0(ROWS.length)} rows · ${D2.missing.length} missing${D2.missing.length ? ` (${D2.missing.slice(0, 3).map((i) => `row ${n0(i)} ${ROWS[i][2]} rank ${ROWS[i][1]}`).join(", ")})` : ""}${unnamed.length ? ` · source ids the store does not name: ${unnamed.join(", ")}` : ""}${off.length ? ` · ${first(off)}` : ""} · the ledger was read at store ${R2.store_read}, the store served here is ${storeIndex.store_version}`);
+  const fold = (x) => String(x).replace(/\s+/gu, " ").trim();
+  judgeAlso = (kept) => {
+    const faults = [];
+    let another = 0, words = 0;
+    for (const x of PICKS) {
+      if (!x.rows.length) continue;
+      const own = LEDGER_SOURCES[x.src], rs = x.rows.map((r) => kept[r]).filter(Boolean);
+      if (rs.length && !rs.some((r) => r[3] === own)) {
+        another += 1;
+        if (!rs.some((r) => alsoOf(r).includes(own)) && faults.length < 20) faults.push(`${x.b} ${x.at}: ${x.src} pick ${x.n} names a row of ${rs[0][3]} that does not say in \`also\` that ${own} reads its words`);
       }
-    } catch (e) { if (e instanceof FollowFault) faults.push(e.message); else throw e; }
-    W.rows = all.size; W.rows_now_under_their_plain_key = moved.size;
-    const saidW = (((RECEIPT || {}).lists_beside_v1_2 || {}).picks_waiting || {}).waits_for_call5_rekey || null;
-    if (RECEIPT && !same(saidW, W)) faults.push(`the receipt says ${JSON.stringify(saidW)} and this recount gives ${JSON.stringify(W)}`);
-    check("D2  the picks that wait on call 5's re-key each name a row still under its key with a maqaf, or one that now stands under the plain key its line names, as the receipt counts them", !faults.length,
-      faults.length ? `${faults.length} · ${first(faults)}` : `${n0(W.picks)} picks on ${W.rows} rows · ${n0(W.picks_whose_row_now_stands_under_its_plain_key)} now with their row under the plain key (${W.rows_now_under_their_plain_key} rows), ${n0(W.picks - W.picks_whose_row_now_stands_under_its_plain_key)} still waiting`);
-  }
-} else side("D2  not judged here: the ledger is not on this machine", "the rows tables stay on the corpus lane's store");
+      if (x.src === "step_r" && hasText(x.text)) { if (rs.some((r) => fold(r[1]) === fold(x.text))) words += 1; else if (faults.length < 20) faults.push(`${x.b} ${x.at}: no row STEP's reading names holds its words ${said(x.text, 30)}`); }
+    }
+    return { faults, another, words };
+  };
+  const A = judgeAlso(KEPT_ROWS);
+  check("D2  a pick under another source's row: the row says in `also` that the pick's own source reads the words there, and STEP's reading's row holds the pick's words; the credit is the pick's source's", !A.faults.length,
+    A.faults.length ? `${A.faults.length} · ${first(A.faults)}` : `${n0(A.another)} picks under another source's row, each named by it in \`also\` · ${n0(A.words)} readings of STEP's on a row of their own words`);
+} else side("D2  not judged here: the ledger is not on this machine", "the rows table stays on the corpus lane's store");
 
 // ---- D3 · the index's counts ------------------------------------------------------------------------------------
 /** The index's counts held to this check's, and the second of every first to the receipt's. `tie` (the fault H4,
@@ -1124,6 +1049,36 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
   }
 }
 
+// ---- D22 (node) · the line at rest is STEP's -------------------------------------------------------------------------
+/** The places whose line at rest is not STEP's, each with why. II Samuel 7:22:5: our text reads a word here that STEP's
+ *  text does not (STEP leaves it, and so do MACULA, UBS and BDB), so the line is a row of the word's own key. */
+const NOT_STEPS = ["ii-samuel 7:22:5"];
+const STEP_LINES = new Set(["PIECE:TAHOT", "M4"]);
+const judgeD22 = (recOf) => {
+  const faults = [], met = [], waiting = [];
+  let places = 0;
+  for (const b of BOOKS) {
+    const rec = recOf(b);
+    if (!readWithThisIndex(rec)) { waiting.push(b); continue; }
+    for (const p of slim(b).places) {
+      if (p.mark) continue;
+      places += 1;
+      const u = ((rec.sections[p.i] || [])[1] || []).find((x) => p.e >= x[0] && p.e < x[0] + x[1]) || null;
+      if (u && STEP_LINES.has(u[3])) continue;
+      if (NOT_STEPS.includes(`${b} ${p.label}`)) { met.push(`${b} ${p.label} ${u ? `${said(u[2], 40)} [${u[3]}]` : "bare"}`); continue; }
+      if (faults.length < 50) faults.push(`${b} ${p.label}: ${u ? `${said(u[2], 40)} [${u[3]}]` : "no line"}`);
+    }
+  }
+  return { faults, met, waiting, places };
+};
+{
+  const D22 = judgeD22((b) => readRecord(recordPath(K3, b)));
+  // a law over no record at all is no law held
+  if (!D22.places) side("D22 (node) not judged here: no record of the resting lines was read with this index", `${D22.waiting.length} record(s) read with another index: the lines step reads them again, and the check after it judges them`);
+  else check("D22 (node) the line at rest over every word place of the books is STEP's: the place's own pieces, or STEP's own words; the places where it is not are the ones named here", !D22.faults.length,
+    D22.faults.length ? `${D22.faults.length}${D22.faults.length === 50 ? " or more" : ""} · ${first(D22.faults)}` : `${n0(D22.places)} places in ${BOOKS.length - D22.waiting.length} books · not STEP's at ${D22.met.length}: ${D22.met.join(", ") || "none"}${D22.waiting.length ? ` · ${D22.waiting.length} record(s) read with another index counted and not judged (${first(D22.waiting, 4)}): the lines step reads them again` : ""}`);
+}
+
 // ---- D5 (node) · beside STEP's words, the hidden sign's gap --------------------------------------------------------
 /** The line a record draws over a place: the unit standing over its entry, or null. */
 const recordLineOver = (rec, p) => ((rec.sections[p.i] || [])[1] || []).find((x) => p.e >= x[0] && p.e < x[0] + x[1]) || null;
@@ -1192,7 +1147,7 @@ const pillsOf = (bf, p, src) => {
   // x has none and y fills; STEP's own words only where they print, never where they only may; STEP's picks 2..n are
   // text at rest, pills under another first), and those the card makes: no row of the pill's own source that the
   // store holds under a key the card asks there (the word's own, its pieces') prints it whole. With the ledger, each
-  // pill is counted too by the rows its pick names (the ledger's, mends applied: NAMED), as the bake counts them: a row
+  // pill is counted too by the rows its pick names (the ledger's: NAMED), as the bake counts them: a row
   // of the pill's own source among them, another source's row only, or none; and printed whole by a row it names that
   // stands under a key the card asks there (the row as the served store holds it, read as the card reads a pill)
   const got = Object.fromEntries(IDS.map((x) => [x, {}]));
@@ -1277,7 +1232,7 @@ const sourceWords = (b, first, second) => {
   }
   return out;
 };
-const MEASURED_COLLISIONS = [["M3", "thumbs/big toes of"], ["M17", "juice of purslane / mallows"]];
+const MEASURED_COLLISIONS = [["M3", "thumbs/big toes of"]];
 {
   const atRest = [], all = new Set(), perBook = new Map();
   for (const b of BOOKS) {
@@ -1299,13 +1254,16 @@ const MEASURED_COLLISIONS = [["M3", "thumbs/big toes of"], ["M17", "juice of pur
   }
   const inBook = [];
   for (const [key, t] of m4) for (const b of BOOKS) if (perBook.get(b).has(t) && slim(b).places.some((p) => p.keys.includes(key))) inBook.push(`${b} ${said(t)}`);
-  const glossHits = [];
-  for (const b of BOOKS) for (const v of slim(b).gloss) if (perBook.get(b).has(v)) glossHits.push(`${b} ${said(v)}`);
+  // a line of the table prints the same whatever source stands: with STEP's aligned translation credited its "/" parts
+  // pieces and draws " + ", and a source's words that read alike would print the line whole; with it not credited the "/"
+  // is that source's own stroke and the page prints it whole always (zone.html WHOLE_WORDS, ship 45)
+  const glossHits = [], ownStroke = [];
+  for (const b of BOOKS) for (const { v, by } of slim(b).gloss) if (perBook.get(b).has(v)) { if (!by.length || by.includes("M4")) glossHits.push(`${b} ${said(v)}`); else ownStroke.push(`${b} ${said(v)} [${by.join(" ")}]`); }
   const got = [...new Set(hits.map(([m, t]) => `${m} ${t}`))].sort();
   const want = MEASURED_COLLISIONS.map(([m, t]) => `${m} ${t}`).sort();
-  check("D19 (node) the source words the page prints whole: none at rest; under each source none a TAHOT row prints in that book; the store's rows that print one are the two measured, and no zone's table holds one",
+  check("D19 (node) the source words the page prints whole: none at rest; under each source none a TAHOT row prints in that book; the store's rows that print one are the ones measured, and no zone's table holds one that STEP's aligned translation is credited with",
     !atRest.length && !inBook.length && same(got, want) && !glossHits.length,
-    `${n0(all.size)} texts with a "/" over ${BOOKS.length} books · at rest ${atRest.length ? first(atRest) : "none"} · TAHOT rows ${inBook.length ? first(inBook) : "none"} · store rows ${got.map((x) => said(x, 40)).join(", ") || "none"}${same(got, want) ? " (as measured)" : ` (measured: ${want.map((x) => said(x, 40)).join(", ")})`} · zone tables ${glossHits.length ? first(glossHits) : "none"}`);
+    `${n0(all.size)} texts with a "/" over ${BOOKS.length} books · at rest ${atRest.length ? first(atRest) : "none"} · TAHOT rows ${inBook.length ? first(inBook) : "none"} · store rows ${got.map((x) => said(x, 40)).join(", ") || "none"}${same(got, want) ? " (as measured)" : ` (measured: ${want.map((x) => said(x, 40)).join(", ")})`} · zone tables ${glossHits.length ? first(glossHits) : "none"}${ownStroke.length ? `; a line that is another source's own words, printed whole: ${first(ownStroke)}` : ""}`);
 }
 
 // ==== THE PAGE ====================================================================================================
@@ -1750,6 +1708,15 @@ const runsReadWhole = (b, base) => {
   });
   return out;
 };
+/** A one-word line of a word joined to its neighbor where STEP's own reading stands, as STEP's words, or null. */
+const standsInRun = (b, i, u) => {
+  if (u[1] !== 1) return null;
+  const p = placeAt(b, i, u[0]), st = p && (STANDS_IX.get(b) || new Map()).get(p.n);
+  if (!st) return null;
+  const w = ((zoneRead(b).sections[i] || {}).words || [])[u[0]], j = (w && w.presentation_join) || {};
+  if (!w || w.kq || !(j.join_next_without_separator || j.join_previous_without_separator)) return null;
+  const v = [...u]; v[2] = drawnStep(st); v[3] = MOF("step"); return v;
+};
 const BASE = new Map();
 let wholeRunFaults = 0;
 const baseOf = async (b) => {
@@ -1757,6 +1724,11 @@ const baseOf = async (b) => {
     const s = await open(b, { serve: [NO_SOURCE] });
     try {
       const B = await lines(s);
+      // A WORD OF A RUN WHERE STEP'S OWN READING STANDS READS IT UNDER EVERY SOURCE (run-reads-its-words-rule-v1: the
+      // place counts as a reading of the word's own). The page with no source named lays the spelling's reading there
+      // instead: at II Samuel 6:10 it was «Edom» by chance of the order until ship 45, and is «red stuff» since, while a
+      // reader sees «Edom» under every source. So the words are STEP's here (23 December 2026)
+      if (B) B.sections.forEach((sec, i) => { sec.units = (sec.units || []).map((u) => standsInRun(b, i, u) || u); });
       BASE.set(b, B);
       const whole = B ? runsReadWhole(b, B) : [];
       wholeRunFaults += whole.length;
@@ -1998,7 +1970,7 @@ const underEach = async (b, isW1) => {
 };
 
 /** D4 on a page read at a first visit: STEP alone lit, the index's pills in its order, no note, nothing kept, the
- *  second counted here; the Menu mirroring the four pills and no chooser. */
+ *  second counted here; the pills' wrapper tabled (data/tabled-v1.json, other-lines) and the Menu holding none of them. */
 const judgeD4 = (r, b, m, ix = IX) => {
   const faults = [];
   const e = ix.books[b], want = autoSecond(IX.books[b].fills, "step");
@@ -2013,7 +1985,7 @@ const judgeD4 = (r, b, m, ix = IX) => {
   if (lit[0] && lit[0].dir !== dir) faults.push(`under the lit pill ${said(lit[0].dir)}, owed ${said(dir)}`);
   if (m) {
     const items = m.items.filter((x) => /^default-/u.test(x.id));
-    if (!same(items.map((x) => [x.id, x.text, x.pressed]), r.pills.map((x) => [x.id, x.text, x.pressed]))) faults.push(`the Menu holds ${items.map((x) => `${x.text}${x.pressed === "true" ? "*" : ""}`).join(" ") || "no source"}`);
+    if (items.length) faults.push(`the Menu holds ${items.map((x) => `${x.text}${x.pressed === "true" ? "*" : ""}`).join(" ")}, whose row is tabled`);
     if (m.items.some((x) => !x.id)) faults.push("the Menu holds a button standing for no pill of the row (the note's chooser)");
   }
   return faults;
@@ -2054,21 +2026,13 @@ const pillsAndNote = async (b) => {
     const back = await row(s);
     one(back, "step", "the lit UBS pressed again");
     if (!back.noteHidden) f6.push("the lit UBS pressed again: the note still shows");
-    // the Menu: each press lights its pill in the row and in the Menu, and the Menu stays open
-    for (const X of ["bdb", "step"]) {
-      await menu(s);
-      await s.p.click(`#menuPick button[data-for="default-${X}"]`).catch(() => f6.push(`the Menu has no ${PILL[X]}`));
-      await s.p.waitForTimeout(300); await ready(s.p);
-      const r = await row(s), m = await s.p.evaluate(() => { const x = document.getElementById("menuPick"); return { open: !!x && !x.hidden, lit: x ? [...x.querySelectorAll("button")].filter((y) => /^default-/u.test(y.dataset.for || "") && y.getAttribute("aria-pressed") === "true").map((y) => y.dataset.for) : [] }; });
-      one(r, X, `${PILL[X]} pressed in the Menu`);
-      if (!same(m.lit, [`default-${X}`]) || !m.open) f6.push(`${PILL[X]} pressed in the Menu: the Menu ${m.open ? "" : "closed, "}lights ${m.lit.join(", ") || "none"}`);
-    }
-    await s.p.keyboard.press("Escape");
-    // kept: a reload keeps it; ?default= is for one load and is not kept
+    // kept on the device and not read at rest (no kept choice is, ship 32): a reload rests on STEP; ?default= is for one
+    // load and is not kept
     await press(s, "default-ubs");
     await s.p.reload({ waitUntil: "networkidle" }); await s.p.waitForSelector("section.seg .he-text .wb"); await ready(s.p);
     const re = await row(s);
-    one(re, "ubs", "after a reload");
+    one(re, "step", "after a reload");
+    if (re.kept !== "ubs") f6.push(`after a reload the device keeps ${re.kept}, not the UBS pressed`);
     await s.p.goto(`${tree.base}/zone.html?b=${b}&default=bdb`, { waitUntil: "networkidle" }); await s.p.waitForSelector("section.seg .he-text .wb"); await ready(s.p);
     const once = await row(s);
     one(once, "bdb", "?default=bdb");
@@ -2227,8 +2191,13 @@ const fetches = async (b) => {
   const k = await open(b, { kept: { "fh.defaults": "ubs" } });
   try {
     const n = k.asked.filter(isBook).length;
-    if (n !== 1) f.push(`with UBS kept, the book file asked ${n} time(s) at load`);
+    if (n !== 0) f.push(`with UBS only kept on the device, the book file asked ${n} time(s) at load`);
   } finally { await k.close(); }
+  const q = await open(b, { query: "&default=ubs" });
+  try {
+    const n = q.asked.filter(isBook).length;
+    if (n !== 1) f.push(`with ?default=ubs, the book file asked ${n} time(s) at load`);
+  } finally { await q.close(); }
   const B = await baseOf(b);
   const x = await open(b, { query: "&default=ubs", refuse: [bookAt(b)] });
   try {
@@ -2243,9 +2212,10 @@ const fetches = async (b) => {
 const oldestFirst = async (b) => {
   const f = law("D17").faults;
   const kept = { "fh.def.order": "oldest" };
-  const s0 = await open(b, { kept, refuse: [INDEX_AT] });
+  const s0 = await open(b, { kept, query: "&card=spelling", refuse: [INDEX_AT] });
   const Bo = await lines(s0).finally(() => s0.close());
-  const s = await open(b, { kept });
+  // (a kept order waits for the older card: the place card stands on no order)
+  const s = await open(b, { kept, query: "&card=spelling" });
   try {
     const r = await row(s), L = await lines(s);
     const d = L && Bo ? differ(b, Bo.sections.map((sec) => new Map(sec.units.map((u) => [u[0], u]))), L) : [{ where: "the lines were not read" }];
@@ -2330,9 +2300,9 @@ if (PAGE) {
     await pool([["D9", () => rulingAndReset(W1)], ["D18", () => sourceOff(W1)]]);
   } finally { await browser.close(); await tree.close(); }
   if (!wholeRunFaults) law("D7").saw.unshift(wholeRunsSaid());
-  verdict("D4", "a first visit: «STEP» alone lit, the index's pills in its order, no note, nothing kept, the second counted here, the Menu mirroring the four pills and no chooser");
+  verdict("D4", "a first visit: «STEP» alone lit, the index's pills in its order, no note, nothing kept, the second counted here, and the Menu holds none of the four and no chooser");
   verdict("D5", "at rest every line is today's, except exactly where STEP's second fills a place it leaves, or STEP's own words fill a word today's line draws bare, or are the line where STEP's own reading stands: that line, its chip, its card pressed on it");
-  verdict("D6", "each pill pressed on the row and in the Menu leaves one lit, is kept and kept over a reload, ?default= is not kept; the note and its shares are this check's; a lit pill pressed again does as the plan says");
+  verdict("D6", "each pill pressed on the row leaves one lit and is kept on the device, a reload rests on STEP all the same, ?default= is not kept; the note and its shares are this check's; a lit pill pressed again does as the plan says");
   verdict("D7", "under each source every line of w1-w3 and w5 is the model: a pair and a run the source does not read whole keep today's line, else the source's, else its second's (STEP's: today's line, or its own words where that is bare or where its reading stands), else today's");
   verdict("D8", "the second can be changed: the lines that move are the model's, the note follows, the choice is kept for that source, the auto source pressed clears it");
   verdict("D9", "a ruling outranks a source: across every source, joined words out and back, and back on STEP");
@@ -2345,7 +2315,7 @@ if (PAGE) {
   verdict("D13", "a source's picks 2..n stand on the card in the ledger's order, UBS's numbered in each piece, a variant's letter as given", (v) => v.saw.some((x) => !/not on this card/u.test(x) && !x.includes(D13_SAMPLED)));
   if (W4) verdict("D14", "a work the index does not list: no pills, no note, no book file asked, its lines its record's");
   else side("D14  not judged here: every work on this disk is in the index");
-  verdict("D15", "the index is asked once at boot; the book file not at rest, once at the first card, at load under a kept source; refused, every line is the line as it rests and the note says so");
+  verdict("D15", "the index is asked once at boot; the book file not at rest, once at the first card, at load under ?default=, and not where a source is only kept; refused, every line is the line as it rests and the note says so");
   check("D16 no page error anywhere, and every reading came to rest", !pageErrors.length && !unsettled.length, pageErrors.length || unsettled.length ? first([...pageErrors, ...unsettled]) : "none");
   verdict("D17", "under «oldest first» no pill is lit and every line is today's; a pill pressed puts the line back on «the source here»");
   verdict("D18", "MACULA switched off: its pill dead, the second found again among the sources on, every line the model's, no chip names it");
@@ -2367,15 +2337,29 @@ if (SELF_TEST) {
     copy.places[at][0][0][1] = `${copy.places[at][0][0][1]} (a fault)`;
     const red1 = placesDiffer(hb, copy, want.places);
     went("H1", !base.length, red1.length === 1 && red1[0].includes(`n ${at + 1}:`), `one STEP pick's words changed in ${hb} at n ${at + 1}: D1 (b) finds ${red1.length} place(s)`);
-    // a place whose slot v1.2's mend changes (most of its lines change only the rows a pick names, which no slot
-    // carries): one of the places that gain STEP picks
-    const slotOf = (st) => st.map((x) => { const it = [KIND_OF[x[1]], hasText(x[4]) ? x[4] : 0]; if (x[1] === "v") it.push(x[6][0]); return it; });
-    const v11At = new Map(ledgerLines.map((d) => [`${hb} ${d.p}`, MEND11.get(`${hb} ${d.p}`) || d.step || []]));
-    const key = [...MEND12.keys()].find((k) => k.startsWith(`${hb} `) && !same(slotOf(MEND12.get(k)), slotOf(v11At.get(k) || [])));
-    if (!key) side("H2  not judged here", `no place of ${hb} whose slot v1.2's mend changes`);
+    // H2: the lane's list of the picks with no row with one line left off
+    const c0 = judgeC(NO_ROW), c2 = judgeC(NO_ROW.slice(1));
+    went("H2", !c0.faults.length, c2.faults.length === 1, `one line left off the lane's list of the picks with no row (${NO_ROW[0][0]} ${NO_ROW[0][1]}, ${NO_ROW[0][2]}): D1 (c) finds ${c2.faults.length} · ${first(c2.faults, 1)}`);
+    // H16: one row another source's pick names, its `also` taken off
+    const at16 = PICKS.find((x) => x.src === "step_r" && x.rows.length === 1 && KEPT_ROWS[x.rows[0]] && KEPT_ROWS[x.rows[0]][3] !== "M4");
+    if (!at16) side("H16 not judged here", "no reading of STEP's names another source's row");
     else {
-      const red2 = placesDiffer(hb, bookRead(hb), expectedPlaces(hb, ledgerLines, zp, { skip: key }).places);
-      went("H2", !base.length, red2.length >= 1, `v1.2's mend left off at ${key}: D1 (b) finds ${red2.length} place(s)`);
+      const rows16 = [...KEPT_ROWS], r16 = structuredClone(rows16[at16.rows[0]]);
+      delete r16[10].also;
+      rows16[at16.rows[0]] = r16;
+      const a0 = judgeAlso(KEPT_ROWS), a16 = judgeAlso(rows16);
+      went("H16", !a0.faults.length, a16.faults.length > 0, `the \`also\` of the row ${at16.b} ${at16.at} names taken off: D2 finds ${a16.faults.length}${a16.faults.length === 20 ? " or more" : ""} · ${first(a16.faults, 1)}`);
+    }
+  }
+  // H17: a record whose line at one place is a dictionary's whole entry
+  {
+    const b17 = byPlaces.find((b) => readWithThisIndex(recordOf(b)));
+    if (!b17) side("H17 not judged here", "no record read with this index");
+    else {
+      const rec17 = structuredClone(recordOf(b17)), u17 = rec17.sections[0][1][0];
+      u17[2] = "noun feminine: a whole entry"; u17[3] = "M46";
+      const d0 = judgeD22(recordOf), d17 = judgeD22((b) => (b === b17 ? rec17 : recordOf(b)));
+      went("H17", !d0.faults.length, d17.faults.length === 1, `${b17}'s first line made a whole entry of BDB's: D22 finds ${d17.faults.length} · ${first(d17.faults, 1)}`);
     }
   }
   // H3: D2 on one row with its sha16 flipped
@@ -2387,7 +2371,7 @@ if (SELF_TEST) {
   }
   // H4, H5: D3
   // H4: a tie for a second broken the other way, the later source put before the earlier; where no second ties in
-  // any book (so under v1.2), one is made in memory in the smallest book
+  // any book, one is made in memory in the smallest book
   const T = (() => {
     for (const b of byPlaces) for (const x of IDS) {
       const fl = IX.books[b].fills, s = autoSecond(fl, x), z = s ? IDS.find((y) => y !== x && y !== s && fl[x][y] === fl[x][s]) : null;

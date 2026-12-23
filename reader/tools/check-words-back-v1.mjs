@@ -32,13 +32,23 @@
 //       day it last ran: names v2 of 20 November marks 259 of these rows a
 //       name; that fact is its writer's check's to judge), and it prints (as
 //       the note of the sense it opens) the list's printed text
+//       SINCE THE ENTRIES STAND WHOLE (relay v236, round 27 of the record;
+//       ship 45, 23 December 2026) no opening of the unabridged BDB is a row
+//       of its own: a row that no longer stands so is followed to the entry
+//       that took it, which stands and holds the words back, letter for
+//       letter, or, for the pieces whose middle our build had cut and the
+//       lane's list did not mend, word by word in their order. Those are
+//       counted, and no more of them is let stand than are known
 //   W3  exactly one round of the row-strikes record took the derived list,
 //       under row-strike-rule-v7, with no line left off: every row of it a
 //       retext from words_back of a line of the list, the old row recorded
 //       whole and named by the line's key, rank, source and served text,
 //       none folded, the store's routes and keys unchanged
 //   W4  the 49 held rows are unchanged: each stands once at its key and rank
-//       with the text the list read, and no round retexted it
+//       with the text the list read, and no round retexted it from words
+//       back; or, its entry whole since, its words stand in the entry, as W2
+//       asks it. Their words were held out because no witness settled them:
+//       the whole entry has them now, from BDB's own file
 //   W5  the other rows of relay v174 (the openings of a numbered sense,
 //       data/sense-openings/) are unchanged: no round retexted one that is
 //       not a line of the derived list
@@ -52,23 +62,29 @@
 //       every row of the derived list, from both versions the lane's lists
 //       and the store's facts were read at (90d9eb8e7082, 4d1357b26ca5): the
 //       name of the words it took, those words and the words it had; and
-//       follows each back from its new name to its old
+//       follows each back from its new name to its old. Asked of the record
+//       as it stood when that round had run, since a later round has taken
+//       every one of these rows into its entry (W2)
 //   W8  the lattice sidecars name each retexted row's stems by the words it
-//       serves now: no sidecar's stems name a row by its old text, and a
-//       sidecar that carries its key's stems says it followed them
+//       serves now: no sidecar's stems name a row by its old text, nor by
+//       its words back where no row stands with them any more (a sense's stem
+//       is never carried onto a whole entry), and a sidecar that carries such
+//       a stem says it followed it
 //
 // Until the store steps write the derived lists and the round lands them,
 // W1 to W3 and W6 to W8 fail, in words; W4 and W5 hold, since nothing has
 // been retexted yet, and guard the untouched rows after the build.
 //
 // Run: node tools/check-words-back-v1.mjs
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
 import { follower, sha16Of, FollowFault, RECORD_FILE } from "./row-strikes-follow-v1.mjs";
-import { routePrinted, factsOf, CLOSES_SLOT, FACTS_WRITTEN_BY } from "./gloss-store-v1.mjs";
+import { routePrinted, factsOf, CLOSES_SLOT, FACTS_WRITTEN_BY, openRouteStore } from "./gloss-store-v1.mjs";
+import { whereItStands, holdsWordsInOrder } from "./folded-rows-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
@@ -91,7 +107,7 @@ if (!existsSync(join(HOME, "PIN.json"))) { console.log("SKIPPED — no made-spac
 const pin = JSON.parse(readFileSync(join(HOME, "PIN.json"), "utf8"));
 const wb = pin.words_back || null;
 const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf8"));
-const record = existsSync(join(DATA, RECORD_FILE)) ? JSON.parse(readFileSync(join(DATA, RECORD_FILE), "utf8")) : { rounds: [] };
+const record = existsSync(join(DATA, RECORD_FILE)) ? readRowStrikesFile(join(DATA, RECORD_FILE)) : { rounds: [] };
 const rounds = record.rounds || [];
 
 // ---- W1: the pins ----------------------------------------------------------------------------------------------------
@@ -137,12 +153,30 @@ for (const r of ROUNDS) for (const x of r.rows || []) if (x.action === "retext" 
 const wanted = new Set([...RETEXT, ...HELD].map((l) => l.key));
 const rowsAt = new Map();
 for (const f of readdirSync(join(STORE, "shards")).filter((x) => x.endsWith(".bin")).sort()) for (const [k, rows] of Object.entries(gz(join(STORE, "shards", f)))) if (wanted.has(k)) rowsAt.set(k, rows);
-const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] === rank && String(r[3]) === m);
+const standing = (m, key, rank, text) => (rowsAt.get(key) || []).filter((r) => r[0] === rank && String(r[3]) === m && r[1] === text);
+// where a row stands since its entry was made whole, followed from the store the words-back round left; and the pieces
+// that stand there word by word and not letter for letter, by law: as many as are known, and no more
+let standsAt = null, standsWhy = "no round of the row-strikes record retexted rows from words back";
+if (R) try { standsAt = whereItStands({ store: openRouteStore(STORE), follow: follower({ record, index, readAt: (R.store_version || {}).now }) }); } catch (e) { if (!(e instanceof FollowFault)) throw e; standsWhy = e.message; }
+const IN_ORDER = { W2: 18, W4: 14 };
+// THE HEBREW OF A PIECE, IN THE FILE'S ORDER. Where BDB writes its headword short beside other Hebrew, the lane set the
+// run in the order Hebrew reads, by the witness (status done_hebrew_order_settled_by_the_witness), and the whole entry has
+// it as BDB's file does, the short word after. Such a piece is held where its words that are not Hebrew stand in one text
+// of the row in their order and each of its Hebrew words stands there too
+const scripts = (s) => { const w = String(s).normalize("NFD").replace(/\p{M}/gu, "").replace(/[\u05BE\u05F3\u05F4]/gu, " ").match(/\p{Script=Hebrew}+|(?:(?!\p{Script=Hebrew})[\p{L}\p{N}])+/gu) || []; return { hebrew: w.filter((x) => /\p{Script=Hebrew}/u.test(x)), rest: w.filter((x) => !/\p{Script=Hebrew}/u.test(x)) }; };
+const holdsInTheFilesOrder = (row, text) => { const a = scripts(text), b = scripts(row[1]); let i = 0; for (const x of b.rest) if (x === a.rest[i]) i += 1; return a.hebrew.length > 1 && i === a.rest.length && a.hebrew.every((x) => b.hebrew.includes(x)); };
+const inEntry = (l, text) => {
+  if (!standsAt) return { ok: false, said: standsWhy };
+  const w = standsAt([l.key, l.rank, String(l.m), sha16Of(text)], text);
+  if (w.ok) return { ok: w.made, letter: true, said: w.said };
+  if (w.rows.some((r) => holdsWordsInOrder(r, text))) return { ok: true, letter: false, said: w.said };
+  return /hebrew_order/u.test(String(l.status)) && w.rows.some((r) => holdsInTheFilesOrder(r, text)) ? { ok: true, letter: true, order: true, said: w.said } : { ok: false, said: w.said };
+};
 
 // ---- W2: each retexted row ------------------------------------------------------------------------------------------
 {
   const faults = [];
-  let met = 0, closed = 0;
+  let met = 0, closed = 0, whole = 0, filesOrder = 0; const inOrder = [];
   // a fact its own writer has laid again since the round is that writer's to answer for, and its check's to judge
   const writtenSince = (fact) => { const by = FACTS_WRITTEN_BY[fact], at = by && index[by] ? index[by].applied_on : null; return !!R && !!at && String(at) > String(R.ran_at); };
   const since = {};
@@ -151,7 +185,13 @@ const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] ==
     const where = `line ${i + 1} (${l.m} ${l.key} rank ${l.rank})`;
     const x = retexted.get(idOf(l.m, l.key, l.rank));
     if (!x) { if (R) faults.push(`${where}: no row of the round retexted it`); continue; }
-    const rows = standing(String(l.m), l.key, l.rank);
+    const rows = standing(String(l.m), l.key, l.rank, l.to_text);
+    if (!rows.length) {
+      const w = inEntry(l, l.to_text);
+      if (!w.ok) { faults.push(`${where}: ${w.said}`); continue; }
+      met += 1; whole += 1; if (!w.letter) inOrder.push(i + 1); if (w.order) filesOrder += 1;
+      continue;
+    }
     if (rows.length !== 1) { faults.push(`${where}: stands ${rows.length} times at its key and rank`); continue; }
     const row = rows[0], old = Array.isArray(x.row) ? x.row : [];
     met += 1;
@@ -168,9 +208,10 @@ const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] ==
     }
     if (routePrinted(row) !== l.prints) faults.push(`${where}: it prints «${String(routePrinted(row)).slice(0, 50)}», the list «${String(l.prints).slice(0, 50)}»`);
   }
-  check("W2  each row the round retexted stands once at its key and rank with the list's words back in both texts, slot 9 as the list gives it, slots 0 and 3 to 6 the row the round took, its facts the round's but for a fact its own writer has laid since, and it prints the list's printed text",
+  if (inOrder.length > IN_ORDER.W2) faults.unshift(`${inOrder.length} rows stand in their entry word by word and not letter for letter (lines ${inOrder.slice(0, 12).join(", ")}), and ${IN_ORDER.W2} are known`);
+  check("W2  each row the round retexted stands once at its key and rank with the list's words back in both texts, slot 9 as the list gives it, slots 0 and 3 to 6 the row the round took, its facts the round's but for a fact its own writer has laid since, and it prints the list's printed text; or, its entry whole since, its words back stand in the entry that took it",
     !!R && faults.length === 0 && met === RETEXT.length && met > 0,
-    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(met)} rows · ${nf(closed)} carry closes · ${Object.keys(since).length ? Object.keys(since).sort().map((f) => `${nf(since[f])} carry another ${f} than the round took, laid since by ${FACTS_WRITTEN_BY[f]}`).join(" · ") : "every fact as the round took it"}`);
+    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(met)} rows · ${nf(whole)} in their entry, whole since${inOrder.length ? `, ${inOrder.length} of them word by word` : ""}${filesOrder ? `, ${filesOrder} with their Hebrew in the order of BDB's file` : ""} · ${nf(closed)} carry closes · ${Object.keys(since).length ? Object.keys(since).sort().map((f) => `${nf(since[f])} carry another ${f} than the round took, laid since by ${FACTS_WRITTEN_BY[f]}`).join(" · ") : "every fact as the round took it"}`);
 }
 
 // ---- W3: the round ---------------------------------------------------------------------------------------------------
@@ -208,15 +249,19 @@ const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] ==
 
 // ---- W4: the held rows ------------------------------------------------------------------------------------------------
 {
-  const faults = [];
+  const faults = [], inOrder = [];
+  let whole = 0;
   for (const [i, l] of HELD.entries()) {
     const where = `held line ${i + 1} (${l.m} ${l.key} rank ${l.rank})`;
     if (retexted.has(idOf(l.m, l.key, l.rank))) faults.push(`${where}: a round retexted it`);
-    const rows = standing(String(l.m), l.key, l.rank).filter((r) => r[1] === l.route);
-    if (rows.length !== 1) faults.push(`${where}: stands ${rows.length} times with the text the list read`);
+    const rows = standing(String(l.m), l.key, l.rank, l.route);
+    if (rows.length === 1) continue;
+    const w = rows.length ? { ok: false, said: `stands ${rows.length} times with the text the list read` } : inEntry(l, l.route);
+    if (!w.ok) faults.push(`${where}: ${w.said}`); else { whole += 1; if (!w.letter) inOrder.push(i + 1); }
   }
-  check("W4  the rows held stand unchanged: each once at its key and rank with the text the list read, retexted by no round", faults.length === 0,
-    faults.length ? `${nf(faults.length)} · ${first(faults)}` : HELD.length ? `${nf(HELD.length)} rows held (${Object.entries(HELD.reduce((a, l) => { a[l.held_because] = (a[l.held_because] || 0) + 1; return a; }, {})).map(([w, n]) => `${w} ${n}`).join(", ")})` : "no held list on this disk yet: nothing to hold");
+  if (inOrder.length > IN_ORDER.W4) faults.push(`${inOrder.length} held rows stand in their entry word by word and not letter for letter (lines ${inOrder.slice(0, 60).join(", ")}), and ${IN_ORDER.W4} are known`);
+  check("W4  the rows held stand unchanged, retexted from words back by no round: each once at its key and rank with the text the list read, or, its entry whole since, in the entry that took it", faults.length === 0,
+    faults.length ? `${nf(faults.length)} · ${first(faults)}` : HELD.length ? `${nf(HELD.length)} rows held · ${nf(whole)} in their entry, whole since, ${inOrder.length} of them word by word (${Object.entries(HELD.reduce((a, l) => { a[l.held_because] = (a[l.held_because] || 0) + 1; return a; }, {})).map(([w, n]) => `${w} ${n}`).join(", ")})` : "no held list on this disk yet: nothing to hold");
 }
 
 // ---- W5: the other rows of relay v174 ---------------------------------------------------------------------------------
@@ -244,8 +289,11 @@ const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] ==
 // status whose text is a line of each list. The rows the round took are those less the rows held, status by status
 {
   const faults = [];
-  const v178 = (pin.relays || []).find((r) => r.relay === "v178");
-  const withMeets = (pin.relays || []).find((r) => r.meets && r.meets.file);
+  // a relay replaced since is kept, named under the one that replaced it, and one whose lists no row needs any more under
+  // no_longer_read (ship 45: the unabridged BDB's entries stand whole)
+  const ever = [...(pin.relays || []), ...(pin.no_longer_read || [])].flatMap((r) => { const out = []; for (let x = r; x; x = x.replaces) out.push(x); return out; });
+  const v178 = ever.find((r) => r.relay === "v178");
+  const withMeets = ever.find((r) => r.meets && r.meets.file);
   const linesOf = (file) => new Set(readFileSync(join(HOME, v178.folder, file), "utf8").split("\n").filter(Boolean).map((x) => String(JSON.parse(x).text)));
   const out = [];
   if (!v178 || !withMeets) faults.push("the pin names no relay v178 or no meets file");
@@ -283,7 +331,9 @@ const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] ==
   if (!R) faults.push("no round retexted rows from words back");
   else for (const at of READ_AT) {
     let f;
-    try { f = follower({ record, index, readAt: at }); } catch (e) { if (e instanceof FollowFault) { faults.push(`read at ${at}: ${e.message}`); continue; } throw e; }
+    // the record and the store's history as they stood when the round had run
+    const history = index.store_version_history || [], upTo = history.findIndex((h) => h.now === (R.store_version || {}).now && h.on === R.ran_at);
+    try { f = follower({ record: { ...record, rounds: rounds.slice(0, rounds.indexOf(R) + 1) }, index: { ...index, store_version_history: history.slice(0, upTo + 1) }, readAt: at }); } catch (e) { if (e instanceof FollowFault) { faults.push(`read at ${at}: ${e.message}`); continue; } throw e; }
     for (const l of RETEXT) {
       asked += 1;
       const old = [l.key, l.rank, String(l.m), sha16Of(l.route)], now = [l.key, l.rank, String(l.m), sha16Of(l.to_text)];
@@ -295,7 +345,7 @@ const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] ==
       } catch (e) { if (e instanceof FollowFault) faults.push(`read at ${at}, ${l.key} rank ${l.rank}: ${e.message}`); else throw e; }
     }
   }
-  check("W7  the follower answers retexted for every row the round took, from both versions the lists were read at, with the words it took and had, and follows each back", faults.length === 0,
+  check("W7  the follower answers retexted for every row the round took, from both versions the lists were read at, with the words it took and had, and follows each back, on the record as it stood when the round had run", faults.length === 0,
     faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(asked)} answers from ${READ_AT.join(" and ")}`);
 }
 
@@ -314,13 +364,13 @@ const standing = (m, key, rank) => (rowsAt.get(key) || []).filter((r) => r[0] ==
       if (!held) continue;
       const oldId = `${l.m}\u0001${l.rank}\u0001${l.route}`, newId = `${l.m}\u0001${l.rank}\u0001${l.to_text}`;
       if (Object.prototype.hasOwnProperty.call(held, oldId)) faults.push(`${f}: the stems of ${l.key} rank ${l.rank} are named by its old text`);
-      if (Object.prototype.hasOwnProperty.call(held, newId)) { carried += 1; here += 1; }
+      if (Object.prototype.hasOwnProperty.call(held, newId)) { if (standing(String(l.m), l.key, l.rank, l.to_text).length !== 1) faults.push(`${f}: the stems of ${l.key} rank ${l.rank} are named by its words back, and no row stands with them`); carried += 1; here += 1; }
     }
     const said = ((s.binyan || {}).followed_through_retexts || {}).rows_on_this_books_keys || 0;
     if (here && !said) faults.push(`${f}: carries ${here} retexted row(s)' stems by their new words and does not say it followed them`);
     followedSaid += said;
   }
-  check("W8  the lattice sidecars name each retexted row's stems by the words it serves now, and never by its old text", faults.length === 0,
+  check("W8  the lattice sidecars name each retexted row's stems by the words it serves now, and never by its old text or by words no row stands with", faults.length === 0,
     faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${sidecars} sidecars · ${nf(carried)} retexted rows' stems carried by their new words · ${nf(followedSaid)} followed through the retext, as the sidecars say`);
 }
 

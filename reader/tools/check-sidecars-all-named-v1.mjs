@@ -6,7 +6,7 @@
 //
 // A sidecar rides beside a book zone under the book's own slug and a suffix:
 // <slug>.commentary.bin, <slug>.hoh.bin, <slug>.lattice.bin,
-// <slug>.volume.bin. None of them is a work, and every tool that enumerates
+// <slug>.volume.bin, <slug>.orders.bin. None of them is a work, and every tool that enumerates
 // the shelf must skip all of them.
 //
 // The way a tool comes to skip three of four is not carelessness. It is that

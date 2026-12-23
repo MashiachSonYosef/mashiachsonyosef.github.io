@@ -110,7 +110,7 @@ lines.forEach((l, at) => {
   asRead.add(id);
   if (l.picked_at.length) withPlaces += 1;
   const went = following(() => follow.nowOf([l.k, l.rank, l.m, l.sha]));
-  if (went.state === "struck" || went.state === "withheld") { goneLines.push(went); return; }
+  if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneLines.push(went); return; }
   if (went.state === "re-keyed") rekeyedLines.push(went);
   if (went.state === "retexted") retextedLines.push(went);
   const [k, rankNow, , shaNow] = went.name;

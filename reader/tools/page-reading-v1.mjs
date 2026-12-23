@@ -26,6 +26,10 @@
 //       closed, routePrinted, recordPrinted   a text as it prints
 //       factsOf, senseOpened                  what a row's facts say of it
 //       isNoDerivs                            a license that forbids a cut
+//       ubsReadings, shownReading             what a row of the reissued store
+//                                             reads in place of its text
+//       isEntryRow                            whether it is an entry, a
+//                                             definition or a list
 //       readingsOfRow                         the readings a row gives
 //
 // A function the page does not hold exactly once is said in words
@@ -40,6 +44,11 @@ const PARTS = [
   ["factsOf", "\n  const factsOf = (row) => ", ";\n"],
   ["senseOpened", "\n  const senseOpened = (row) => {\n", "\n  };\n"],
   ["isNoDerivs", "\n  const isNoDerivs = (key) => ", ";\n"],
+  ["ubsReadings", "\n  const ubsReadings = (row) => {\n", "\n  };\n"],
+  ["LOST_REFERENCE_SOURCES", "\n  const LOST_REFERENCE_SOURCES = ", ";\n"],
+  ["shownReading", "\n  const shownReading = (row, sourceKey) => ", ";\n"],
+  ["readsItsDefinition", "\n  const readsItsDefinition = (row) => ", ";\n"],
+  ["isEntryRow", "\n  const isEntryRow = (row) => ", ";\n"],
   ["readingsOfRow", "\n  const readingsOfRow = (row) => {\n", "\n  };\n"],
 ];
 

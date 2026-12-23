@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card pieces
 // GUARDS: read-form-offsets-rule-v1-a-read-forms-piece-without-letters-takes-the-lanes-alignment-or-none
 //
 // THE READ FORM'S PIECES ANSWER THEIR OWN BLOCKS (the corpus lane's v108,
@@ -111,7 +112,7 @@ const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
 await ctx.addInitScript(() => { try { localStorage.clear(); } catch { /* a fresh reader */ } });
 const p = await ctx.newPage();
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${found.book}&at=${encodeURIComponent(found.label)}`, { waitUntil: "networkidle", timeout: 90000 });
+await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${found.book}&card=spelling&pieces=on&at=${encodeURIComponent(found.label)}`, { waitUntil: "networkidle", timeout: 90000 });
 await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
 await p.waitForTimeout(900);
 const r = await p.evaluate(async ({ label, n, block }) => {

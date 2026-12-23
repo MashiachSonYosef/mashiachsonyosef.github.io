@@ -187,6 +187,9 @@ const ready = async (p, url = URL) => {
       for (const sec of z.sections || []) {
         for (const w of sec.words || []) {
           if (!w.k || w.w || !Array.isArray(w.pg) || !w.pg.length) continue;
+          // a piece no source answers leaves the place with no reading of the whole word: Ezra 3:5's first word has
+          // MACULA's «and» and nothing for «after», and its line rightly reads STEP's «and + after» (23 December 2026)
+          if (w.pg.some((p) => !String(p.g || "").trim())) continue;
           const place = spanJoin(w.pg.map((p) => String(p.g || "").trim()).join("/"));
           const rows = store.routesFor(w.k) || [];
           if (seenK.has(w.k) || !rows.length || rows.some((r) => String(r[1]).split(/;/).some((x) => spanJoin(x).toLowerCase() === place.toLowerCase()))) continue;

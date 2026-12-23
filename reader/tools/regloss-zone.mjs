@@ -65,6 +65,12 @@
 //      scope and the ruling: signsRestLastStamp). A zone outside the scope
 //      is projected in today's order and carries no such stamp; one an
 //      earlier run stamped loses it.
+//   8. On every zone a reading only an entry, a definition or a list gives
+//      follows every reading a gloss row gives (zone-gloss-rule-v9, rule 8 of
+//      tools/gloss-store-v1.mjs; tools/line-rule-v1.mjs), and the license
+//      columns never take one. It is the store's own order, so nothing here
+//      asks for it. Without it the file of Genesis every reader fetches would
+//      be 2.6 MB for 0.95 (measured 23 December 2026 over the reissued store).
 
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -74,13 +80,14 @@ import { glossMFor, sourceSwitchCosts, jointSwitchCosts, GLOSS_M_RULE_ID, licenc
 import { nameLeadsFor, PROPER_NAME_RULE_ID, PROPER_NAME_RULE_TEXT } from "./proper-name-v1.mjs";
 import { existsSync as existsSync_ } from "node:fs";
 import { join, dirname } from "node:path";
+import { languageLeadsFor } from "./language-leads-v1.mjs";
 import { formsOfRun, WELD_FORMS_RULE_ID } from "./weld-forms-v1.mjs";
 import { SWITCH_RULE_ID } from "./gloss-store-v1.mjs";
 import { cellsOf } from "./span-slice-v1.mjs";
 import { require_ } from "./zone-lib-v1.mjs";
 import { wordListsOf } from "./zone-walk-v1.mjs";
 import { typePostBuildWrite, writeZone } from "./zone-post-build-v1.mjs";
-import { readKinds, restsOffIn, restsOffIds } from "./dictionary-kinds-v1.mjs";
+import { readKinds, restsOffIn } from "./dictionary-kinds-v1.mjs";
 
 const arg = (f, d = null) => { const i = process.argv.indexOf(f); return i >= 0 ? process.argv[i + 1] : d; };
 const inPath = arg("--zone");
@@ -193,6 +200,11 @@ const names = nameLeadsFor(store, zone, gloss);
 const noname = {};
 for (const [k, t] of Object.entries(names.leads)) if (gloss[k] !== undefined && gloss[k] !== t) noname[k] = gloss[k];
 for (const [k, t] of Object.entries(names.leads)) gloss[k] = t;
+// A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE (language-lead-rule-v1, tools/language-leads-v1.mjs), where
+// data/commentary-lead-v1.json says the rule stands: the leads are baked over the table's first readings, as a name is,
+// and listed beside it (gloss_lead)
+const language = languageLeadsFor(store, zone, Object.keys(gloss));
+if (language) for (const [k, t] of Object.entries(language.leads)) { if (gloss[k] === t) language.counts.the_tables_own = (language.counts.the_tables_own || 0) + 1; gloss[k] = t; }
 const sha256 = createHash("sha256").update(JSON.stringify(gloss)).digest("hex");
 
 // ---- rule 2 · only the gloss layer moves ---------------------------------
@@ -220,6 +232,12 @@ delete previous.base_table_sha256_before_names;
 zone.gloss = gloss;
 zone.gloss_m = glossM;
 zone.gloss_names = names.leads;
+delete zone.gloss_lead; delete zone.emitted_from.language_lead_layer;
+if (language) {
+  zone.gloss_lead = language.leads;
+  zone.emitted_from.language_lead_layer = { rule: language.rule, projected_on: stamp, projected_by: "tools/regloss-zone.mjs", language: language.language,
+    what_the_zone_carries: "gloss_lead: every key whose line is what STEP, or a dictionary of the work's own language, reads for its letters; the reading's M and carriers stand in gloss_m as for every reading", counts: language.counts };
+}
 zone.emitted_from.proper_names_layer = {
   rule: `${PROPER_NAME_RULE_ID}: ${PROPER_NAME_RULE_TEXT}`,
   projected_on: stamp, projected_by: "tools/regloss-zone.mjs",
@@ -282,124 +300,34 @@ zone.emitted_from.no_names_layer = {
   what_the_zone_carries: "gloss_orders.noname — for every key of gloss_names whose base reading the name displaced, that base reading (the table store.tableFor projects, the derivation the oldest entry gives first); its M in gloss_m_orders.noname, derived with the other columns'; the page's \"no names\" switch lays it over the line of every word the name still leads under the order in force",
   counts: { names: Object.keys(names.leads).length, displaced: Object.keys(noname).length, base_is_the_name: Object.keys(names.leads).length - Object.keys(noname).length },
 };
-// THE WITNESSED COLUMNS ARE BAKED FROM THE SHIPPED TEXT, NOT RE-MAPPED HERE
-// (bake-witnessed-order-v1 version 2, 6 November 2026). The corpus lane
-// shipped each witnessed reading as a served row's whole text, and the bake
-// cuts it to the row's first reading under the store's rule of the day
-// (ledger-division-rule-v2 for a source under a ledger). Until 6 November
-// this layer re-mapped the already-cut piece onto a row and moved it to that
-// row's first reading, and the code review of that day showed it drifting:
-// a piece another source also gave whole was credited to a source that no
-// longer gave it (508 readings), and a moved reading re-credited to every
-// carrier walked across rows on the next run ("trouble" to "weariness").
-// Now the bake runs on every store change, from data/witnessed-orders-v2.7,
-// and this layer only keeps or re-credits what the bake laid: a zone whose
-// columns were baked against another store is refused here, never projected.
+// THE WITNESSED COLUMNS ARE NOT THE ZONE'S (ship 45, 23 December 2026). tools/bake-witnessed-order-v1.mjs, version 3,
+// reads the corpus lane's orders by the rows they name, credits each at rest over the store of the day and lays them in
+// <book>.orders.bin beside the zone (tools/zone-orders-v1.mjs), so nothing of theirs is left here to keep or to credit
+// again. Until then this layer mended what the lane had credited over the whole shelf, and typed what it mended on the
+// receipt. A zone whose columns were baked against another store, or that still holds one, is refused, never projected:
+// the round runs the bake first.
 {
   const wo = zone.emitted_from && zone.emitted_from.witnessed_order;
   if (wo && wo.columns && Object.keys(wo.columns).length) {
-    const against = wo.baked_against_store ?? null, now = store.index.store_version ?? null;
+    const against = wo.baked_against_store ?? null, now = store.index.store_version ?? null, laid = Object.keys(wo.columns).filter((o) => (zone.gloss_orders || {})[o]);
     if (against !== now) { console.log(`REFUSED — the witnessed columns were baked against store ${against}, and this projects store ${now}; run tools/bake-witnessed-order-v1.mjs on the zone first`); process.exit(1); }
+    if (laid.length) { console.log(`REFUSED — the zone holds the witnessed columns ${laid.join(", ")}, which ride in its orders sidecar; run tools/bake-witnessed-order-v1.mjs on the zone first`); process.exit(1); }
   }
 }
-let ordersM = null, witnessedDrops = 0, witnessedTyped = false;
-// at rest, the sources the record rests shut whole on this book, by id and by the label a chip carries (rule 6)
-const shutIds = new Set(atRest ? restsOffIds(kinds.rec, store.index.m_sources) : []);
-const shutLabels = new Set([...shutIds].map((id) => (store.index.m_sources[id] || {}).label).filter(Boolean));
-// whether a credit of a reading stands on a source the record rests shut: it names a source shut whole, as a carrier
-// or as the source its chip names, or a source it names carries the reading in the store whole and not in the rows
-// that rest open (a category its own data marks, as English Wiktionary's names)
-const idsCarrying = (rows, text) => new Set(store.carriersOf(rows, text).map((row) => String(row[3])));
-const shutCredit = (k, text, ids, label) => {
-  if (!atRest || typeof text !== "string") return false;
-  if (ids.some((id) => shutIds.has(id)) || shutLabels.has(label)) return true;
-  const whole = idsCarrying(store.routesWhole(k) || [], text), open = idsCarrying(store.routesFor(k) || [], text);
-  return ids.some((id) => whole.has(id) && !open.has(id));
-};
+let ordersM = null;
 if (zone.gloss_orders && typeof zone.gloss_orders === "object") {
   ordersM = {};
-  const prevOM = zone.gloss_m_orders || {};
-  // the witnessed columns carry the corpus lane's own credit for each
-  // reading, baked as shipped (bake-witnessed-order-v1); they are kept
-  const shipped = new Set(Object.keys((zone.emitted_from.witnessed_order || {}).columns || {}));
   for (const [o, table] of Object.entries(zone.gloss_orders)) {
     if (!table || typeof table !== "object") continue;
-    if (shipped.has(o)) {
-      // A STRUCK CREDIT IS NOT KEPT (2026-10-17, Bolls M20): a shipped
-      // column's reading stands on the source the lane credited it to; a
-      // source the store no longer holds cannot stand under a reading, so
-      // the entry leaves the column, reading and credit together, and the
-      // line falls back to the base reading there. Counted, never silent.
-      // An entry whose credit names a struck source anywhere (its carriers
-      // or its alternate's) is re-credited from the store as an unshipped
-      // column's would be; where no route stands on the reading any more it
-      // leaves the column, reading and credit together.
-      //
-      // AT REST (rule 6) A SHUT CREDIT IS NOT KEPT EITHER. The lane credited
-      // its readings over the whole shelf, so a credit can name, among a
-      // reading's carriers, as the source its chip names, or in its
-      // alternate, a source the record rests shut on this book, or a source
-      // that carries the reading only in rows a category of its own data
-      // shuts (measured 15 November 2026: 325 of the 39 books' 102,434
-      // witnessed entries; 311 name a source shut whole, 122 among the
-      // carriers (2 of them as the source the chip names too) and 189 in
-      // the alternate alone, and 14 a source that carries the reading only
-      // in rows of English Wiktionary's names, as «Gilead»; every one stands
-      // on a row that rests open too). Such an entry is re-credited from the store at rest, as a
-      // struck credit is: the column keeps the lane's reading, and its credit
-      // names only sources that carry it in rows that rest open. It is typed
-      // apart (rests_shut_recredited_keys), never as struck. A reading no row
-      // that rests open stands on is refused, not dropped: the receipt types
-      // drops for a struck credit alone.
-      const kept = {}; let struckOut = 0, recredited = 0, restsRecredited = 0; const recreditedKeys = [], restsRecreditedKeys = [];
-      // a key an earlier run of this tool re-credited stays typed as
-      // re-credited while it stands in the column: its credit is still the
-      // store's and not the lane's, whichever run replaced it
-      const wcBefore = zone.emitted_from.witnessed_order && zone.emitted_from.witnessed_order.columns && zone.emitted_from.witnessed_order.columns[o];
-      const recreditedBefore = new Set(wcBefore && Array.isArray(wcBefore.struck_credit_recredited_keys) ? wcBefore.struck_credit_recredited_keys : []);
-      const restsRecreditedBefore = new Set(atRest && wcBefore && Array.isArray(wcBefore.rests_shut_recredited_keys) ? wcBefore.rests_shut_recredited_keys : []);
-      for (const [k, m] of Object.entries(prevOM[o] || {})) {
-        const ids = typeof m === "string" ? [m] : (m && Array.isArray(m.by) ? m.by : []);
-        const altIds = m && m.alt && Array.isArray(m.alt.by) ? m.alt.by : [];
-        const touched = [...ids, ...altIds].some((id) => !store.index.m_sources[id]);
-        const shut = !touched && atRest && (shutCredit(k, table[k], ids, typeof m === "string" ? m : m && m.m) || !!(m && m.alt && shutCredit(k, m.alt.text, altIds, m.alt.m)));
-        if (!touched && !shut) {
-          kept[k] = m;
-          if (recreditedBefore.has(k) && table[k] !== undefined) { recredited += 1; recreditedKeys.push(k); }
-          if (restsRecreditedBefore.has(k) && table[k] !== undefined) { restsRecredited += 1; restsRecreditedKeys.push(k); }
-          continue;
-        }
-        const re = table[k] !== undefined ? glossMFor(store, { [k]: table[k] }).gloss_m[k] : null;
-        if (re && shut) { kept[k] = re; restsRecredited += 1; restsRecreditedKeys.push(k); continue; }
-        if (shut) refuse(`${o}/${k}: the corpus lane credits «${table[k]}» to a source the record rests shut on this book, and no route that rests open stands on it; a witnessed reading is re-credited at rest, never dropped`);
-        if (re) { kept[k] = re; recredited += 1; recreditedKeys.push(k); continue; }
-        delete table[k]; struckOut += 1; witnessedDrops += 1;
-        // TYPED BESIDE THE BAKE COUNT. The witnessed receipt's "baked" is the
-        // bake's own fact and is not rewritten; the drop is typed on that
-        // column's receipt beside it. The bake writes the receipt whole on
-        // every round and lays the shipped credits again, so the drop is made
-        // and typed again by the projection that follows it, with that
-        // round's day. check-witnessed-order-v1 W1 reads baked less these
-        // drops.
-        const wc = zone.emitted_from.witnessed_order && zone.emitted_from.witnessed_order.columns && zone.emitted_from.witnessed_order.columns[o];
-        if (wc && !(Array.isArray(wc.struck_credit_drops) && wc.struck_credit_drops.some((d) => d.key === k)))
-          (wc.struck_credit_drops = Array.isArray(wc.struck_credit_drops) ? wc.struck_credit_drops : []).push({ key: k, by: [...ids, ...altIds], on: stamp, why: "source-strike-rule-v1: the credited source is no longer in the store and no route the store holds stands on the reading" });
-      }
-      // the keys re-credited from the store are typed on the column's receipt too, so check-witnessed-order W2 can tell them from the lane's own credit
-      { const wc = zone.emitted_from.witnessed_order && zone.emitted_from.witnessed_order.columns && zone.emitted_from.witnessed_order.columns[o]; if (wc) { if (recreditedKeys.length) wc.struck_credit_recredited_keys = recreditedKeys; else delete wc.struck_credit_recredited_keys; if (restsRecreditedKeys.length) wc.rests_shut_recredited_keys = restsRecreditedKeys; else delete wc.rests_shut_recredited_keys; if (restsRecreditedKeys.length) witnessedTyped = true; } }
-      ordersM[o] = { gloss_m: kept, drift: 0, struck_credit_dropped: struckOut, struck_credit_recredited: recredited, rests_shut_recredited: restsRecredited };
-    } else {
-      // A READING NO ROUTE STANDS ON LEAVES THE COLUMN, as a shipped
-      // column's does above: an order column is the store's projection as
-      // it stood when the zone was built, and when the store moves under it
-      // (a source struck, a reading no admitted route divides to any more) a
-      // reading whose M cannot be derived would print unattributed under
-      // that order. Counted, never silent.
-      const r = glossMFor(store, table);
-      let dropped = 0;
-      for (const k of Object.keys(table)) if (!r.gloss_m[k]) { delete table[k]; dropped += 1; }
-      ordersM[o] = { gloss_m: r.gloss_m, drift: r.drift, no_route_dropped: dropped };
-    }
+    // A READING NO ROUTE STANDS ON LEAVES THE COLUMN: an order column is the
+    // store's projection as it stood when the zone was built, and when the
+    // store moves under it (a source struck, a reading no admitted route
+    // divides to any more) a reading whose M cannot be derived would print
+    // unattributed under that order. Counted, never silent.
+    const r = glossMFor(store, table);
+    let dropped = 0;
+    for (const k of Object.keys(table)) if (!r.gloss_m[k]) { delete table[k]; dropped += 1; }
+    ordersM[o] = { gloss_m: r.gloss_m, drift: r.drift, no_route_dropped: dropped };
   }
   zone.gloss_m_orders = Object.fromEntries(Object.entries(ordersM).map(([o, r]) => [o, r.gloss_m]));
   zone.emitted_from.gloss_m_orders_layer = {
@@ -408,9 +336,6 @@ if (zone.gloss_orders && typeof zone.gloss_orders === "object") {
       readings: Object.keys(zone.gloss_orders[o] || {}).length,
       carry_their_m: Object.keys(r.gloss_m).length,
       no_route_stands_on: r.drift,
-      ...(r.struck_credit_dropped ? { struck_credit_dropped: r.struck_credit_dropped } : {}),
-      ...(r.struck_credit_recredited ? { struck_credit_recredited: r.struck_credit_recredited } : {}),
-      ...(r.rests_shut_recredited ? { rests_shut_recredited: r.rests_shut_recredited } : {}),
       ...(r.no_route_dropped ? { no_route_dropped: r.no_route_dropped } : {}),
     }])),
   };
@@ -488,7 +413,7 @@ zone.emitted_from.toggles.sources = {
   rule: SWITCH_RULE_ID,
   projected_on: stamp,
   projected_by: "tools/regloss-zone.mjs",
-  what_the_word_carries: "gloss_m[k].by — every admitted source whose route divides to the printed reading, sorted; gloss_m[k].alt — the reading that leads when every carrier in by is switched off, with its own M and its own carriers, or absent when nothing survives",
+  what_the_word_carries: "gloss_m[k].by — every admitted source whose route divides to the printed reading, sorted; gloss_m[k].alt — the reading that leads when every carrier in by is switched off, with its own M and its own carriers, or absent when nothing survives; gloss_m[k].alt_by_work — the reading that leads when every edition of their works is off (an edition's work is the store index's m_sources[id].work, else its key), there only where it is another than alt, and null where nothing survives that",
   what_the_rail_reads: "sources — per ledger id: the source's own key and label, its licence name, and on THIS book: leads (keys whose printed reading it carries), carries (keys where any reading is its), changes (keys whose line moves when it alone is off), darkens (keys whose line has no successor when it alone is off)",
   counts: {
     keys: Object.keys(gloss).length,
@@ -534,7 +459,7 @@ if (atRest) {
     rule: store.atRest.rule, record: store.atRest.record, version: store.atRest.version, sha256: store.atRest.sha256,
     projected_on: stamp, projected_by: "tools/regloss-zone.mjs",
     scope: kinds.rec.scope.say,
-    what_the_zone_carries: "the gloss layer projected over the rows of this zone's keys that rest open under the record: gloss, gloss_m with its carriers and alternates, gloss_names, the orders the store defines and the license columns with their M, and toggles.sources; the witnessed columns keep the corpus lane's readings, and a credit of theirs that named a shut source is the store's at rest (rests_shut_recredited_keys on their receipt); keys_bare_at_rest: the keys whose every reading rests shut; entries: for each resting entry, on the keys this zone asks the store under, the M ids it holds shut with how many keys carry a row of each (ids), how many keys carry one (keys) and how many rows (rows)",
+    what_the_zone_carries: "the gloss layer projected over the rows of this zone's keys that rest open under the record: gloss, gloss_m with its carriers and alternates, gloss_names, the orders the store defines and the license columns with their M, and toggles.sources; keys_bare_at_rest: the keys whose every reading rests shut; entries: for each resting entry, on the keys this zone asks the store under, the M ids it holds shut with how many keys carry a row of each (ids), how many keys carry one (keys) and how many rows (rows)",
     keys_bare_at_rest: counts.every_reading_rests_shut,
     entries,
   };
@@ -549,7 +474,7 @@ else delete zone.emitted_from.signs_rest_last;
 // Merged, not replaced: the enrichment and the respan lane type theirs too.
 typePostBuildWrite(zone, {
   tool: "tools/regloss-zone.mjs",
-  fields: ["gloss_layer.reprojected", "gloss_m", "emitted_from.toggles", "gloss_orders", "emitted_from.licence_orders_layer", "emitted_from.reader_orders_layer", "gloss_names", "emitted_from.proper_names_layer", "emitted_from.no_names_layer", ...(ordersM ? ["gloss_m_orders", "emitted_from.gloss_m_orders_layer"] : []), ...(witnessedDrops || witnessedTyped ? ["emitted_from.witnessed_order"] : []), ...(atRest ? ["emitted_from.rests_off", "emitted_from.signs_rest_last"] : [])],
+  fields: ["gloss_layer.reprojected", "gloss_m", "emitted_from.toggles", "gloss_orders", "emitted_from.licence_orders_layer", "emitted_from.reader_orders_layer", "gloss_names", "emitted_from.proper_names_layer", ...(language ? ["gloss_lead", "emitted_from.language_lead_layer"] : []), "emitted_from.no_names_layer", ...(ordersM ? ["gloss_m_orders", "emitted_from.gloss_m_orders_layer"] : []), ...(atRest ? ["emitted_from.rests_off", "emitted_from.signs_rest_last"] : [])],
   why: "the gloss layer is a projection of the route store over this zone's own keys, re-run here at cell grain after the component layer was projected",
   expires: "with this zone's rebuild by a build-zone run that writes its gloss layer in its single pass",
   stamp,

@@ -84,8 +84,8 @@ const STANDS_ALONE = "the live page stands a maqaf word alone at rest, and a wor
 // the words this tool lists itself: book, verse, the word's place among the verse's entries, the cause
 // (Judges 19:13 entry 2, «the live line is another source's», left the list with ship 24: the word carries STEP's
 // row at its place, tools/apply-place-lines-v1.mjs. The two words of TWO_SIGNS are words that stand alone since.)
-const ALSO = [["ii-samuel", "5:8", 9], ["isaiah", "10:15", 12], ["genesis", "18:5", 9], ["genesis", "19:8", 25], ["genesis", "33:10", 14], ["genesis", "38:26", 7],
-  ["numbers", "10:31", 8], ["numbers", "14:43", 9], ["judges", "6:22", 13], ["ii-samuel", "18:20", 18], ["jeremiah", "29:28", 2], ["jeremiah", "38:4", 11]].map((x) => [...x, STANDS_ALONE]);
+// (the words are data/place-answers-v1/lines-standing-alone-v1.tsv: no tool names a work in its own source)
+const ALSO = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "place-answers-v1", "lines-standing-alone-v1.tsv"), "utf8").trim().split("\n").slice(1).map((l) => { const [book, verse, entry] = l.split("\t"); return [book, verse, Number(entry), STANDS_ALONE]; });
 // the credit the live reader gives a line it made of STEP's own parts
 const STEPS_CREDIT = "PIECE:TAHOT";
 // the places' verdicts, as that tool writes them

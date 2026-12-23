@@ -129,7 +129,7 @@ for (const L of lists) {
     let k = l.k, rankNow;
     if (L.follow) {
       const went = following(() => L.follow.nowOf([l.k, l.rank, l.m, l.sha]));
-      if (went.state === "struck" || went.state === "withheld") { L.gone.push(went); return; }
+      if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { L.gone.push(went); return; }
       if (went.state === "re-keyed") L.rekeyed.push(went);
       [k, rankNow] = went.name;
     } else {

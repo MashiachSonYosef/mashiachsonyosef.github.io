@@ -164,6 +164,9 @@ for (const [key, L] of Object.entries(manifest.ledgers)) {
 
 // ---- the store ------------------------------------------------------------------
 const index = JSON.parse(readFileSync(join(STORE, "index.json"), "utf8"));
+// A STORE OF WHOLE UNITS IS NOT DIVIDED (relays v230 to v246; ship 45, 23 December 2026): the index says so, and a run would
+// cut every entry again that the rounds since made whole. tools/check-ledger-divisions-v1.mjs (D3) holds that none is cut
+if ((index.ledgers || {}).whole_units) refuse(`the store's rows are whole units of their dictionaries (index.ledgers.whole_units, relay ${index.ledgers.whole_units.relay}), and no ledger divides one`);
 const shardNames = readdirSync(join(STORE, "shards")).filter((f) => f.endsWith(".bin")).sort();
 const shards = new Map(shardNames.map((f) => [f, JSON.parse(gunzipSync(readFileSync(join(STORE, "shards", f))).toString("utf8"))]));
 const keyOfM = (m) => (index.m_sources[m] || {}).key || null;
@@ -295,6 +298,9 @@ if (existsSync(join(SPAN, "index.json"))) {
     for (const [k, rows] of Object.entries(file.keys)) for (const r of rows) {
       const row = r.slots; if (!Array.isArray(row)) continue;
       spanCounts.rows += 1;
+      // a record that names its units is its source's own unit, whole (the span store v3, relay v250; the lane: «nothing
+      // is cut»): no ledger divides it, and its slots stand as the lane wrote them
+      if (Array.isArray(r.units)) { spanCounts.rows_whole = (spanCounts.rows_whole || 0) + 1; continue; }
       const key = keyOfSpanM(String(row[3]));
       const L = key && ledgers.has(key) ? ledgers.get(key) : null;
       if (!L) { spanRowsByUnledgeredId[String(row[3])] = (spanRowsByUnledgeredId[String(row[3])] || 0) + 1; if (setSlots(row, [], null)) moved += 1; continue; }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: other-lines word-senses
 // LEDGER: -
 // no frame letter. A check opens the page and reads what it draws; it is not the ledger for anything.
 //
@@ -112,7 +113,7 @@ const pickThenReset = async (p, label, n) => {
 
 // ---- F9 --------------------------------------------------------------------------------------------------------
 await law("F9", "the rail's one line says switched off what the fold's own line says, at a fresh load and with a chip of several ledger ids off", async (keep) => {
-  const { p, ctx } = await load("b=obadiah"); keep(ctx);
+  const { p, ctx } = await load("b=obadiah&rail=all"); keep(ctx);
   const read = () => p.evaluate(() => {
     const chips = [...document.querySelectorAll("#sourcesRow .src-row")];
     const rail = ((document.querySelector('#railNow b[data-toggle="sources"]') || {}).textContent || "").trim();
@@ -141,7 +142,7 @@ await law("F9", "the rail's one line says switched off what the fold's own line 
 
 // ---- F4 --------------------------------------------------------------------------------------------------------
 await law("F4", "the box on a whole-source line switches its source off and on as its chip does, and the panel being read stays open", async (keep) => {
-  const { p, ctx } = await load("b=obadiah"); keep(ctx);
+  const { p, ctx } = await load("b=obadiah&rail=all"); keep(ctx);
   await p.evaluate(() => { document.getElementById("rail").open = true; });
   const keys = await p.evaluate(() => [...document.querySelectorAll("#sourcesRow .src-open")].map((x) => x.dataset.key));
   // the first dictionary of the strip whose panel draws a live box
@@ -220,13 +221,14 @@ await law("F15", "a word typed without its final letter shows the readings line 
 
 // ---- F3 --------------------------------------------------------------------------------------------------------
 await law("F3", "(rail=all) the scribes' marks button still stands under the fold, and works, after a switch draws the rail again", async (keep) => {
-  const { p, ctx } = await load("b=obadiah&rail=all"); keep(ctx);
+  const { p, ctx } = await load("b=obadiah&rail=all&card=spelling"); keep(ctx);
   const marks = () => p.evaluate(() => {
     const m = document.getElementById("marksToggle");
     return { inPage: !!m, row: !!(m && m.closest("#railRows details.more-switches .marks-row")), shown: !!m && !m.hidden, text: m ? m.textContent : "", pressed: m ? m.getAttribute("aria-pressed") : null, on: document.body.classList.contains("marks-on") };
   });
   const s0 = await marks();
-  await p.click("#sensesPill");                  // the word senses: the rail is drawn again
+  // the word senses on the rail's own row (their pill is set aside with them): the rail is drawn again
+  await p.evaluate(() => { document.getElementById("rail").open = true; const f = document.querySelector("#railRows details.more-switches"); if (f) f.open = true; const x = [...document.querySelectorAll('#railRows .row[data-toggle="senses"] button')].find((y) => y.getAttribute("aria-pressed") !== "true"); if (x) x.click(); });
   await p.waitForTimeout(1500);
   const s1 = await marks();
   if (s1.inPage) {
