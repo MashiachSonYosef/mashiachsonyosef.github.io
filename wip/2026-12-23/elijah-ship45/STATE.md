@@ -14,3 +14,8 @@
 - Zones step done, 1015 s, log round-zones.log. Data checks: S/v45/after/run.sh a|b, verdicts in after/verdicts.txt. N3 of check-line-is-a-reading is red only on fixture-* zones (not served): make it read served zones.
 - COMMENTARY LINES: half of 84,037 commentary words read otherwise than live (look/freq.txt); oldest-first now lets MACULA 2022 lead STEP (no year): son=>grain, Moses=>debt. Prototype: STEP's own most common line for the letters, its Aramaic passages first (look/step-aramaic.mjs, .txt): on, from, he said, David, Solomon. It is the owner's rule to choose: ASK, then only the commentary zones are glossed again (no lattice), then records and door.
 - Next: round45.sh stamps,search,defaults,translit,records,lines,chain,titles,door; look/cards.mjs <tree> <out> for the before/after of cards; suite45b on s45; rebase on 972b032c88.
+
+## 17:25 UTC, 23 December
+- The limit struck ~13:15 (reset 16:20); container restarted. ROUND DONE (exit 0, 13:20). Tree safe on branch ship45-wip (parent 972b032c88), all staged on ship45 (HEAD 972b032c88).
+- Suite running: S/v45/suite46.sh (after a stop: RESUME=1 bash it), state S/v45/suite.state, then lawdiff suite45 vs suite46.
+- Review wf_468a9642-35c got nothing back (limit); its three lenses still to be done, two at a time at most. Commentary-lines question is with the owner, unanswered.
