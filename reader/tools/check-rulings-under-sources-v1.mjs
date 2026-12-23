@@ -21,7 +21,8 @@
 //   U1  a reading pressed on a block of the place's own pieces at rest (the
 //       card opens on its core block) holds under MACULA when the card of its
 //       form is opened at another place: both lines read the ruling, the
-//       card reads it, and the card presses the block's reading
+//       card reads it, and the card presses the block's reading (the same
+//       words: STEP parts a word's pieces with «+», another source does not)
 //   U2  the same ruling holds with its card standing open while MACULA is
 //       pressed (the row's pill opens the card again under the source)
 //   U3  MACULA's own reading at a word, a row the page made for the place,
@@ -30,9 +31,11 @@
 //       pill; the chip under every line it reaches names the place the
 //       reading is MACULA's own, never «at this place» where MACULA reads
 //       other words, nor «chosen on the row of sources»
-//   U4  the export of the verse holding that other place cites the ruled
-//       reading from MACULA, under MACULA and back on STEP: no reading of
-//       the verse is withheld
+//   U4  the export of the verse holding that other place, under MACULA and
+//       back on STEP: a file cites what a source gives at the word itself
+//       (30 November 2026), so the ruled reading is cited where the card of
+//       that place offers it, and where no source gives it there the file
+//       holds the word and says so of that word, in words, and of no other
 //   U5  under MACULA, UBS and BDB, every section built, no word of a reading
 //       the place gives across words (TAHOT's «Beth-» «-lehem») prints its
 //       half while its other word prints a source's line: the reading stands
@@ -321,7 +324,7 @@ const cardNow = (p) => p.evaluate(() => {
   const h = document.getElementById("hud");
   if (!h || h.hidden) return { open: false };
   const pills = [...h.querySelectorAll(":scope > .rows .b-read .r-pills button")];
-  return { open: true, now: ((h.querySelector(".r-now .v") || {}).textContent || "").trim(), pressed: pills.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent.trim()),
+  return { open: true, now: ((h.querySelector(".r-now .v") || {}).textContent || "").trim(), pressed: pills.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent.trim()), pills: pills.map((b) => b.textContent.trim()),
     made: pills.map((b, i) => (window.__poolPlace || [])[i] && b.getAttribute("aria-pressed") === "true").some(Boolean) };
 });
 const still = async (p) => {
@@ -372,6 +375,8 @@ const drawnAt = (p, ats, over = false) => p.evaluate(({ ats, f, over }) => {
     return `${txt(g)} [${chip ? chip.dataset.line || "" : ""}]`;
   });
 }, { ats, f: findWb.toString(), over });
+/** A reading's words with STEP's «+» between pieces read as the blank it stands for. */
+const blank = (t) => String(t || "").replace(/ \+ /gu, " ").trim();
 /** The verse holding a place exported (Hebrew and English), and what its file says was withheld. */
 const exportOf = async (p, label) => {
   const id = await p.evaluate((label) => { const secs = [...document.querySelectorAll("section.seg")]; const i = secs.findIndex((s) => s.__sec && s.__sec.label === label); if (i < 0) return null; window.__materialise(i, i + 1); const s = secs[i]; s.id = s.id || `rus-sec-${i}`; s.scrollIntoView(); return s.id; }, label);
@@ -424,7 +429,7 @@ try {
         : !ruled || !lineReads(ruled.text, pill) ? `pressed ${said(took)}${pill.folded ? ` (it reads ${said(pill.reads)} on the line)` : ""}, the line reads ${said(ruled && ruled.text)}`
           : la.text !== ruled.text || lb.text !== ruled.text ? `under MACULA, the card at ${B.at} opened: ${A.at} reads ${said(la.text)}, ${B.at} ${said(lb.text)}, ruled ${said(ruled.text)}`
             : card.now !== ruled.text ? `the card at ${B.at} reads ${said(card.now)}, ruled ${said(ruled.text)}`
-              : !(card.pressed.length === 1 && card.pressed[0] === took) ? `the card at ${B.at} presses ${card.pressed.map((x) => said(x)).join(", ") || "nothing"}, the block ruled ${said(took)}` : "";
+              : !(card.pressed.length === 1 && blank(card.pressed[0]) === blank(took)) ? `the card at ${B.at} presses ${card.pressed.map((x) => said(x)).join(", ") || "nothing"}, the block ruled ${said(took)}` : "";
       check("U1  a block of the place's pieces ruled at rest holds under MACULA at its form's card at another place: both lines, the card's reading, its pressed pill", !fault, fault || `${where}: ruled ${said(took)}, both lines ${said(ruled.text)} under MACULA`);
       await ctx.close();
     }
@@ -459,6 +464,7 @@ try {
       const { b: b3, A: A3, B: B3 } = made;
       const { ctx, p } = await open(b3);
       await pressRow(p, "default-macula");
+      const unruled = await openCard(p, B3.at); await shut(p);   // (what the other place offers before anything is ruled: the ruling stands on that card as a pill of its own after)
       const c0 = await openCard(p, A3.at);
       const took = await pressPressed(p);
       await p.waitForTimeout(800); await shut(p);
@@ -481,8 +487,17 @@ try {
               : !(card.pressed.length === 1 && card.pressed[0] === took) ? `the card at ${B3.at} presses ${card.pressed.map((x) => said(x)).join(", ") || "nothing"}, ruled ${said(took)}`
                 : falseTitle ? `a chip under the ruling says ${said(falseTitle.split(" \u2014 ").pop(), 110)}` : "";
       check("U3  MACULA's own reading ruled under MACULA holds back on STEP at its form's card at another place: the line, the card, its pressed pill, and a chip that names where it is MACULA's own", !fault3, fault3 || `${where3}: ${said(ruled.text)} at both, chip ${said(lb.title.split(" \u2014 ").pop(), 90)}`);
-      const fault4 = [["under MACULA", exUnder], ["back on STEP", exBack]].map(([k, x]) => (x.fault ? `${k}: ${x.fault}` : x.withheld.length ? `${k}: ${x.withheld.join("; ")}` : "")).filter(Boolean).join(" \u00b7 ");
-      check("U4  the export of the verse at the other place cites the ruled reading, under MACULA and back on STEP: nothing withheld", !fault4 && !!took, fault4 || `${b3} ${B3.at.split(":").slice(0, 2).join(":")}: every reading exported both times`);
+      // where a source gives the ruled words at the word itself the file cites them; where none does it says so of that
+      // word alone, naming the line as the page prints it (that place's card says which, read before the ruling)
+      const offered = unruled.pills.some((t) => t === took), verse3 = B3.at.split(":").slice(0, 2).join(":");
+      const says4 = (x) => (x.text || "").split("\n").filter((l) => l.includes("is a reading no source gives at this place"));
+      const fault4 = [["under MACULA", exUnder], ["back on STEP", exBack]].map(([k, x]) => {
+        if (x.fault) return `${k}: ${x.fault}`;
+        if (offered) return x.withheld.length ? `${k}: ${x.withheld.join("; ")}` : "";
+        const l = says4(x); return x.withheld.length !== 1 || !/^1 reading was/u.test(x.withheld[0]) ? `${k}: ${x.withheld.join("; ") || "nothing withheld, and no source gives the ruled reading here"}`
+          : l.length !== 1 || !l[0].includes(`\u00ab${ruled.text}\u00bb`) ? `${k}: the file does not say of \u00ab${ruled.text}\u00bb that no source gives it here: ${l.map((y) => said(y, 120)).join("; ") || "nothing said"}` : "";
+      }).filter(Boolean).join(" \u00b7 ");
+      check("U4  the export of the verse at the other place, under MACULA and back on STEP, cites the ruled reading where that place's card offers it, and else says of that word alone that no source gives it here", !fault4 && !!took, fault4 || `${b3} ${verse3}: ${offered ? "every reading exported both times" : `${said(ruled.text)} said to be no source's here, both times, and every other reading exported`}`);
       await ctx.close();
     }
   }
