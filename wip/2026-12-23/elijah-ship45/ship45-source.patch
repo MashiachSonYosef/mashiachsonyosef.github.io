@@ -10169,7 +10169,7 @@ index deea73982e..527903c317 100644
  
  // M5
 diff --git a/reader/tools/check-menu-switches-v1.mjs b/reader/tools/check-menu-switches-v1.mjs
-index 7cf6820adf..63ac0ffbed 100644
+index 7cf6820adf..8b818e4bdc 100644
 --- a/reader/tools/check-menu-switches-v1.mjs
 +++ b/reader/tools/check-menu-switches-v1.mjs
 @@ -6,14 +6,14 @@
@@ -10195,7 +10195,7 @@ index 7cf6820adf..63ac0ffbed 100644
  //   M5  the menu closes on a press outside it and on the Menu button again;
  //       no page errors
  // The page is found by the served zones, never named here (check-scope-derived S1).
-@@ -59,20 +59,16 @@ check("M1 the menu holds every switch the row shows, in its order and words", m.
+@@ -59,32 +59,40 @@ check("M1 the menu holds every switch the row shows, in its order and words", m.
  check("M2 each wears its pill's state", same(r, m.items), JSON.stringify(m.items.map((x, i) => [x.text, x.pressed, x.said, x.disabled, ...(x.expanded !== null || (r[i] && r[i].expanded !== null) ? [`expanded ${x.expanded} (the pill ${r[i] ? r[i].expanded : "none"})`, `controls ${x.controls} (the pill ${r[i] ? r[i].controls : "none"})`] : [])])));
  
  const flips = [];
@@ -10206,7 +10206,19 @@ index 7cf6820adf..63ac0ffbed 100644
 -else console.log("  --  M3  the default sources not judged here: their picks are not laid on this book");
 +const flipList = [["modeEn", () => p.evaluate(() => document.body.classList.contains("en"))], ["blobPill", null], ["numsPill", () => p.evaluate(() => document.body.classList.contains("nums"))], ["licensedPill", null]];
 +// every switch of the row is judged: one this list does not know is a fault, not a skip
-+for (const id of ids) if (id !== "resetPill" && !flipList.some(([x]) => x === id)) flips.push(`${id} is on the row and not judged here absent`);
++const boxes = await p.evaluate(() => [...document.querySelectorAll('#modeRow button[role="checkbox"]')].filter((x) => x.id && !x.hidden && !x.closest("[hidden]")).map((x) => ({ id: x.id, box: (x.closest('[role="group"]') || {}).id || "", dead: x.disabled })));
++for (const id of ids) if (id !== "resetPill" && !flipList.some(([x]) => x === id) && !boxes.some((x) => x.id === id)) flips.push(`${id} is on the row and not judged here absent`);
++// the two boxes of checkboxes (the lines of a word, the cards of a word): each that can be pressed flips in the row and the
++// menu and back; the one box checked alone stays checked, since a word shows at least one line and one card
++const checkedIn = (sel) => p.evaluate((q) => Object.fromEntries([...document.querySelectorAll(q)].map((x) => [x.id || x.dataset.for, x.getAttribute("aria-checked")])), sel);
++for (const x of boxes.filter((y) => !y.dead)) {
++  const was = await checkedIn("#modeRow button[role=checkbox]"), alone = was[x.id] === "true" && boxes.filter((y) => y.box === x.box && was[y.id] === "true").length === 1;
++  await press(x.id);
++  const now = await checkedIn("#modeRow button[role=checkbox]"), inMenu = await checkedIn("#menuPick button[role=checkbox]");
++  const ok = (alone ? now[x.id] === "true" : now[x.id] !== was[x.id]) && inMenu[x.id] === now[x.id] && (await menu()).open;
++  flips.push(`${x.id}: ${was[x.id]} to ${now[x.id]}${alone ? " (alone, stays)" : ""}${ok ? "" : " (WRONG)"}`); if (!ok) flips.bad = true;
++  if (now[x.id] !== was[x.id]) await press(x.id);
++}
  for (const [id, read] of flipList) {
    if (!ids.includes(id)) { flips.push(`${id} absent`); continue; }
    const before = (await row()).find((x) => x.id === id), page0 = read ? await read() : null;
@@ -10220,7 +10232,11 @@ index 7cf6820adf..63ac0ffbed 100644
    flips.push(`${after.text}: ${before.pressed} to ${after.pressed}${read ? `, page ${page0} to ${page1}` : ""}${flipped ? "" : " (did not flip)"}${mm.open ? "" : " (menu closed)"}`);
    if (!flipped || !mm.open || !same(await row(), mm.items)) flips.bad = true;
  }
-@@ -83,8 +79,8 @@ r = await row(); m = await menu();
+-check("M3 a press in the menu presses the row's pill, and the menu stays open", !flips.bad && flips.length === flipList.length && !flips.some((x) => / absent$/u.test(x)), flips.join(" | "));
++check("M3 a press in the menu presses the row's pill, and the menu stays open", !flips.bad && flips.length === flipList.length + boxes.filter((y) => !y.dead).length && !flips.some((x) => / absent$/u.test(x)), flips.join(" | "));
+ 
+ await press("resetPill");
+ r = await row(); m = await menu();
  const at = (id) => (r.find((x) => x.id === id) || {}).pressed;
  const reset = m.items.find((x) => x.id === "resetPill") || {};
  check("M4 reset in the menu puts the switches at their default, and says so",
@@ -10904,7 +10920,7 @@ index 70b93b582c..2ac1192852 100644
    `${worst.dChars} characters of record, reachable whole`);
  check("the record never takes more than half the card", fattest.dPct <= 50,
 diff --git a/reader/tools/check-reset-pill-v1.mjs b/reader/tools/check-reset-pill-v1.mjs
-index 5cd6e72fba..ac240463c3 100644
+index 5cd6e72fba..db11b62074 100644
 --- a/reader/tools/check-reset-pill-v1.mjs
 +++ b/reader/tools/check-reset-pill-v1.mjs
 @@ -16,12 +16,15 @@
@@ -10933,7 +10949,7 @@ index 5cd6e72fba..ac240463c3 100644
    const on = (id) => (document.getElementById(id) || { getAttribute: () => null }).getAttribute("aria-pressed") === "true";
    const d = window.__default && window.__default.book ? window.__default : null;
 -  return { en: on("modeEn"), blobs: on("blobPill"), nums: on("numsPill"), dict: on("dictPill"), dflt: d ? d.on : null, chosen: d ? Object.keys(d.chosen || {}).join(" ") : "" };
-+  return { en: on("modeEn"), blobs: on("blobPill"), nums: on("numsPill"), cards: ["Word", "Conc", "Exp"].filter((x) => on(`cards${x}`)).join(" "), dflt: d ? d.on : null, chosen: d ? Object.keys(d.chosen || {}).join(" ") : "" };
++  return { en: on("modeEn"), blobs: on("blobPill"), nums: on("numsPill"), cards: ["Word", "Conc", "Exp"].filter((x) => (document.getElementById(`cards${x}`) || { getAttribute: () => null }).getAttribute("aria-checked") === "true").join(" "), dflt: d ? d.on : null, chosen: d ? Object.keys(d.chosen || {}).join(" ") : "" };
  });
  // a second chosen for any source is away from the default (the page's dfltAtDefault)
 -const atDefault = (w) => !w.en && !w.blobs && w.nums && !w.dict && (w.dflt === null || (w.dflt === "step" && !w.chosen));
@@ -11789,7 +11805,7 @@ index 3674be3d0c..31892e9e6d 100644
  const wrongCost = rail ? rail.keys.filter((k) => {
    const want = costOf.get(k), said = (rail.said || {})[k] || [];
 diff --git a/reader/tools/check-span-grade-v1.mjs b/reader/tools/check-span-grade-v1.mjs
-index cd00e8e370..c5bdddc9bc 100644
+index cd00e8e370..9e55f51720 100644
 --- a/reader/tools/check-span-grade-v1.mjs
 +++ b/reader/tools/check-span-grade-v1.mjs
 @@ -1,5 +1,6 @@
@@ -11872,7 +11888,7 @@ index cd00e8e370..c5bdddc9bc 100644
            });
          }
          if (errors.length) (m === "only" ? g6 : g7).push({ ok: false, say: `${book}: page error ${errors[0]}` });
-@@ -402,18 +412,19 @@ else if (cards.length) {
+@@ -402,32 +412,33 @@ else if (cards.length) {
          if (only.noCell) g6.push({ ok: true, say: `${at}: no row of the place stands under «only» (it holds back ${wantHeld.otherwise} pointed otherwise, ${wantHeld.silent} with no pointing), so the place is no cell there and its words are words; a cell again under «keep»` });
          else g6.push({ ok: !leaked.length && !lost.length && counted && named,
            say: `${at}: «${c.reads}» ${poolOnly.has(low(c.reads)) ? "stands" : "absent"} (named ${c.under_only}) · ${only.pool.length} readings · held back ${only.held ? `${only.held.otherwise} pointed otherwise, ${only.held.silent} no pointing` : "nothing said"} (the place: ${wantHeld.otherwise}, ${wantHeld.silent})${leaked.length ? ` · held readings still on the card: ${leaked.join(", ")}` : ""}${lost.length ? ` · kept readings gone: ${lost.join(", ")}` : ""}` });
@@ -11895,7 +11911,15 @@ index cd00e8e370..c5bdddc9bc 100644
          const pills = keep.pool.map(stopless), judged = pills.length > 1 && keep.ov.length === pills.length && keep.ov.every((x) => x === "span-store") && pills.length === order.length;
          g9.push({ judged, ok: !judged || JSON.stringify(pills) === JSON.stringify(order), say: `${at}: ${!judged ? (pills.length > 1 ? "another store's row carries a reading too, not judged" : "one reading, nothing to order") : JSON.stringify(pills) === JSON.stringify(order) ? `${pills.length} pills in the page's order` : `pills ${pills.join(" | ")} against the page's order ${order.join(" | ")}`}` });
          // the named reading stands under «keep» where a row of the place that rests open prints it, and is absent
-@@ -427,7 +438,7 @@ else if (cards.length) {
+         // where only rows that rest shut print it (Deuteronomy 18:1's «the Jewish people», English Wiktionary's,
+         // since the owner's twelve of 19 November 2026)
+         const namedOpen = c.restsOpen.includes(low(c.reads));
+-        g7.push({ ok: !back.length && keepHeld && poolKeep.has(low(c.reads)) === namedOpen,
+-          say: `${at}: «${c.reads}» ${poolKeep.has(low(c.reads)) ? "stands" : "absent"}${namedOpen ? "" : " (only rows that rest shut print it)"} · ${keep.pool.length} readings · held back ${keep.held ? `${keep.held.otherwise}+${keep.held.silent}` : "nothing said"}${back.length ? ` · held readings missing: ${back.join(", ")}` : ""}` });
++        g7.push({ ok: !back.length && keepHeld && keptStopless.has(stopless(c.reads)) === namedOpen,
++          say: `${at}: «${c.reads}» ${keptStopless.has(stopless(c.reads)) ? "stands" : "absent"}${namedOpen ? "" : " (only rows that rest shut print it)"} · ${keep.pool.length} readings · held back ${keep.held ? `${keep.held.otherwise}+${keep.held.silent}` : "nothing said"}${back.length ? ` · held readings missing: ${back.join(", ")}` : ""}` });
+       });
+     }
    } finally { await browser.close().catch(() => {}); await tree.close(); }
    check("G6  under «only» the run's joined rung leaves out every reading only the place's held rows print, keeps every reading a kept row prints, and counts what it held back by why; the named reading as the pin names it", g6.length > 0 && g6.every((x) => x.ok), g6.map((x) => x.say).join(" ‖ "));
    check("G7  under «keep» the same cards hold nothing back, and every reading the place holds back stands", g7.length > 0 && g7.every((x) => x.ok), g7.map((x) => x.say).join(" ‖ "));
