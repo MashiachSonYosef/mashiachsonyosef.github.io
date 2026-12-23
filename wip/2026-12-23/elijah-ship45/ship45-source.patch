@@ -1,5 +1,5 @@
 diff --git a/reader/PIPELINE.md b/reader/PIPELINE.md
-index 08a74e11b2..f4cf8e6675 100644
+index 08a74e11b2..845cc9f977 100644
 --- a/reader/PIPELINE.md
 +++ b/reader/PIPELINE.md
 @@ -104,20 +104,27 @@
@@ -52,6 +52,17 @@ index 08a74e11b2..f4cf8e6675 100644
  > own fields, and for a book it holds they open the store through
  > `openRouteStore(…, { atRest: true })` (`tools/gloss-store-v1.mjs`): the
  > line under a word, every column beside it and every leader the sidecar
+@@ -216,8 +223,8 @@
+ > to carry them), a word carries no headword's
+ > reading (hg, the line under «the headword») whose lattice card is of a
+ > source shut whole or that its source gives only in rows that rest shut,
+-> a witnessed reading the corpus lane credited to a shut source is
+-> credited from the store at rest, and
++> a witnessed order credits its readings from the store at rest
++> (the witnessed orders, below), and
+ > the zone (`emitted_from.rests_off`, with what each resting entry holds
+ > shut on the book) and the sidecar (`rests_off`) name the record by its
+ > sha256. Every other zone (the Tikkunei Zohar, a Targum beside a book, a
 @@ -228,6 +235,44 @@
  > a whole source stays in it, and the page leaves it out while it rests
  > shut, on the page of any work, since every place the index answers is of
@@ -97,6 +108,15 @@ index 08a74e11b2..f4cf8e6675 100644
  > Ship 5 (calls 7, 4 and 3 of the corpus lane's relay v189 and question 12,
  > as the lead landed them on 15 November 2026) adds no step to the round.
  > On the books the record holds, Strong's sign follows:
+@@ -241,7 +286,7 @@
+ > carry the stamp `emitted_from.signs_rest_last` (`signsRestLastStamp`); the
+ > lattice step refuses a zone whose stamp is not the one it would make. The
+ > witnessed bake refuses an entry whose row prints only signed renderings
+-> where the key's pool at rest holds a plain one (its rule v2; the receipt
++> where the key's pool at rest holds a plain one (the receipt
+ > lists the keys, `strongs_sign_refused_keys`), so the line under that order
+ > reads the table there. The page carries the same predicate between markers
+ > and orders a card so in every position of the signs switch on a zone that
 @@ -359,8 +404,8 @@
  > (124 landed with the list; the two it held by their line land since
  > 23 November 2026, below).
@@ -108,7 +128,7 @@ index 08a74e11b2..f4cf8e6675 100644
  > The lists of this relay are lists of HOLES (`a_named_rank_is` in the pin):
  > a line's rank is the hole its row left, which the struck-ranks record
  > must hold for that source under that key; the row lands at it, or, where
-@@ -426,6 +471,38 @@
+@@ -426,6 +471,51 @@
  > `held` off the place a run's card stands on, never off the key; a span
  > row is ordered as every row is; and a pointer (a form_of row) leads no
  > joined line. `tools/check-span-grade-v1.mjs` holds the grade and the cards.
@@ -144,6 +164,19 @@ index 08a74e11b2..f4cf8e6675 100644
 +> another, so a round that retexts a BDB row needs the lane's list again
 +> (`tools/check-legend-keys-v1.mjs`). `data/legends/on-the-cards-v1.json` says
 +> which source names what, and why the others name nothing.
++> The witnessed orders ride beside the zone (ship 45, 23 December 2026).
++> `data/witnessed-orders-whole-v1.3/` holds the corpus lane's orders v1.3
++> (relay v249), each entry by the row of the store it names
++> (`tools/import-witnessed-orders-v1.mjs`; read back over that store each
++> column is the lane's, by its own two sums). The zones step's bake
++> (`tools/bake-witnessed-order-v1.mjs`, rule v3) writes them to
++> `data/zones/<book>.orders.bin` (`tools/zone-orders-v1.mjs`), which the page
++> fetches when one of the three positions is pressed, and the zone names the
++> sidecar by its sha256 (`emitted_from.orders_sidecar`) and holds none of it.
++> A witnessed reading a gloss row of the key gives leads the line; one only an
++> entry, a definition or a list gives moves no line (line-rule-v1), and the
++> word's card opens on that row's pill, pressed. A new store needs the bake
++> again before the line is read, which is the round's own order.
  > `PIPELINE-MANIFEST.md` is generated from the code and the
  > published bins on every round and says what is declared, what is guarded,
  > and which tool wrote which bins. The sections below are kept as the record
@@ -5978,7 +6011,7 @@ index e80a508893..7b5d6361d0 100644
  if (!["span-store-v2", "span-store-v2.1"].includes(ix.schema_version)) stop(`not a span store v2 or v2.1 build: ${ix.schema_version}`);
  const lines = (f) => readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
 diff --git a/reader/tools/bake-witnessed-order-v1.mjs b/reader/tools/bake-witnessed-order-v1.mjs
-index f3ac142ec8..9f3baba1b1 100644
+index f3ac142ec8..9191470f91 100644
 --- a/reader/tools/bake-witnessed-order-v1.mjs
 +++ b/reader/tools/bake-witnessed-order-v1.mjs
 @@ -1,16 +1,43 @@
@@ -6031,6 +6064,15 @@ index f3ac142ec8..9f3baba1b1 100644
  // The lane ships each reading as the served row's whole text ("fall out,
  // come to pass, become, be"); a line under a word is ONE reading, cut from
  // the row by the store's own rule — the rule every other line and every
+@@ -22,7 +49,7 @@
+ // ledger stands whole, the generic rule retired on the owner's word. The
+ // line takes the row's first reading; the
+ // M is the one the lane found or built for that row, verbatim. Nothing is
+-// picked. A key is refused, not baked, when its M lacks a licence or a name,
++// picked. A key is refused, not baked, when its M lacks a license or a name,
+ // when the zone has no reading of its own at that key (the column is an
+ // order over the zone's words, never an addition), or when
+ // the row prints no pill under the owner's answer to its ledger's branch
 @@ -46,9 +73,7 @@
  // store, and check-witnessed-order-v1 W0 reads the same.
  //
@@ -14363,7 +14405,7 @@ index 174d3c856e..fa7ef6449d 100644
    expires: "with this zone's rebuild by a build-zone run that writes its gloss layer in its single pass",
    stamp,
 diff --git a/reader/tools/round-v1.sh b/reader/tools/round-v1.sh
-index e5c2e0c8ce..cc87b5fdf5 100755
+index e5c2e0c8ce..9378a83340 100755
 --- a/reader/tools/round-v1.sh
 +++ b/reader/tools/round-v1.sh
 @@ -54,10 +54,10 @@
@@ -14422,7 +14464,7 @@ index e5c2e0c8ce..cc87b5fdf5 100755
        || { echo "round-v1: regloss failed on $b" >&2; tail -5 "$WORK/zones/$b.regloss.log" >&2; exit 1; }
    done
 -  for b in $(served); do cp "$WORK/zones/$b.bin" "data/zones/$b.bin"; done
-+  # the order columns ride beside the zone, in a sidecar the line's own pass writes with it (tools/zone-orders-v1.mjs)
++  # the witnessed orders ride beside the zone, in the sidecar the bake above writes (tools/zone-orders-v1.mjs)
 +  for b in $(served); do
 +    cp "$WORK/zones/$b.bin" "data/zones/$b.bin"
 +    if [ -f "$WORK/zones/$b.orders.bin" ]; then cp "$WORK/zones/$b.orders.bin" "data/zones/$b.orders.bin"; fi
@@ -14706,6 +14748,67 @@ index 76e717e0b2..b9ff53ba6c 100644
 +  }
 +  return said;
 +};
+diff --git a/reader/tools/type-witnessed-drops-v1.mjs b/reader/tools/type-witnessed-drops-v1.mjs
+deleted file mode 100644
+index e6943dd7da..0000000000
+--- a/reader/tools/type-witnessed-drops-v1.mjs
++++ /dev/null
+@@ -1,55 +0,0 @@
+-#!/usr/bin/env node
+-// GUARDS: witnessed-order-bake-rule-v2-three-columns-as-shipped-each-reading-with-its-own-credit-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one
+-//
+-// THE DROPS A PROJECTION LOST, TYPED BACK FROM THE ZONE'S OWN HISTORY. On
+-// 2026-10-17 regloss-zone dropped from the witnessed columns every reading
+-// whose lane credit named a struck source; it counted each drop only in
+-// gloss_m_orders_layer, which the next projection replaces whole, so by
+-// 2026-10-23 the count was gone and the witnessed receipt's "baked" stood
+-// above the column. regloss now types each drop on the witnessed receipt
+-// (struck_credit_drops); this tool types the drops already made by re-running
+-// the same rule over the zone as it stood BEFORE the strike (a git revision)
+-// against the store on disk, keeping only a key absent from the column now.
+-// No reading moves: the columns are read, never written.
+-//
+-// Run: node tools/type-witnessed-drops-v1.mjs --zone data/zones/<book>.bin --before <git-rev> --dropped-on YYYY-MM-DD --stamp YYYY-MM-DD
+-import { readFileSync, writeFileSync } from "node:fs";
+-import { execFileSync } from "node:child_process";
+-import { gzipSync, gunzipSync } from "node:zlib";
+-import { basename } from "node:path";
+-import { openRouteStore } from "./gloss-store-v1.mjs";
+-import { glossMFor } from "./gloss-m-v1.mjs";
+-
+-const arg = (f, d = null) => { const i = process.argv.indexOf(f); return i >= 0 ? process.argv[i + 1] : d; };
+-const ZONE = arg("--zone"), BEFORE = arg("--before"), DROPPED_ON = arg("--dropped-on"), STAMP = arg("--stamp");
+-if (!ZONE || !BEFORE || !DROPPED_ON || !STAMP) { console.error("usage: --zone <book.bin> --before <git-rev> --dropped-on YYYY-MM-DD --stamp YYYY-MM-DD"); process.exit(2); }
+-const store = openRouteStore(arg("--store", "data/route-store"));
+-const book = basename(ZONE, ".bin");
+-const zone = JSON.parse(gunzipSync(readFileSync(ZONE)).toString("utf8"));
+-const rec = zone.emitted_from && zone.emitted_from.witnessed_order;
+-if (!rec) { console.log(`${book}: no witnessed order`); process.exit(0); }
+-const was = JSON.parse(gunzipSync(execFileSync("git", ["show", `${BEFORE}:reader/${ZONE}`], { maxBuffer: 1 << 28 })).toString("utf8"));
+-let typed = 0;
+-for (const o of Object.keys(rec.columns)) {
+-  const col = zone.gloss_orders[o] || {}, wasCol = (was.gloss_orders || {})[o] || {}, wasM = (was.gloss_m_orders || {})[o] || {};
+-  const have = new Set((rec.columns[o].struck_credit_drops || []).map((d) => d.key));
+-  for (const [k, m] of Object.entries(wasM)) {
+-    if (k in col || have.has(k)) continue;
+-    const ids = typeof m === "string" ? [m] : (m && Array.isArray(m.by) ? m.by : []);
+-    const altIds = m && m.alt && Array.isArray(m.alt.by) ? m.alt.by : [];
+-    if (![...ids, ...altIds].some((id) => !store.index.m_sources[id])) continue;              // its credit is not struck
+-    if (wasCol[k] !== undefined && glossMFor(store, { [k]: wasCol[k] }).gloss_m[k]) continue;  // the store re-credits it: not a drop
+-    (rec.columns[o].struck_credit_drops = rec.columns[o].struck_credit_drops || []).push({ key: k, by: [...ids, ...altIds], on: DROPPED_ON, why: "source-strike-rule-v1: the credited source is no longer in the store and no route the store holds stands on the reading", typed_on: STAMP, typed_from: BEFORE, typed_by: "tools/type-witnessed-drops-v1.mjs" });
+-    typed += 1;
+-  }
+-}
+-if (!typed) { console.log(`${book}: nothing to type`); process.exit(0); }
+-{ // the post_build exemption names this write
+-  const pb = zone.emitted_from.post_build, me = "tools/type-witnessed-drops-v1.mjs", f = "emitted_from.witnessed_order";
+-  pb.by = pb.by.includes(me) ? pb.by : `${pb.by} + ${me}`;
+-  pb.by_field[f] = (pb.by_field[f] || "").includes(me) ? pb.by_field[f] : `${pb.by_field[f] ? `${pb.by_field[f]} + ` : ""}${me}`;
+-  if (Array.isArray(pb.wrote) && !pb.wrote.includes(f)) pb.wrote.push(f);
+-  pb.on = STAMP;
+-}
+-writeFileSync(ZONE, gzipSync(Buffer.from(JSON.stringify(zone)), { level: 9 }));
+-console.log(`${book}: ${typed} drop${typed === 1 ? "" : "s"} typed on the witnessed receipt`);
 diff --git a/reader/tools/verify-v-ledger-v2-v1.mjs b/reader/tools/verify-v-ledger-v2-v1.mjs
 index 03a227af36..abe23e21c8 100644
 --- a/reader/tools/verify-v-ledger-v2-v1.mjs
@@ -14952,7 +15055,7 @@ index 0ab2863311..5c72e9889d 100644
  /** Whether a name in the zones directory holds Hebrew a reader can open —
   *  true for a book, a commentary sidecar and a dictionary sidecar. */
 diff --git a/reader/zone.html b/reader/zone.html
-index db60d9cc68..d8197c20c3 100644
+index db60d9cc68..fc4e5e0d6e 100644
 --- a/reader/zone.html
 +++ b/reader/zone.html
 @@ -1696,6 +1696,7 @@
@@ -15454,7 +15557,7 @@ index db60d9cc68..d8197c20c3 100644
    };
    let activeEl = null;
    // a half of a pair the reader moved the open card to (reopenCard, below)
-@@ -7487,17 +7685,31 @@
+@@ -7487,17 +7685,32 @@
        out.push(keys.map((k, j) => { const s = seams.indexOf(j); return s >= 0 && mask & (1 << s) ? k.slice(0, -1) + RUN_FINAL[k.slice(-1)] : k; }).join(""));
      return [...new Set(out)];
    };
@@ -15463,15 +15566,16 @@ index db60d9cc68..d8197c20c3 100644
 +  // two); a source with none is its key's, the unit its switch turns. tools/gloss-m-v1.mjs carries it under the same name
 +  const workOf = (id) => { const s = index && index.m_sources ? index.m_sources[id] : null; return (s && (s.work || s.key)) || String(id); };
 +  // THE READING THAT LEADS WITH THE SOURCES OF A BAKED READING OFF (alt), AND WITH EVERY EDITION OF THEIR WORKS OFF
-+  // (alt_by_work, baked only where it is another; tools/gloss-m-v1.mjs secondReadings). The alternate while a source of
-+  // its own is on; the one by work where it is not and every edition of those works is off; else null: the bake cannot
-+  // say what leads, and the line is read live (repaintLive)
++  // (alt_by_work, baked only where it is another; tools/gloss-m-v1.mjs secondReadings). The one by work wherever every
++  // edition of those works is off: the alternate may still have a source on then, and stand further down for the edition
++  // it lost. Null where the bake holds none that stands: it cannot say what leads, and the line is read live (repaintLive)
 +  const secondNow = (gm) => {
-+    const on = (a) => !!(a && a.text && Array.isArray(a.by) && a.by.some((id) => !sourcesOff.has(id)));
-+    if (on(gm.alt)) return gm.alt;
-+    if (!on(gm.alt_by_work)) return null;
-+    const works = new Set(gm.by.map(workOf));
-+    return Object.keys((index && index.m_sources) || {}).every((id) => sourcesOff.has(id) || !works.has(workOf(id))) ? gm.alt_by_work : null;
++    const on = (a) => (a && a.text && Array.isArray(a.by) && a.by.some((id) => !sourcesOff.has(id)) ? a : null);
++    if (gm.alt_by_work !== undefined) {
++      const works = new Set(gm.by.map(workOf));
++      if (Object.keys((index && index.m_sources) || {}).every((id) => sourcesOff.has(id) || !works.has(workOf(id)))) return on(gm.alt_by_work);
++    }
++    return on(gm.alt);
 +  };
    // whether every carrier of a key's baked reading is switched off
    const carriersOff = (k) => { const gm = sourcesOff.size && zone.gloss_m ? zone.gloss_m[k] : null; return !!(gm && Array.isArray(gm.by) && gm.by.length && gm.by.every((id) => sourcesOff.has(id))); };
@@ -15491,7 +15595,7 @@ index db60d9cc68..d8197c20c3 100644
    };
    // and whose reading that is, for its chip (licenseChipFor): the baked
    // witness, its alternate's, or none where the column reads a dash; null
-@@ -7506,9 +7718,8 @@
+@@ -7506,9 +7719,8 @@
      if (!g) return [];
      const gm = zone.gloss_m ? zone.gloss_m[k] : null;
      if (!carriersOff(k)) return gm && gm.lic ? [gm] : null;
@@ -15503,7 +15607,7 @@ index db60d9cc68..d8197c20c3 100644
    };
    // THE LICENSE RIDES THE CHOSEN READING TOO (the owner, 2026-10-08: "if i
    // select a new R pill ... doesnt show the CC license on the english
-@@ -8518,11 +8729,14 @@
+@@ -8518,11 +8730,14 @@
      const mId = lead[3];
      // the lead record's own bytes for this reading: the pool groups readings
      // case-blind across records, so hit.text can be another record's casing
@@ -15520,7 +15624,7 @@ index db60d9cc68..d8197c20c3 100644
        .map((r) => index.m_sources[r[3]]).filter(Boolean);
      const m = index.m_sources[mId] || {};
      const post = exportPosture(m.licensePosture);
-@@ -8532,7 +8746,9 @@
+@@ -8532,7 +8747,9 @@
      // whole or part: a reading that is one sense of a longer record is an
      // excerpt, and the file says so beside it rather than letting a part
      // stand as though it were the provider's whole sentence
@@ -15531,7 +15635,7 @@ index db60d9cc68..d8197c20c3 100644
      // the record exactly as the source handed it over, field by field: its
      // own headwords, its reading text, its definition text, byte for byte
      // (a space our own build put where a tag stood is not the source's, and
-@@ -8541,7 +8757,7 @@
+@@ -8541,7 +8758,7 @@
      // the addition said apart as the page's, never inside the source's text;
      // note: the provider's remark on its own file, which prints apart from the
      // text it stood in, as it does on the card: provider-note-rule-v1)
@@ -15540,7 +15644,7 @@ index db60d9cc68..d8197c20c3 100644
      // (title: the work's own title where the place card titles it by its key, the name the file prints, THE LEXICON'S
      // OWN TITLE; label: the store's, byte for byte, by which the file keeps one citation a source)
      return post.ok
-@@ -10445,8 +10661,7 @@
+@@ -10445,8 +10662,7 @@
      const gr = own && latticeStore && latticeStore.grades ? latticeStore.grades[openPointed] : null;
      const lat = gr && latticeStore.routes[gr.k] ? latticeStore.routes[gr.k] : null;
      if (!lat) return "-";
@@ -15550,7 +15654,7 @@ index db60d9cc68..d8197c20c3 100644
      return i < 0 ? "-" : (gr.g[i] || "-");
    };
    // opts.storeOnly: the pool the line is baked from, the store's own rows; the
-@@ -10731,6 +10946,8 @@
+@@ -10731,6 +10947,8 @@
        if (!mId || !index.m_sources[mId]) continue;
        if (sourcesOff.has(mId)) { off += 1; continue; }
        const row = [i, x.text, x.text, mId, placeYear(mId), null, []];
@@ -15559,7 +15663,7 @@ index db60d9cc68..d8197c20c3 100644
        PLACE_PILLS.set(row, x);
        // a pill of a kind the dictionary kinds record rests shut waits for the pills that stand (placeRests, below)
        { const e = kindsAct ? placeRestsOf(x) : null; if (e) { PLACE_RESTS.set(row, e); resting.push(row); continue; } }
-@@ -10812,6 +11029,8 @@
+@@ -10812,6 +11030,8 @@
      // a default source's own reading stands as its own row where no row prints it (below)
      if (!stored && !extra.length && !(opts.place && opts.place.why === "default")) return null;
      const all = stored || [];
@@ -15568,7 +15672,7 @@ index db60d9cc68..d8197c20c3 100644
      // every record asked for this word, the overlays' with the store's, before
      // any switch withholds one: the "of N" the card's withheld counts stand on
      const asked = all.length + extra.length;
-@@ -10919,14 +11138,13 @@
+@@ -10919,14 +11139,13 @@
        // pointed otherwise, and the door's card lost every dated source
        const own = W.pointed && isPointed(W.pointed);
        if (lat || own) {
@@ -15587,7 +15691,7 @@ index db60d9cc68..d8197c20c3 100644
          };
          const grades = all.map(gradeOf);
          // A POINTING NO SOURCE ATTESTS WITHHOLDS NOTHING (2026-11-06). The
-@@ -11420,6 +11638,16 @@
+@@ -11420,6 +11639,16 @@
      return tier(a) - tier(b) || dated(a) - dated(b)
        || (dated(a) ? 0 : a.year - b.year) || a.ledger - b.ledger;
    };
@@ -15604,7 +15708,7 @@ index db60d9cc68..d8197c20c3 100644
    // WHICH READING ANSWERS FIRST. One comparator chain, every position of it
    // a stable re-order of the same pool: the license preference (a sort,
    // never a filter), then names-as-sound, then the chosen order, then oldest
-@@ -11434,13 +11662,7 @@
+@@ -11434,13 +11663,7 @@
      const W = asked || askedWord(surface);
      const gr = latticeStore && latticeStore.grades && W.pointed ? latticeStore.grades[W.pointed] : null;
      const lat = gr && latticeStore.routes[gr.k] ? latticeStore.routes[gr.k] : null;
@@ -15619,7 +15723,7 @@ index db60d9cc68..d8197c20c3 100644
      // what a reading sorts by: every record behind it, an overlay's as much as
      // the store's (overlay-rule-v2) — except the piece store's rows, which
      // witness a reading but never rank it or lead the card: the line is baked
-@@ -11474,7 +11696,7 @@
+@@ -11474,7 +11697,7 @@
      const wText = wCol ? readingKey(wCol) : null;
      const witnessed = (r) => (!wText ? 0 : readingKey(r.text) === wText ? 0 : 1);
      const primary = (a, b) => {
@@ -15628,7 +15732,7 @@ index db60d9cc68..d8197c20c3 100644
        if (defOrder === "corpus") return era(a) - era(b);
        if (defOrder === "outside-era") return outside(a) - outside(b);
        // a witnessed order leads with the reading its column gives this key —
-@@ -11530,7 +11752,9 @@
+@@ -11530,7 +11753,9 @@
        return first ? readingKey(first) : whole;
      })();
      const spanLineFirst = (a, b) => (spanLine === null ? 0 : (readingKey(a.text) === spanLine ? 0 : 1) - (readingKey(b.text) === spanLine ? 0 : 1));
@@ -15639,7 +15743,7 @@ index db60d9cc68..d8197c20c3 100644
      const namePref = (a, b) => (namesPref === "sound" && lat ? tr(a) - tr(b) : 0);
      // THE NAME LEADS (proper-name-rule-v1). Where the line is the entry's own
      // name — baked into the table by regloss-zone, listed in gloss_names —
-@@ -11592,7 +11816,10 @@
+@@ -11592,7 +11817,10 @@
        const licOnly = (a, b) => (wantClass === undefined ? 0 : (lic(a) === wantClass ? 0 : 1) - (lic(b) === wantClass ? 0 : 1));
        return list.sort((a, b) => cmpN(lead(a), lead(b)) || licOnly(a, b) || signLast(a, b) || a.ledger - b.ledger);
      }
@@ -15651,7 +15755,7 @@ index db60d9cc68..d8197c20c3 100644
    };
  
    /**
-@@ -11886,9 +12113,15 @@
+@@ -11886,9 +12114,15 @@
        li.append(scEl("span", "sc-en", spanJoin(g.text)));
        const rs = (g.records || []).map((r) => readingOfRow(r));
        const ms = (index && index.m_sources) || {};
@@ -15668,7 +15772,7 @@ index db60d9cc68..d8197c20c3 100644
        ul.append(li);
      }
      card.append(ul);
-@@ -12629,7 +12862,10 @@
+@@ -12629,7 +12863,10 @@
      // older card's switch off, a card of a word of this book takes its pills from the place answers and stands the
      // listing under its frame; the sheet takes its whole height before it is first placed (#hud.place), so it is
      // placed once for the size it keeps
@@ -15680,7 +15784,7 @@ index db60d9cc68..d8197c20c3 100644
      const placeT0 = placeOn ? performance.now() : 0;
      placeOpen = null; window.__placeCard.pools = {};
      hud.classList.toggle("place", placeOn);
-@@ -13072,6 +13308,9 @@
+@@ -13072,6 +13309,9 @@
      // card is drawn once it is here, so its pills and its lines stand once drawn; a file that failed draws the card
      // without it, and the next card asks again (suggestedReady)
      const bsbAsk = bsbHere() && !SUGGESTED ? suggestedReady() : null;
@@ -15690,7 +15794,7 @@ index db60d9cc68..d8197c20c3 100644
      let placeAt = null;
      if (placeOn) {
        const sec = el && el.closest ? el.closest("section.seg") : null;
-@@ -13523,7 +13762,7 @@
+@@ -13523,7 +13763,7 @@
        const p = picked.get(surface);
        if (p) return p.read ? `${spanJoin(p.text)} (read ${p.read})` : spanJoin(p.text);
        // a span the store names: its line's row's reading, as the line reads it (spanLineRow)
@@ -15699,7 +15803,7 @@ index db60d9cc68..d8197c20c3 100644
        // on the source's own division, a block the reader left alone reads
        // the source's piece at its position (piecesAt), never the letters'
        // own first word
-@@ -14733,7 +14972,7 @@
+@@ -14733,7 +14973,7 @@
        // (on the place answers' pills, a line the signs switch drew with a sign piece left as a gap, «<obj.>» drawn as
        // nothing, «<the> + -lehemite» as «-lehemite», answers to the pill it draws: a pill read as the line draws it)
        const drawnKey = (t) => String(t || "").replace(/\u200b/gu, "").replace(/\s+/gu, " ").trim().toLowerCase();
@@ -15708,7 +15812,7 @@ index db60d9cc68..d8197c20c3 100644
          || (pool.placeAnswers && signsPref === "off" ? pool.find((r) => drawnKey(signsOffLine(spanJoin(r.text))) === drawnKey(lineSaid)) : null) || null : null;
        const rememberedHere = remembered ? pool.find((r) => routeKey(r) === remembered.key) || null : null;
        // ON THE PLACE ANSWERS' PILLS THE LINE'S READING LEADS AND IS PRESSED (the brief of 27 November 2026, F1): the
-@@ -14761,7 +15000,12 @@
+@@ -14761,7 +15001,12 @@
            { const u = window.__placeCard.unoffered || (window.__placeCard.unoffered = []); u.push({ surface, ...unoffered }); if (u.length > 200) u.shift(); }
          }
        }
@@ -15722,7 +15826,7 @@ index db60d9cc68..d8197c20c3 100644
        const pills = document.createElement("div"); pills.className = "r-pills";
        // what the sort put first, said on the row so a check can read the
        // order's effect off the page: the first reading's license class
-@@ -14831,7 +15075,8 @@
+@@ -14831,7 +15076,8 @@
          const ptrRows = new Set((selected.pointers || []).flatMap((x) => x.rows));
          const recordOrder = (a, b) => ((ptrRows.has(a) ? 1 : 0) - (ptrRows.has(b) ? 1 : 0)) || (senseGroup ? bracketed(b) - bracketed(a) : 0) || EARLIEST_FIRST(a, b);
          const leadRow = [...selected.records].sort(recordOrder)[0];
@@ -15732,7 +15836,7 @@ index db60d9cc68..d8197c20c3 100644
            ? Object.assign(document.createElement("span"), { className: "d-cut", textContent: "this reading is a piece cut out of the record above" })
            : null;
          const recs = [...selected.records].sort(recordOrder);
-@@ -15086,6 +15331,12 @@
+@@ -15086,6 +15332,12 @@
              }
            }
          }
@@ -15745,7 +15849,7 @@ index db60d9cc68..d8197c20c3 100644
          const carryLine = (list, labelText) => {
            const P_INLINE = 3;
            const line = document.createElement("p"); line.className = "d-also";
-@@ -15147,7 +15398,7 @@
+@@ -15147,7 +15399,7 @@
              const more = list.slice(P_INLINE);
              const sel = document.createElement("select"); sel.className = "d-also-more";
              sel.append(Object.assign(document.createElement("option"),
@@ -15754,7 +15858,7 @@ index db60d9cc68..d8197c20c3 100644
              more.forEach((x, i) => {
                const m = index.m_sources[x.row[3]];
                const says = x.text && x.text !== firstText ? ` · reads it “${x.text}”` : "";
-@@ -15169,10 +15420,10 @@
+@@ -15169,10 +15421,10 @@
            // off the bottom of its own card. Measured, not reasoned about.
            body.append(line);
          };
@@ -15769,7 +15873,7 @@ index db60d9cc68..d8197c20c3 100644
          // The drawer holds the genuinely different records — other P
          // buckets attesting this same reading. Sources carrying the SAME
          // record stand in the corroboration line above, not here: listing a
-@@ -15292,6 +15543,10 @@
+@@ -15292,6 +15544,10 @@
              for (const x of v) said.get(e.say).add(String(x));
            }
            for (const [say, xs] of said) btn.title += ` · a reading ${say}: ${[...xs].join(" · ")}`; }
@@ -15780,7 +15884,7 @@ index db60d9cc68..d8197c20c3 100644
          btn.setAttribute("aria-pressed", String(route === selected && !unoffered));
          PILL_ROUTES.set(btn, route);
          btn.addEventListener("click", () => {
-@@ -15555,7 +15810,7 @@
+@@ -15555,7 +15811,7 @@
    let commentaryStore = null;
    const commentaryReady = fetchBin(`${BOOK}.commentary`)
      .then((s) => {
@@ -15789,7 +15893,7 @@ index db60d9cc68..d8197c20c3 100644
        // the sidecar as it arrived, so a check can ask the corpus what it
        // recorded rather than ask the page what it decided
        window.__commentaryStore = s;
-@@ -15577,7 +15832,7 @@
+@@ -15577,7 +15833,7 @@
    // implied; a sidecar that failed its seal is not shown and not silent.
    let hohStore = null;
    const hohReady = fetchBin(`${BOOK}.hoh`)
@@ -15798,7 +15902,7 @@ index db60d9cc68..d8197c20c3 100644
      .catch((e) => {
        if (String((e && e.message) || "").startsWith("REFUSED")) {
          window.__hohRefused = e.message;
-@@ -16087,7 +16342,7 @@
+@@ -16087,7 +16343,7 @@
        if (row) {
          const l = lineEl();
          delete l.dataset.off; delete l.dataset.form;
@@ -15807,7 +15911,7 @@ index db60d9cc68..d8197c20c3 100644
          l.replaceChildren(); l.textContent = text; l.title = text; l.classList.remove("bare", "parts");
          l.dataset.span = run.__key;
          const chip = licenseChipFor([readingOfRow(row.slots)]);
-@@ -17649,7 +17904,7 @@
+@@ -17649,7 +17905,7 @@
    // Two cases, both per position rather than per key, which is why the
    // baked gloss table cannot carry them: under "look up by: the headword"
    // the word's hg — the headword's first reading under lemma-sort v3, where
@@ -15816,7 +15920,7 @@ index db60d9cc68..d8197c20c3 100644
    // lattice order, the first card of that order for this pointed surface,
    // baked into the sidecar. Each comes with its own M, so the chip on the
    // line names the witness that actually carries what the line says. Null
-@@ -17775,16 +18030,15 @@
+@@ -17775,16 +18031,15 @@
      }
      // THE SOURCE SWITCHES FIRST. A source the reader turned off cannot lead
      // the line. Every carrier of the printed reading is baked on the key
@@ -15838,7 +15942,7 @@ index db60d9cc68..d8197c20c3 100644
          return { text: "", rs: [], why: "sources-bare" };
        }
      }
-@@ -18638,6 +18892,8 @@
+@@ -18638,6 +18893,8 @@
      }
      const col = order === "noname" ? null : cols[order], mcol = mcols[order];
      if (col) for (const k in col) {
@@ -15847,7 +15951,7 @@ index db60d9cc68..d8197c20c3 100644
        zone.gloss[k] = col[k];
        // the reading moved, so its witness and its license move with it — a
        // license left standing on a reading it does not carry is the one thing
-@@ -18991,6 +19247,8 @@
+@@ -18991,6 +19248,8 @@
      const pos = DEF_POS.find((p) => p.id === id);
      if (!pos || !pos.live) return;
      {
@@ -15856,7 +15960,7 @@ index db60d9cc68..d8197c20c3 100644
          defOrder = pos.id;
          try { localStorage.setItem(DEF_KEY, pos.id); } catch { /* the choice still stands on this page */ }
          // the default sources stand only under «the source here»: their pills
-@@ -19013,12 +19271,16 @@
+@@ -19013,12 +19272,16 @@
          // and the word standing open re-answers without closing; one the
          // default source answered, or answers now, is built again under the
          // order, as the card opened there is (its made pills, labels and
@@ -15875,7 +15979,7 @@ index db60d9cc68..d8197c20c3 100644
          if (pos.needs === "lattice" && !latticeStore) latticeReady().then((s) => { if (!s || defOrder !== pos.id) return; repaintGlossOrder(); if (redrawReadings) redrawReadings(); });
      }
    };
-@@ -19957,6 +20219,42 @@
+@@ -19957,6 +20220,42 @@
    // kept its scroll in pixels, so the reader was carried off to another verse. The word at the reading line before
    // the change (the line the reading place is read by, 80 pixels down) stands at the same height after it. The page
    // moves itself here, which is not the reader's own move (THE READING PLACE), so the kept verse is not rewritten
@@ -15918,7 +16022,7 @@ index db60d9cc68..d8197c20c3 100644
    const holdPlace = (change) => {
      const LINE = 80, secs = document.querySelectorAll("section.seg");
      // the word itself, not its verse: a section the page has not laid, or a word it hides, measures nothing, so
-@@ -19972,8 +20270,7 @@
+@@ -19972,8 +20271,7 @@
      const top0 = anchor ? anchor.getBoundingClientRect().top : 0;
      change();
      if (!anchor) return;
@@ -15928,7 +16032,7 @@ index db60d9cc68..d8197c20c3 100644
    };
    const chooseLine = (k, on) => {
      if (LINES[k] === on) return;
-@@ -20878,6 +21175,29 @@
+@@ -20878,6 +21176,29 @@
    if (zone.work_he_tokens && zone.work_he_tokens.some((t) => t.k)) {
      const heT2 = document.querySelector("#workTitle .he-t");
      heT2.replaceChildren(titleRow(zone.work_he_tokens, zone.work_he));
@@ -15958,7 +16062,7 @@ index db60d9cc68..d8197c20c3 100644
    }
  
    // The name it is commonly force-read by. The English over a book title is
-@@ -21235,6 +21555,11 @@
+@@ -21235,6 +21556,11 @@
    // offer the place the reader left, not the one they are reading now.
    const SPOT_KEY = BOOK ? `fh.at.${BOOK}` : "";
    const spotKept = (() => { try { return SPOT_KEY ? String(keptForEase(SPOT_KEY) || "") : ""; } catch { return ""; } })();
@@ -15970,7 +16074,7 @@ index db60d9cc68..d8197c20c3 100644
    // A verse label's chapter is what stands before its colon ("7:14" is
    // chapter "7"). That is the door build's cut for the chapter addresses
    // wherever a label has a colon. A label with no colon, which the build
-@@ -21251,7 +21576,17 @@
+@@ -21251,7 +21577,17 @@
    // the chapter meta gives way; ?at= and a #v hash name a verse, and still
    // win outright.
    const keptInChapter = !QUERY.get("at") && !hashAt && !!AT_META && verseChapterOf(spotKept) === AT_META.trim();
@@ -15989,7 +16093,7 @@ index db60d9cc68..d8197c20c3 100644
    // ?palette=tabernacle used to live here, as a link somebody followed on
    // purpose so the page every other reader got stayed untouched. The owner
    // looked at it and ruled it in on 2026-09-10, so there is nothing left to
-@@ -23037,6 +23372,7 @@
+@@ -23037,6 +23373,7 @@
    // section already drawn is brought to it
    applyGlossOrder(defOrder);
    repaintGlossOrder();
@@ -15997,7 +16101,7 @@ index db60d9cc68..d8197c20c3 100644
    defSwitch();
    if (paintNames) paintNames();
    // HEBREW DEFINED BY HEBREW: the map comes after the first paint, and the
-@@ -23050,6 +23386,13 @@
+@@ -23050,6 +23387,13 @@
    // where the arrival landed, at which line, in which chapter, and whether
    // on the kept place: THE READING PLACE, below, works from these
    let landedEl = null, landedLine = 0, landedCh = "", landedKept = false;
@@ -16011,7 +16115,7 @@ index db60d9cc68..d8197c20c3 100644
    // the card on the word an address names, once the lanes are laid and the
    // verse is built (a card opened before the lanes would close when they lay)
    const openWordAt = (target, n, land = null) => {
-@@ -23101,7 +23444,7 @@
+@@ -23101,7 +23445,7 @@
      if (label) {
        const target = document.getElementById(byLabel.get(label));
        if (target) {
@@ -16020,7 +16124,7 @@ index db60d9cc68..d8197c20c3 100644
          // the kept place is where the reader was, not a verse anyone asked
          // for, so it wears no mark
          if (!kept) target.querySelector(".vnum")?.classList.add("at");
-@@ -23318,19 +23661,17 @@
+@@ -23318,19 +23662,17 @@
    let readerMoved = false;
    for (const type of ["wheel", "touchmove", "keydown", "pointerdown", "click"])
      window.addEventListener(type, (e) => { if (e.isTrusted) readerMoved = true; }, { capture: true, passive: true });
@@ -16045,7 +16149,7 @@ index db60d9cc68..d8197c20c3 100644
    }
    let spotLast = "";
    const rememberSpot = () => {
-@@ -23350,6 +23691,21 @@
+@@ -23350,6 +23692,21 @@
        }
      }
    };
@@ -16067,7 +16171,7 @@ index db60d9cc68..d8197c20c3 100644
    // THE READING PLACE (the owner, 2026-10-09). Three questions were put to the owner.
    // (1) Should the address follow you as you read, /amos/7 to /amos/8,
    // with no reload and no extra back-button steps? "seems like yes if that
-@@ -23399,10 +23755,13 @@
+@@ -23399,10 +23756,13 @@
    // said, the kept verse still holds the place, and the next rest tries
    // again.
    let barCh = "", barAsks = !!QUERY.get("at");
@@ -16081,7 +16185,7 @@ index db60d9cc68..d8197c20c3 100644
        const q = new URLSearchParams(location.search);
        for (const k of ["at", "c", "t"]) q.delete(k);
        const rest = String(q);
-@@ -23435,7 +23794,7 @@
+@@ -23435,7 +23795,7 @@
    // the bar names that place's chapter as it lands. Not where the address
    // asks the page to open something (?c=open, ?t=open): that carries the
    // reader on from the kept place, and the bar waits for them to move.
@@ -16090,7 +16194,7 @@ index db60d9cc68..d8197c20c3 100644
    // (3) A link that named a place in another chapter than the kept verse
    // has landed where it says, above, and offers the way back: the kept verse
    // as it stood at load (spotKept), by its own label. A tap goes there as
-@@ -23486,7 +23845,7 @@
+@@ -23486,7 +23846,7 @@
      placeBack.addEventListener("click", () => {
        const target = document.getElementById(byLabel.get(spotKept));
        placeBack.remove(); placeBack = null;
@@ -16099,7 +16203,7 @@ index db60d9cc68..d8197c20c3 100644
      });
      // it stands down while a word's card is open, as the bar does, so only
      // one thing ever asks for a tap
-@@ -23502,12 +23861,43 @@
+@@ -23502,12 +23862,43 @@
      if (placeBack && backGone()) { placeBack.remove(); placeBack = null; }
    };
    let scrollRest = 0;
