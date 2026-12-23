@@ -9414,7 +9414,7 @@ index 0000000000..76afeb3a7e
 +console.log(bad ? `\n${bad} failing` : "\nall checks passed"); process.exit(bad ? 1 : 0);
 diff --git a/reader/tools/check-line-is-a-reading-v1.mjs b/reader/tools/check-line-is-a-reading-v1.mjs
 new file mode 100644
-index 0000000000..3b2b70bbb3
+index 0000000000..d7e3ef5f7e
 --- /dev/null
 +++ b/reader/tools/check-line-is-a-reading-v1.mjs
 @@ -0,0 +1,97 @@
@@ -9495,7 +9495,7 @@ index 0000000000..3b2b70bbb3
 +// N3, N4: over every zone
 +{
 +  const lines = [], columns = []; let asked = 0, only = 0, held = 0, zones = 0;
-+  for (const f of readdirSync(ZONES).filter((x) => /^[a-z0-9-]+(\.commentary)?\.bin$/u.test(x)).sort()) {
++  for (const f of readdirSync(ZONES).filter((x) => /^[a-z0-9-]+(\.commentary)?\.bin$/u.test(x) && !x.startsWith("fixture-")).sort()) {   // (a fixture is served to no reader, and no round reads its line again)
 +    const z = JSON.parse(gunzipSync(readFileSync(join(ZONES, f))).toString("utf8"));
 +    if (!z.gloss) continue;
 +    zones += 1;
