@@ -6010,6 +6010,35 @@ index e80a508893..7b5d6361d0 100644
  const ix = JSON.parse(readFileSync(join(FROM, "index.json"), "utf8"));
  if (!["span-store-v2", "span-store-v2.1"].includes(ix.schema_version)) stop(`not a span store v2 or v2.1 build: ${ix.schema_version}`);
  const lines = (f) => readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+diff --git a/reader/tools/bake-transliteration-v1.mjs b/reader/tools/bake-transliteration-v1.mjs
+index 6e174fe02e..32475f7e7e 100644
+--- a/reader/tools/bake-transliteration-v1.mjs
++++ b/reader/tools/bake-transliteration-v1.mjs
+@@ -43,6 +43,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+ import { gunzipSync, gzipSync } from "node:zlib";
+ import { createHash } from "node:crypto";
+ import { join, dirname } from "node:path";
++import { fileURLToPath } from "node:url";
+ import { startedAs } from "./main-guard-v1.mjs";
+ import { zonesServed } from "./zones-on-disk-v1.mjs";
+ 
+@@ -64,14 +65,8 @@ export const STEP_FILES = Object.freeze([
+   ["TAHOT Job-Sng - Translators Amalgamated Hebrew OT - STEPBible.org CC BY.txt", "e0416880bb78f467"],
+   ["TAHOT Isa-Mal - Translators Amalgamated Hebrew OT - STEPBible.org CC BY.txt", "d5a609f5a4b9f775"],
+ ]);
+-/** STEP's book codes, as its references write them, to this site's work ids. */
+-export const STEP_BOOKS = Object.freeze({
+-  Gen: "genesis", Exo: "exodus", Lev: "leviticus", Num: "numbers", Deu: "deuteronomy", Jos: "joshua", Jdg: "judges", Rut: "ruth",
+-  "1Sa": "i-samuel", "2Sa": "ii-samuel", "1Ki": "i-kings", "2Ki": "ii-kings", "1Ch": "i-chronicles", "2Ch": "ii-chronicles",
+-  Ezr: "ezra", Neh: "nehemiah", Est: "esther", Job: "job", Psa: "psalms", Pro: "proverbs", Ecc: "ecclesiastes", Sng: "song-of-songs",
+-  Isa: "isaiah", Jer: "jeremiah", Lam: "lamentations", Ezk: "ezekiel", Dan: "daniel", Hos: "hosea", Jol: "joel", Amo: "amos",
+-  Oba: "obadiah", Jon: "jonah", Mic: "micah", Nam: "nahum", Hab: "habakkuk", Zep: "zephaniah", Hag: "haggai", Zec: "zechariah", Mal: "malachi",
+-});
++/** STEP's book codes, as its references write them, to this site's work ids: the record of every source's codes. */
++export const STEP_BOOKS = Object.freeze(Object.fromEntries(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "place-answers-v1", "book-codes-v1.json"), "utf8")).books.map((x) => [x.step, x.book])));
+ /** A row's reference: book, the English chapter and verse, the Hebrew ones where they differ, the word, the row's kind. */
+ const REF = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\((\d+)\.(\d+)\))?#(\d+)=(\S+)$/u;
+ /** A word's letters: its consonants alone, the final forms as written. */
 diff --git a/reader/tools/bake-witnessed-order-v1.mjs b/reader/tools/bake-witnessed-order-v1.mjs
 index f3ac142ec8..5c45fd95f9 100644
 --- a/reader/tools/bake-witnessed-order-v1.mjs
@@ -9947,6 +9976,69 @@ index deea73982e..527903c317 100644
  }
  
  // M5
+diff --git a/reader/tools/check-menu-switches-v1.mjs b/reader/tools/check-menu-switches-v1.mjs
+index 7cf6820adf..63ac0ffbed 100644
+--- a/reader/tools/check-menu-switches-v1.mjs
++++ b/reader/tools/check-menu-switches-v1.mjs
+@@ -6,14 +6,14 @@
+ //   M2  each wears its pill's state: pressed, its state line, disabled, and
+ //       the note a pill opens and closes (aria-expanded, aria-controls: the
+ //       lit STEP's; the review of 15 November 2026)
+-//   M3  a press in the menu presses the row's pill: the English reader, blobs,
+-//       card numbering and the concordance hud each flip, the page with them,
+-//       and the menu stays open for the next press; and MACULA among the
+-//       default sources (default-picks-rule-v1) lights in the row and the menu
+-//       while STEP goes dark, on a work the sources are laid on
+-//   M4  reset in the menu puts the switches at their default, STEP lit among
+-//       the default sources, and its button then says "default" and cannot be
+-//       pressed, as the row's does
++//   M3  a press in the menu presses the row's pill: every switch the row shows
++//       but reset (the English reader, framed, card numbering, licensed pills
++//       only) flips, the page with it, and the menu stays open for the next
++//       press
++//   M4  reset in the menu puts every one of them at its default, and its button
++//       then says "default" and cannot be pressed, as the row's does
++// (Restated 23 December 2026: the concordance hud and the default sources left
++// the row with ships 24 and 31, and the two laws asked for them there.)
+ //   M5  the menu closes on a press outside it and on the Menu button again;
+ //       no page errors
+ // The page is found by the served zones, never named here (check-scope-derived S1).
+@@ -59,20 +59,16 @@ check("M1 the menu holds every switch the row shows, in its order and words", m.
+ check("M2 each wears its pill's state", same(r, m.items), JSON.stringify(m.items.map((x, i) => [x.text, x.pressed, x.said, x.disabled, ...(x.expanded !== null || (r[i] && r[i].expanded !== null) ? [`expanded ${x.expanded} (the pill ${r[i] ? r[i].expanded : "none"})`, `controls ${x.controls} (the pill ${r[i] ? r[i].controls : "none"})`] : [])])));
+ 
+ const flips = [];
+-// the default sources stand on the row only where the book's picks are laid (the index lists it)
+-const dfltLaid = await p.evaluate(() => !!(window.__default && window.__default.book));
+-const flipList = [["modeEn", () => p.evaluate(() => document.body.classList.contains("en"))], ["blobPill", null], ["numsPill", () => p.evaluate(() => document.body.classList.contains("nums"))], ["dictPill", null]];
+-if (dfltLaid) flipList.push(["default-macula", () => p.evaluate(() => `${(window.__default || {}).on}:${(document.getElementById("default-step") || { getAttribute: () => null }).getAttribute("aria-pressed")}`)]);
+-else console.log("  --  M3  the default sources not judged here: their picks are not laid on this book");
++const flipList = [["modeEn", () => p.evaluate(() => document.body.classList.contains("en"))], ["blobPill", null], ["numsPill", () => p.evaluate(() => document.body.classList.contains("nums"))], ["licensedPill", null]];
++// every switch of the row is judged: one this list does not know is a fault, not a skip
++for (const id of ids) if (id !== "resetPill" && !flipList.some(([x]) => x === id)) flips.push(`${id} is on the row and not judged here absent`);
+ for (const [id, read] of flipList) {
+   if (!ids.includes(id)) { flips.push(`${id} absent`); continue; }
+   const before = (await row()).find((x) => x.id === id), page0 = read ? await read() : null;
+   await press(id);
+   const after = (await row()).find((x) => x.id === id), page1 = read ? await read() : null;
+   const mm = await menu();
+-  const flipped = before.pressed !== after.pressed && (!read || page0 !== page1)
+-    // a source lit in the Menu puts STEP out in the row and the Menu
+-    && (id !== "default-macula" || (page1 === "macula:false" && (mm.items.find((x) => x.id === "default-step") || {}).pressed === "false"));
++  const flipped = before.pressed !== after.pressed && (!read || page0 !== page1);
+   flips.push(`${after.text}: ${before.pressed} to ${after.pressed}${read ? `, page ${page0} to ${page1}` : ""}${flipped ? "" : " (did not flip)"}${mm.open ? "" : " (menu closed)"}`);
+   if (!flipped || !mm.open || !same(await row(), mm.items)) flips.bad = true;
+ }
+@@ -83,8 +79,8 @@ r = await row(); m = await menu();
+ const at = (id) => (r.find((x) => x.id === id) || {}).pressed;
+ const reset = m.items.find((x) => x.id === "resetPill") || {};
+ check("M4 reset in the menu puts the switches at their default, and says so",
+-  at("modeEn") === "false" && at("blobPill") === "false" && at("numsPill") === "true" && at("dictPill") === "false" && (!dfltLaid || (at("default-step") === "true" && at("default-macula") === "false")) && reset.said === "default" && reset.disabled === true && same(r, m.items),
+-  `English ${at("modeEn")}, blobs ${at("blobPill")}, numbering ${at("numsPill")}, concordance ${at("dictPill")}${dfltLaid ? `, STEP ${at("default-step")}` : ""}, reset "${reset.said}" ${reset.disabled ? "disabled" : "pressable"}`);
++  at("modeEn") === "false" && at("blobPill") === "false" && at("numsPill") === "true" && at("licensedPill") === "false" && reset.said === "default" && reset.disabled === true && same(r, m.items),
++  `English ${at("modeEn")}, blobs ${at("blobPill")}, numbering ${at("numsPill")}, licensed only ${at("licensedPill")}, reset "${reset.said}" ${reset.disabled ? "disabled" : "pressable"}`);
+ 
+ // the press outside lands in the page's gutter, where no word stands: a
+ // press on a word opened its card over the Menu button (the row grew by a
 diff --git a/reader/tools/check-names-gate-v1.mjs b/reader/tools/check-names-gate-v1.mjs
 index d0e32e3707..181dc00050 100644
 --- a/reader/tools/check-names-gate-v1.mjs
@@ -10566,6 +10658,126 @@ index 7619e86a6b..5c4c767645 100644
    await p.waitForTimeout(1500);
    const s1 = await marks();
    if (s1.inPage) {
+diff --git a/reader/tools/check-reset-pill-v1.mjs b/reader/tools/check-reset-pill-v1.mjs
+index 5cd6e72fba..ac240463c3 100644
+--- a/reader/tools/check-reset-pill-v1.mjs
++++ b/reader/tools/check-reset-pill-v1.mjs
+@@ -16,12 +16,15 @@
+ //   R3  reset forgets it: the card closes, every line drawn on the page is
+ //       the line it opened as, and the pill says "default" again
+ //   R4  reset puts the switches at their default: the English reader off,
+-//       blobs off, card numbering on, the concordance hud off, STEP lit with
++//       blobs off, card numbering on, STEP lit with
+ //       the second chosen for the book, whatever they stood at
+-//   R5  with the concordance on, a pick from its dropdown is counted too, and
+-//       reset puts that line back as well, and the concordance off
+-//   R6  the book's title word, which stands outside the sections, goes back
+-//       too, its chosen mark with it
++//   R5  with Concordance and Experimental checked beside Word, a reading picked
++//       on the word's card is counted, and reset puts the line back and the
++//       cards back to Word alone
++//   R6  a reading picked on the title's word, whose card is its place's in the
++//       first verse, goes back too: the title and every line as first drawn
++// (Restated 23 December 2026: the concordance hud and its table were retired on
++// 20 December, and a title's press opens the card of its place since ship 45.)
+ // The words are found on the page, never named here (check-scope-derived S1).
+ // Usage: node tools/check-reset-pill-v1.mjs [url]
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+@@ -73,10 +76,10 @@ const pickOnCard = async (from = 0) => {
+ const switches = () => p.evaluate(() => {
+   const on = (id) => (document.getElementById(id) || { getAttribute: () => null }).getAttribute("aria-pressed") === "true";
+   const d = window.__default && window.__default.book ? window.__default : null;
+-  return { en: on("modeEn"), blobs: on("blobPill"), nums: on("numsPill"), dict: on("dictPill"), dflt: d ? d.on : null, chosen: d ? Object.keys(d.chosen || {}).join(" ") : "" };
++  return { en: on("modeEn"), blobs: on("blobPill"), nums: on("numsPill"), cards: ["Word", "Conc", "Exp"].filter((x) => on(`cards${x}`)).join(" "), dflt: d ? d.on : null, chosen: d ? Object.keys(d.chosen || {}).join(" ") : "" };
+ });
+ // a second chosen for any source is away from the default (the page's dfltAtDefault)
+-const atDefault = (w) => !w.en && !w.blobs && w.nums && !w.dict && (w.dflt === null || (w.dflt === "step" && !w.chosen));
++const atDefault = (w) => !w.en && !w.blobs && w.nums && w.cards === "Word" && (w.dflt === null || (w.dflt === "step" && !w.chosen));
+ const p0 = await pill(), w0 = await switches();
+ check("R1  the pill stands in the toggles row; it says \"default\" and cannot be pressed only while the switches stand at their default and nothing is picked",
+   !!p0 && p0.inRow && p0.disabled === atDefault(w0) && p0.state === (atDefault(w0) ? "default" : ""), `${JSON.stringify(p0)} · switches ${JSON.stringify(w0)}`);
+@@ -102,53 +105,45 @@ check("R3  reset forgets the pick: the card is closed, every line on the page is
+   !!pk && same(first, after) && !hudOpen && p2.disabled && p2.state === "default",
+   `${diff(first, after).slice(0, 3).join("; ") || "lines as first drawn"} · ${Object.keys(after).length} sections · pill ${JSON.stringify(p2)}`);
+ const settingsAfter = await switches();
+-const stored = await p.evaluate(() => { try { return { mode: localStorage.getItem("fh.mode"), nums: localStorage.getItem("fh.nums"), dict: localStorage.getItem("fh.dict"), dflt: localStorage.getItem("fh.defaults"), second: localStorage.getItem("fh.defaults.second") }; } catch { return null; } });
++const stored = await p.evaluate(() => { try { return { mode: localStorage.getItem("fh.mode"), nums: localStorage.getItem("fh.nums"), dflt: localStorage.getItem("fh.defaults"), second: localStorage.getItem("fh.defaults.second") }; } catch { return null; } });
+ const autoBack = await p.evaluate(() => !window.__default || !window.__default.book || (window.__default.second === window.__default.auto && !Object.keys(window.__default.chosen || {}).length));
+-check("R4  reset puts the switches at their default: the English reader off, blobs off, card numbering on, the concordance hud off, STEP with the book's own second",
++check("R4  reset puts the switches at their default: the English reader off, blobs off, card numbering on, STEP with the book's own second",
+   settingsBefore.en && settingsBefore.blobs && !settingsBefore.nums && (settingsBefore.dflt === null || settingsBefore.dflt === "ubs") && atDefault(settingsAfter) && autoBack && !!stored && stored.mode === "he" && stored.nums === "on"
+     && (settingsAfter.dflt === null || (stored.dflt === "step" && stored.second === null)),
+   `before ${JSON.stringify(settingsBefore)} · after ${JSON.stringify(settingsAfter)} · kept ${JSON.stringify(stored)}`);
+ 
+-// R5: the concordance's dropdown
+-await p.click("#dictPill"); await p.waitForTimeout(200);
+-let r5 = null;
+-for (let i = 0; i < 30 && !r5; i += 1) {
+-  const ok = await p.evaluate((i) => { const wb = [...document.querySelectorAll(".he-text .wb:not(.mark)")].filter((x) => x.querySelector(".g:not(.bare)") && !x.__run)[i]; if (!wb) return false; wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w")).click(); return true; }, i);
+-  if (!ok) break;
+-  if (!(await waitFor("#hud .dict-tab table", 15000))) { await p.keyboard.press("Escape"); continue; }
+-  await waitFor('#hud > .rows .b-read .r-pills button[aria-pressed="true"]', 8000); await p.waitForTimeout(500);
+-  const before = await lineOf();
+-  await p.evaluate(() => { const b2 = document.querySelector("#hud .dict-tab tr.pick .r-pills button[aria-expanded=\"false\"]"); if (b2) b2.click(); });
+-  await p.waitForTimeout(300);
+-  const text = await p.evaluate(() => { const x = [...document.querySelectorAll("#hud .dict-tab tr.sub.reads .opts:not(.rest) .opt .r-pills button")].find((y) => y.getAttribute("aria-pressed") !== "true"); if (!x) return null; const t = x.textContent.trim(); x.click(); return t; });
+-  if (!text) { await p.keyboard.press("Escape"); continue; }
+-  await p.waitForTimeout(1200);
+-  const moved = await lineOf();
+-  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+-  const counted = await pill();
+-  await p.click("#resetPill"); await p.waitForTimeout(1500);
+-  r5 = { before, text, moved, counted, back: await lines(), p3: await pill(), dict: await p.evaluate(() => document.getElementById("dictPill").getAttribute("aria-pressed")) };
+-}
+-check("R5  with the concordance on, a pick from its dropdown is counted, and reset puts the line back and the concordance off",
+-  !!r5 && r5.moved.includes(r5.text) && /^1 picked$/u.test(r5.counted.state) && same(first, r5.back) && r5.p3.state === "default" && r5.dict === "false",
+-  r5 ? `"${r5.before}" -> "${r5.moved}" · counted ${r5.counted.state} · after reset ${diff(first, r5.back).slice(0, 2).join("; ") || "lines as first drawn"} · concordance ${r5.dict === "true" ? "still on" : "off"}` : "no dropdown pick found");
++// R5: the other cards checked, and a pick on the word's card
++const box = (id) => p.evaluate((x) => { const y = document.getElementById(x); if (!y || y.disabled) return false; y.click(); return true; }, id);
++const pressed5 = (await box("cardsConc")) && (await box("cardsExp")); await p.waitForTimeout(600);
++const w5 = await switches(), pk5 = await pickOnCard(0);
++await p.keyboard.press("Escape"); await p.waitForTimeout(300);
++const counted5 = await pill();
++await p.click("#resetPill"); await p.waitForTimeout(1500);
++const back5 = await lines(), p5 = await pill(), a5 = await switches();
++check("R5  with Concordance and Experimental checked, a reading picked on the word's card is counted, and reset puts the line back and the cards back to Word alone",
++  pressed5 && w5.cards === "Word Conc Exp" && !!pk5 && pk5.after !== pk5.before && /1 picked/u.test(counted5.state) && same(first, back5) && p5.state === "default" && a5.cards === "Word",
++  `cards ${w5.cards} · ${pk5 ? `"${pk5.before}" -> "${pk5.after}"` : "no reading to pick"} · counted ${JSON.stringify(counted5.state)} · after reset ${diff(first, back5).slice(0, 2).join("; ") || "lines as first drawn"} · cards ${a5.cards}`);
+ // R6: the title's word
+-const titleNow = () => p.evaluate(() => { const wb = document.querySelector("#workTitle .he-t .wb"); if (!wb) return null; const g = wb.querySelector(":scope > .g"); const c = g ? g.cloneNode(true) : null; if (c) c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return { line: c ? c.textContent.trim() : "", chosen: wb.classList.contains("chosen") }; });
+-let r6 = null;
+-await p.click("#dictPill"); await p.waitForTimeout(200);
++const titleNow = () => p.evaluate(() => { const wb = document.querySelector("#workTitle .he-t .wb"); if (!wb) return null; const g = wb.querySelector(":scope > .g"); const c = g ? g.cloneNode(true) : null; if (c) c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return { line: c ? c.textContent.trim() : null, chosen: wb.classList.contains("chosen") }; });
+ const title0 = await titleNow();
+-if (title0) {
++if (!title0) check("R6  the title's word", false, "no title word on this page");
++else {
+   await p.evaluate(() => { const wb = document.querySelector("#workTitle .he-t .wb"); wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w") || wb).click(); });
+-  await waitFor('#hud > .rows .b-read .r-pills button[aria-pressed="true"]', 10000); await p.waitForTimeout(500);
++  await waitFor('#hud > .rows .b-read .r-pills button[aria-pressed="true"]', 10000); await p.waitForTimeout(700);
++  const before = await lineOf();
+   const text = await p.evaluate(() => { const x = [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")].find((y) => y.getAttribute("aria-pressed") !== "true"); if (!x) return null; const t2 = x.textContent.trim(); x.click(); return t2; });
+-  await p.waitForTimeout(1000); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+-  const moved = await titleNow();
++  await p.waitForTimeout(1000);
++  const moved = await lineOf();
++  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
++  const counted6 = await pill();
+   await p.click("#resetPill"); await p.waitForTimeout(1500);
+-  r6 = { title0, text, moved, back: await titleNow(), pill: await pill() };
++  const title1 = await titleNow(), back6 = await lines(), p6 = await pill();
++  const noPlace = !text && await p.evaluate(() => /No card: this title does not stand/u.test(document.body.innerText));
++  if (noPlace) console.log("  --  R6 not judged: this book's title does not stand in its first verse");
++  else check("R6  a reading picked on the title's word goes back too: the title and every line as first drawn",
++    !!text && moved !== before && /^1 picked$/u.test(counted6.state) && title1.line === title0.line && title1.chosen === title0.chosen && same(first, back6) && p6.state === "default",
++    text ? `"${before}" -> "${moved}" · counted ${JSON.stringify(counted6.state)} · the title "${title0.line}" -> "${title1.line}" · ${diff(first, back6).slice(0, 2).join("; ") || "lines as first drawn"}` : "no reading to pick on the title's card");
+ }
+-check("R6  the book's title word goes back too, its chosen mark with it",
+-  !title0 || (!!r6 && !!r6.text && r6.moved.line !== r6.title0.line && r6.back.line === r6.title0.line && r6.back.chosen === r6.title0.chosen && r6.pill.state === "default"),
+-  title0 ? (r6 ? `"${r6.title0.line}" -> "${r6.moved.line}" (${r6.moved.chosen ? "chosen" : "not chosen"}) -> "${r6.back.line}" (${r6.back.chosen ? "chosen" : "not chosen"})` : "no reading to pick on the title's card") : "no title word on this page");
+ // R1 among the default sources: from the default, a source other than STEP takes the pill off "default"; STEP
+ // back opens its note (an unlit pill pressed opens the note), which is away from the default too, and STEP pressed
+ // again closes it and puts the pill on "default" again. A second the reader chooses is away from the default for
 diff --git a/reader/tools/check-ruled-equals-first-paint-v1.mjs b/reader/tools/check-ruled-equals-first-paint-v1.mjs
 index f1a7ae7c39..c9e42a2327 100644
 --- a/reader/tools/check-ruled-equals-first-paint-v1.mjs
@@ -11220,7 +11432,7 @@ index 1296b4f4e8..af18a06dfb 100644
    }
    check("G4  no witnessed entry opens with Strong's sign where the key's pool at rest holds a plain reading, and each column's receipt types for the sign the refusals the shipped input gives, and off the scope none",
 diff --git a/reader/tools/check-source-switch-v1.mjs b/reader/tools/check-source-switch-v1.mjs
-index 3674be3d0c..3fadf53a45 100644
+index 3674be3d0c..31892e9e6d 100644
 --- a/reader/tools/check-source-switch-v1.mjs
 +++ b/reader/tools/check-source-switch-v1.mjs
 @@ -1,5 +1,6 @@
@@ -11230,15 +11442,16 @@ index 3674be3d0c..3fadf53a45 100644
  // GUARDS: source-switch-rule-v1-a-reading-remembers-who-carried-it
  // GUARDS: source-short-names-rule-v1-a-shelf-chip-wears-a-short-name-this-record-keeps-and-the-full-name-on-press
  //
-@@ -44,6 +45,7 @@ import { onlyLeaders } from "./place-leaders-v1.mjs";
+@@ -44,6 +45,8 @@ import { onlyLeaders } from "./place-leaders-v1.mjs";
  import { lineOfPill } from "./card-readings-v1.mjs";
  import { readFileSync, existsSync, readdirSync } from "node:fs";
  import { gunzipSync } from "node:zlib";
++import { join } from "node:path";
 +import { unpackLeaders } from "./lattice-lib-v1.mjs";
  
  let bad = 0;
  const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
-@@ -56,7 +58,7 @@ for (const z of zonesServed()) {
+@@ -56,7 +59,7 @@ for (const z of zonesServed()) {
  if (!ZONE) { console.log("SKIPPED — no served zone carries the source switches' receipt; run tools/regloss-zone.mjs"); process.exit(3); }
  const rec = zone.emitted_from.toggles.sources;
  // the lattice sidecar, for what the line reads under the default pointing
@@ -11247,7 +11460,7 @@ index 3674be3d0c..3fadf53a45 100644
  const spanJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/u, "");
  // WHAT THE LINE READS AND WHO CARRIES IT, for a word standing alone under
  // "oldest first" with the pointing kept ("only", the default): a graded
-@@ -110,7 +112,7 @@ await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) l
+@@ -110,7 +113,7 @@ await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) l
  // check-line-reads-the-place-v1)
  await p.addInitScript(() => { try { if (!localStorage.getItem("fh.signs")) localStorage.setItem("fh.signs", "printed"); } catch { /* a device that remembers nothing still reads */ } });
  p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
@@ -11256,6 +11469,27 @@ index 3674be3d0c..3fadf53a45 100644
  await p.waitForSelector("section.seg .he-text .wb");
  await p.waitForTimeout(600);
  console.log(`— ${ZONE} —`);
+@@ -156,8 +159,8 @@ const rail = await p.evaluate(() => {
+     dead: row.classList.contains("dead"),
+     n: chips.length,
+     allOn: chips.every((c) => c.getAttribute("aria-pressed") === "true"),
+-    // a ledger id (M12, MSAM1) or the piece store's (PIECE:TAHOT, the lane's m id)
+-    withIds: chips.filter((c) => /^(M[A-Z]*\d+|PIECE:[A-Z]+)( (M[A-Z]*\d+|PIECE:[A-Z]+))*$/u.test(c.dataset.ids || "")).length,
++    // a ledger id (M12, MSAM1) or the piece store's (PIECE:TAHOT, the lane's m id), or the BSB's (data/source-suggested)
++    withIds: chips.filter((c) => /^(M[A-Z]*\d+|PIECE:[A-Z]+|BSB)( (M[A-Z]*\d+|PIECE:[A-Z]+|BSB))*$/u.test(c.dataset.ids || "")).length,
+     keys: chips.map((c) => c.dataset.key),
+     // what each chip says its switch costs, read off the chip — the two
+     // numbers by value, in whatever words, never by the shape of a separator.
+@@ -185,6 +188,9 @@ const said = (j) => (typeof j.lines_change === "number" ? { changes: Number(j.li
+ for (const [k, ids] of idsByKey) { const j = joint && joint[[...ids].sort().join(" ")]; if (j) costOf.set(k, said(j)); }
+ // a key only beside the store costs nothing on the line; a key the store
+ // also carries keeps the store's price (its piece rows move no line)
++// (and the BSB, a chip since ship 31: its readings are a file of their own, data/source-suggested, and never the line at rest)
++const SUGGESTED = existsSync(join("data", "source-suggested", "index.json")) ? JSON.parse(readFileSync(join("data", "source-suggested", "index.json"), "utf8")).m || null : null;
++if (rail && rail.keys.includes("bsb") && SUGGESTED) { ovIds.add("BSB"); ovKeys.add("bsb"); }
+ for (const k of ovKeys) if (!idsByKey.has(k)) costOf.set(k, { changes: 0, darkens: 0 });
+ const wrongCost = rail ? rail.keys.filter((k) => {
+   const want = costOf.get(k), said = (rail.said || {})[k] || [];
 diff --git a/reader/tools/check-span-grade-v1.mjs b/reader/tools/check-span-grade-v1.mjs
 index cd00e8e370..934d4ddb87 100644
 --- a/reader/tools/check-span-grade-v1.mjs
@@ -12444,6 +12678,44 @@ index 903f1d32ff..6debe5a31f 100644
  await b.close();
  console.log(bad ? `\n${bad} FAILED` : "\nall green");
  process.exit(bad ? 1 : 0);
+diff --git a/reader/tools/check-word-address-v1.mjs b/reader/tools/check-word-address-v1.mjs
+index 5290166c16..49ea5f8dca 100644
+--- a/reader/tools/check-word-address-v1.mjs
++++ b/reader/tools/check-word-address-v1.mjs
+@@ -20,6 +20,7 @@
+ // Usage: node tools/check-word-address-v1.mjs [url]
+ import { readFileSync, existsSync } from "node:fs";
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
++import { asked, OLDER } from "./older-card-v1.mjs";
+ import { defaultZoneUrl, zoneIdOf, zonesOnDisk } from "./zones-on-disk-v1.mjs";
+ let bad = 0;
+ const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  \u00B7  " + d : ""}`); };
+@@ -33,9 +34,9 @@ const p = await ctx.newPage();
+ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+ await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.nums", "on"); } catch { /* fresh reader */ } });
+ const letters = (s) => [...String(s || "")].filter((c) => c >= "\u05D0" && c <= "\u05EA").join("");
+-const land = async (book, hash) => {
++const land = async (book, hash, how = {}) => {
+   // (the card numbering asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
+-  await p.goto(`${BASE}?b=${book}&nums=on#${hash}`, { waitUntil: "networkidle" });
++  await p.goto(asked(`${BASE}?b=${book}&nums=on#${hash}`, how), { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   const t0 = Date.now(); while (Date.now() - t0 < 12000 && !(await p.$("#hud .head .wn"))) await p.waitForTimeout(100);
+   await p.waitForTimeout(300);
+@@ -78,8 +79,11 @@ const land = async (book, hash) => {
+     if (list.length) { span = { book, ...list[0] }; break; }
+   }
+   if (span) {
+-    const r = await land(span.book, `${span.ref}:${span.first}`);
+-    check(`W2  #${span.ref}:${span.first} opens the span's card, its head ${span.ref}:${span.first}\u2013${span.last}`, r.verse === span.ref && r.head === `${span.ref}:${span.first}\u2013${span.last} \u25C2`, `verse ${r.verse} \u00B7 head "${r.head}" \u00B7 ${r.he}`);
++    // at rest the word opens its own card (words-stand-alone-rule-v1, ship 24); the span's card is the older card's
++    const own = await land(span.book, `${span.ref}:${span.first}`);
++    check(`W2  #${span.ref}:${span.first} at rest opens the word's own card, its head ${span.ref}:${span.first}`, own.verse === span.ref && own.head === `${span.ref}:${span.first} \u25C2`, `verse ${own.verse} \u00B7 head "${own.head}" \u00B7 ${own.he}`);
++    const r = await land(span.book, `${span.ref}:${span.first}`, OLDER);
++    check(`W2  #${span.ref}:${span.first} on the older card opens the span's card, its head ${span.ref}:${span.first}\u2013${span.last}`, r.verse === span.ref && r.head === `${span.ref}:${span.first}\u2013${span.last} \u25C2`, `verse ${r.verse} \u00B7 head "${r.head}" \u00B7 ${r.he}`);
+   } else console.log("  --  W2 skipped: no span store places a span in any zone on disk");
+ }
+ // W3: a word standing after a mark, found on the page (sections build as
 diff --git a/reader/tools/check-word-senses-v1.mjs b/reader/tools/check-word-senses-v1.mjs
 index bf4fc21f6d..d6e5977be8 100644
 --- a/reader/tools/check-word-senses-v1.mjs
@@ -12778,6 +13050,21 @@ index 8e79c5b1be..ded7f58849 100644
    "gloss_layer.language_admission": "tools/redrive-zone-gloss-v1.mjs",
    "gloss_layer.reprojected": "tools/regloss-zone.mjs",
    "span_layer.projected_by": "tools/respan-zone-v1.mjs",
+diff --git a/reader/tools/compare-place-answers-page-with-resting-lines-v1.mjs b/reader/tools/compare-place-answers-page-with-resting-lines-v1.mjs
+index 4c0b1da25d..e568338ee6 100644
+--- a/reader/tools/compare-place-answers-page-with-resting-lines-v1.mjs
++++ b/reader/tools/compare-place-answers-page-with-resting-lines-v1.mjs
+@@ -84,8 +84,8 @@ const STANDS_ALONE = "the live page stands a maqaf word alone at rest, and a wor
+ // the words this tool lists itself: book, verse, the word's place among the verse's entries, the cause
+ // (Judges 19:13 entry 2, «the live line is another source's», left the list with ship 24: the word carries STEP's
+ // row at its place, tools/apply-place-lines-v1.mjs. The two words of TWO_SIGNS are words that stand alone since.)
+-const ALSO = [["ii-samuel", "5:8", 9], ["isaiah", "10:15", 12], ["genesis", "18:5", 9], ["genesis", "19:8", 25], ["genesis", "33:10", 14], ["genesis", "38:26", 7],
+-  ["numbers", "10:31", 8], ["numbers", "14:43", 9], ["judges", "6:22", 13], ["ii-samuel", "18:20", 18], ["jeremiah", "29:28", 2], ["jeremiah", "38:4", 11]].map((x) => [...x, STANDS_ALONE]);
++// (the words are data/place-answers-v1/lines-standing-alone-v1.tsv: no tool names a work in its own source)
++const ALSO = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "place-answers-v1", "lines-standing-alone-v1.tsv"), "utf8").trim().split("\n").slice(1).map((l) => { const [book, verse, entry] = l.split("\t"); return [book, verse, Number(entry), STANDS_ALONE]; });
+ // the credit the live reader gives a line it made of STEP's own parts
+ const STEPS_CREDIT = "PIECE:TAHOT";
+ // the places' verdicts, as that tool writes them
 diff --git a/reader/tools/derive-fold-strike-landing-v1.mjs b/reader/tools/derive-fold-strike-landing-v1.mjs
 index caa6bf273f..c47adb9118 100644
 --- a/reader/tools/derive-fold-strike-landing-v1.mjs
