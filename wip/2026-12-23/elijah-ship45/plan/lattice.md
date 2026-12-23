@@ -19,3 +19,8 @@ Working notes (to be rewritten as the plan):
 - pg of Genesis 14:17 already carries «Kedor-laomer» in the tree (project-piece-gloss writes pg, not the lattice).
 - check-stems-extension B3 (with --extension) will fail on folded rows: must learn round 27/28's folds.
 - hg: 1,984 of 13,770 lemmas of Ruth+Genesis have a first card whose source rests shut; every one has a later card that rests open, 1,688 of them of the same tier and score. 931 hg would be a text of >60 words (a whole BDB entry).
+- FOUND, IMPORTANT: hg as a whole row's text swells the ZONE (loaded at rest): genesis.bin 1.03 MB -> 2.67 MB gz, ruth.bin 127 -> 272 KB. Must be written once each (a table), not on every word. Sidecar genesis 1.56 -> 2.28 MB (o.* leaders are whole entries now: 408 -> 995 KB gz) - that half is the store's doing, not the lattice's.
+- draft now also: keepsItsSense/bdb_entry not followed, names of no served row let go (Ruth: 3,480), leaders unchanged against the control.
+- emit-lane-state/check-lane-state read source.schema + source.generated of the sidecar: keep those two names.
+- ZONE_LATTICE_V2 drafted and proved (lattice-lib-v1.mjs draft: leadersTable/packLeaders/unpackLeaders/readSidecar): each leader once in `leads`, hg a number of that list. Genesis: zone 963 KB (live 1,031), sidecar 1,901 KB (live 1,559; 2,314 unpacked); unpack gives every record back equal (Ruth, Genesis: 0 other). Read+unpack 171 ms in node for Genesis.
+- check-lattice-projection-v1.mjs drafted for v13 (patch-check-projection.py -> tools/): all 13 laws pass on the drafted Ruth and Genesis with --lattice (24 s for 2 books).

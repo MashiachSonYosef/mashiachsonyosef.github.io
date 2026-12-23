@@ -114,6 +114,10 @@ edit(P, '''import { readFileSync, readdirSync, existsSync } from "node:fs";
 ''', '''import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 ''')
+edit(P, '''    const dOk = litRows.some((r) => r.slots[2].trim() === got.d.trim());
+''', '''    // (the record as the page prints a text: one closing period dropped, spanJoin; a whole entry closes with one)
+    const dOk = litRows.some((r) => [r.slots[2].trim(), spanJoin(r.slots[2]).replace(/\\.$/u, "").trim()].includes(got.d.trim()));
+''')
 edit(P, '''  // S3: the first spaced place''', '''  // S8: a row_id folded into a record opens that record on the page (relay v250, a saved link)
   { const want = Object.fromEntries(Object.values(onDisk.keys || {}).flat().flatMap((r) => [r.row_id, ...(r.folded || [])].map((id) => [id, r.row_id])));
     const off = await p.evaluate((want) => Object.entries(want).filter(([id, at]) => ((window.__spanRow ? window.__spanRow(id) : null) || {}).row_id !== at).map(([id]) => id), want);

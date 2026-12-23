@@ -1,0 +1,3 @@
+import { readSidecar } from "./run/lattice-lib-v1.mjs"; import fs from 'node:fs'; import zlib from 'node:zlib';
+const D = new URL('.', import.meta.url).pathname;
+for (const b of ['ruth', 'genesis']) { const t = performance.now(), x = readSidecar(D + `out/${b}.lattice.bin`), ms = performance.now() - t, y = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + `out-v1/${b}.lattice.bin`))); const J = JSON.stringify; let off = 0; for (const [k, g] of Object.entries(y.grades)) { const h = x.grades[k]; if (!h || J(h.o) !== J(g.o) || J(h.e) !== J(g.e) || J(h.v) !== J(g.v) || h.g !== g.g || J(h.n) !== J(g.n)) off++; } console.log(b, 'surfaces', Object.keys(y.grades).length, 'other after unpack', off, 'leads', x.leads.length, 'read+unpack ms', Math.round(ms)); }

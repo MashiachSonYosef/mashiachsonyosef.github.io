@@ -117,13 +117,43 @@ cut('    else if (!L.in_routes || !Array.isArray(L.sorted_route_index)','    // 
       // THE CREDIT IS THE ROW'S: its source's label and license, and the year of its own words, said only where the row states one
       else {
         const src = store.index.m_sources[top.row[3]], y = String(top.row[4] ?? "");
-        w.hg = String(top.row[1]); w.hm = { m: src.label, lic: src.licensePosture, y: /^\\d{4}$/u.test(y) ? Number(y) : null };
-        stats.hg += 1; if (w.hm.y === null) stats.hm_year_unsaid += 1;
+        // written once in the sidecar's list of leaders (ZONE_LATTICE_V2): a whole entry on every word of a headword more than doubled the zone
+        const year = /^\\d{4}$/u.test(y) ? Number(y) : null;
+        w.hg = leaders.numberOf([String(top.row[1]), src.label, src.licensePosture, year]);
+        stats.hg += 1; if (year === null) stats.hm_year_unsaid += 1;
       }
     }
 ''')
+# ---- the stems follow a retext that keeps the row's sense, and a name of no served row gives nothing
+sub('import { STEMS_CARRIED_RULE_ID, keysAskedWithStems } from "./stems-carried-v1.mjs";','import { STEMS_CARRIED_RULE_ID, keysAskedWithStems, keepsItsSense } from "./stems-carried-v1.mjs";')
+sub('import { RECORD_FILE } from "./row-strikes-follow-v1.mjs";','import { RECORD_FILE, readRowStrikes } from "./row-strikes-follow-v1.mjs";')
+sub('// the row off the store, and a re-key moved it to another key and rank:\n// neither is followed here. A name followed onto another name either file\n// gives is refused.\nlet stemsFollowed = 0;\n','// the row off the store, and a re-key moved it to another key and rank:\n// neither is followed here. A name followed onto another name either file\n// gives is refused.\n//\n// A RETEXT THAT GAVE A ROW ITS WHOLE ENTRY IS NOT FOLLOWED (ship 45, relays v236 and v246): BDB\'s row had been one\n// sense of an entry, and its stems are that sense\'s; the row is the whole entry now, which reads under every stem BDB\n// gives it. A row whose stems no source names is never another stem\'s, so it stands (keepsItsSense, stems-carried-v1).\n//\n// A NAME OF NO ROW GIVES NOTHING: a line that names a row the store no longer serves (folded, struck, re-keyed) is let\n// go, so the sidecar carries no stems nothing asks. The rows of a dictionary beside the store are not the store\'s to ask.\nlet stemsFollowed = 0, stemsLetGo = 0;\n')
+sub('  const recordPath = join(storeDir, "..", RECORD_FILE);\n','')
+cut('  if (existsSync(recordPath)) {','  for (const [k, held] of Object.entries(stemsByKey)) {','''  for (const r of (readRowStrikes(join(storeDir, "..")) || {}).rounds || []) for (const x of r.rows || []) {
+    if (x.action !== "retext" || x.folded_into || typeof x.to_text !== "string" || !keepsItsSense(x) || !Object.prototype.hasOwnProperty.call(stemsByKey, x.key)) continue;
+    const at = `${x.key}\\u0001${x.m}\\u0001${x.rank}`;
+    (retextsOf.get(at) || retextsOf.set(at, []).get(at)).push([x.route, x.to_text]);
+  }
+''')
+sub("      stemsFollowed += 1;\n    }\n  }\n}\n","""      stemsFollowed += 1;
+    }
+  }
+  for (const [k, held] of Object.entries(stemsByKey)) {
+    const served = new Set((store.routesWhole(k) || []).map((r) => stemsId(r[3], r[0], r[1]))), ext = extensionIdsByKey.get(k);
+    for (const id of Object.keys(held)) if (store.index.m_sources[id.slice(0, id.indexOf("\\u0001"))] && !served.has(id)) { delete held[id]; if (ext) ext.delete(id); stemsLetGo += 1; }
+    if (!Object.keys(held).length) { delete stemsByKey[k]; extensionIdsByKey.delete(k); }
+  }
+}
+""")
+sub('const stemsCarriedSaid = { rule: STEMS_CARRIED_RULE_ID, ','const stemsCarriedSaid = { rule: STEMS_CARRIED_RULE_ID, names_of_no_served_row: stemsLetGo, ')
+sub('if (stemsFollowed) console.log(`  stems: ${stemsFollowed}','if (stemsLetGo) console.log(`  stems: ${stemsLetGo} line(s) on this book\'s keys name a row the store no longer serves, let go`);\nif (stemsFollowed) console.log(`  stems: ${stemsFollowed}')
+# ---- the list of leaders
+sub('import { LATTICE_RULE_ID, SIDECAR_SCHEMA, fnv1a } from "./lattice-lib-v1.mjs";','import { LATTICE_RULE_ID, SIDECAR_SCHEMA, fnv1a, leadersTable, packLeaders } from "./lattice-lib-v1.mjs";')
+sub('const grades = {};          // pointed surface','const leaders = leadersTable();   // each leader once, and each headword\'s first reading (ZONE_LATTICE_V2)\nconst grades = {};          // pointed surface')
+sub('writeFileSync(sidecarPath, gzipSync(Buffer.from(JSON.stringify(sidecar)), { level: 9 }));','writeFileSync(sidecarPath, gzipSync(Buffer.from(JSON.stringify(packLeaders(sidecar, leaders))), { level: 9 }));')
+sub('  grade_chars: {','  leads_say: "each leader once, [reading, source label, license key, year]: o.m, o.x, o.c, o.s and v[...].c name one by its number; o.l, o.la, e[...].l and e[...].la are [its number, the sorted ids of the kept rows carrying it]; and a word\'s hg on the zone is a number of the same list, the headword\'s first reading (unpackLeaders, tools/lattice-lib-v1.mjs)",\n  grade_chars: {')
 # ---- the sidecar
-cut('  source: { ledger: "moses-ledgers/lattice-v12/"','  fingerprint:','''  source: { ledger: "v2/ledgers/all/lattice-v13/", relay: lattice.pin.relay, pin: `${LATTICE_HOME}/PIN.json`, name: latticeReceipt.name, written: latticeReceipt.written, store_version: latticeReceipt.store_version,
+cut('  source: { ledger: "moses-ledgers/lattice-v12/"','  fingerprint:','''  source: { ledger: "v2/ledgers/all/lattice-v13/", relay: lattice.pin.relay, pin: `${LATTICE_HOME}/PIN.json`, schema: latticeReceipt.name, generated: latticeReceipt.written, store_version: latticeReceipt.store_version,
     positions: { path: positionsFile(slug), sha256: latticeReceipt.files[positionsFile(slug)].sha256, bytes: latticeReceipt.files[positionsFile(slug)].bytes },
     ...Object.fromEntries(Object.entries(CORPUS_FILES).map(([k, f]) => [k, { path: f, sha256: latticeReceipt.files[f].sha256, bytes: latticeReceipt.files[f].bytes }])),
     receipt: { path: lattice.pin.receipt.file, sha256: lattice.pin.receipt.sha256 }, joined },
