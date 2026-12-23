@@ -1,4 +1,4 @@
-# Ship 45, area store: done (IN PROGRESS, kept current)
+# Ship 45, area store: DONE (23 December 2026)
 
 ## Landed
 - names v4 (list, rule, receipt), names v3 (rule, receipt), row entries v1.4 (rule, receipt, moves) and v1.3 (rule, receipt), lists v1.2 (list, rule, receipt), pointer map v1.5 and v1.6, with the three PIN.json of v246. Script: v45/work/store-land-lists.sh.
@@ -21,3 +21,30 @@
 - made spaces: data/made-spaces/PIN.json reads one list now, Strong's M9 in relay v230.3's reissue (data/made-spaces/made-spaces-v230.3/, the list the served closes were laid from); relay v178's (M46) stands under no_longer_read, v188.1's under replaces, words_back stays for check-words-back. check-made-spaces M1-M9 pass: M3 (4,865 rows carry closes; 740 words-back rows inside their entries), M4 (the index's record is its last run's, of 20 November, held to that run's receipt; the apply tool does not run on this store), M5 (M9's counts are the receipt's exactly, no round since having touched a row of the source).
 - check-sense-openings: O3 (2,008 openings in their whole entries: 1,783 letter for letter, 216 word by word, 9 neither, as known; no row marked), O4 (the index's record is its last run's, as its receipt has it), new page law O10 in place of O7-O9 while no row is marked.
 - check-ledger-divisions D3 for a store of whole units: every row read, none divided, a print slot is exactly the print step's (514 no pill, 112 their own words with the file's marks off); 8 M4 and 2 M3 rows print where the step gave no pill, held by count.
+- check-dictionary-kinds K6: 1,706 rows carry the category, 940 folded lines read at the meanings that took their gloss. K3's laws wait on the round's zones and sidecars.
+- check-source-years: apply-source-years run (0 years move), Y1-Y5 pass; HELD.json says what v246's rows carry (1855), the owner's 1848 and that the choice is his.
+- Every law above shown red on broken copies (v45/work/break-all.mjs in a tree of brk.sh: one row's words lost, a fact of no name, a wrong work, a division slot, a close taken off, an `opens` laid, an index total moved, a pointer resolved otherwise, a collocation taken off; the record and a retired list tampered for W7 and M1).
+- apply-ledger-divisions and apply-sense-openings now refuse in words on a store of whole entries (either would cut or mark one); apply-made-spaces refuses already. PIPELINE.md: one paragraph.
+- check-ledger-divisions D5 picks a row whose pill is its own text (a UBS meaning's text is its definition).
+
+## State of the area's checks, node laws, on the tree at 12:10 (v45/work/mine.log)
+Green: store-pinned, store-continuity (12), names-gate N1-N7, form-of F0-F15 (node), ledger-divisions D1-D4, D8, made-spaces M1-M9, sense-openings O1-O6, fold-strike-landing, audit-calls, landings, source-years, own-pointing, route-store-exact-k, every-reading-licensed; entry-gate E1-E6, E14, E16; dictionary-kinds K1, K2, K6; words-back W1-W7.
+Red until the round lays zones and sidecars over this store: words-back W8, entry-gate E7 E8 E15, dictionary-kinds K3. Proof they settle: over the lattice area's projected Ruth and Genesis W8, E8, E15 are green and E7 too but for Genesis' 2 read words, which the round's read-words step lays.
+
+## The lead runs, in order
+1. Nothing before the round for the store: lists, pins, records and manifest stand. Do NOT run apply-ledger-divisions, apply-sense-openings, apply-made-spaces, strike-rows, apply-route-delta.
+2. If tools/gloss-store-v1.mjs or data/names change again: `node tools/bake-form-of-pills-v1.mjs`, then `node tools/check-form-of-v1.mjs` (F13 counts the fold over the store's readings; the page area's glosses for UBS moved it from 5 to 2 pills already).
+3. The round. Its records step pins the store again (emit-store-manifest).
+4. After the round, the node laws: `v45/work/noderun.sh check-words-back-v1.mjs`, `check-entry-gate-v1.mjs`, `check-dictionary-kinds-v1.mjs`; for E5, E7's second half and E16 whole:
+   ROW_ENTRIES_LEDGER=S/mo/moses-v246/v2/ledgers/all/reissue-v1/lists/row-entries-v1.4/row-entries-v1.4.jsonl
+   ROW_ENTRIES_LISTS=S/v45/in/lists/facts-slot-wiktionary-v1.1.tsv:S/v45/in/lists/facts-slot-t-v1.1.tsv
+   LATTICE_DIR=<the v13 folder>
+5. In a browser (never run here): entry-gate's card laws, names-gate N8 N9, form-of's card laws, ledger-divisions D5 D6 D7, made-spaces M10 M11, sense-openings O10 (new), dictionary-kinds K4 K5. The words each presses were found in the data for D5-D7, O10 and M10.
+
+## Left, and doubts
+- 4 places on 2 UBS rows of the collocation category where picks v2 picks the row and its picked_at does not name the place, so its reading rests shut there: genesis 31:47:5 (יגר rank 16), jeremiah 19:6:16, joshua 15:8:19, joshua 18:16:16 (גיא rank 31). A corpus-lane mend of the shards, not ours.
+- One landed UBS row (שלישי rank 4, «thirty») is a meaning UBS marks with a collocation, and carries no mark.
+- MACULA rows landed by v246 that are no words and would print as pills: ה rank 124 «?» (713 places), אם rank 155 «?», חליל rank 33 «`», ה ranks 139, 140 «(2019a=1886a+6483)», «(6997a=1886a+6997)». None stood in the store of ship 43. They are its file's own. Question for the lead / the owner.
+- 2 UBS rows carry an empty gloss at the end of their list (עקב rank 63, שפט rank 46): the page must make no pill of it.
+- tools/derive-ubs-collocations-v1.mjs refuses on picks v2's pin and its source files are not here: idle.
+- Superseded lists kept in the tree that no pinned read needs now (names v1 and v2 rows, row entries v1 to v1.2, the two older entry lists): 6.6 MB. A later ship may drop them; the made spaces' older lists are still read by M1 as the record.
