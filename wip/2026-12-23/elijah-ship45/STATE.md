@@ -40,3 +40,7 @@
 - After ROUND EXIT 0: data checks (language-leads, line-is-a-reading, witnessed-order --node --zone all, orders-together, lattice-projection, dictionary-kinds), pipeline manifest, look/titles.mjs, cards.mjs vs cards-live.json, then suite47 (SUITE=suite47 bash suite46.sh), lawdiff vs suite45, commit, push-45.
 - Fixed since: zh8 (UBS definition open), zh9 zh10 (a line read live keeps its words; source-switch S4 green).
 - Ship 46: headword hg "/" (3,950 words), orders sidecar failing silently, "reads first" changed with a card open leaves the old pill, letters.md 3 4 5.
+
+## Ship 45 PUSHED 21:40 UTC: main bc47e38dc9, gh-pages 638c994179
+- suite47: 6 red (live 49), none new but nothing-hard-wired (fixed: the count tool takes flags, output the same bytes) and nothing-unlanded (true until the push). Cards looked at against live.
+- Pages and live check passed 21:42 UTC. Next: ship 46 (list above), tree to be made from main bc47e38dc9; S/s45 is now the live tree.
