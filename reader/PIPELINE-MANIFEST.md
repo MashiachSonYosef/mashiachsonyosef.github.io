@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-11-16.
 
-**202 rules declared · 190 named by a check · 12 unguarded.**
+**203 rules declared · 191 named by a check · 12 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -138,6 +138,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `read-words-rule-v1-each-read-word-of-a-read-form-of-several-words-carries-its-own-entry-and-the-place-reads-their-pieces` | tools/apply-read-words-v1.mjs, tools/read-words-v1.mjs, zone.html, tools/project-lattice-v12-v1.mjs | check-read-words-v1 |
 | `reader-orders-rule-v1-the-orders-the-store-defines-are-projected-with-the-table-on-every-projection` | tools/regloss-zone.mjs | **UNGUARDED** |
 | `reading-order-rule-v1-the-first-reading-is-the-sorted-pools-first-and-not-the-stores-first-stored-row` | tools/check-card-opens-on-the-line-v1.mjs | check-card-opens-on-the-line-v1, check-first-reading-is-sorted-v1 |
+| `reading-place-rule-v1-a-book-comes-back-to-the-word-it-was-left-on` | zone.html | check-reading-place-v1 |
 | `readmission-rule-v1-a-source-our-own-label-struck-returns-on-what-its-own-source-says-it-is-for-the-rows-the-corpus-lane-lists` | tools/readmit-sources-v1.mjs, tools/emit-lane-state-v1.mjs, tools/project-lattice-v12-v1.mjs, tools/strike-language-v1.mjs | check-readmission-v1, check-language-admitted-v1 |
 | `refusals-gate-rule-v1-a-book-is-served-when-no-line-of-the-frame-refuses-a-position-of-it` | tools/build-front-door-v1.mjs, tools/emit-zone-store-v1.mjs, tools/zones-on-disk-v1.mjs | check-c0-refusals-v1, check-nothing-unlanded-v1 |
 | `regloss-rule-v1-project-the-store-over-a-zones-own-keys` | tools/regloss-zone.mjs | check-page-agrees-with-store-v1 |
