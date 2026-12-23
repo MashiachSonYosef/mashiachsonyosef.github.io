@@ -5,7 +5,12 @@
 - [x] Implementation DONE 12:31 UTC (all six done/*.md written). Safety commit: branch ship45-wip in S/s45. Round: S/v45/round45.sh <steps>, zones step started 12:33 (S/v45/round-zones.log), then stamps,search,defaults,translit,records,lines,chain,titles,door one after another; what to run between is in done/*.md «lead runs». Implementation was: workflow run wf_2256493c-559, script /root/.claude/projects/-home-user-mashiachsonyosef-github-io/c72302ec-11e7-5b6d-a5ab-47bb077585fe/workflows/scripts/ship45-build-wf_2256493c-559.js (resume with resumeFromRunId; builders also carry on from done/<area>.md)
 - [ ] Round, checks, compare, ship
 
-## Ship 44 (goes live first)
+## Ship 44: LIVE 13:0x UTC, main 972b032c88, gh-pages 45c6de4a91, live check passed. (history below)
 - Its first full run caught a fault in my own hold; rewritten (S/v44/zone-ship44.html is the page as it now stands). S/v44/both.sh: rebuild, place check x3, suite45 in three lanes; resumable (rerun the lanes of S/v44/suite.sh WITHOUT its rm line). State: S/v44/final.state.
 - Then: lawdiff vs S/s32w/suite44/logs, commit with S/v44/ship44-commit.txt, S/v44/push-44.sh, confirm Pages + live check.
 - After workflow 1 ends: copy S/v44/zone-ship44.html and tools/check-reading-place-v1.mjs over S/s45's (S/s45 has the first, faulty hold).
+
+## Ship 45 now (13:05 UTC)
+- Zones step done, 1015 s, log round-zones.log. Data checks: S/v45/after/run.sh a|b, verdicts in after/verdicts.txt. N3 of check-line-is-a-reading is red only on fixture-* zones (not served): make it read served zones.
+- COMMENTARY LINES: half of 84,037 commentary words read otherwise than live (look/freq.txt); oldest-first now lets MACULA 2022 lead STEP (no year): son=>grain, Moses=>debt. Prototype: STEP's own most common line for the letters, its Aramaic passages first (look/step-aramaic.mjs, .txt): on, from, he said, David, Solomon. It is the owner's rule to choose: ASK, then only the commentary zones are glossed again (no lattice), then records and door.
+- Next: round45.sh stamps,search,defaults,translit,records,lines,chain,titles,door; look/cards.mjs <tree> <out> for the before/after of cards; suite45b on s45; rebase on 972b032c88.
