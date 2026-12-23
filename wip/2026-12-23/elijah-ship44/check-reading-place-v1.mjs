@@ -24,6 +24,9 @@
 //   P5  P1, P3 and P4 again in a browser that does not hold a page's place
 //       by itself (overflow-anchor off)
 //   P6  no page errors
+//   P7  a scroll made in the same frame as a verse above grows, just after the
+//       book has opened, is the reader's: the page goes as far as it was sent
+//       and is not carried back to the word it opened on
 //
 // The book is the first served book that has chapter addresses, never named
 // here (check-scope-derived S1).
@@ -128,7 +131,25 @@ const crossing = async () => {
   check("P2  left the moment a swipe crossed into another chapter, the page loaded again stands at the verse it was left on", was.at.startsWith("3:") && now.at === was.at, `left at ${was.at}, back at ${now.at}, ${new URL(v.p.url()).pathname}`);
   await v.ctx.close();
 };
-await Promise.all([run(true), run(false), crossing()]);
+// the hold must never undo a scroll (the first writing of it did: a swipe within the first seconds was carried back)
+const sent = async (holds) => {
+  const v = await visit(`/${BOOK}/2/`, holds), out = [];
+  for (const grow of [0, 300]) {
+    await v.p.reload({ waitUntil: "domcontentloaded" }); await v.ready(); await v.p.waitForTimeout(600);
+    out.push(await v.p.evaluate(async (px) => {
+      const raf = () => new Promise((done) => requestAnimationFrame(done));
+      const secs = [...document.querySelectorAll("section.seg")], at = secs.findIndex((s) => s.getBoundingClientRect().bottom > 80);
+      await raf(); await raf();
+      const y = secs[at].getBoundingClientRect().top;
+      window.scrollBy(0, 500); secs[Math.max(0, at - 2)].style.paddingBottom = `${px}px`;
+      for (let i = 0; i < 12; i += 1) await raf();
+      return Math.round(secs[at].getBoundingClientRect().top - y);
+    }, grow));
+  }
+  check(`P7  a scroll made as a verse above grows goes as far as it was sent${holds ? "" : ", the browser not holding its place"}`, out.every((d) => Math.abs(d + 500) <= 40), `sent 500px: the text went ${out.map((d) => -d).join("px and ")}px`);
+  await v.ctx.close();
+};
+await Promise.all([run(true), run(false), crossing(), sent(true), sent(false)]);
 check("P6  no page errors", !errors.length, errors.slice(0, 2).join(" · "));
 await b.close(); srv.close();
 console.log(bad ? `\n${bad} FAILED` : "\nall laws hold");

@@ -31,3 +31,11 @@ STATUS: being written (first save). Tree read: S/s45/reader (ship 43 + ship 44's
   and asks for no file: put it just before `if (placeOn) {` at 13076, on `el.closest("#workTitle")`.
 - masorah-toggle, front-door-opens-title L6, dictionary-toggle, reset-pill, menu-switches, choice-memory,
   readers-faults-rail, default-picks D4 D6 D15 D17: read; verdicts below.
+- record-pinned, usable-card: «says what is standing under the word» reads .r-now, which zone.html:2010 (ship 29) does
+  not draw where a pill is pressed (the pill IS the line's). Stale law. usable-card also throws at :310 on the first
+  viewport, so its three other window sizes are not judged at all since ship 24.
+- record-pinned «no reading was capped away» wants > 100 readings (only the older card has them).
+- compspan C2: 19 cards x 20 s waiting on a hidden `.b-cut .s-pills button` (the waits, not the work, are the 396 s);
+  C3 passes on nothing. ?pieces=on.  spelling-bridge B5, ruled-equals E4, choice-memory: ?pieces=on.
+- words-stand-alone, word-address W2, span-store, span-grade: ?card=spelling.
+- lattice-parts P4: the line now is STEP's own row at the place (ship 24). Stale law.
