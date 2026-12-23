@@ -99,7 +99,7 @@ export const openGatedCard = async (browser, base, pick, { masorah = null, sourc
     p.on("pageerror", (e) => errors.push(String(e && e.message)));
     // both visits under ?rail=all, where the switches are drawn and what a device keeps is read and written: at rest the
     // page reads and writes nothing kept (ship 32), so the first visit's stamp of the resting switches is written here
-    const at = `${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}&rail=all`;
+    const at = `${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}&rail=all&card=spelling`;
     await p.goto(at, { waitUntil: "networkidle" });
     await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); },
       { "fh.signs": "printed", "fh.def.order": "oldest", ...(sources === "all" ? { "fh.sources.off": "[]" } : {}), ...(masorah ? { "fh.masorah": masorah } : {}) });

@@ -1,4 +1,5 @@
 // RUN: page
+// TABLED: spelling-card spans-by-letters
 // THE SPAN STORE ON THE PAGE (Moses, relay v75.3; the owner: "an underline
 // is one license defining both words"; "right, no +, in fact basically the
 // opposite of most compspans"). Judged on disk and on the page:
@@ -34,8 +35,10 @@
 //       with a space is a key the store holds (the second review, 2026-10-17:
 //       the chain at Genesis 18:5 offered the place spaced)
 //   S6  a span card's pills stand in the page's order wherever every pill is
-//       a span row's reading: the tier before 1940, the dated before the
-//       undated, the year, then the rank, each reading with the oldest year
+//       a span row's reading: a reading some gloss row gives before one only
+//       an entry, a definition or a list gives (line-rule-v1, ship 45: the
+//       span store v3 brings whole entries), then the tier before 1940, the
+//       dated before the undated, the year, then the rank, each reading with the oldest year
 //       and the lowest rank of the rows that print it. A span row is ordered
 //       as every row is (span-order-rule-v1, 16 November 2026: the corpus
 //       lane's v169, section 5, «order a span row as a store row is
@@ -67,7 +70,8 @@
 // card by the rows that rest open, and the line's reading by the first of
 // them, open or shut. The page must say they act where the stamp is, and
 // nowhere else. The rule is the record's (tools/dictionary-kinds-v1.mjs),
-// asked of each row: a span row carries its source's own M and no facts.
+// asked of each row: a span row carries its source's own M, and since the
+// span store v3 (relay v250) the facts and label of the lane's own row.
 // A RUN READS ITS WORDS (run-reads-its-words-rule-v1, call 3 of relay v189 as
 // the lead landed it, 15 November 2026): a run keeps its joined line only
 // where some word of it has no reading of its own at the place; a word's own
@@ -80,9 +84,11 @@
 // holds an inner key written with a maqaf inside an outer written with a
 // space, where the rung's own key differs from its words joined by spaces.
 // Usage: node tools/check-span-store-v1.mjs [url] [--books <book>,<book>]
+import { isEntryRow } from "./line-rule-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl, zonesServed } from "./zones-on-disk-v1.mjs";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { openRouteStore, factsOf } from "./gloss-store-v1.mjs";
 import { readKinds, restsOffOf } from "./dictionary-kinds-v1.mjs";
@@ -124,14 +130,24 @@ const restsOff = restsOffOf(readKinds("data").rec, rix.m_sources, factsOf);
 const stampedAtRest = (bk) => { const f = `data/zones/${bk}.bin`; if (!existsSync(f)) return false; const z = JSON.parse(gunzipSync(readFileSync(f)).toString("utf8")); return !!(z.emitted_from && z.emitted_from.rests_off); };
 // a span row of a source under a ledger carries the page's division slots beyond the lane's seven (apply-ledger-divisions-v1, 6 November 2026)
 const ledgeredKeys = new Set(Object.keys((rix.ledgers && rix.ledgers.sources) || {}));
-const slotsOk = (r) => { const key = ((served[r.slots[3]] || (ix.m_sources || {})[r.slots[3]] || {}).key); const n = r.slots.length; return n === 7 || (n <= 9 && ledgeredKeys.has(key) && (r.slots[7] === null || Array.isArray(r.slots[7])) && (n < 9 || Array.isArray(r.slots[8]))); };
+// a record of the twelve dictionaries (one that names its units: the span store v3, relay v250) is its source's own unit
+// whole: no mark at 7, 8 or 9, its facts at 10, and at 11 its label where it has one
+const wholeOk = (s) => (s.length === 11 || s.length === 12) && !s[7] && !s[8] && !s[9] && !!s[10] && typeof s[10] === "object" && (s.length === 11 || typeof s[11] === "string");
+const slotsOk = (r) => { if (Array.isArray(r.units)) return wholeOk(r.slots); const key = ((served[r.slots[3]] || (ix.m_sources || {})[r.slots[3]] || {}).key); const n = r.slots.length; return n === 7 || (n <= 9 && ledgeredKeys.has(key) && (r.slots[7] === null || Array.isArray(r.slots[7])) && (n < 9 || Array.isArray(r.slots[8]))); };
 const postures = JSON.parse(readFileSync("data/license-postures-v1.json", "utf8")).postures || {};
 const ms = { ...served, ...ix.m_sources };
 // S1
 const files = readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "index.json");
+const pin = JSON.parse(readFileSync("data/span-store-pin-v1.json", "utf8"));
 let places = 0, badRows = 0, badM = 0, rowsSeen = new Set();
+const offBytes = [], foldedOff = [], foldedSeen = new Set();
 for (const f of files) {
   const b = JSON.parse(readFileSync(`${DIR}/${f}`, "utf8"));
+  // the lane's bytes: the file with each place's held, the page's own, taken out
+  const lane = Buffer.from(JSON.stringify({ ...b, placesList: b.placesList.map((pl) => { const { held, ...rest } = pl; return rest; }) }), "utf8");
+  const named = (ix.books || {})[b.book] || {}, pinned = (pin.files || {})[f] || {}, is = createHash("sha256").update(lane).digest("hex");
+  if (is !== named.sha256 || is !== pinned.sha256 || lane.length !== pinned.bytes) offBytes.push(f);
+  for (const [k, rs] of Object.entries(b.keys)) { const mine = new Set(rs.map((r) => r.row_id)), met = new Set(); for (const r of rs) for (const id of r.folded || []) { if (mine.has(id) || met.has(id)) foldedOff.push(`${b.book} ${k} ${id}`); met.add(id); foldedSeen.add(id); } }
   places += b.places;
   if (b.placesList.length !== b.places) badRows += 1;
   for (const p of b.placesList) {
@@ -141,8 +157,9 @@ for (const f of files) {
     for (const r of rows) { rowsSeen.add(r.row_id); const m = ms[r.slots[3]]; if (!m || !postures[m.licensePosture]) badM += 1; if (!slotsOk(r) || typeof r.slots[1] !== "string" || typeof r.slots[2] !== "string") badRows += 1; }
   }
 }
-check("S1  the served store: places and rows as the lane counted them, every row the lane's seven slots (and the page's division slots only on a ledgered source's row), every M licensed", places === ix.counts.places.value && badRows === 0 && badM === 0 && files.length === ix.counts.books.value,
-  `${places} places [places] in ${files.length} books (index: ${ix.counts.places.value}, ${ix.counts.books.value}) · ${rowsSeen.size} rows seen under keys · ${badRows} bad places or rows · ${badM} rows with no licensed source`);
+check("S1  the served store: places and rows as the lane counted them, every whole entry with its facts and no mark, every other row the lane's seven slots (and the page's division slots only on a ledgered source's row), every M licensed, every file the lane's bytes with held set aside", places === ix.counts.places && rowsSeen.size === ix.counts.records && badRows === 0 && badM === 0 && files.length === Object.keys(ix.books || {}).length && offBytes.length === 0,
+  `${places} places [places] in ${files.length} books (index: ${ix.counts.places}, ${Object.keys(ix.books || {}).length})${offBytes.length ? ` · not the lane's bytes: ${offBytes.slice(0, 4).join(", ")}` : ""} · ${rowsSeen.size} rows seen under keys · ${badRows} bad places or rows · ${badM} rows with no licensed source`);
+check("S7  every record id the lane folded is named by one record of its key and is no record of its own", foldedOff.length === 0 && foldedSeen.size === pin.counts.folded, foldedOff.length ? foldedOff.slice(0, 4).join(" | ") : `${foldedSeen.size} ids folded (the pin: ${pin.counts.folded})`);
 check("S4  the sources the shelf lacked resolve with a licence the page knows", ["M197", "M199"].every((id) => ms[id] && postures[ms[id].licensePosture]), Object.keys(ix.m_sources).map((id) => `${id} ${ms[id].licensePosture}`).join(", "));
 // S2, S3 on the page
 const pw = await loadPlaywright();
@@ -153,7 +170,7 @@ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
 await p.addInitScript(() => { try { localStorage.clear(); } catch { /* fresh reader */ } });
 for (const book of BOOKS) {
   if (!existsSync(`${DIR}/${book}.json`)) { console.log(`  --  ${book}: no span file; skipped`); continue; }
-  await p.goto(`${BASE}?b=${book}`, { waitUntil: "networkidle" });
+  await p.goto(`${BASE}?b=${book}&card=spelling`, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   await p.evaluate(async () => { let g = 0; while (g < 4000) { const n = document.querySelector("section.seg.seg-wait"); if (!n) break; n.scrollIntoView({ block: "center" }); await new Promise((r) => setTimeout(r, 5)); g += 1; } window.scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400)); });
   const onDisk = JSON.parse(readFileSync(`${DIR}/${book}.json`, "utf8"));
@@ -237,6 +254,10 @@ for (const book of BOOKS) {
   const kindsSaid = r2.kindsHere === atRest;
   check(`S2  ${book}: every place laid as one cell whose ink is the key, one line from the store under a chip, one blob, but a place whose every word reads its own at the place, its line word by word`, kindsSaid && r2.laid + r2.overlapped + r2.aside === r2.places && r2.rested === r2.aside && r2.asideCell.length === 0 && r2.skipped.length === 0 && r2.absorbedLoose.length === 0 && r2.noCell.length === 0 && r2.lineBad.length === 0 && r2.chipBad.length === 0 && r2.blobBad.length === 0,
     `${r2.laid} of ${r2.places} places laid [places]${r2.overlapped ? ` (${r2.overlapped} overlapping another, as the store marks them, not laid)` : ""}${r2.aside || r2.rested ? ` · ${r2.aside} set aside at rest, no row of theirs standing (the page says ${r2.rested})` : ""}${r2.asideCell.length ? ` · A CELL WHERE NO ROW STANDS: ${r2.asideCell.slice(0, 3).join(" | ")}` : ""} · ${r2.cells} cells on the page` + (r2.inner ? ` · ${r2.inner} inside another place, a rung of its cell` : "") + (r2.absorbed.length ? ` · ${r2.absorbed.length} drawn inside a maqaf compound's cell, the line word by word (open question): ${r2.absorbed.slice(0, 3).join(" | ")}` : "") + (r2.shutLine.length ? ` · ${r2.shutLine.length} whose every row rests shut, the line its pieces: ${r2.shutLine.slice(0, 3).join(" | ")}` : "") + (r2.wordByWord.length ? ` · ${r2.wordByWord.length} whose every word reads its own at the place, the line word by word (call 3): ${r2.wordByWord.slice(0, 2).join(" | ")}` : "") + (kindsSaid ? "" : ` · the page says the dictionaries that rest shut ${r2.kindsHere ? "act" : "do not act"} here, and the zone ${atRest ? "was" : "was not"} baked at rest`) + (r2.absorbedLoose.length ? ` · LOST, no cell and no compound: ${r2.absorbedLoose.slice(0, 3).join(" | ")}` : "") + (r2.skipped.length ? ` · skipped: ${r2.skipped.slice(0, 2).join(" | ")}` : "") + (r2.noCell.length ? ` · ink: ${r2.noCell.slice(0, 2).join(" | ")}` : "") + (r2.lineBad.length ? ` · line: ${r2.lineBad.slice(0, 2).join(" | ")}` : "") + (r2.chipBad.length ? ` · no chip: ${r2.chipBad.slice(0, 2).join(" | ")}` : "") + (r2.blobBad.length ? ` · blob: ${r2.blobBad.slice(0, 2).join(" | ")}` : ""));
+  // S8: a row_id folded into a record opens that record on the page (relay v250, a saved link)
+  { const want = Object.fromEntries(Object.values(onDisk.keys || {}).flat().flatMap((r) => [r.row_id, ...(r.folded || [])].map((id) => [id, r.row_id])));
+    const off = await p.evaluate((want) => Object.entries(want).filter(([id, at]) => ((window.__spanRow ? window.__spanRow(id) : null) || {}).row_id !== at).map(([id]) => id), want);
+    check(`S8  ${book}: every record of the book is found by its row_id and by each one folded into it`, off.length === 0, off.length ? off.slice(0, 4).join(", ") : `${Object.keys(want).length} ids`); }
   // S3: the first spaced place, the first maqaf place, the first nested place, each with a row that rests open
   const file = onDisk;
   // (and, under «only», the page's default, some row the place does not hold back: span-grade-rule-v1)
@@ -288,23 +309,28 @@ for (const book of BOOKS) {
     const rows = (file.keys[pl.key] || []).filter((r) => !off.has(r.slots[3]) && !(shutNow && shutRow(r)) && !heldHere(r));
     // the line reads the first row that rests open, open or shut, but a pointer (a form_of row leads no line: v169,
     // section 5) and, under «only», a row the place holds back
-    const lineRows = (file.keys[pl.key] || []).filter((r) => !off.has(r.slots[3]) && !shutRow(r) && !r.form_of && !heldHere(r));
-    const spanJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ");
+    // (and an entry, a definition or a list reads there only where no gloss stands: line-rule-v1, ship 45)
+    const lineRows = (file.keys[pl.key] || []).filter((r) => !off.has(r.slots[3]) && !shutRow(r) && !r.form_of && !heldHere(r)).sort((a, b) => isEntryRow(a.slots) - isEntryRow(b.slots));
+    // (a "/" parts pieces in STEP's aligned translation alone; any other source's is its own stroke and prints as it
+    // stands: zone.html WHOLE_WORDS, 23 December 2026, «YHWH/Jehovah-nissi»)
+    const packs = (r) => (store.index.m_sources[r.slots[3]] || {}).key === "stepbible_tahot_aligned_translation";
+    const spanJoin = (r, t) => (packs(r) ? String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ") : String(t));
     // the pool lowercases to group (one reading, one pill), and a row's
     // readings are what the store gives it (gloss-store-v1 readingsOf: the
     // ledger's slots on a ledgered source's row, else the row whole), so a
     // row stands as one pill or as its readings, case aside
     const low = (t) => String(t).toLowerCase();
     const pills = (got.pills || []).map(low);
-    const readingsOfRow = (r) => store.readingsOf(r.slots).map((x) => spanJoin(x));
+    const readingsOfRow = (r) => store.readingsOf(r.slots).map((x) => spanJoin(r, x));
     const asPills = (r) => readingsOfRow(r).every((x) => pills.includes(low(x)));
-    const wantR = [...new Set(rows.map((r) => spanJoin(r.slots[1])))];
-    const asPillsText = (t) => rows.filter((r) => spanJoin(r.slots[1]) === t).some(asPills);
+    const wantR = [...new Set(rows.map((r) => spanJoin(r, r.slots[1])))];
+    const asPillsText = (t) => rows.filter((r) => spanJoin(r, r.slots[1]) === t).some(asPills);
     // a row reads as a pill whole, or as one of its readings
-    const reads = (r, t) => low(spanJoin(r.slots[1])) === low(t) || readingsOfRow(r).some((x) => low(x) === low(t));
+    const reads = (r, t) => low(spanJoin(r, r.slots[1])) === low(t) || readingsOfRow(r).some((x) => low(x) === low(t));
     const on = got.cuts && got.cuts.find((x) => x.on);
     const litRows = rows.filter((r) => reads(r, got.lit));
-    const dOk = litRows.some((r) => r.slots[2].trim() === got.d.trim());
+    // (the record as the page prints a text: one closing period dropped, spanJoin; a whole entry closes with one)
+    const dOk = litRows.some((r) => [r.slots[2].trim(), spanJoin(r, r.slots[2]).replace(/\.$/u, "").trim()].includes(got.d.trim()));
     // an inner place stands as a piece of a division of the outer card
     // ("outer + inner"), by its own key
     const rungsOk = pl.contains.every((k) => got.cuts.some((x) => x.t.split(" + ").includes(k)));
@@ -317,11 +343,15 @@ for (const book of BOOKS) {
     const yearOf = (r) => { const y = Number.parseInt(r.slots[4], 10); return Number.isInteger(y) ? y : Infinity; };
     const byReading = new Map();
     for (const r of rows) for (const x of readingsOfRow(r)) {
-      const k = stopless(x), g = byReading.get(k) || { k, year: Infinity, rank: Infinity, at: byReading.size };
-      g.year = Math.min(g.year, yearOf(r)); g.rank = Math.min(g.rank, Number(r.slots[0])); byReading.set(k, g);
+      const k = stopless(x), g = byReading.get(k) || { k, gloss: false, year: Infinity, rank: Infinity, at: byReading.size };
+      // (a reading a gloss row and an entry both give takes its place by its gloss rows' year and rank: gloss rule v9)
+      const gloss = !isEntryRow(r.slots);
+      if (gloss && !g.gloss) { g.gloss = true; g.year = Infinity; g.rank = Infinity; }
+      if (gloss === g.gloss) { g.year = Math.min(g.year, yearOf(r)); g.rank = Math.min(g.rank, Number(r.slots[0])); }
+      byReading.set(k, g);
     }
     const tier = (g) => (Number.isFinite(g.year) && g.year <= 1940 ? 0 : 1), dated = (g) => (Number.isFinite(g.year) ? 0 : 1);
-    const storeOrder = [...byReading.values()].sort((a, b) => tier(a) - tier(b) || dated(a) - dated(b) || (dated(a) ? 0 : a.year - b.year) || a.rank - b.rank || a.at - b.at).map((g) => g.k);
+    const storeOrder = [...byReading.values()].sort((a, b) => (a.gloss ? 0 : 1) - (b.gloss ? 0 : 1) || tier(a) - tier(b) || dated(a) - dated(b) || (dated(a) ? 0 : a.year - b.year) || a.rank - b.rank || a.at - b.at).map((g) => g.k);
     // the pool as the page sorted it, and which of its readings stand on span rows alone (the page's own words: __pool,
     // __poolOv); a reading another store's row also carries keeps that row's rank and year, and its card is not judged
     const pillOrder = (got.pool || []).map(stopless);
@@ -330,12 +360,12 @@ for (const book of BOOKS) {
     r3.push({ ok, say: got.err ? `${pl.ref} ${pl.key}: ${got.err}` : `${pl.ref} ${pl.key}${pl.absorbed ? " (inside a maqaf compound's cell)" : ""}: opens on ${on ? on.t : "nothing"} · lit "${got.lit}" (the line's row: "${lineRows.length ? spanJoin(lineRows[0].slots[1]) : "none on"}") · ${wantR.filter(asPillsText).length} of ${wantR.length} readings among ${got.pills.length} pills · D ${dOk ? "a row's of the lit reading" : "not a row's"}${pl.contains.length ? ` · rungs ${pl.contains.join(",")} ${rungsOk ? "offered" : "missing"}` : ""}` });
   }
   check(`S3  ${book}: a cell's card opens on the span whole where its line reads it whole, its pills the rows' readings, the record the first row's D, an inner place a rung of the outer card; a cell whose words read their own opens on the word pressed, the place a press away`, r3.length > 0 && r3.every((x) => x.ok), r3.map((x) => x.say).join(" ‖ "));
-  check(`S6  ${book}: a span card's pills stand in the page's order where every pill is a span row's reading (the tier before 1940, the year, then the rank: a span row is ordered as every row is)`, r6.every((x) => x.ok),
+  check(`S6  ${book}: a span card's pills stand in the page's order where every pill is a span row's reading (a gloss before an entry, the tier before 1940, the year, then the rank: a span row is ordered as every row is)`, r6.every((x) => x.ok),
     r6.map((x) => `${x.at}: ${!x.judged ? "another store's row carries a reading too, not judged" : x.ok ? `${x.pills.length} pills in the page's order` : `pills ${x.pills.join(" | ")} against the page's order ${x.store.join(" | ")}`}`).join(" ‖ "));
   // S5: a nested place the ink writes as one maqaf chain, its first word's card
   const chainNest = file.placesList.find((x) => !/ /u.test(x.key) && (x.contains || []).length);
   if (chainNest) {
-    await p.goto(`${BASE}?b=${book}#${chainNest.ref}:${chainNest.first}`, { waitUntil: "networkidle" });
+    await p.goto(`${BASE}?b=${book}&card=spelling#${chainNest.ref}:${chainNest.first}`, { waitUntil: "networkidle" });
     await p.waitForSelector("section.seg .he-text .wb");
     const t0 = Date.now(); while (Date.now() - t0 < 12000 && !(await p.$("#hud .s-pills button"))) await p.waitForTimeout(100);
     await p.waitForTimeout(600);

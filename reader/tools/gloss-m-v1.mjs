@@ -26,7 +26,7 @@ export const GLOSS_M_RULE_ID = "gloss-m-rule-v1-a-reading-shown-is-a-reading-lic
 
 // the posture names are the declarations record's, same as everywhere
 let postureNames = null;
-const licenseName = (posture) => {
+export const licenseName = (posture) => {
   if (!postureNames) {
     postureNames = Object.fromEntries(
       Object.entries(JSON.parse(readFileSync(join(K3, "tools", "declarations-v1.json"), "utf8")).export_postures)
@@ -47,6 +47,17 @@ const wordingYearOf = (row) => {
   const y = Number.parseInt(row && row[4], 10);
   return Number.isInteger(y) ? { wy: String(y) } : {};
 };
+// WHO SAYS A READING, AND WHOSE WORK IT IS (the corpus lane's relays v246 and v249, 22 December 2026; the owner's
+// ruling: witness counts go by work, not by edition). Two editions of one work are one witness: Strong's two, BDB's
+// two, STEP's two and UBS's two, as the index names them (m_sources[id].work). A source with no work named is a work
+// of its own; and because the index files some sources under several ids by one key (the framings of one extraction),
+// an id with no work is its key's, which is the unit the page's switches have always turned.
+export const workOf = (index, id) => { const s = (index.m_sources || {})[id]; return (s && (s.work || s.key)) || String(id); };
+export const worksOf = (index, ids) => [...new Set((ids || []).map((id) => workOf(index, String(id))))].sort();
+/** every id of the works these ids are of */
+export const idsOfTheirWorks = (index, ids) => { const w = new Set(worksOf(index, ids)); return new Set(Object.keys(index.m_sources || {}).filter((id) => w.has(workOf(index, id)))); };
+/** the lane's own count, for reading its files back: a source with no work named is its id */
+export const worksAsShipped = (index, ids) => [...new Set(ids.map((id) => index.m_sources[id].work || id))].sort();
 /** The M of one reading, or null when no admitted route divides to it. */
 export const glossSource = (store, key, text) => {
   if (!key || !text) return null;
@@ -81,6 +92,11 @@ export const glossSource = (store, key, text) => {
 //        chip names the witness that actually carries what the line says.
 //        null when nothing survives: the word goes bare under that switch,
 //        which the frame calls a finding and not an error.
+//   alt_by_work  the reading that leads when every EDITION of their works is
+//        off (Strong's two, BDB's two, STEP's two, UBS's two: worksOf), there
+//        only where it is another reading than alt, and null where nothing is
+//        left then. With Strong's two lists off, the alternate of the one is
+//        often the other's, and the line went bare until its live answer came.
 //
 // The M of the alternate is found among the rows that SURVIVE the omit, not
 // by glossSource over all rows: a source that carries both the leader and the
@@ -90,24 +106,38 @@ const sourceAmong = (store, key, text, omit) => {
   const hits = store.carriersOf(store.routesFor(key) || [], text, omit);
   if (!hits.length) return null;
   const m = store.index.m_sources[hits[0][3]];
-  return { lic: licenseName(m.licensePosture), m: m.label || "", y: m.sourceYear || "", ...wordingYearOf(hits[0]), by: [...new Set(hits.map((r) => r[3]))].sort() };
+  return { lic: licenseName(m.licensePosture), m: m.label || "", y: m.sourceYear || "", ...wordingYearOf(hits[0]), by: ownersOf(hits) };
 };
 
-/** The carriers of one printed reading, and the alternate under their absence. */
+/** The second readings: what leads when every source with a row of its own under the reading is off (alt), and what
+ *  leads when every edition of their works is off (alt_by_work: there only where it is another reading than alt, null
+ *  where nothing is left). Both are the store's own next lead (glossFor), so the line a switch moves is the reading
+ *  its card opens on. */
+export const secondReadings = (store, key, own) => {
+  const lead = (omit) => {
+    const next = store.glossFor(key, "oldest", null, omit);
+    const src = next.text === null ? null : sourceAmong(store, key, next.text, omit);
+    return src ? { text: next.text, ...src } : null;
+  };
+  const alt = lead(new Set(own)), works = idsOfTheirWorks(store.index, own);   // (own: ids, each once)
+  const byWork = works.size === own.length ? alt : lead(works);
+  return { ...(alt ? { alt } : {}), ...((byWork && byWork.text) === (alt && alt.text) ? {} : { alt_by_work: byWork }) };
+};
+/** The sources whose own rows these are, sorted: what a switch removes. */
+const ownersOf = (rows) => [...new Set(rows.map((r) => String(r[3])))].sort();
+/** The carriers of one printed reading, and the second readings under their absence. */
 export const glossCarriers = (store, key, text) => {
   if (!key || !text) return null;
   const routes = store.routesFor(key);
   if (!routes) return null;
-  const by = [...new Set(store.carriersOf(routes, text).map((row) => row[3]))].sort();
-  if (!by.length) return null;
-  const omit = new Set(by);
-  const next = store.glossFor(key, "oldest", null, omit);
-  const alt = next.text === null ? null : (() => { const src = sourceAmong(store, key, next.text, omit); return src ? { text: next.text, ...src } : null; })();
-  return { by, alt };
+  const rows = store.carriersOf(routes, text);
+  if (!rows.length) return null;
+  const by = ownersOf(rows);
+  return { by, ...secondReadings(store, key, by) };
 };
 
 /**
- * The M table over a gloss table: { key: { lic, m, y, by, alt } } for every
+ * The M table over a gloss table: { key: { lic, m, y, by, alt, alt_by_work } } for every
  * key whose reading a route stands on, and the count of readings no route
  * stands on (which the caller reports; a reading with no M is shown without
  * a chip). `by` and `alt` ride beside the three fields the chip has always
@@ -120,7 +150,7 @@ export const glossMFor = (store, gloss) => {
     const src = glossSource(store, k, t);
     if (!src) { drift += 1; continue; }
     const c = glossCarriers(store, k, t);
-    gm[k] = c ? { ...src, by: c.by, ...(c.alt ? { alt: c.alt } : {}) } : src;
+    gm[k] = c ? { ...src, ...c } : src;
   }
   return { gloss_m: gm, drift };
 };
@@ -198,7 +228,13 @@ export const sourceSwitchCosts = (store, gloss, gm) => {
 // one per class the switch offers, each holding the class's first reading
 // under oldest-first for every key where it differs from the base. The
 // class of a reading is the best class any carrier of it holds — the same
-// rule the page reads off each pill.
+// rule the page reads off each pill. AN ENTRY IS NO COLUMN'S READING
+// (line-rule-v1, 23 December 2026): a class that gives this key an entry, a
+// definition or a list and no gloss has no reading of its own for the line,
+// which stays the base's, and the card sorts such a pill after the glosses
+// (sortPool). Until then the column of the public domain would have held
+// whole pages of Brown-Driver-Briggs, 45,591 characters the longest, in the
+// file every reader fetches.
 export const LICENCE_COLUMNS_RULE_ID = "licence-columns-rule-v1-the-licence-preference-is-a-baked-order-column-so-the-line-and-the-card-answer-as-one";
 export const LICENCE_COLUMNS = { pd: "licence_pd", by: "licence_by", "by-sa": "licence_by_sa" };
 export const licClass = (posture) => {
@@ -226,7 +262,7 @@ export const licenceColumns = (store, gloss, nameClass = null) => {
     if (!pool.length) continue;
     for (const [c, cls] of Object.entries(want)) {
       if (nameClass && Object.prototype.hasOwnProperty.call(nameClass, k) && nameClass[k] === cls) { counts[c].same += 1; continue; }
-      const lead = pool.find((e) => classOf(e) === cls);
+      const lead = pool.find((e) => !e.entry && classOf(e) === cls);
       if (!lead) { counts[c].none += 1; continue; }
       if (lead.text === gloss[k]) { counts[c].same += 1; continue; }
       columns[c][k] = lead.text; counts[c].moved += 1;

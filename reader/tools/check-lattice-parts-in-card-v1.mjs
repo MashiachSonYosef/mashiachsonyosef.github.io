@@ -121,6 +121,9 @@ const card = await p.evaluate(() => {
     // ("and" in "stands", "the") are not the band's English, and a piece of one letter would match them
     lineValue: (document.querySelector("#hud .r-now .v") || {}).textContent || "",
     lineBare: !!(document.querySelector("#hud .r-now .v") || { classList: { contains: () => false } }).classList.contains("none"),
+    // the line drawn under the word itself, its credit, and the zone's own reading of the place
+    drawnLine: (() => { const g = document.querySelector(".wb.active > .g"); if (!g) return null; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return { t: c.textContent.replace(/\s+/gu, " ").trim(), bare: g.classList.contains("bare"), chip: !!g.querySelector(".g-lic") }; })(),
+    place: (((document.querySelector(".wb.active") || {}).__word || {}).pg || []).map((x) => String(x.g || "").trim()).filter(Boolean).join(" + "),
     hud: document.querySelector("#hud").textContent.replace(/\s+/g, " "),
   };
 });
@@ -152,9 +155,13 @@ if (card.drawn) {
   const joined = pick.pc.map((x) => x.t || x.m).filter(Boolean).join(" ");
   const word = (t) => new RegExp(`(^|[^A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z]|$)`, "i");
   const lineHasAPiece = !card.lineBare && pick.pc.some((x) => (x.t && word(x.t).test(card.lineValue)) || (x.m && word(x.m).test(card.lineValue)));
-  check("P4  the line stays bare: it says no reading is in the catalog, and carries nothing the band composed",
-    card.lineBare && /no reading in the catalog/i.test(card.lineValue) && !card.hud.includes(joined) && !lineHasAPiece,
-    `line: "${card.lineValue.replace(/\s+/g, " ").trim().slice(0, 80)}"${card.lineBare ? " (bare)" : " (NOT bare)"}`);
+  // (since ship 24 a place STEP reads draws STEP's words there though the catalog has no reading of the form: the line is
+  // then the place's own row, word for word and with its chip, and still nothing of the band's)
+  const drawn = card.drawnLine || { t: "", bare: true, chip: false }, plain = (t) => String(t).replace(/\s+/gu, " ").replace(/\.$/u, "").trim().toLowerCase();
+  const placeRow = !drawn.bare && drawn.chip && !!card.place && plain(drawn.t) === plain(card.place);
+  check("P4  the band composes nothing on the line: the line is bare and says no reading is in the catalog, or it is the place's own reading, credited",
+    placeRow || (card.lineBare && /no reading in the catalog/i.test(card.lineValue) && !card.hud.includes(joined) && !lineHasAPiece),
+    `line: "${card.lineValue.replace(/\s+/g, " ").trim().slice(0, 80)}"${card.lineBare ? " (bare)" : " (NOT bare)"} · under the word "${drawn.t}"${drawn.chip ? ", credited" : ""} · the place reads "${card.place}"`);
 }
 
 // And the other way: a word the catalog DOES answer carries no band, or the

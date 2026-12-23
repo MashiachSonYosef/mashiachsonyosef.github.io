@@ -1,302 +1,313 @@
 {
  "schema_version": "span-store-served-v1",
- "from": "span-store-v2.1",
- "relay": "FOR-ELIJAH-v85.md",
- "relay_standing": null,
- "taken_from": "corpus-lane-builds/moses-span-store-v2/v2.1/build/span-store-v2.1/",
- "date": "23 October 2026 AD",
- "rule": "RULE-span-store-v2.1.md",
- "rule_sha256_before_any_script": "1635fd77a234d9e483836b207333831fa19258157d16e8d071fec4d018ce385a",
- "standing_rule": "SHARE THE RECORD, NEVER SHARE THE CLAIM: a claim carries rids, places and small values only; the record is the dictionary store's",
- "records_live_in": "dictionary store v1 records, one file per M id (relay v78; the v1.1 claims and indexes, relay v79); a rid is the first 16 hex of the record id",
- "definitions": {
-  "span_record": "A SPAN RECORD = the dictionary record (rid) of a v1.4 row: v1.3 rows by span-rows.jsonl; the 50 v1.4 rows by (M id, the row's source file and locator) against the dictionary records' (file, loc) — 0 unmapped or each named as a negative with why (a row whose entry is no dictionary record stays a labelled negative, never a claim).",
-  "span_place": "A SPAN PLACE (claim) = { book, ref, w_first, w_last (page numbering, w_page), ink_key (letters joined by the ink's gaps), rids (the records that stand here, in v1.4's row_ids order), kinds (per rid: SPAN | WELD), gap (per rid: the source's gap SPACE | MAQAF | NONE), same_entry (per weld rid: the v1.4 label at this place), inside_of, contains, overlaps (ink keys), by: \"lane\" }; claims/places/<book>.jsonl sorted by (ref, w_first).",
-  "index_by_key": "INDEX by_key: ink key → rids (names first, as v1.4's order), and per key its place count; index/by-key.jsonl.",
-  "form_of_reading": "A FORM-OF READING = a reading whose whole text is a pointer to another entry in the source's own words: a relation phrase (\"feminine of\", \"alternative spelling of\", \"plural indefinite form of\", \"definite of\", \"singular construct state form of\", \"Form of … including …\", and every other phrase the rows show — list them all from the data) followed by a Hebrew target, optionally with the source's own transliteration in parentheses. Classify every span v1.4 row and every zone pill text: FORM_OF (the whole reading is such a pointer), MIXED (English sense plus a pointer), NOT (no pointer). The serving lane counted 18 span rows (18 distinct targets, 12 held by the span store, 6 not) and 2,491 zone pill texts at places across 39 books (129 distinct); reproduce or explain each difference.",
-  "form_of": "form_of = { key: the target's LETTERS KEY in maqaf form (letters as the span store keys its own keys), relation: the relation phrase exactly as the source states it (a short string from the closed list in the RULE), at: [start, end] UTF-8 byte offsets of the target's Hebrew inside the record's D (span rows) or inside the pill text (zones), resolved: for a span row, { rid, r: [start, end] } — the record under the same M id that the span store holds under the target key, and the byte range in that record's D of its first English reading (by the source's own order) — or null when the store holds no such record; for a zone pill, { key, rank, text } — the target key's first route row under the same m_id in the live route store whose route_text is English and not itself FORM_OF, with its rank — or null }. Nothing is respelled: the reading stays the source's bytes; form_of rides beside it.",
-  "the_records_own_reading": "THE RECORD'S OWN READING (ask 5): every span claim's rid gains r: a list of [start, end] UTF-8 byte ranges into THAT record's D whose bytes, joined in order, equal the reading v1.4's row read, byte for byte. Where no such ranges exist (the row's reading was normalised from the entry — entity decoding, markup removal, white-space folding), the claim gains reading_at: { ranges into D of the source text the reading was read from } AND the rule that turns those bytes into the row's reading, written in the RULE as a named, deterministic step the page can run; a reading that neither way reaches stays a labelled negative listed in outputs/reading-negatives.jsonl with why. No claim carries record text. index.json counts: rids_read_from_the_record (by r) [rids], rids_read_by_a_named_step [rids], rids_not_reached [rids]; the serving lane's bake counts rids_read_from_v1_4_rows 1,698 today.",
-  "one_row_per_rid": "ONE ROW PER RID: where two v1.4 row_ids name one rid (the serving lane found r01661 (v1.3) and r01748 (v1.4's copy) on one M14 record under פת־בג; find every such case), the claim carries the rid once; the other row_ids are kept as row_ids_also on that claim; outputs/rid-row-collisions.jsonl lists each with why."
- },
- "invariants": {
-  "I1": "every rid resolves to one dictionary record",
-  "I2": "every v1.4 row stands as a rid in exactly the places v1.4 gives it (0 differences) or as a named negative",
-  "I3": "no claim carries record text",
-  "I4": "every place's w_first..w_last are consecutive page words whose letters joined by the ink's gaps equal ink_key",
-  "I8_as_A15_reads": "every zone pill classed FORM_OF, MIXED, JUDGMENT or USAGE_NOTE has a form_of line; a JUDGMENT or USAGE_NOTE form_of carries a branch with resting null",
-  "H_NOT": "every Hebrew-bearing text classed NOT stands in the hand reading of the NOT side, beside the build, with the word that keeps it NOT and why (A15 g)",
-  "I5": "every FORM_OF span row carries form_of; its at range sliced from D is the target Hebrew byte for byte; its resolved, where present, names a record the store holds under form_of.key with the same m, and its r range lies inside that record's D",
-  "I6": "every span claim's rid either reads its reading from r (bytes equal) or by the named step (equal after the step) or is a listed negative",
-  "I7": "no rid stands twice on one claim and every v1.4 row_id is on exactly one claim (as rid row or row_ids_also)",
-  "I8": "every zone pill classed FORM_OF has a form_of line",
-  "I9": "every field of span v2 not named here is unchanged byte for byte",
-  "I10": "no claim carries record text"
- },
- "instruction_lines": [
-  "I1. Underline a span only where this store’s places file holds the ink’s place: the span’s letters joined by the gap as the ink writes it, at that verse and those word numbers.",
-  "I2. Draw each row the place’s row_ids name as one line, one blob and one card over all its words, with the row’s R, M and D; where a place names several rows, one pill per row, each with its own M.",
-  "I3. Where a place lies inside or across another place, draw both; the places file marks it.",
-  "I4. Take the licence pill from the licence ledger by the row’s m id."
- ],
- "what_a_row_is": "a dictionary record (rid) v2 names at a place, read from the served dictionary store: its R, D, M and headwords are that record's own bytes",
- "ink_key": "A SPAN PLACE (claim) = { book, ref, w_first, w_last (page numbering, w_page), ink_key (letters joined by the ink's gaps), rids (the records that stand here, in v1.4's row_ids order), kinds (per rid: SPAN | WELD), gap (per rid: the source's gap SPACE | MAQAF | NONE), same_entry (per weld rid: the v1.4 label at this place), inside_of, contains, overlaps (ink keys), by: \"lane\" }; claims/places/<book>.jsonl sorted by (ref, w_first).",
- "by_key_rule": "ink key -> rids as v2's index/by-key.jsonl orders them (names first, v1.4's order), less the rids withheld (WELD) and held",
- "form_of": "on",
- "form_of_rule": "a row whose rid carries form_of in the claims carries it as its last member, the v2.1 object as the claim writes it: key, key_as_written, relation, kind, at, resolved, branch, also",
- "counts": {
-  "rids_received": {
-   "value": 2068,
-   "axis": "rids under keys"
+ "from": "span-store-v3",
+ "relay": "FOR-ELIJAH-v250.md",
+ "date": "22 December 2026 AD",
+ "rule": [
+  {
+   "file": "RULE.md",
+   "sha256": "01626c9bc9c629eb03d42511137a088626287c68e2dafcafa18121805688b412"
   },
-  "rows": {
-   "value": 1698,
-   "axis": "records served",
-   "what": "served: the rids received less those withheld and held"
-  },
-  "rids_weld_withheld": {
-   "value": 32,
-   "axis": "records",
-   "what": "WELD rids (a closed-up entry across a maqaf), withheld by the no-weld rule"
-  },
-  "rids_held": {
-   "value": 20,
-   "axis": "records",
-   "what": "rows v1.4 added, held until the lane chooses a reading per place"
-  },
-  "rids_read_from_v1_4_rows": {
-   "value": 1698,
-   "axis": "records",
-   "what": "the reading is v1.4's row for the record, through row-to-rid"
-  },
-  "rids_read_from_the_record": {
-   "value": 0,
-   "axis": "records",
-   "what": "no v1.4 row: the record's own R"
-  },
-  "rids_unread": {
-   "value": 0,
-   "axis": "records",
-   "what": "no R on the record and no v1.4 row: not served"
-  },
-  "rows_to_rids_from_the_claims": {
-   "value": 1767,
-   "axis": "rows",
-   "what": "row-to-rid read from the claims' row_ids and row_ids_also (v2.1), where the build writes no outputs/row-to-rid.jsonl"
-  },
-  "rids_with_form_of": {
-   "value": 26,
-   "axis": "records",
-   "what": "rids whose claims carry a form_of (a pointer reading: the relation and its target)"
-  },
-  "rows_with_form_of": {
-   "value": 162,
-   "axis": "rows",
-   "what": "served rows carrying form_of as their last member (--form-of on)"
-  },
-  "rids_with_form_of_served": {
-   "value": 22,
-   "axis": "records",
-   "what": "of the rids with a form_of, those on a served row"
-  },
-  "ink_keys_received": {
-   "value": 465,
-   "axis": "ink keys"
-  },
-  "ink_keys": {
-   "value": 462,
-   "axis": "ink keys"
-  },
-  "ink_keys_withheld": {
-   "value": 3,
-   "axis": "ink keys"
-  },
-  "places": {
-   "value": 2845,
-   "axis": "places"
-  },
-  "places_withheld": {
-   "value": 3,
-   "axis": "places"
-  },
-  "places_nested": {
-   "value": 23,
-   "axis": "places"
-  },
-  "places_overlapping": {
-   "value": 10,
-   "axis": "places"
-  },
-  "places_with_a_weld_rid": {
-   "value": 115,
-   "axis": "places"
-  },
-  "books": {
-   "value": 39,
-   "axis": "books"
+  {
+   "file": "RULE-v1.1.md",
+   "sha256": "19d8509738020a6618e3499a947419b0ca2b914018c808314c5c4d73786f70ec"
   }
+ ],
+ "store_version": "3f355ab8a0d0",
+ "made_from": {
+  "from": "span-store-v2.1",
+  "relay": "FOR-ELIJAH-v85.md",
+  "index_sha256": "8d3661349c4f8b24c138fe723928a50076d2b7250e030c5f7da090eab75273f0"
+ },
+ "was_index": [
+  "schema_version",
+  "from",
+  "relay",
+  "relay_standing",
+  "taken_from",
+  "date",
+  "rule",
+  "rule_sha256_before_any_script",
+  "standing_rule",
+  "records_live_in",
+  "definitions",
+  "invariants",
+  "instruction_lines",
+  "what_a_row_is",
+  "ink_key",
+  "by_key_rule",
+  "form_of",
+  "form_of_rule",
+  "counts",
+  "books",
+  "claims_sha256",
+  "by_key_sha256",
+  "index_sha256",
+  "dictionary_store_version",
+  "m_sources",
+  "ledgers",
+  "source_years",
+  "span_grade"
+ ],
+ "ink_key": "the letters of the words, with a space or a maqaf between them as the ink has it",
+ "slots": [
+  "number at this key",
+  "text",
+  "the entry whole",
+  "M",
+  "year",
+  "is a piece",
+  "headwords",
+  "marks",
+  "texts printed",
+  null,
+  "facts, as in the reissue",
+  "label"
+ ],
+ "units": "the names of the units of the source that say this text",
+ "folded": "the row_ids of span-store-v2.1 that this record stands for now",
+ "counts": {
+  "places": 2858,
+  "keys": 472,
+  "runs": 394,
+  "records": 2392
  },
  "books": {
   "amos": {
    "places": 20,
-   "keys": 11
+   "keys": 11,
+   "bytes": 29723,
+   "sha256": "e82ee434b47a2ff2d9b696d530889f07cb0ecef67853a6ddb4ec473528cc3d07"
   },
   "daniel": {
    "places": 27,
-   "keys": 11
+   "keys": 11,
+   "bytes": 21159,
+   "sha256": "084c19ed788b0f55efe2373d25e25abe0e049898af2099c9cc7a1815f4d0a8d4"
   },
   "deuteronomy": {
    "places": 80,
-   "keys": 35
+   "keys": 35,
+   "bytes": 72367,
+   "sha256": "f055faf975fb6ca01ff5932781d517c0ae359bf41c17bb2155a6f41909005221"
   },
   "ecclesiastes": {
    "places": 15,
-   "keys": 7
+   "keys": 7,
+   "bytes": 9304,
+   "sha256": "61bf3dac759526eb5dc80d990f313681fc577fa6fd08e741677fbcba6c4ff5ac"
   },
   "esther": {
    "places": 24,
-   "keys": 12
+   "keys": 12,
+   "bytes": 12585,
+   "sha256": "75b67d4c727eb28d3a07a79c6fd224c9cb6f9b02f2d00c0d8b4c56fe74e73849"
   },
   "exodus": {
    "places": 188,
-   "keys": 40
+   "keys": 40,
+   "bytes": 65142,
+   "sha256": "c877a9e8fc551768f499e89001ab515f48c61df2b459c493102484d51328f7fb"
   },
   "ezekiel": {
-   "places": 203,
-   "keys": 37
+   "places": 204,
+   "keys": 38,
+   "bytes": 91805,
+   "sha256": "2df8f309bd782dae7cb76f417107de2c12e81cfa61446f8a61ea3630ebebfc85"
   },
   "ezra": {
    "places": 53,
-   "keys": 26
+   "keys": 26,
+   "bytes": 43358,
+   "sha256": "e807c53962a1e0b0cf0ac96e43c192b404f4813e94648b009d1f3a26dd471cba"
   },
   "genesis": {
-   "places": 169,
-   "keys": 80
+   "places": 170,
+   "keys": 81,
+   "bytes": 170205,
+   "sha256": "cb2e520efa071acf657487fd8c5141157d249b6d9686ddcd0bf90cc899b3e28f"
   },
   "habakkuk": {
    "places": 5,
-   "keys": 2
+   "keys": 2,
+   "bytes": 2047,
+   "sha256": "6bc86f08c42c49006a175e18356b5a2abd6850c1d80677e82b428d39a4adac80"
   },
   "haggai": {
    "places": 16,
-   "keys": 3
+   "keys": 3,
+   "bytes": 4052,
+   "sha256": "c4e24a6e971dac424293d0e88fcb3cb97856081fcd60eac563e32c074c536af4"
   },
   "hosea": {
    "places": 26,
-   "keys": 14
+   "keys": 14,
+   "bytes": 48184,
+   "sha256": "e26c9acdec7268e05b302316963060a1140677cf31debdbeae815e16845dfd3e"
   },
   "i-chronicles": {
    "places": 134,
-   "keys": 70
+   "keys": 70,
+   "bytes": 187847,
+   "sha256": "d40ad1ef654a50fc34d613f122159530f9a06fb182644810ed1931e25e694f4c"
   },
   "i-kings": {
    "places": 117,
-   "keys": 53
+   "keys": 53,
+   "bytes": 124161,
+   "sha256": "b6783b6de05c22754faa5910b8c773b95ef06e36857eae4834c6ea189047707a"
   },
   "i-samuel": {
-   "places": 84,
-   "keys": 45
+   "places": 87,
+   "keys": 47,
+   "bytes": 165803,
+   "sha256": "ce60c34d4aed401a4425cf204bcc01a80d36529874142cb95a2ef82773db288e"
   },
   "ii-chronicles": {
    "places": 108,
-   "keys": 52
+   "keys": 52,
+   "bytes": 101037,
+   "sha256": "b1c4df56402e3da47ee4ad6c909e0dd20679a829aba78a45856cdc7cf012ac99"
   },
   "ii-kings": {
    "places": 130,
-   "keys": 49
+   "keys": 49,
+   "bytes": 132252,
+   "sha256": "ff26d1ed6da64852015747d42931e7ecc4c98603a98a59729834edc04d77903c"
   },
   "ii-samuel": {
-   "places": 98,
-   "keys": 54
+   "places": 99,
+   "keys": 55,
+   "bytes": 134198,
+   "sha256": "cc3d41caad86509471fd5c38495373499e63301522b407b1e524224653cd881c"
   },
   "isaiah": {
-   "places": 139,
-   "keys": 34
+   "places": 140,
+   "keys": 35,
+   "bytes": 71005,
+   "sha256": "aef4229175bb919be57bc0a878cbadf983dc2e700aeffa9ca50347da6e0c9dda"
   },
   "jeremiah": {
    "places": 208,
-   "keys": 60
+   "keys": 60,
+   "bytes": 154466,
+   "sha256": "ff1883cbad649e71fa8b9817cecf9c365e3521a67da9adfb9b403c8d7489b5c9"
   },
   "job": {
    "places": 35,
-   "keys": 15
+   "keys": 15,
+   "bytes": 22644,
+   "sha256": "ea6b9f5b61daae9b6dbe7255437edb80afc59e5a47c430535032449adcdf3201"
   },
   "joel": {
    "places": 1,
-   "keys": 1
+   "keys": 1,
+   "bytes": 917,
+   "sha256": "8fc32069928ef4337c904ee67b0e905f85d01af1a958a8a90bdcc411fb0f4696"
   },
   "jonah": {
    "places": 1,
-   "keys": 1
+   "keys": 1,
+   "bytes": 1108,
+   "sha256": "9442400cc23ba03ecb138cd20c38fddfa206dbbbda4f2dd2500b5edb8ec785ef"
   },
   "joshua": {
-   "places": 184,
-   "keys": 79
+   "places": 186,
+   "keys": 81,
+   "bytes": 259549,
+   "sha256": "038a001abaa72559cf7c590a774f8ed9fe3b4fd28a95b03f8f7ca1d7e6130f57"
   },
   "judges": {
    "places": 141,
-   "keys": 56
+   "keys": 56,
+   "bytes": 187025,
+   "sha256": "e2ef6eab942dc304ed62922710e2f6b42214ea2ae82f2acac7736f0f1f1f3dd3"
   },
   "lamentations": {
    "places": 8,
-   "keys": 5
+   "keys": 5,
+   "bytes": 7260,
+   "sha256": "a12f2cf7dd876da1dfb860cabe9eb07b6e8f8a6ef2f28995efbaed77f6fcb388"
   },
   "leviticus": {
    "places": 72,
-   "keys": 17
+   "keys": 17,
+   "bytes": 24365,
+   "sha256": "2a016b020c41088e01d8ce1267fb4028cd4065f24da1345d853085ee349959ef"
   },
   "malachi": {
    "places": 25,
-   "keys": 3
+   "keys": 3,
+   "bytes": 5710,
+   "sha256": "695db129dc9d816148bbc38243b6196530831a0ffd2f29c602091039a9d6a914"
   },
   "micah": {
    "places": 8,
-   "keys": 8
+   "keys": 8,
+   "bytes": 28198,
+   "sha256": "0c00c4e3db27530b62ccf416b9adb5ada7271df1193cbf1b2d12f2850f1d73ee"
   },
   "nahum": {
    "places": 4,
-   "keys": 3
+   "keys": 3,
+   "bytes": 1557,
+   "sha256": "b668994dd6a7c4162b8cdc2930fb426cfdcfc73533d7d19dbe81e5fa7b63b61d"
   },
   "nehemiah": {
-   "places": 57,
-   "keys": 34
+   "places": 58,
+   "keys": 35,
+   "bytes": 85336,
+   "sha256": "e3308ed2b9cd72363aa42397b0126bb535312548396711bcb2cf9c05cf64922a"
   },
   "numbers": {
    "places": 267,
-   "keys": 56
+   "keys": 56,
+   "bytes": 131384,
+   "sha256": "62743a1f6c0ebdc6fc882a6cb1a17b2030f1e58c456db08370c631c620a91124"
   },
   "obadiah": {
    "places": 0,
-   "keys": 0
+   "keys": 0,
+   "bytes": 244,
+   "sha256": "94c9da3bc85e1088b2ad4d95fa3d6d1591995f2524edffe29afc040872ca2676"
   },
   "proverbs": {
-   "places": 40,
-   "keys": 19
+   "places": 41,
+   "keys": 20,
+   "bytes": 23489,
+   "sha256": "59d91cfcc211cc98bdadf9564d95620a94b05dd4993fe554b6df2932ed1dd1d2"
   },
   "psalms": {
-   "places": 84,
-   "keys": 35
+   "places": 86,
+   "keys": 36,
+   "bytes": 62406,
+   "sha256": "d408b64602623195f35d791999652e1657ddbecd8e42753f129db348edf0b2db"
   },
   "ruth": {
    "places": 4,
-   "keys": 2
+   "keys": 2,
+   "bytes": 13230,
+   "sha256": "d73d54f36642086542d09d9eb63e31aee7c83a8f7236b0359533485c19e79d62"
   },
   "song-of-songs": {
    "places": 7,
-   "keys": 7
+   "keys": 7,
+   "bytes": 16110,
+   "sha256": "01434431e0f67662e6c0e8e604e0bc17bbaae4482a94456a94fde2f20dfa510f"
   },
   "zechariah": {
    "places": 61,
-   "keys": 10
+   "keys": 10,
+   "bytes": 21105,
+   "sha256": "1e120051ea218fa26bcdb62aacc3fd46fcfea820d4f2606e02ac85664582540e"
   },
   "zephaniah": {
    "places": 2,
-   "keys": 1
+   "keys": 1,
+   "bytes": 876,
+   "sha256": "39e6ed9e127c9bb5d995a55a44d22cc57d5c5b065b0e2df76d61920f30471f1d"
   }
  },
- "claims_sha256": "5c0c86a9556e5a2f2729bd25ea3a8fc29c5ba50cd64cb97dbd26f60f242a6948",
- "by_key_sha256": "b0a924ec71f6b456ed689ccd9b422ea9f2611e3c74c6d399ef3483e98283c9ec",
- "index_sha256": "c6dc85b85a2748803004c53f7eda3423a96c3a0960c605fd8fdbbdcf0803c63f",
- "dictionary_store_version": "cc890b8a7992",
  "m_sources": {
   "M199": {
    "key": "etcbc_bhsa_2021",
@@ -319,25 +330,33 @@
    "ledger": "stepbible_tahot_expanded_strong"
   }
  },
+ "landed": {
+  "on": "2026-12-23T11:35:00.000Z",
+  "by": "tools/land-span-store-v3.mjs",
+  "relay": "v250",
+  "pin": "data/span-store-pin-v1.json",
+  "what": "the lane's book files byte for byte (each place's held, the page's own, is written after by tools/apply-span-grade-v1.mjs); this index is the lane's with the page's records after it"
+ },
  "ledgers": {
   "rule_id": "ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say",
   "applied_on": "2026-11-23T14:00:10.000Z",
   "applied_by": "tools/apply-ledger-divisions-v1.mjs",
-  "what": "a span row of a source under a ledger carries the page's division slots beyond the lane's seven, as a store row does: row[7] the marks it divides at, row[8] the texts it prints ([] for no pill); a row of a source under no ledger carries none; the first seven slots are the lane's, byte for byte",
+  "recounted_on": "2026-12-23T11:35:00.000Z",
+  "recounted_by": "tools/land-span-store-v3.mjs",
+  "what": "a record that names its units is its source's own unit, whole, and carries no division slot; a record of the other sources carries the page's slots as its ledger gives them: slots[7] the marks it divides at, slots[8] the texts it prints ([] for no pill)",
   "counts": {
    "books": 39,
-   "rows": 3873,
-   "rows_of_ledgered_sources": 3873,
-   "rows_dividing": 308,
-   "rows_printing_a_part": 31,
-   "rows_no_pill": 0,
-   "uncovered": 0
+   "rows": 5165,
+   "rows_whole": 3595,
+   "rows_dividing": 210,
+   "rows_printing_a_part": 24,
+   "rows_no_pill": 0
   }
  },
  "source_years": {
   "rule_id": "source-year-rule-v1-a-row-carries-its-sources-year-of-writing-and-an-older-witnesss-year-already-on-it-stands",
   "applied_on": "2026-11-10T05:12:29.684Z",
-  "recounted_on": "2026-11-16T15:46:14.476Z",
+  "recounted_on": "2026-12-23T11:58:07.790Z",
   "applied_by": "tools/apply-source-years-v1.mjs",
   "list_sha256": "ab1a8e26603cf1bbbc566e2533e5378f84ab912f382dc9f8acdf664ad9d7f4a7",
   "what": "a span row of a source the years list names carries that source's year in its year slot (slot 4) as a store row does; the other slots are the lane's, byte for byte",
@@ -380,24 +399,24 @@
  },
  "span_grade": {
   "rule_id": "span-grade-rule-v1-a-joined-reading-with-no-pointing-or-pointed-otherwise-where-step-tags-its-words-as-separate-entries-rests-held-back",
-  "applied_on": "2026-11-16T15:46:18.387Z",
+  "applied_on": "2026-12-23T11:35:00.000Z",
   "applied_by": "tools/apply-span-grade-v1.mjs",
   "pin": "data/span-grade/PIN.json",
-  "relay": "v169",
+  "relay": "v250",
   "list": {
-   "file": "span-grade-v1/span-grade-v1.jsonl",
-   "sha256": "07d566cff1754b3923e95acb3cf365e90092c9ec0a89026b2e856caea5a3200e",
-   "lines": 2845
+   "file": "span-grade-v2/span-grade-v2.jsonl",
+   "sha256": "682533111680b6e1868fbb32f787c672960ab32dd9cd96aecb1370e9c12c55ab",
+   "lines": 2858
   },
   "what": "a place of the span store names, under held, the rows it holds back under «only this pointing», each with why: «otherwise», a row the corpus lane grades pointed otherwise where STEP's own tags on the place's words (TAHOT's Strong's number on each word's core, its letter set aside) name no one entry over every word; «silent», a row with no pointed headword. A row graded same or same word stands, and so does one graded otherwise where STEP tags every word with one entry or a word carries no tag. Held is the place's own and never the key's: one key stands at many places. The reader leaves a held row out of the run's card at that place under «only» and counts it (pointed otherwise with the pointing's withheld, no pointing apart); under «keep» and «letters» it stands. A place that holds none carries no held; every other member of a place and every row is the lane's, byte for byte",
   "counts": {
-   "places": 2845,
-   "rows": 9222,
-   "rows_held": 473,
-   "rows_held_otherwise": 194,
+   "places": 2858,
+   "rows": 11611,
+   "rows_held": 539,
+   "rows_held_otherwise": 260,
    "rows_held_silent": 279,
-   "places_holding_a_row": 351,
-   "places_holding_every_row": 315
+   "places_holding_a_row": 363,
+   "places_holding_every_row": 305
   },
   "receipt": "data/span-grade-receipt-v1.json"
  }

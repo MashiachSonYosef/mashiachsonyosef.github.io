@@ -27,7 +27,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { openRouteStore } from "./gloss-store-v1.mjs";
 import { gradeRow, POINTING_GRADE_RULE_ID } from "./pointing-grade-v1.mjs";
-import { fnv1a } from "./lattice-lib-v1.mjs";
+import { cardOfRow } from "./lattice-lib-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
 
 export const recountBook = (store, b, cross = {}) => {
@@ -44,14 +44,14 @@ export const recountBook = (store, b, cross = {}) => {
   for (const [s, gr] of Object.entries(side.grades || {})) {
     const lat = side.routes[gr.k]; if (!lat) continue;
     bk.surfaces += 1;
-    const fp = new Map(lat.f.map((f, i) => [f, i]));
+    const cardOf = cardOfRow(side, store, gr.k);
     const n = posOf.get(s) || 0;
     for (const row of store.routesFor(gr.k) || []) {
       const src = store.index.m_sources[row[3]]; if (!src) continue;
       const sg = gradeRow(row, s);
       if (sg === "-") { bk.rows_without_headwords += 1; continue; }
-      const i = fp.get(fnv1a(`${row[1]}|${src.label}`));
-      if (i === undefined) { bk.rows_not_in_lattice += 1; continue; }
+      const i = cardOf(row);
+      if (i < 0) { bk.rows_not_in_lattice += 1; continue; }
       const lg = gr.g[i] || "-";
       bk.surface_slots += 1; bk.entry_slots += n;
       if (sg !== lg) { bk.surface_differ += 1; bk.entry_differ += n; const key = `${lg}>${sg}`; cross[key] = (cross[key] || 0) + 1; }

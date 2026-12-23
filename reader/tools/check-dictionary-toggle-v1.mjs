@@ -55,6 +55,11 @@
 // Usage: node tools/check-dictionary-toggle-v1.mjs [url]
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
+// RETIRED WITH THE HUD IT READS (20 December 2026). The concordance hud and its table were retired at the owner's word
+// with the Concordance card in their place, which tools/check-study-card-v1.mjs holds (I1 I2 C1 W2 W4 R1); the way back
+// (D6) is held by tools/check-conveniences-at-rest-v1.mjs.
+console.log("SKIPPED — retired: the concordance hud and its table were retired on 20 December 2026 at the owner's word; the Concordance card is held by check-study-card-v1 (I1 I2 C1 W2 W4 R1), the way back by check-conveniences-at-rest-v1");
+process.exit(3);
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
 const URL = defaultZoneUrl(/^https?:/u.test(process.argv[2] || "") ? process.argv[2] : "");

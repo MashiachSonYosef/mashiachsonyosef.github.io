@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: spelling-card dictionaries
 // GUARDS: dictionary-kinds-rule-v1-each-dictionary-is-filed-by-what-it-says-it-is-and-a-kind-or-a-category-it-marks-in-its-own-data-may-rest-shut
 // GUARDS: ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it
 // LEDGER: -
@@ -136,10 +137,11 @@
 //       a book the record rests shut it says it was read with the
 //       dictionaries shut, and no line it keeps is credited to a source
 //       shut whole; on any other work it says they did not act there. Every
-//       chain book says the same of its state at rest, and its lifted state
-//       holds them open; no pill of a card at rest stands on sources shut
-//       whole alone, and lifted, the book's cards hold such pills again
-//       where its stamp says it carries their rows.
+//       chain book says the same of its state, and no pill of a card of it
+//       stands on sources shut whole alone. (Until 23 December 2026 this
+//       asked a second state too, the cards with every switch lifted; the
+//       chain has held one state, at rest, since the lifted one was dropped,
+//       tools/build-chain-book-v2.mjs.)
 //   K6  UBS's collocation mark at rest (ship 5; the entry that rests the
 //       UBS dictionary's collocation rows shut and stands them where UBS's
 //       own pick names them). The derived list (data/ubs-collocations/,
@@ -151,7 +153,11 @@
 //       picked_at (none where the line names none); the rule rests each such
 //       row shut with no place and at a place outside it, and stands it at
 //       each place it names; no other row of the store carries collocations
-//       or picked_at, and no row carries collocations beside a name. Until
+//       or picked_at, and no row carries collocations beside a name. A line
+//       whose row a round since folded into UBS's own meanings (relay v246;
+//       ship 45, 23 December 2026) is read at them: each stands, each is of
+//       the category, and between them they carry the line's collocations
+//       and name its places. Until
 //       the store steps have run (the index holds no record of the tool that
 //       writes the facts) K6 is not judged: it says so, and the check exits
 //       3, never a pass.
@@ -166,8 +172,10 @@
 //   book), for a proof run on a few books baked at rest, and the check says
 //   so on a line of its own: a law judged on some works is not judged on
 //   all.
+import { restOnOlderCard, asked, KEPT } from "./older-card-v1.mjs";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { unpackLeaders } from "./lattice-lib-v1.mjs";
 import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -175,6 +183,7 @@ import { factsOf, openRouteStore, readingKey, FACTS_WRITTEN_BY } from "./gloss-s
 import { readPinnedLines, PinFault } from "./pinned-v1.mjs";
 import { openFollower, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";
 import { glossMFor } from "./gloss-m-v1.mjs";
+import { rowNamed, openOrders } from "./zone-orders-v1.mjs";
 import { DICTIONARY_KINDS_RULE_ID, DICTIONARY_KINDS_RECORD, readKinds, restsOffOf, restsOffIds, restsOffIn } from "./dictionary-kinds-v1.mjs";
 import { zonesServed, carriesReaderHebrew } from "./zones-on-disk-v1.mjs";
 import { wordListsOf } from "./zone-walk-v1.mjs";
@@ -330,6 +339,8 @@ const K6 = { entry: rec.rests_off.find((e) => e.fact === "collocations") || null
     if (f) K6.lines.forEach((l, i) => {
       try {
         const a = f.nowOf([l.k, l.rank, String(l.m), l.sha]);
+        // a gloss that had a row beside its meaning's (relay v246 folds it into the meaning): read at the rows that took it
+        if (a.state === "folded") { l.took = f.restsOf([l.k, l.rank, String(l.m), l.sha]); for (const x of l.took) K6.wanted.add(x[0]); return; }
         if (a.state === "struck" || a.state === "withheld") { K6.faults.push(`line ${i + 1} (${l.m} ${l.k} rank ${l.rank}) names a row ${a.state} since the facts were laid`); return; }
         l.now = a.name;
         K6.wanted.add(a.name[0]);
@@ -504,10 +515,23 @@ if (k2Unjudged) side("K2  not judged: the page does not carry the rule yet", `${
 if (K6.unjudged) side("K6  not judged", `${K6.unjudged}; a law not judged is not passed`);
 else if (rule) {
   const faults = [...K6.faults], listed = new Set();
-  let places = 0, withPlaces = 0;
+  let places = 0, withPlaces = 0, folded = 0;
   K6.lines.forEach((l, i) => {
-    if (!l.now) return;
     const where = `line ${i + 1} (${l.m} ${l.k} rank ${l.rank})`;
+    if (l.took) {
+      // the meanings that took the row's gloss: each of them is of the category, and between them they carry the line's
+      // collocations and name its places
+      const at = l.took.map((x) => K6.found.get(`${x[0]}\u0001${x[1]}\u0001${x[2]}\u0001${x[3]}`) || null);
+      const fs = at.map((r) => (r ? factsOf(r) || {} : null));
+      if (!at.length || at.some((r) => !r)) { faults.push(`${where}: a row that took its gloss does not stand`); return; }
+      if (fs.some((x) => !Array.isArray(x.collocations))) faults.push(`${where}: a meaning that took its gloss carries no collocations`);
+      const all = (key) => new Set(fs.flatMap((x) => x[key] || []));
+      if (!l.collocations.every((c) => all("collocations").has(c))) faults.push(`${where}: the meanings that took its gloss do not carry its collocations`);
+      if (!(l.picked_at || []).every((c) => all("picked_at").has(c))) faults.push(`${where}: the meanings that took its gloss do not name its places`);
+      folded += 1;
+      return;
+    }
+    if (!l.now) return;
     const id = `${l.now[0]}\u0001${l.now[1]}\u0001${l.now[2]}\u0001${l.now[3]}`;
     const row = K6.found.get(id);
     if (!row) { faults.push(`${where}: no row of the store stands under the name the follower gives it (${l.now[0]} rank ${l.now[1]})`); return; }
@@ -529,9 +553,9 @@ else if (rule) {
     if (!listed.has(k6Id(key, row))) faults.push(`${key} ${row[3]} rank ${row[0]} «${String(row[1]).slice(0, 30)}» carries ${Object.hasOwn(f, "collocations") ? "collocations" : "picked_at"} and is no row of the list`);
     if (Object.hasOwn(f, "name") && Object.hasOwn(f, "collocations")) faults.push(`${key} ${row[3]} rank ${row[0]} carries collocations beside a name`);
   }
-  check("K6  UBS's collocation mark at rest: every line of the pinned derived list names one row of the store, which carries its collocations and its places as listed, rests shut by the rule but where its own pick names it; no other row carries the facts, and none beside a name",
+  check("K6  UBS's collocation mark at rest: every line of the pinned derived list names one row of the store, which carries its collocations and its places as listed, rests shut by the rule but where its own pick names it, or, folded into its meanings since, finds each of them of the category, with its collocations and its places; no other row carries the facts, and none beside a name",
     K6.lines.length > 0 && faults.length === 0,
-    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(K6.lines.length)} rows on ${nf(new Set(K6.lines.map((l) => l.k)).size)} keys carry collocations, ${nf(withPlaces)} of them picked_at at ${nf(places)} places · followed from store ${K6.said.store_version}, laid by ${K6.said.applied_by} · no other row carries either fact`);
+    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(K6.lines.length - folded)} rows on ${nf(new Set(K6.lines.filter((l) => l.now).map((l) => l.k)).size)} keys carry collocations${folded ? ` (${nf(folded)} lines more read at the meanings that took their gloss)` : ""}, ${nf(withPlaces)} of them picked_at at ${nf(places)} places · followed from store ${K6.said.store_version}, laid by ${K6.said.applied_by} · no other row carries either fact`);
 }
 
 // ---- K3: the bakes are at rest ------------------------------------------------------------------------------------
@@ -644,10 +668,19 @@ if (storeAtRest && rule) {
       const alone = onShutRowsAlone(k, text, ids);
       if (alone.length) k3.aloneFaults.push(`${name} ${k}: ${what} credits «${String(text).slice(0, 40)}» to ${alone.join(" ")}, whose only rows carrying it rest shut`);
       if (m.alt && typeof m.alt === "object") credit(k, m.alt.text, m.alt, `${what}'s alternate`);
+      if (m.alt_by_work) credit(k, m.alt_by_work.text, m.alt_by_work, `${what}'s second reading by work`);
     };
     if (rests) {
       for (const [k, m] of Object.entries(zone.gloss_m || {})) credit(k, zone.gloss[k], m, "the line");
       for (const [o, col] of Object.entries(zone.gloss_m_orders || {})) for (const [k, m] of Object.entries(col || {})) credit(k, ((zone.gloss_orders || {})[o] || {})[k], typeof m === "string" ? { m } : m, `the column ${o}`);
+      // the witnessed columns ride in the book's orders sidecar since ship 45 (tools/zone-orders-v1.mjs): their credits are
+      // asked the same, and a row the sidecar names, the entry a card opens on, must rest open
+      { const wo = Object.keys(((zone.emitted_from || {}).witnessed_order || {}).columns || {}).length ? openOrders(join(ZONES, f), storeWhole.index) : undefined;
+        if (wo === null) k3.shutFaults.push(`${name} carries a witnessed order and no ${name}.orders.bin stands beside it`);
+        if (wo) for (const o of Object.keys(wo.gloss_orders)) {
+          for (const [k, m] of Object.entries(wo.gloss_m_orders[o])) credit(k, wo.gloss_orders[o][k], m, `the column ${o}`);
+          for (const [k, named] of Object.entries(wo.entries[o] || {})) { k3.credits += 1; const row = rowNamed(storeAtRest.routesWhole(k), named); if (!row || !(storeAtRest.routesFor(k) || []).includes(row)) k3.aloneFaults.push(`${name} ${k}: the column ${o} opens the card on the row ${named.join(" of ")}, which does not rest open here`); }
+        } }
       const tbl = ((((zone.emitted_from || {}).toggles || {}).sources || {}).sources) || {};
       const inTable = Object.keys(tbl).filter((m) => SHUT_IDS.has(m));
       if (inTable.length) k3.shutFaults.push(`${name}: the switches' table prices ${inTable.join(" ")}, which the record rests shut`);
@@ -657,7 +690,7 @@ if (storeAtRest && rule) {
       // K3g: the headword's reading a word carries (hg, the line under «the headword»; hm its source, by label), a
       // lattice card the projector lays on the word: none of a source shut whole, and none its source gives under the
       // headword only in rows that rest shut (the review of 15 November 2026: Genesis 19:25 read Hebrew WordNet's)
-      const gives = (st, w) => (st.routesFor(w.h) || []).filter((r) => (mSources[r[3]] || {}).label === w.hm.m && String(r[1]) === w.hg).length;
+      const gives = (st, w) => (st.routesFor(w.h) || []).filter((r) => (mSources[r[3]] || {}).label === w.hm.m && st.readingsOf(r)[0] === w.hg).length;
       for (const words of wordListsOf(zone)) for (const w of words) {
         if (!w || typeof w.hg !== "string" || !w.hm || !w.h) continue;
         k3.headwords += 1;
@@ -668,7 +701,8 @@ if (storeAtRest && rule) {
     // K3e: the line rebuilt over the zone's own keys, of the store it was baked over
     {
       const st = rests ? storeAtRest : storeWhole;
-      const names = zone.gloss_names || {};
+      // (and a commentary's leads by its own language, held to their rule by check-language-leads-v1)
+      const names = { ...(zone.gloss_names || {}), ...(zone.gloss_lead || {}) };
       let wrong = 0, ex = "", bare = 0;
       for (const k of keys) {
         const g = st.glossFor(k);
@@ -693,7 +727,7 @@ if (storeAtRest && rule) {
     // K3f: the lattice sidecar
     const sp = join(ZONES, `${name}.lattice.bin`);
     if (existsSync(sp)) {
-      const side = gz(sp);
+      const side = unpackLeaders(gz(sp));
       k3.sidecars += 1;
       if (!rests) { if (side.rests_off) k3.sideFaults.push(`${name}.lattice.bin names a record of what rests shut, and the record does not rest ${name} shut`); }
       else if (!side.rests_off || side.rests_off.sha256 !== kinds.sha256 || side.rests_off.version !== rec.version) k3.sideFaults.push(`${name}.lattice.bin ${side.rests_off ? `names the record at ${String(side.rests_off.sha256).slice(0, 12)}…` : "names no record of what rests shut"}: its leaders were not baked at rest under this one`);
@@ -773,6 +807,7 @@ if (rule) {
     const errors = [];
     try {
       const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+      await restOnOlderCard(ctx);   // the laws press reset, which puts the card back to where the page rests
       const p = await ctx.newPage();
       p.on("pageerror", (e) => errors.push(String(e && e.message)));
       // (the BSB's file for the book was held here until the press below, since its landing built the first card again
@@ -881,7 +916,9 @@ if (rule) {
         check("K4  after the press, the card built again shows its press, pressed, where a reader can press it, and it holds the focus",
           opened.seen.length === 1 && opened.seen[0].where === (opened.tight ? "label" : "line") && opened.seen[0].pressed === "true" && opened.seen[0].focused,
           `${sayPress(opened)} · ${opened.landing}`);
-        await p.reload({ waitUntil: "networkidle" });
+        // what a device keeps is read under ?rail=all alone, and the rail's switches stand on /toggles/ (since ship 24): the
+        // rest of these laws are asked there, on the same device
+        await p.goto(asked(p.url(), KEPT), { waitUntil: "networkidle" });
         await settle();
         const s2 = await stateOf();
         check("K4  a reload keeps them open, and the rail's chips are switches", s2.kinds === "open" && !!s2.block && s2.block.opts.open === "true" && s2.block.chips.length > 0 && s2.block.chips.every((c) => !c.disabled),
@@ -1134,6 +1171,7 @@ if (rule) {
       } else if (!OTHER) side("K4  the other work not judged: every served work rests shut, and no work is held off the site");
       else {
         const ctx2 = await browser.newContext({ viewport: { width: 412, height: 915 } });
+        await restOnOlderCard(ctx2);
         const q = await ctx2.newPage();
         q.on("pageerror", (e) => errors.push(String(e && e.message)));
         await q.goto(`${tree.base}/zone.html?b=${OTHER}`, { waitUntil: "networkidle" });
@@ -1198,6 +1236,7 @@ if (rule) {
         // the keys whose line stands on sources shut whole alone: what a gated card would hold back, every reading of it
         const tkeys = Object.entries(cz.gloss_m || {}).filter(([k, m]) => cz.gloss && cz.gloss[k] && m && Array.isArray(m.by) && m.by.length && m.by.every((id) => SHUT_IDS.has(String(id)))).map(([k]) => k);
         const ctx3 = await browser.newContext({ viewport: { width: 412, height: 915 } });
+        await restOnOlderCard(ctx3);
         const t = await ctx3.newPage();
         t.on("pageerror", (e) => errors.push(String(e && e.message)));
         await t.goto(`${tree.base}/zone.html?b=${TBOOK}&commentary=on`, { waitUntil: "networkidle" });
@@ -1271,38 +1310,27 @@ if (rule) {
   // the chain names a source by the fingerprint of its label, taken here with node's own sha256
   const short = (x) => createHash("sha256").update(String(x), "utf8").digest("hex").slice(0, CHAIN_SHORT);
   const shutShorts = new Set([...SHUT_LABELS].filter((l) => !shutLabelShared.includes(l)).map(short));
-  let restPills = 0, liftedShut = 0, booksRead = 0;
+  let restPills = 0, booksRead = 0;
   for (const b of books) {
     const c = JSON.parse(gunzipSync(readFileSync(join(CHAIN, b, CHAIN_FILE))).toString("utf8"));
     booksRead += 1;
     const rests = scopeOf.get(b);
     const st = (c.read_off && c.read_off.states) || {};
-    const restPage = (st.rest || {}).page || {}, liftedPage = (st.lifted || {}).page || {};
+    const restPage = (st.rest || {}).page || {};
     if (restPage.kinds !== (rests ? "shut" : null)) chainFaults.push(`${b}: its cards at rest were read with the dictionaries that rest shut ${JSON.stringify(restPage.kinds)}`);
-    if (liftedPage.kinds !== (rests ? "open" : null)) chainFaults.push(`${b}: its cards lifted were read with the dictionaries that rest shut ${JSON.stringify(liftedPage.kinds)}, not ${rests ? "open" : "null"}`);
     if (!rests) continue;
     const alone = (pill) => { const by = Array.isArray(pill.by) && pill.by.length ? pill.by : [pill.s]; return by.length > 0 && by.every((x) => shutShorts.has(x)); };
-    let restAlone = 0, liftedAlone = 0;
+    let restAlone = 0;
     for (const sec of c.sections || []) for (const cell of sec.cells || []) {
-      for (const [which, card] of [["rest", cell.rest], ["lifted", cell.lifted]]) {
-        if (!card || card.pool === null || card.pool === undefined) continue;
-        for (const pill of c.pools[card.pool] || []) {
-          if (which === "rest") restPills += 1;
-          if (!alone(pill)) continue;
-          if (which === "rest") restAlone += 1; else liftedAlone += 1;
-        }
-      }
+      const card = cell.rest;
+      if (!card || card.pool === null || card.pool === undefined) continue;
+      for (const pill of c.pools[card.pool] || []) { restPills += 1; if (alone(pill)) restAlone += 1; }
     }
-    liftedShut += liftedAlone;
     if (restAlone) chainFaults.push(`${b}: ${restAlone} pills of its cards at rest stand on sources the record rests shut whole, alone`);
-    const zone = gz(join(ZONES, `${b}.bin`));
-    const held = (((zone.emitted_from || {}).rests_off || {}).entries || {});
-    const wholeRows = rec.rests_off.filter((e) => !e.fact).reduce((n, e) => n + Number((held[e.id] || {}).rows || 0), 0);
-    if (wholeRows && !liftedAlone) chainFaults.push(`${b}: its stamp holds ${wholeRows} rows of sources shut whole, and no card of it lifted holds a pill of theirs alone`);
   }
   if (!books.length) side("K5  the chain books not judged: no chain book on this shelf", CHAIN);
-  else check("K5  every chain book's cards at rest were read with the dictionaries shut and lifted with them open, and no pill at rest stands on sources shut whole alone; lifted, such pills are back", chainFaults.length === 0,
-    chainFaults.length ? `${nf(chainFaults.length)} · ${first(chainFaults)}` : `${booksRead} chain books · ${nf(restPills)} pills at rest · ${nf(liftedShut)} pills lifted that sources shut whole alone carry`);
+  else check("K5  every chain book's cards at rest were read with the dictionaries that rest shut standing shut, and no pill of theirs stands on sources shut whole alone", chainFaults.length === 0,
+    chainFaults.length ? `${nf(chainFaults.length)} · ${first(chainFaults)}` : `${booksRead} chain books · ${nf(restPills)} pills at rest`);
 }
 
 const unjudged = [...(k1Waiting.length ? [`K1 is not judged on the rows of ${k1Waiting.map((e) => e.id).join(", ")} until the store carries the fact its tool writes`] : []), ...(k2Unjudged ? ["K2 is not judged until the page carries the rule"] : []), ...(K6.unjudged ? ["K6 is not judged until the store steps lay UBS's collocations"] : [])];

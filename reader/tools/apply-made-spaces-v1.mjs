@@ -152,6 +152,7 @@
 // (tools/step-moment-v1.mjs); with none it is the clock's. Its last line of
 // counts is its figures as JSON, for a script that holds a run to what was
 // rehearsed.
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -324,7 +325,7 @@ const WB = new Map();   // `${m}\u0001${key}\u0001${rank}` -> { m, key, rank, te
 let wbList = null;
 {
   const recordPath = join(LISTS, "..", RECORD_FILE);
-  const rounds = existsSync(recordPath) ? (JSON.parse(readFileSync(recordPath, "utf8")).rounds || []) : [];
+  const rounds = existsSync(recordPath) ? (readRowStrikesFile(recordPath).rounds || []) : [];
   const took = rounds.map((r) => ({ r, rows: (r.rows || []).filter((x) => x.action === "retext" && x.from_slot === "words_back") })).filter((x) => x.rows.length);
   if (took.length) {
     const d = (pin.words_back || {}).derived || {};

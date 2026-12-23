@@ -104,20 +104,27 @@
 > piece at Psalms 10:10 carries the edition's letters, so that place is held
 > no longer and carries its two tags and its pieces; and one more list names
 > the tag a lattice piece lost (Genesis 14:17, where TAHOT writes its mark
-> inside the word). The projection reads that tag as the piece's own, and
-> the same tool lays TAHOT's words for the place on the zone's piece. The
+> inside the word). Since ship 45 the lattice gives that piece its tag itself
+> (v13, below); until then the projection read it from this list, and the
+> same tool lays TAHOT's words for the place on the zone's piece. The
 > lattice projection clears the tags it finds, so the round lays them again
-> after it, each time; the write is typed on each zone it changes and
-> expires with the lane's next lattice, which carries them itself. Since the
-> same day the lattice is read with the corpus lane's delta over it
-> (`data/lattice-delta/`, relay v208, read through
-> `tools/lattice-delta-v1.mjs`; its lists stay on the lane's store, as the
-> lattice does, and are named on the round's command line with
-> `--lattice-delta`): a listed entry's cards that name its verse are the
-> delta's list, which reads MACULA's readings and every TAHOT row where the
-> lattice read part of TAHOT's alone, and each card the delta grades
-> otherwise carries the page's grade. A tree that pins the delta is never
-> projected without it. At the
+> after it, each time; the write is typed on each zone it changes. The
+> lattice is the corpus lane's v13 since ship 45 (relay v251, 23 December
+> 2026), pinned in `data/lattice-v13/` with its rules, its receipt and its
+> second road, and read through `tools/lattice-v13-v1.mjs`: the words of
+> lattice v12, line for line, over the whole rows of the reissued store, a
+> card being a row of the store and the hash of its words proving it. Its
+> files (64 MB) stay on the lane's store and are named on the round's command
+> line with `--lattice`; each is read only as the bytes the receipt names.
+> The lane's delta over v12 (relay v208), whose later names and grades v13
+> holds, is retired with its pin. Every leader the projection bakes is what a
+> line reads, so a gloss leads before an entry, a definition or a list
+> (`tools/line-rule-v1.mjs`), and the sidecar writes each leader once and
+> counts a key's cards, card n being the store's row n (`ZONE_LATTICE_V2`,
+> `tools/lattice-lib-v1.mjs`; the page and the checks read it through
+> `unpackLeaders` and `cardOfRow`), so it weighs about half of what it did. A
+> store that changes needs the lattice projected again: over another store
+> than the one it was projected over, no row has a card. At the
 > places where our text spells a word otherwise than the Leningrad text STEP
 > follows and the corpus lane's spelling bridge cuts STEP's pieces onto our
 > letters, a zone carries the place's pieces: our letters as the bridge cuts
@@ -206,7 +213,7 @@
 > `tools/dictionary-kinds-v1.mjs`): the word lists, knowledge bases and
 > encyclopedia titles, and what English Wiktionary files as a name. It is an
 > input of the round's zones and lattice steps. `tools/regloss-zone.mjs` and
-> `tools/project-lattice-v12-v1.mjs` ask the record's scope of each zone's
+> `tools/project-lattice-v13-v1.mjs` ask the record's scope of each zone's
 > own fields, and for a book it holds they open the store through
 > `openRouteStore(…, { atRest: true })` (`tools/gloss-store-v1.mjs`): the
 > line under a word, every column beside it and every leader the sidecar
@@ -216,8 +223,8 @@
 > to carry them), a word carries no headword's
 > reading (hg, the line under «the headword») whose lattice card is of a
 > source shut whole or that its source gives only in rows that rest shut,
-> a witnessed reading the corpus lane credited to a shut source is
-> credited from the store at rest, and
+> a witnessed order credits its readings from the store at rest
+> (the witnessed orders, below), and
 > the zone (`emitted_from.rests_off`, with what each resting entry holds
 > shut on the book) and the sidecar (`rests_off`) name the record by its
 > sha256. Every other zone (the Tikkunei Zohar, a Targum beside a book, a
@@ -228,6 +235,55 @@
 > a whole source stays in it, and the page leaves it out while it rests
 > shut, on the page of any work, since every place the index answers is of
 > a book at rest.
+> Since ship 45 (23 December 2026) the store itself is the corpus lane's
+> reissue (relay v246 over relays v230 to v236): its shards are laid as they
+> came, and the four rounds that made them, 25 to 28, are kept beside
+> `data/row-strikes-v1.json` in gzipped files of their own, named by the
+> store's index (`row_strikes.rounds_beside_the_record`) and read with the
+> record through `tools/row-strikes-follow-v1.mjs`. Those rounds fold a
+> piece into the entry or the meaning that holds its words, and name that
+> row; the follower answers «folded» and leads on to the row as it stands
+> now (`restsOf`), and `tools/folded-rows-v1.mjs` asks the store whether
+> that row stands and holds the words. So a check of an older landing
+> (`tools/check-audit-calls-v1.mjs`, `tools/check-landings-v1.mjs`,
+> `tools/check-fold-strike-landing-v1.mjs`, `tools/check-words-back-v1.mjs`,
+> `tools/check-names-gate-v1.mjs`, `tools/check-sense-openings-v1.mjs`)
+> finds each line it landed, and `tools/check-store-continuity-v1.mjs` (C6)
+> asks it of all 168,717 pieces. The facts the reissue wrote in slot 10 are
+> named in `tools/gloss-store-v1.mjs` (`FACTS_OF_THE_REISSUE`), each with
+> its sources, and held by `tools/check-entry-gate-v1.mjs` (E2). The lists
+> are names v4, row entries v1.4, lists v1.2 and pointer map v1.6; their
+> tools moved no row. Three store tools do not run on this store, and each
+> refuses in words: the ledgers' divisions and the sense openings would cut
+> or mark a whole entry, and the made spaces' keeps the closes the lane laid
+> on Strong's of Open Scriptures, the one source that still has them
+> (`data/made-spaces/PIN.json`).
+> Since ship 45 (23 December 2026, relay v246) a row of the route store is its
+> source's whole entry, and a line under a word is a reading, never an entry
+> (`tools/line-rule-v1.mjs`, zone-gloss-rule-v9 in `tools/gloss-store-v1.mjs`):
+> a reading only an entry, a definition or a list gives follows every reading
+> a gloss row gives, the first key of every order, on every zone; a reading
+> both give takes its place by its gloss rows' year and rank; the license
+> columns never take an entry (`tools/gloss-m-v1.mjs`). A row of the UBS
+> dictionary reads its meaning's glosses, and its definition is the record
+> beneath. The page carries the same functions under the same names
+> (`ubsReadings`, `shownReading`, `isEntryRow`, lifted and compared through
+> `tools/page-reading-v1.mjs`) and sorts a card so; a "/" is drawn as a join of
+> pieces only where the source is STEP's aligned translation. The search index
+> finds a row by its pills and by their parts at commas and semicolons
+> (search-parts-rule-v1, `tools/bake-search-index-v1.mjs`), never by a page of
+> an entry; English that no pill, list or place gives is looked for inside the
+> entries, and the answer says that it stands in one. A meaning of
+> unfoldingWord's whose entry opens with another word (`bdb_word`) stands
+> behind the glosses too. None of this adds a step to the round.
+> A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE
+> (language-lead-rule-v1, 23 December 2026): `tools/bake-step-most-read-v1.mjs`,
+> in the round's zones step before the commentaries' lines are read again,
+> counts what STEP reads for each run of letters at the places of the books,
+> Aramaic apart from Hebrew by STEP's own mark (step-most-read-v1, gzipped, in `data`);
+> `tools/regloss-zone.mjs` lays the leads (`tools/language-leads-v1.mjs`) and
+> lists them (`gloss_lead`); `tools/check-language-leads-v1.mjs` counts both
+> again. `data/commentary-lead-v1.json` says whether the rule stands.
 > Ship 5 (calls 7, 4 and 3 of the corpus lane's relay v189 and question 12,
 > as the lead landed them on 15 November 2026) adds no step to the round.
 > On the books the record holds, Strong's sign follows:
@@ -241,7 +297,7 @@
 > carry the stamp `emitted_from.signs_rest_last` (`signsRestLastStamp`); the
 > lattice step refuses a zone whose stamp is not the one it would make. The
 > witnessed bake refuses an entry whose row prints only signed renderings
-> where the key's pool at rest holds a plain one (its rule v2; the receipt
+> where the key's pool at rest holds a plain one (the receipt
 > lists the keys, `strongs_sign_refused_keys`), so the line under that order
 > reads the table there. The page carries the same predicate between markers
 > and orders a card so in every position of the signs switch on a zone that
@@ -359,8 +415,8 @@
 > (124 landed with the list; the two it held by their line land since
 > 23 November 2026, below).
 > Only the landings write rows, and
-> `tools/project-lattice-v12-v1.mjs` takes a lattice card of such a source
-> for the headword's line only where a served row of that source speaks it.
+> a lattice card is a row of the store since ship 45, so none of such a
+> source stands where the store serves no row of it.
 > The lists of this relay are lists of HOLES (`a_named_rank_is` in the pin):
 > a line's rank is the hole its row left, which the struck-ranks record
 > must hold for that source under that key; the row lands at it, or, where
@@ -426,6 +482,51 @@
 > `held` off the place a run's card stands on, never off the key; a span
 > row is ordered as every row is; and a pointer (a form_of row) leads no
 > joined line. `tools/check-span-grade-v1.mjs` holds the grade and the cards.
+> Since ship 45 (relay v250, 22 December 2026) the span store is v3: whole
+> entries, copied and never baked. `tools/land-span-store-v3.mjs`, a store
+> step run once, writes the lane's 39 book files byte for byte from the pin
+> `data/span-store-pin-v1.json` and refuses where a served record is neither
+> there nor folded into one that is; `tools/apply-span-grade-v1.mjs` runs
+> after it over the lane's grade v2 (`data/span-grade/span-grade-v2/`). A
+> record that names its `units` is its source's own unit, whole, and no
+> ledger divides it; a joined line reads one that says it is an entry, a
+> definition or a list only where no gloss stands (`tools/line-rule-v1.mjs`).
+> `held` reads STEP's tags on the zones: after a round that moves them,
+> `tools/check-span-grade-v1.mjs --node` says whether the grade must be laid
+> again. `tools/bake-span-store-v2.mjs` stays for the record of v2.1 and
+> refuses to write over v3.
+> The default picks are v2 since the same ship (relay v248): one ledger and
+> one table of rows over the reissued store (`data/default-picks/PIN.json`,
+> `data/default-picks/default-picks-v2/`), in the place of v1 with its mends
+> v1.1 and v1.2. Every pick stands as it did, and the rows it names stand in
+> the store as named: nothing is followed, and a round that moves, strikes or
+> retexts one refuses the bake until the lane issues the ledger again. The
+> credit goes by the pick's source, never by the row's.
+> Under an entry on the place card stand the abbreviations that appear in it,
+> each in its own dictionary's words (ship 45, relays v237 and v247).
+> `tools/bake-legend-keys-v1.mjs` writes `data/legend-keys-v1/`: BDB's own 892
+> lines, for every BDB entry of the card the numbers of the lines it meets, and
+> Strong's own list. What stands where is the corpus lane's
+> (`data/bdb-abbreviations/`); for the card's entries that are no row of the
+> store its rule is run by `tools/read-bdb-no-row-v1.py` and the result marked
+> so; `held-keys-v1.json` holds back the keys the unabridged edition shows to be
+> another word. Both tools read the store v247 was made over and refuse
+> another, so a round that retexts a BDB row needs the lane's list again
+> (`tools/check-legend-keys-v1.mjs`). `data/legends/on-the-cards-v1.json` says
+> which source names what, and why the others name nothing.
+> The witnessed orders ride beside the zone (ship 45, 23 December 2026).
+> `data/witnessed-orders-whole-v1.3/` holds the corpus lane's orders v1.3
+> (relay v249), each entry by the row of the store it names
+> (`tools/import-witnessed-orders-v1.mjs`; read back over that store each
+> column is the lane's, by its own two sums). The zones step's bake
+> (`tools/bake-witnessed-order-v1.mjs`, rule v3) writes them to
+> `data/zones/<book>.orders.bin` (`tools/zone-orders-v1.mjs`), which the page
+> fetches when one of the three positions is pressed, and the zone names the
+> sidecar by its sha256 (`emitted_from.orders_sidecar`) and holds none of it.
+> A witnessed reading a gloss row of the key gives leads the line; one only an
+> entry, a definition or a list gives moves no line (line-rule-v1), and the
+> word's card opens on that row's pill, pressed. A new store needs the bake
+> again before the line is read, which is the round's own order.
 > `PIPELINE-MANIFEST.md` is generated from the code and the
 > published bins on every round and says what is declared, what is guarded,
 > and which tool wrote which bins. The sections below are kept as the record

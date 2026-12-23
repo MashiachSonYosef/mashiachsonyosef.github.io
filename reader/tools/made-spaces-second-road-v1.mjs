@@ -65,6 +65,7 @@
 //        retexted   m id -> the rows that stay with other words, { key, rank, route, definition (the old texts), to_text, list }
 //        back       m id -> the rows another list landed since, { key, rank, route, definition, list }
 //   fallOf(road, m, text) -> [rows fewer as the route text, rows fewer as the definition text]
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { readPinnedLines, PinFault } from "./pinned-v1.mjs";
@@ -82,7 +83,7 @@ export const secondRoad = ({ data, index, readAt, listed }) => {
   const since = new Set(history.slice(at + 1).map((h) => h.now));
   const recordPath = join(data, "row-strikes-v1.json");
   if (!existsSync(recordPath)) return shut("the row-strikes record is not here");
-  const rounds = (JSON.parse(readFileSync(recordPath, "utf8")).rounds || []).filter((r) => r.store_version && r.store_version.now !== r.store_version.was && since.has(r.store_version.now));
+  const rounds = (readRowStrikesFile(recordPath).rounds || []).filter((r) => r.store_version && r.store_version.now !== r.store_version.was && since.has(r.store_version.now));
   // the landing: its pin, the list derived from it that the page lands, the lines it does not
   const pinPath = join(data, "made-spaces", landing.pin);
   if (!existsSync(pinPath)) return shut(`the landing's pin is not here (${landing.pin})`);
@@ -123,7 +124,8 @@ export const secondRoad = ({ data, index, readAt, listed }) => {
     }
     const taken = x.action === "strike" || x.action === "withhold" || ((x.action === "re-key" || x.action === "retext") && !!x.folded_into);
     if (!taken) continue;   // a re-key that lands, a re-heading: the row stays, text and all
-    (gone.get(m) || gone.set(m, []).get(m)).push({ key: x.key, rank: x.rank, route: String(x.row[1] ?? ""), definition: String(x.row[2] ?? ""), action: x.action, list });
+    // a fold of v230.2 is written by its name and folded_into alone (to keep the record under 100 MB): its route is its own
+    (gone.get(m) || gone.set(m, []).get(m)).push({ key: x.key, rank: x.rank, route: String((x.row ? x.row[1] : x.route) ?? ""), definition: String((x.row ? x.row[2] : "") ?? ""), action: x.action, list });
   }
   return { open: true, base, landing: { relay: landing.relay, list: derived.landed.file, not_landed: derived.not_landed.file }, rounds: rounds.map((r) => ({ list: r.list ? r.list.file : null, ran_at: r.ran_at })), gone, notLanded, retexted, back };
 };

@@ -20,6 +20,7 @@
 // Usage: node tools/check-word-address-v1.mjs [url]
 import { readFileSync, existsSync } from "node:fs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+import { asked, OLDER } from "./older-card-v1.mjs";
 import { defaultZoneUrl, zoneIdOf, zonesOnDisk } from "./zones-on-disk-v1.mjs";
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  \u00B7  " + d : ""}`); };
@@ -33,9 +34,9 @@ const p = await ctx.newPage();
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
 await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.nums", "on"); } catch { /* fresh reader */ } });
 const letters = (s) => [...String(s || "")].filter((c) => c >= "\u05D0" && c <= "\u05EA").join("");
-const land = async (book, hash) => {
+const land = async (book, hash, how = {}) => {
   // (the card numbering asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
-  await p.goto(`${BASE}?b=${book}&nums=on#${hash}`, { waitUntil: "networkidle" });
+  await p.goto(asked(`${BASE}?b=${book}&nums=on#${hash}`, how), { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   const t0 = Date.now(); while (Date.now() - t0 < 12000 && !(await p.$("#hud .head .wn"))) await p.waitForTimeout(100);
   await p.waitForTimeout(300);
@@ -78,8 +79,11 @@ const land = async (book, hash) => {
     if (list.length) { span = { book, ...list[0] }; break; }
   }
   if (span) {
-    const r = await land(span.book, `${span.ref}:${span.first}`);
-    check(`W2  #${span.ref}:${span.first} opens the span's card, its head ${span.ref}:${span.first}\u2013${span.last}`, r.verse === span.ref && r.head === `${span.ref}:${span.first}\u2013${span.last} \u25C2`, `verse ${r.verse} \u00B7 head "${r.head}" \u00B7 ${r.he}`);
+    // at rest the word opens its own card (words-stand-alone-rule-v1, ship 24); the span's card is the older card's
+    const own = await land(span.book, `${span.ref}:${span.first}`);
+    check(`W2  #${span.ref}:${span.first} at rest opens the word's own card, its head ${span.ref}:${span.first}`, own.verse === span.ref && own.head === `${span.ref}:${span.first} \u25C2`, `verse ${own.verse} \u00B7 head "${own.head}" \u00B7 ${own.he}`);
+    const r = await land(span.book, `${span.ref}:${span.first}`, OLDER);
+    check(`W2  #${span.ref}:${span.first} on the older card opens the span's card, its head ${span.ref}:${span.first}\u2013${span.last}`, r.verse === span.ref && r.head === `${span.ref}:${span.first}\u2013${span.last} \u25C2`, `verse ${r.verse} \u00B7 head "${r.head}" \u00B7 ${r.he}`);
   } else console.log("  --  W2 skipped: no span store places a span in any zone on disk");
 }
 // W3: a word standing after a mark, found on the page (sections build as

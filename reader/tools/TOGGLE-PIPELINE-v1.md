@@ -36,13 +36,14 @@ nothing and the receipt counts it: the page does not pick between witnesses.
 - `zone.html` — `lookup` state + `lookupKey(word, k, table)`; the line and `repaintGlossOrder` read under `lookupKey`; a one-form word opens its card under the headword key with `form_k` riding along, and the card says *looked up by its headword …*.
 - Genesis: 1,533 of 1,533 verses proved; 19,893 of 20,612 words carry a headword; 11,053 reach an English the form lacks.
 
-## The second one through · the lattice (v12, 2026-09-13)
+## The second one through · the lattice (v12, 2026-09-13; v13 since ship 45, 2026-12-23)
 
 The corpus lane's lattice grades every card of every position against the
 word as the text points it, and since v12 carries the headword stack under
 lemma-sort v3, each card's licence class, year, corpus and transliteration
-flag, and the Leningrad difference per position. It is projected by
-`tools/project-lattice-v12-v1.mjs` under
+flag, and the Leningrad difference per position. Since ship 45 it is lattice
+v13: the same words over the reissued store, a card a row of that store. It is
+projected by `tools/project-lattice-v13-v1.mjs` under
 `lattice-projection-rule-v1-the-lattice-is-projected-over-a-zones-own-positions-and-never-replaces-the-store`:
 
 - **the join** is the headword join, pair-aware: the n-th ON word of a verse
@@ -61,9 +62,10 @@ flag, and the Leningrad difference per position. It is projected by
   Under *look up by: the headword* the line prints `hg` and the card opens on
   it, which retires the route-store-order defect on Genesis 1:1.
 - **in the sidecar** `<slug>.lattice.bin`, fetched the first time an order
-  needs it: per key the cards' fingerprints (`fnv1a("text|source")`, the same
-  function in the tool and in zone.html) in lattice order with transliteration
-  flags; per pointed surface the tier of each card (`m` vowel match · `n`
+  needs it: per key how many cards it has, card n the store's row n of the key
+  (`cardOfRow`, in the tool's library and in zone.html; until ship 45 each
+  card's fingerprint, `fnv1a("text|source")`), with transliteration flags;
+  per pointed surface the tier of each card (`m` vowel match · `n`
   normalized · `x` mismatch), which cards cite this verse, and the first card
   under each lattice order so the LINE moves, not only the card.
 - **the store stays the store**: a lattice card the store does not hold is
@@ -97,7 +99,7 @@ Three positions, on the rail as **the pointing**:
   and ungraded rows stay — silence is not contradiction, unknown is not a
   mismatch. The card says how many records it withheld and why. The line
   under the word moves to `o.l`, the sidecar's row-level lenient leader,
-  baked by `project-lattice-v12-v1.mjs` with the same row filter, so the line
+  baked by `project-lattice-v13-v1.mjs` with the same row filter, so the line
   and the first pill say one thing. Strict (`o.s`, VOWEL_MATCH only) is baked
   beside it for the sub-choice the corpus lane's contract names; not yet on
   the rail.
@@ -227,7 +229,7 @@ to the character by `check-pointing-grade-v1` P1:
   without the slot falls to the lattice card's grade;
   `sortPool` — the *masoretic* and *vowels differ* tiers take the same grade;
   every pill carries `data-grade`.
-- `project-lattice-v12-v1.mjs` — the baked leaders (`o.m`, `o.x`, `o.l`,
+- `project-lattice-v13-v1.mjs` — the baked leaders (`o.m`, `o.x`, `o.l`,
   `o.s`) rest on the same grade, so the line under the word and the card's
   first pill still say one thing. The lattice's own `g` strings are kept
   unchanged in the sidecar (they still serve *cites here* and the fallback).
@@ -341,7 +343,7 @@ is not:
    about what is inside one C0 — prefix, core, suffix. Nothing about the
    welded ruling touches them.
 
-**The parts band**, live since 2026-09-13 (`project-lattice-v12-v1.mjs`,
+**The parts band**, live since 2026-09-13 (`project-lattice-v13-v1.mjs`,
 `check-lattice-projection-v1` L8, `renderParts` in `zone.html`): where the
 catalog answers a word neither under its form nor under its headword, the
 card shows the word's own pieces, each with its role and with BOTH witnesses'
@@ -364,7 +366,7 @@ Two rulings stand behind live rows and are still owed:
 
 ## What a new projection tool must do
 
-Copy `project-toggle-headword-v1.mjs` or `project-lattice-v12-v1.mjs`. Keep:
+Copy `project-toggle-headword-v1.mjs` or `project-lattice-v13-v1.mjs`. Keep:
 the verse-by-verse join proved by `form_key` — and, where the ledger carries
 `i` and `j`, **prove `j` distinct and ascending and never key on `i`**, which
 repeats across the parts of a maqaf compound (42,627 times over the 39 books); the receipt at `emitted_from.toggles.<name>` with `rule`, `source`

@@ -73,7 +73,9 @@ const DATA_AT = "card-files/";
 const fetchFromDisk = async (url) => {
   const rel = String(url).startsWith(DATA_AT) ? String(url).slice(DATA_AT.length) : null;
   const path = rel === null ? null : join(PAGE_FILES, rel);
-  if (!path || rel.includes("..") || !existsSync(path)) return new Response("not here", { status: 404 });
+  // (from outside its own folder the card asks the record of the books' numbers, the lines of an entry's abbreviations and UBS's legend)
+  const OUTSIDE = /^\.\.\/(?:book-codes-v1\.json|\.\.\/(?:legend-keys-v1\/(?:bdb|strongs|o\/[a-z]+|u\/\d{3})\.json|legends\/ubs_sdbh_hebrew_v0_9_2\.json))$/u;
+  if (!path || (rel.includes("..") && !OUTSIDE.test(rel)) || !existsSync(path)) return new Response("not here", { status: 404 });
   return new Response(readFileSync(path), { status: 200 });
 };
 // the block names the browser's document and fetch; here they are the stand-ins

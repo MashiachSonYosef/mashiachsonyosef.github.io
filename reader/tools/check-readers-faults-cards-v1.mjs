@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: spelling-card pieces
 // LEDGER: -
 // no frame letter. A check opens the page and reads what it draws; it is not the ledger for anything.
 //
@@ -104,7 +105,7 @@ const law = async (id, text, run) => {
 
 // C2 (finding 2). Ruth 1:2 word 3: the pill «Elimelech», then the first witness of its record, close, open again.
 await law("C2", "a reading chosen through its witness line is the pill its card opens on again", async (keep) => {
-  const { ctx, p } = await openPage("b=ruth"); keep(ctx);
+  const { ctx, p } = await openPage("b=ruth&card=spelling"); keep(ctx);
   const src = wordSrc("1:2", 3);
   await pressWord(p, src); await pillsArrive(p);
   // a pill the card does not open on, whose record carries a witness line: the first such
@@ -135,7 +136,7 @@ if (!ONLY || ONLY.has("C4")) console.log("  --  C4  a dictionary shard that fail
 // C9 (finding 9). Ruth 1:1 word 4, the whole panel drawn: the whole-form division (no dictionary gives the form
 // whole), then the switch «names: as sound».
 await law("C9", "a switch pressed over a block that has no reading draws no other block's notes", async (keep) => {
-  const { ctx, p } = await openPage("b=ruth&rail=all"); keep(ctx);
+  const { ctx, p } = await openPage("b=ruth&rail=all&card=spelling&pieces=on"); keep(ctx);
   await openRail(p);
   await pressWord(p, wordSrc("1:1", 4)); await pillsArrive(p);
   const band = () => p.evaluate(() => { const r = document.querySelector("#hud > .rows .b-read"); return r ? { pills: r.querySelectorAll(".r-pills button").length, notes: [...r.querySelectorAll(":scope > p.kq-role")].map((x) => x.textContent.slice(0, 70)), says: [...r.querySelectorAll(":scope > p:not(.r-label):not(.kq-role):not(.r-dflt):not(.r-piece):not(.r-wait)")].map((x) => x.textContent.slice(0, 60)).join(" / ") } : null; });
@@ -160,7 +161,7 @@ await law("C9", "a switch pressed over a block that has no reading draws no othe
 // C10 (finding 10, first half). Genesis 35:7 words 6 to 8, a run that names a run inside it: the division of two
 // blocks, its block of two words, a reading on it that the card did not open on.
 await law("C10", "a reading pressed on a block of several words of a run is what the run's line reads", async (keep) => {
-  const { ctx, p } = await openPage("b=genesis", { label: "35:7" }); keep(ctx);
+  const { ctx, p } = await openPage("b=genesis&card=spelling&pieces=on", { label: "35:7" }); keep(ctx);
   const src = wordSrc("35:7", 6);
   const rest = await lineUnder(p, src);
   await pressWord(p, src);

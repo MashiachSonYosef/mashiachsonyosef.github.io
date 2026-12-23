@@ -40,6 +40,10 @@
 //       took, moved or retexted is named, not failed
 //   F5  the rank each landed line took is a rank the store's struck-ranks
 //       record types under its key: the hole a strike left
+//       (a row the rounds that made the dictionaries' rows whole retexted or
+//       folded, rounds 25 to 28 of the record, ship 45, is not only named:
+//       the row that took it has to stand and to hold the line's words,
+//       tools/folded-rows-v1.mjs)
 //   F6  every line not landed for its words has those words printed under
 //       its key now, by bytes or with white space read as one space
 //   F7  every line not landed for its key is one the pin names: its key
@@ -47,6 +51,8 @@
 //       its words
 //
 // Run: node tools/check-fold-strike-landing-v1.mjs [--store data/route-store] [--record data/row-strikes-v1.json]
+import { readRowStrikesFile, follower, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+import { whereItStands } from "./folded-rows-v1.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -117,7 +123,7 @@ check("F2  the two derived lists are the bytes the pin names; between them they 
   landed.length > 0 && derivedFaults.length === 0, derivedFaults.length ? `${derivedFaults.length} · ${first(derivedFaults)}` : `${nf(landed.length)} lines land (${derived.landed.file} ${String(derived.landed.sha256).slice(0, 12)}) · ${notLanded.length} do not (${derived.not_landed.file} ${String(derived.not_landed.sha256).slice(0, 12)})`);
 
 // ---- F3: the round ---------------------------------------------------------------------------------
-const record = existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, "utf8")) : { rounds: [] };
+const record = existsSync(RECORD) ? readRowStrikesFile(RECORD) : { rounds: [] };
 const rounds = Array.isArray(record.rounds) ? record.rounds : [];
 const mine = rounds.filter((r) => r.list && r.list.sha256 === (derived.landed || {}).sha256);
 const round = mine[0] || { rows: [], counts: {}, list: {} };
@@ -147,6 +153,9 @@ const holes = (readStruckRanks(STORE) || { keys: {} }).keys;
 {
   const faults = [], since = [], untyped = [];
   const later = mine.length === 1 ? rounds.slice(rounds.indexOf(round) + 1) : [];
+  // where a landed row a later round made whole stands now: followed from the store the landing's round left
+  let standsAt = null, whole = 0;
+  if (mine.length === 1) try { standsAt = whereItStands({ store, follow: follower({ record: { rounds }, index: store.index, readAt: (round.store_version || {}).now }) }); } catch (e) { if (!(e instanceof FollowFault)) throw e; faults.push(e.message); }
   for (const x of landed) {
     const where = `line ${x.from.line}: ${x.m} ${x.key} rank ${x.rank} «${String(x.route).slice(0, 40)}»`;
     if (!(holes[x.key] || []).some((h) => h[0] === x.rank)) untyped.push(where);
@@ -154,7 +163,9 @@ const holes = (readStruckRanks(STORE) || { keys: {} }).keys;
     const row = at.find((r) => String(r[3]) === x.m && r[1] === x.route);
     if (!row) {
       const acted = later.flatMap((r) => (r.rows || []).filter((y) => y.m === x.m && y.key === x.key && y.rank === x.rank && y.route === x.route && ["strike", "withhold", "re-key", "retext"].includes(y.action)).map((y) => `${y.action} by ${r.list ? r.list.file : "a round with no list"}`))[0];
-      if (acted) since.push(`${where}: ${acted}`); else faults.push(`${where} does not stand`);
+      const w = acted && acted.startsWith("retext") && standsAt ? standsAt([x.key, x.rank, x.m, sha16Of(x.route)], x.route) : null;
+      if (w && !w.ok) faults.push(`${where}: ${w.said}`);
+      else if (acted) { since.push(`${where}: ${acted}`); if (w && w.made) whole += 1; } else faults.push(`${where} does not stand`);
       continue;
     }
     if (at.length !== 1) faults.push(`${where}: ${at.length} rows stand at its key and rank`);
@@ -163,18 +174,21 @@ const holes = (readStruckRanks(STORE) || { keys: {} }).keys;
     if (row[2] !== x.definition || String(row[4]) !== x.year || (row[5] ?? null) !== (x.cut ?? null) || !same(headwordsBeforeOwnPointing(row, store.index.m_sources), x.headwords)) faults.push(`${where} stands with another definition, year, cut or headwords than the list gives it`);
   }
   check("F4  every landed line stands once at its key and rank, and nothing else stands there: its route, its definition, its source, its year, its cut in slot 5 and its headwords; one a later round took, moved or retexted is named",
-    landed.length > 0 && faults.length === 0, faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(landed.length)} rows under ${nf(new Set(landed.map((x) => x.key)).size)} keys · ${Object.values(cutsOf(landed)).reduce((a, c) => a + c, 0)} carry the cut${since.length ? ` · ${since.length} acted on since: ${first(since)}` : " · none acted on by a later round"} · store ${store.index.store_version}`);
+    landed.length > 0 && faults.length === 0, faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${nf(landed.length)} rows under ${nf(new Set(landed.map((x) => x.key)).size)} keys · ${Object.values(cutsOf(landed)).reduce((a, c) => a + c, 0)} carry the cut${since.length ? ` · ${since.length} acted on since${whole ? `, ${nf(whole)} of them made whole, the line's words in the row that took them` : ""}: ${first(since)}` : " · none acted on by a later round"} · store ${store.index.store_version}`);
   check("F5  the rank each landed line took is a rank the store's struck-ranks record types under its key", landed.length > 0 && untyped.length === 0, untyped.length ? `${nf(untyped.length)} · ${first(untyped)}` : `${nf(landed.length)} ranks, each a hole a strike left`);
 }
 
 // ---- F6, F7: the lines not landed ---------------------------------------------------------------------
 {
-  const printsOf = (key, text) => (store.routesFor(key) || []).filter((r) => r[1] === text || spaced(r[1]) === spaced(text));
+  // a whole unit keeps the full stop its dictionary closes it with («woe.», Strong's King James list, v230): the words
+  // are the line's, and the page's own reading key drops that one stop too
+  const unstopped = (t) => spaced(t).replace(/\.$/u, "");
+  const printsOf = (key, text) => (store.routesFor(key) || []).filter((r) => r[1] === text || unstopped(r[1]) === unstopped(text));
   const forWords = notLanded.filter((x) => x.kind === "printed_under_its_key"), forKey = notLanded.filter((x) => x.kind === "its_key_ends_in_a_maqaf");
   const faults = [];
   if (forWords.length + forKey.length !== notLanded.length) faults.push(`${notLanded.length - forWords.length - forKey.length} line(s) not landed give no kind this check knows`);
   for (const x of forWords) if (!printsOf(x.key, x.route).length) faults.push(`line ${x.from.line}: ${x.m} ${x.key} «${String(x.route).slice(0, 40)}» is not landed, and no row under its key prints its words`);
-  check("F6  every line not landed for its words has those words printed under its key now, by bytes or with white space read as one space", faults.length === 0,
+  check("F6  every line not landed for its words has those words printed under its key now, by bytes or with white space read as one space and a closing full stop dropped", faults.length === 0,
     faults.length ? `${faults.length} · ${first(faults)}` : `${forWords.length} lines · ${forWords.filter((x) => x.same_source).length} printed by a row of their own source, ${forWords.filter((x) => !x.same_source).length} by another's`);
   const named = ((derived.lines_under_a_key_that_ends_in_a_maqaf || {}).lines) || [], keyFaults = [];
   if (!same(named.map((l) => [l.line, l.m, l.key, l.rank, l.route]), forKey.map((x) => [x.from.line, x.m, x.key, x.rank, x.route]))) keyFaults.push(`the pin names ${named.length} line(s) under a key that ends in a maqaf, and the list of lines not landed holds ${forKey.length} of that kind, or other ones`);

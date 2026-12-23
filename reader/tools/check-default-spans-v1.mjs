@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: spans-by-letters
 // GUARDS: default-spans-rule-v1-a-default-sources-line-that-reads-several-words-is-one-unit-of-those-words-read-from-the-sources-own-data
 // LEDGER: -
 // no frame letter. A check reads the spans' pin, the default picks' book files and receipt, the zones and, where it
@@ -184,8 +185,7 @@ const readSource = async (x) => {
         const p = await ctx.newPage();
         const errors = [];
         p.on("pageerror", (e) => errors.push(String(e && e.message)));
-        await p.addInitScript((src) => { try { localStorage.setItem("fh.defaults", src); } catch { /* none */ } }, x);
-        await p.goto(`${tree.base}/zone.html?b=${b}`, { waitUntil: "networkidle" });
+        await p.goto(`${tree.base}/zone.html?b=${b}&default=${x}&card=spelling`, { waitUntil: "networkidle" });
         const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);
         if (!drew) { R.faults.push(`${b}: the page drew no word within a minute${errors.length ? ` (it threw: ${errors[0]})` : ""}`); continue; }
         let got = null;

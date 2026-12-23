@@ -1,4 +1,4 @@
-// Synthesis lane · zone-gloss-rule-v8-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary
+// Synthesis lane · zone-gloss-rule-v9-a-gloss-before-an-entry-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary
 //
 // The default reading printed under a word used to be chosen in the browser,
 // which meant the rule lived in a page: it could not be reviewed, diffed, or
@@ -18,6 +18,11 @@
 //      ledger, the dictionaries beside the store and the span store's own
 //      two sources, prints whole). One reading is displayed at a time, in
 //      every packing — so a stored gloss is one reading, never a joined list.
+//      A row of the UBS dictionary is one meaning: its text is UBS's
+//      definition, and what it reads is that meaning's glosses on one line
+//      (ubsReadings, below; zone-gloss-rule-v9, 23 December 2026), as UBS's
+//      own page and the place card print a meaning. The definition is the
+//      record beneath it.
 //   3. Senses pool across every exact route for that K, deduped by the PRINTED
 //      FORM, case folded: the "/" pieces joined with " + ", one closing stop
 //      dropped (readingKey below, the page's spanJoin). Two readings that print
@@ -72,14 +77,25 @@
 //      of the signs switch by his call 3 of the same day (one order, so no
 //      card disagrees with its line), the sign held alone in a bracket
 //      taken in by his call 1, and the scope by his call 2.
+//   8. A line under a word is a reading, never an entry (line-rule-v1,
+//      tools/line-rule-v1.mjs; zone-gloss-rule-v9, 23 December 2026). Since
+//      the reissued store (relay v246) a row is its source's whole entry, so
+//      the oldest row of a key is often a page of a dictionary. A reading no
+//      gloss row gives, only an entry, a definition or a list, sorts after
+//      every reading a gloss row gives: the first key of every order, before
+//      the sign's, on every zone. It is a sort, not a filter: a key with
+//      nothing but entries keeps its order, and nothing leaves a card. Among
+//      glosses the order is what rules 3, 4 and 7 make it, a reading's year
+//      and rank being its gloss rows' own where it has one.
 
 import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { readKinds, restsOffOf, DICTIONARY_KINDS_RULE_ID, DICTIONARY_KINDS_RECORD } from "./dictionary-kinds-v1.mjs";
+import { isEntryRow } from "./line-rule-v1.mjs";
 
-export const GLOSS_RULE_ID = "zone-gloss-rule-v8-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary";
+export const GLOSS_RULE_ID = "zone-gloss-rule-v9-a-gloss-before-an-entry-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary";
 // THE PRINTED FORM (rule 3): what a reader sees of a reading. Two readings
 // whose printed forms agree, case folded, are one reading. Exported so the
 // projector, the checks and the page's mirror key the pool the same way.
@@ -196,6 +212,7 @@ export const providerNoteOf = (row) => { const x = Array.isArray(row[CLOSES_SLOT
 //   picked_at  for such a row, the places where UBS's own default pick
 //         names it, each "<book slug> <chapter>:<verse>:<word>" as the bake
 //         of the default picks labels a place ("i-samuel 6:10:15")
+// The reissue of the twelve dictionaries (relay v246) wrote more, named below (FACTS_OF_THE_REISSUE).
 // A row with none of these carries no such slot. The texts are not touched.
 export const FACTS_SLOT = 10;
 // WHICH TOOL WRITES EACH KEY of the slot, by the key of the store's index
@@ -204,7 +221,43 @@ export const FACTS_SLOT = 10;
 // refuses it; a fact whose tool has not recorded a run on a store is not
 // yet on it (check-dictionary-kinds-v1 K1 says so, and does not pass it).
 export const FACTS_WRITTEN_BY = Object.freeze({ n: "row_entries", t: "row_entries", b: "row_entries", name: "name_rows", opens: "sense_openings", collocations: "ubs_collocations", picked_at: "ubs_collocations" });
+// THE FACTS THE CORPUS LANE'S REISSUE WROTE (relay v246, 22 December 2026, section 3; its RULE.md, the table of
+// fields). Slot 10 came with them on the shards: no tool here writes one, so setFacts refuses each as it refuses a key
+// nothing names, and leaves those a row has where they are. Each with the sources whose rows may carry it; `work` says
+// whose work a source's rows are, and a witness is counted by it. `respelled` is our spelling where STEP's bracket cut
+// a word: it is never printed as the source's. What each must be is check-entry-gate-v1's E2.
+export const FACTS_OF_THE_REISSUE = Object.freeze({
+  work: { M4: "STEP", M19: "STEP", M9: "Strong", M14: "Strong", M5: "BDB", M46: "BDB", M17: "UBS", M18: "UBS" },
+  senses: ["M3", "M4", "M19"], also: ["M3", "M4", "M5", "M7", "M9", "M14", "M18", "M19", "M45"],
+  shown: ["M4", "M33", "M45"], repeats: ["M4", "M33", "M45"], respelled: ["M4"], nothing_shown: ["M4"], witness: ["M4"], moved: ["M4"],
+  ubs: ["M18"], read_at: ["M17", "M18"], plus: ["M9"], strongs_definition: ["M9", "M14"],
+  bdb_word: ["M7"], whose: ["M7", "M33", "M45"], sense: ["M7", "M97"], head: ["M97"], stem: ["M7", "M97"], after: ["M97"], phrase: ["M97"],
+});
+/** Whether a row of the source `m` may carry the fact `key` of the reissue. */
+export const reissueFactOn = (key, m) => { const x = Object.hasOwn(FACTS_OF_THE_REISSUE, key) ? FACTS_OF_THE_REISSUE[key] : null; return !!x && (Array.isArray(x) ? x.includes(m) : Object.hasOwn(x, m)); };
 export const factsOf = (row) => { const f = row.length > FACTS_SLOT ? row[FACTS_SLOT] : null; return f && typeof f === "object" && !Array.isArray(f) ? f : null; };
+// ONE MEANING OF UBS, ONE READING (zone-gloss-rule-v9). UBS's unit is the lexical meaning: «a short definition,
+// accompanied by one or more glosses», and a gloss is only a label for a meaning (its own legend,
+// data/legends/ubs_sdbh_hebrew_v0_9_2.json). A row's text is the definition; the glosses ride in its facts
+// (ubs: [[meaning id, [glosses]], ...]). So a meaning reads as its glosses on one line, joined by a comma as UBS's
+// own page joins them and as the place card prints them (ubsLine there), and a row that holds several meanings
+// reads each, once where two print alike. Where UBS gives a meaning no gloss yet its file says «NO DATA YET»: that
+// is no reading, and the row then reads its definition, which stands behind every gloss (readsItsDefinition,
+// tools/line-rule-v1.mjs). The page carries this under the same name.
+export const ubsReadings = (row) => {
+  const u = (factsOf(row) || {}).ubs;
+  if (!Array.isArray(u)) return null;
+  const line = (gs) => [...new Set((gs || []).map((x) => String(x).replace(/\s+/gu, " ").trim()).filter((x) => x && x !== "NO DATA YET"))].join(", ");
+  const out = [...new Set(u.map((x) => line(x[1])).filter(Boolean))];
+  return out.length ? out : null;
+};
+// A POINTING WORD THAT LOST ITS REFERENCE IS NO PART OF THE READING. Two sources built from Strong's list print «Kadesh.
+// Compare» where Strong wrote «Kadesh. Compare H6947»: the reference was cut in their files, the word before it was not.
+// The corpus lane gives such a row's text without it (`shown`, relay v246). It is said of the sources named here alone:
+// on STEP's rows `shown` is the text without the words STEP brackets, and STEP's signs print as STEP published them
+// (signs-at-rest-rule-v1), so no reader takes it there. `respelled` is our spelling and is read by nothing.
+export const LOST_REFERENCE_SOURCES = Object.freeze(["openscriptures_lexical_index", "biblicaltools_living_lexicon"]);
+export const shownReading = (row, sourceKey) => { const s = (factsOf(row) || {}).shown; return LOST_REFERENCE_SOURCES.includes(sourceKey) && typeof s === "string" && s.trim() ? s.trim() : null; };
 // A ROW'S SLOTS PAST ITS SEVENTH ARE OPTIONAL AND STAND BY POSITION. One is
 // set by filling the slots before it with null, and taken off by setting it
 // null and dropping every null the row then ends in, never below the seven
@@ -261,8 +314,10 @@ export const GLOSS_RULE_TEXT =
   "a source with no ledger is one reading as written, whole, until its ledger lands (7 November 2026); " +
   "a space our own build made in a text closes where the text prints, at the places its row names (row[9]; made-spaces-rule-v1); " +
   "a row that is only the words opening a numbered sense of its entry (its facts name the sense; sense-openings-rule-v1) gives no reading and prints as a note; " +
+  "a row of the UBS dictionary reads its meaning's glosses, one reading a meaning, and its text, the definition, is the record beneath; " +
   "pool = every reading of every exact route, deduped by " +
   "the printed form case folded (the '/' pieces joined with ' + ', one closing stop dropped), with min year and min rank and every carrier of either; oldest source year (<=1940 tier) leads, ties by semantic rank; " +
+  "a reading only an entry, a definition or a list gives (the field its row names, row[11]; line-rule-v1) follows every reading a gloss row gives, the first key of every order, and a reading both give takes its place by its gloss rows' year and rank; " +
   "on a zone the record of dictionary kinds rests (its scope), a reading that carries Strong's sign (X, the multiplication sign or + and a space at its head, the source-signs ledger's STRONG_SIGN; or the sign held alone in a round bracket at its head, the M14 declaration's open_paren.holds_sign_alone) follows every reading that does not, the first key of every order, and a pool whose every reading carries it keeps its order; " +
   "reading stored verbatim; the page joins '/'-packed spans with ' + '; " +
   "one reading on display at a time, everywhere";
@@ -397,6 +452,9 @@ export const openRouteStore = (storeDir, { atRest = false, signLast = false } = 
   const readingsWith = (row, shut) => {
     // the words that open a numbered sense are a note, not a reading (sense-openings-rule-v1)
     if (senseOpened(row)) return [];
+    // a meaning of UBS's reads its glosses; a text whose pointing word lost its reference reads without it
+    const shown = shownReading(row, ((index.m_sources || {})[row[3]] || {}).key), said = ubsReadings(row) || (shown ? [shown] : null);
+    if (said) return said;
     const text = String(row[1] ?? "");
     if (!ledgerOf(row[3])) { const t = closed(text, shut).trim(); return t ? [t] : []; }
     // the print slot (ledger-division-rule-v2): where the row's ledger and the
@@ -501,6 +559,8 @@ export const openRouteStore = (storeDir, { atRest = false, signLast = false } = 
       const [rank, routeText, , mId, year] = row;
       if (!index.m_sources[mId]) return; // rule 5
       if (omit && omit.has(mId)) return;
+      // rule 8: whether the row is an entry, a definition or a list
+      const entry = isEntryRow(row);
       const parsed = Number.parseInt(year, 10);
       const yr = Number.isInteger(parsed) ? parsed : Infinity;
       // The row's readings are what its source's rule gives (readingsOf above):
@@ -531,10 +591,14 @@ export const openRouteStore = (storeDir, { atRest = false, signLast = false } = 
           //
           // `by` is the set of m ids whose licensed routes yield this exact
           // reading. It is what a switch removes and what a credit line names.
-          if (!g) groups.set(key, { text: reading, year: yr, ledger: Number(rank), corpus: cr, at: arrived += 1, by: new Set([mId]) });
+          if (!g) groups.set(key, { text: reading, year: yr, ledger: Number(rank), corpus: cr, entry, at: arrived += 1, by: new Set([mId]) });
           else {
-            g.year = Math.min(g.year, yr);
-            g.ledger = Math.min(g.ledger, Number(rank));
+            // rule 8: one gloss row that gives the reading makes it a gloss's, and its year and rank are then its
+            // gloss rows' own. An entry that is the one word («house», Strong's list of 1890) witnesses the reading
+            // and is credited with it, and does not lend it a gloss's place in the order
+            if (entry && !g.entry) { /* the group keeps its gloss rows' year and rank */ }
+            else if (g.entry && !entry) { g.entry = false; g.year = yr; g.ledger = Number(rank); }
+            else { g.year = Math.min(g.year, yr); g.ledger = Math.min(g.ledger, Number(rank)); }
             g.corpus = Math.min(g.corpus, cr);
             g.by.add(mId);
           }
@@ -546,7 +610,9 @@ export const openRouteStore = (storeDir, { atRest = false, signLast = false } = 
     // every reading that does not, the first key of every order; where every
     // reading carries it, or none does, it separates nothing and the order is
     // the order's own.
-    const signed = signLast ? (a, b) => Number(opensWithStrongSign(a.text)) - Number(opensWithStrongSign(b.text)) : () => 0;
+    // And before it, rule 8: a reading only an entry gives follows every reading a gloss gives, on every zone.
+    const classed = (a, b) => Number(a.entry) - Number(b.entry);
+    const signed = signLast ? (a, b) => classed(a, b) || Number(opensWithStrongSign(a.text)) - Number(opensWithStrongSign(b.text)) : classed;
     // Every order ends in the same tie-break, so two readings the order cannot
     // separate come out in the order rule 4 gives them rather than in whatever
     // order the shards happened to be read in.

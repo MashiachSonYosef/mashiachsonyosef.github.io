@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: spelling-card spans-by-letters
 // GUARDS: span-grade-rule-v1-a-joined-reading-with-no-pointing-or-pointed-otherwise-where-step-tags-its-words-as-separate-entries-rests-held-back, span-line-rule-v1-a-pointer-leads-no-joined-line-and-under-only-nor-does-a-row-its-place-holds-back, span-order-rule-v1-a-span-row-is-ordered-as-every-row-is-the-tier-before-1940-the-year-then-the-rank
 // LEDGER: -
 // no frame letter. A check reads the pin, the span store, the zones and the
@@ -16,8 +17,8 @@
 //
 // What is held here, each recomputed and none read from a tool's receipt:
 //
-//   G1  the pin: the list, its rule, its receipt and the two files beside
-//       them are the bytes the pin names; the lane's receipt names the list
+//   G1  the pin: the list, its rule, its receipt and the files the pin names
+//       beside them, where it names any, are the bytes it names; the lane's receipt names the list
 //       and the rule by the pin's figures, and its second count agrees with
 //       that list
 //   G2  the list recounted: one line per place, every row graded same, same
@@ -53,13 +54,17 @@
 //   G8  the line's row: on each book opened, for every key of its file, the
 //       row a joined line over the key reads (window.__spanLine) is the first
 //       of the key's resting rows that is no pointer (form_of): a pointer never
-//       leads a line (v169, section 5)
+//       leads a line (v169, section 5); and, since the span store v3 brought
+//       whole entries (ship 45, relay v250), no record that says it is an
+//       entry, a definition or a list while a gloss stands (line-rule-v1)
 //   G9  the order: at each card pressed, under «keep», where every pill is a
 //       span row's reading, the pills stand in the page's order, as every
 //       row's: the tier before 1940, the dated before the undated, the year,
 //       then the rank, each reading with the oldest year and the lowest rank
 //       of the key's rows that print it (v169, section 5, taken 16 November
-//       2026; until then a span row's year ordered nothing)
+//       2026; until then a span row's year ordered nothing). Before all of
+//       it, since ship 45, a reading some gloss row gives stands before one
+//       only an entry, a definition or a list gives (line-rule-v1)
 //
 // The places are found in the data, never named: the four cards are the
 // pin's (named_cards), and the silent one is the first the data gives.
@@ -77,6 +82,7 @@ import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
 import { numberOf } from "./entry-gate-v1.mjs";
 import { openRouteStore, factsOf } from "./gloss-store-v1.mjs";
 import { readKinds, restsOffOf } from "./dictionary-kinds-v1.mjs";
+import { isEntryRow } from "./line-rule-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
 
@@ -106,7 +112,9 @@ let lines = [], laneReceipt = null, laneVerify = null;
     laneReceipt = JSON.parse(readPinned(join(folder, pin.receipt.file), pin.receipt).toString("utf8"));
     for (const b of pin.beside || []) { const bytes = readPinned(join(folder, b.file), b); if (/^verify-receipt/u.test(b.file)) laneVerify = JSON.parse(bytes.toString("utf8")); }
   } catch (e) { if (e instanceof PinFault) faults.push(e.message); else throw e; }
-  const out = laneReceipt && (laneReceipt.outputs || [])[0];
+  // (since v250 the lane's receipt names its one output, output, and holds its second count inside it, verifier)
+  const out = laneReceipt && ((laneReceipt.outputs || [])[0] || laneReceipt.output);
+  if (!laneVerify && laneReceipt && laneReceipt.verifier && out) laneVerify = { verdict: laneReceipt.verifier.verdict, checked: { list: { sha256: (laneReceipt.verifier.places || {}).agree === out.lines ? out.sha256 : null } } };
   if (laneReceipt && (!out || out.sha256 !== pin.list.sha256 || out.bytes !== pin.list.bytes || out.lines !== pin.list.lines)) faults.push("the lane's receipt names another list than the pin's");
   if (laneReceipt && (laneReceipt.rule || {}).sha256 !== pin.rule.sha256) faults.push("the lane's receipt names another rule than the pin's");
   if (!laneVerify || laneVerify.verdict !== "AGREE" || ((laneVerify.checked || {}).list || {}).sha256 !== pin.list.sha256) faults.push("the lane's second count does not agree with the pin's list");
@@ -322,7 +330,7 @@ else if (cards.length) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.addInitScript((m) => { try { localStorage.clear(); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", m); } catch { /* a fresh reader */ } }, masorah);
-    await page.goto(`${tree.base}/zone.html?b=${book}${query}`, { waitUntil: "networkidle" });
+    await page.goto(`${tree.base}/zone.html?b=${book}&card=spelling&rail=all${query}`, { waitUntil: "networkidle" });
     await page.waitForSelector("section.seg .he-text .wb");
     return { page, errors };
   };
@@ -344,9 +352,11 @@ else if (cards.length) {
             g8.keys += 1;
             if (!a) { g8.faults.push(`${book} ${k}: the page answers nothing for the line's row`); return; }
             const formOf = new Set(books.get(book).file.keys[k].filter((r) => r.form_of).map((r) => r.row_id));
-            const wantId = a.rows.find((id) => !formOf.has(id)) || null;
+            const entry = new Set(books.get(book).file.keys[k].filter((r) => isEntryRow(r.slots)).map((r) => r.row_id));
+            const may = a.rows.filter((id) => !formOf.has(id)), wantId = may.find((id) => !entry.has(id)) || may[0] || null;
+            if (may.length && entry.has(may[0]) && !entry.has(wantId)) g8.entryFirst = (g8.entryFirst || 0) + 1;
             if (a.rows.length && formOf.has(a.rows[0])) g8.pointerFirst += 1;
-            if (a.line !== wantId) g8.faults.push(`${book} ${k}: the line reads ${a.line}, and the first resting row that is no pointer is ${wantId}`);
+            if (a.line !== wantId) g8.faults.push(`${book} ${k}: the line reads ${a.line}, and the first resting row that is no pointer, a gloss before an entry, is ${wantId}`);
           });
         }
         if (errors.length) (m === "only" ? g6 : g7).push({ ok: false, say: `${book}: page error ${errors[0]}` });
@@ -402,32 +412,33 @@ else if (cards.length) {
         if (only.noCell) g6.push({ ok: true, say: `${at}: no row of the place stands under «only» (it holds back ${wantHeld.otherwise} pointed otherwise, ${wantHeld.silent} with no pointing), so the place is no cell there and its words are words; a cell again under «keep»` });
         else g6.push({ ok: !leaked.length && !lost.length && counted && named,
           say: `${at}: «${c.reads}» ${poolOnly.has(low(c.reads)) ? "stands" : "absent"} (named ${c.under_only}) · ${only.pool.length} readings · held back ${only.held ? `${only.held.otherwise} pointed otherwise, ${only.held.silent} no pointing` : "nothing said"} (the place: ${wantHeld.otherwise}, ${wantHeld.silent})${leaked.length ? ` · held readings still on the card: ${leaked.join(", ")}` : ""}${lost.length ? ` · kept readings gone: ${lost.join(", ")}` : ""}` });
-        const back = c.heldOpen.filter((x) => !poolKeep.has(x));
         const keepHeld = !!keep.held && keep.held.otherwise === 0 && keep.held.silent === 0;
         // G9: the page's order over the key's rows that rest open (stopless: one closing stop is not another reading)
         const stopless = (t) => low(t).replace(/\.$/u, "");
+        // (a pill prints no closing stop, and a held reading that ends with one is read so: «Jiphthah-el.», 23 December 2026)
+        const keptStopless = new Set(keep.pool.map(stopless)), back = c.heldOpen.filter((x) => !keptStopless.has(stopless(x)));
         const yearOf = (r) => { const y = Number.parseInt(r.slots[4], 10); return Number.isInteger(y) ? y : Infinity; };
         const groups = new Map();
         for (const r of books.get(book).file.keys[c.pl.key] || []) {
           if (shut(book, r)) continue;
-          for (const x of store.readingsOf(r.slots)) { const k = stopless(x), g = groups.get(k) || { k, year: Infinity, rank: Infinity }; g.year = Math.min(g.year, yearOf(r)); g.rank = Math.min(g.rank, Number(r.slots[0])); groups.set(k, g); }
+          for (const x of store.readingsOf(r.slots)) { const k = stopless(x), g = groups.get(k) || { k, gloss: false, year: Infinity, rank: Infinity }; const gl = !isEntryRow(r.slots); if (gl && !g.gloss) Object.assign(g, { gloss: true, year: Infinity, rank: Infinity }); if (gl === g.gloss) { g.year = Math.min(g.year, yearOf(r)); g.rank = Math.min(g.rank, Number(r.slots[0])); } groups.set(k, g); }
         }
         const tier = (g) => (Number.isFinite(g.year) && g.year <= 1940 ? 0 : 1), dated = (g) => (Number.isFinite(g.year) ? 0 : 1);
-        const order = [...groups.values()].sort((a, b) => tier(a) - tier(b) || dated(a) - dated(b) || (dated(a) ? 0 : a.year - b.year) || a.rank - b.rank).map((g) => g.k);
+        const order = [...groups.values()].sort((a, b) => (a.gloss ? 0 : 1) - (b.gloss ? 0 : 1) || tier(a) - tier(b) || dated(a) - dated(b) || (dated(a) ? 0 : a.year - b.year) || a.rank - b.rank).map((g) => g.k);
         const pills = keep.pool.map(stopless), judged = pills.length > 1 && keep.ov.length === pills.length && keep.ov.every((x) => x === "span-store") && pills.length === order.length;
         g9.push({ judged, ok: !judged || JSON.stringify(pills) === JSON.stringify(order), say: `${at}: ${!judged ? (pills.length > 1 ? "another store's row carries a reading too, not judged" : "one reading, nothing to order") : JSON.stringify(pills) === JSON.stringify(order) ? `${pills.length} pills in the page's order` : `pills ${pills.join(" | ")} against the page's order ${order.join(" | ")}`}` });
         // the named reading stands under «keep» where a row of the place that rests open prints it, and is absent
         // where only rows that rest shut print it (Deuteronomy 18:1's «the Jewish people», English Wiktionary's,
         // since the owner's twelve of 19 November 2026)
         const namedOpen = c.restsOpen.includes(low(c.reads));
-        g7.push({ ok: !back.length && keepHeld && poolKeep.has(low(c.reads)) === namedOpen,
-          say: `${at}: «${c.reads}» ${poolKeep.has(low(c.reads)) ? "stands" : "absent"}${namedOpen ? "" : " (only rows that rest shut print it)"} · ${keep.pool.length} readings · held back ${keep.held ? `${keep.held.otherwise}+${keep.held.silent}` : "nothing said"}${back.length ? ` · held readings missing: ${back.join(", ")}` : ""}` });
+        g7.push({ ok: !back.length && keepHeld && keptStopless.has(stopless(c.reads)) === namedOpen,
+          say: `${at}: «${c.reads}» ${keptStopless.has(stopless(c.reads)) ? "stands" : "absent"}${namedOpen ? "" : " (only rows that rest shut print it)"} · ${keep.pool.length} readings · held back ${keep.held ? `${keep.held.otherwise}+${keep.held.silent}` : "nothing said"}${back.length ? ` · held readings missing: ${back.join(", ")}` : ""}` });
       });
     }
   } finally { await browser.close().catch(() => {}); await tree.close(); }
   check("G6  under «only» the run's joined rung leaves out every reading only the place's held rows print, keeps every reading a kept row prints, and counts what it held back by why; the named reading as the pin names it", g6.length > 0 && g6.every((x) => x.ok), g6.map((x) => x.say).join(" ‖ "));
   check("G7  under «keep» the same cards hold nothing back, and every reading the place holds back stands", g7.length > 0 && g7.every((x) => x.ok), g7.map((x) => x.say).join(" ‖ "));
-  check("G8  the row a joined line reads is the first of the key's resting rows that is no pointer (form_of)", g8.keys > 0 && g8.faults.length === 0,
+  check("G8  the row a joined line reads is the first of the key's resting rows that is no pointer (form_of), a gloss before an entry, a definition or a list", g8.keys > 0 && g8.faults.length === 0,
     g8.faults.length ? first(g8.faults) : `${nf(g8.keys)} keys on ${new Set(cards.map((c) => c.book)).size} books · ${nf(g8.pointerFirst)} whose first resting row is a pointer, which leads no line`);
   check("G9  under «keep» a span card's pills stand in the page's order, as every row's: the tier before 1940, the dated first, the year, then the rank", g9.some((x) => x.judged) && g9.every((x) => x.ok), g9.map((x) => x.say).join(" ‖ "));
 }

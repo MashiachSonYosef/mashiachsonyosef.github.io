@@ -42,13 +42,26 @@
 //       a list took from a hole that was already typed (a row that had
 //       landed where an earlier strike left a rank, taken in its turn) adds
 //       no rank to the record, and the row-strikes record counts those
-//       rows (ranks_already_typed, as the strike tool's own rule counts them)
+//       rows (ranks_already_typed, as the strike tool's own rule counts them).
+//       A rank a round took and a row still holds is no hole and is typed by
+//       nothing (below, A RANK TAKEN AND HELD), and C3b asks the other side:
+//       every rank a round's fold took is typed, or held
 //   C4  every version in the store's history moved for a reason the store can
 //       name, and a fold-identity move (the pointing store landing) moved no
 //       rows at all
 //   C5  the per-source figures the index carries are what the shards hold —
 //       the cuts_by_source table, which is the one per-source count the index
 //       keeps, and which localised the 430 to its source
+//   C6  a row folded into another is not lost: every row a round folded
+//       since the store of ship 43 names the row that holds its words, that
+//       row stands (followed through the rounds after), and holds the words
+//       letter for letter (tools/folded-rows-v1.mjs). 60 pieces do not stand
+//       so, and are counted by source: 57 of BDB's, which the corpus lane
+//       names (relay v236: 51 of the unabridged edition's in its list
+//       bdb-pieces-not-in-their-entry-v1, and the 6 of the abridged one in
+//       its letter, whose old words are another entry's), and Davidson's 3
+//       rows of several senses, folded into each of them (relay v246,
+//       RULE.md, point 7 at its foot)
 //
 // Where a number the arithmetic needs is not on the shelf, this says so and
 // does not guess. It never invents a "before" from the store in front of it.
@@ -62,8 +75,22 @@
 // strike was handed, less what the strikes struck, plus what landed, is what
 // is served. The three records must agree on the term before it is used.
 //
+// A RANK TAKEN AND HELD (ship 45, 23 December 2026; the corpus lane's round
+// 28, relay v246). The reissue folds a row into the meaning that holds its
+// words and lands that meaning, at some keys, at the very rank the folded row
+// stood on; and at one it folds two rows of one source that shared a rank. A
+// rank that a row holds is no hole, and a rank is typed once: the round's own
+// count of ranks already typed names neither, so C3 fell short by them. They
+// are recounted here from that round's rows and the shards as they stand,
+// never from the struck-ranks record under test: a line lost from the record
+// still breaks the sum. C3b is new, and is what the record is for: no rank a
+// fold took stands empty with nothing typing it.
+//
 // Run: node tools/check-store-continuity-v1.mjs [--store data/route-store]
 //        [--pre <a pre-strike store index.json, for C1/C2/C5>]
+import { readRowStrikesFile, follower, FollowFault } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
+import { openRouteStore } from "./gloss-store-v1.mjs";
+import { foldedRows } from "./folded-rows-v1.mjs";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
@@ -140,12 +167,29 @@ const admissionStruck = num(rec && rec.cumulative && rec.cumulative.routes_struc
 // version 4 a restore lands a folded row back (routes_restored), and the
 // arithmetic takes it: rows before, less struck, plus restored.
 const rwPath = (index.row_strikes && index.row_strikes.record && existsSync(index.row_strikes.record)) ? index.row_strikes.record : "data/row-strikes-v1.json";
-const rw = existsSync(rwPath) ? JSON.parse(readFileSync(rwPath, "utf8")) : null;
+const rw = existsSync(rwPath) ? readRowStrikesFile(rwPath) : null;
 const rowStruck = num(rw && rw.cumulative && rw.cumulative.routes_struck) || 0;
 const rowRekeyed = num(rw && rw.cumulative && rw.cumulative.routes_rekeyed) || 0;
 const rowRestored = num(rw && rw.cumulative && rw.cumulative.routes_restored) || 0;   // rows a restore put back (version 4): counted with the rows, never with the ranks
 const rowLanded = num(rw && rw.cumulative && rw.cumulative.routes_landed) || 0;       // rows a landing added that the store never held (version 5): counted with the rows, never with the ranks
 const rowAlreadyTyped = num(rw && rw.cumulative && rw.cumulative.ranks_already_typed) || 0;   // rows a list took at a rank the struck-ranks record already typed (version 6): they add no rank to it
+// A RANK TAKEN AND HELD (the head of this file): the ranks each key of the store holds now, and, over the rounds that
+// land rows at ranks they took (the reissue's), the folded rows that leave no hole: their rank holds a row, or an
+// earlier fold of the round took the same rank from the same source
+const heldRanks = new Map();
+for (const f of existsSync(join(STORE, "shards")) ? readdirSync(join(STORE, "shards")).filter((x) => x.endsWith(".bin")).sort() : []) for (const [k, rows] of Object.entries(JSON.parse(gunzipSync(readFileSync(join(STORE, "shards", f))).toString("utf8")))) heldRanks.set(k, new Set(rows.map((r) => r[0])));
+const holds = (k, rank) => !!(heldRanks.get(k) && heldRanks.get(k).has(rank));
+const foldsOf = (r) => (r.rows || []).filter((x) => x.action === "retext" && x.folded_into);
+let ranksHeld = 0, ranksTakenTwice = 0;
+for (const r of (rw && rw.rounds) || []) {
+  if (r.rule_id !== "REISSUE_ROWS_V1") continue;
+  const once = new Set();
+  for (const x of foldsOf(r)) {
+    const id = `${x.key}\u0001${x.rank}\u0001${x.m}`;
+    if (holds(x.key, x.rank)) ranksHeld += 1; else if (once.has(id)) ranksTakenTwice += 1;
+    once.add(id);
+  }
+}
 const cumStruck = admissionStruck === null ? null : admissionStruck + licenceStruck + rowStruck;
 if (ss) console.log(`  licence strike on the shelf: ${(ss.struck_sources || []).map((s) => s.m_id).join(", ")} · ${n(licenceStruck)} routes in ${(ss.rounds || []).length} round(s)`);
 if (rw) console.log(`  row strike on the shelf: ${n(rowStruck)} routes struck, ${n(rowRekeyed)} re-keyed, ${n(rowRestored)} restored and ${n(rowLanded)} landed by list in ${(rw.rounds || []).length} round(s)`);
@@ -212,12 +256,26 @@ if (!sr || !rec) note("C3  the struck-ranks record and the admission record agre
 else {
   const srRanks = num(sr.counts && sr.counts.ranks), made = (sr.made || [])[0] || {};
   // the admission strike's ranks, the license strike's and the row strike's (a re-keyed row's rank too), in the one
-  // record; less the rows a list took at a rank already typed there, which the record keeps once
-  const sameCount = srRanks === cumStruck + rowRekeyed - rowAlreadyTyped;
+  // record; less the rows a list took at a rank already typed there, which the record keeps once, and less the rows a
+  // reissue folded at a rank that a row holds or that its own round had just taken, which leave no hole of theirs
+  const sameCount = srRanks === cumStruck + rowRekeyed - rowAlreadyTyped - ranksHeld - ranksTakenTwice;
   const sameAfter = made.after_store_version && (made.after_store_version === index.store_version || (index.store_version_history || []).some((h) => h.was === made.after_store_version || h.now === made.after_store_version));
   check("C3  the struck-ranks record and the admission record agree on the strike, and name the store it ran between",
     sameCount && !!made.before_store_version && !!sameAfter,
-    `struck-ranks ${n(srRanks)} ranks · struck ${n(cumStruck)} routes${rowRekeyed ? ` + ${n(rowRekeyed)} re-keyed` : ""}${rowAlreadyTyped ? ` − ${n(rowAlreadyTyped)} taken at a rank already typed` : ""} · between ${made.before_store_version || "—"} and ${made.after_store_version || "—"}`);
+    `struck-ranks ${n(srRanks)} ranks · struck ${n(cumStruck)} routes${rowRekeyed ? ` + ${n(rowRekeyed)} re-keyed` : ""}${rowAlreadyTyped ? ` − ${n(rowAlreadyTyped)} taken at a rank already typed` : ""}${ranksHeld ? ` − ${n(ranksHeld)} folded at a rank a row still holds` : ""}${ranksTakenTwice ? ` − ${n(ranksTakenTwice)} at a rank its round had just taken` : ""} · between ${made.before_store_version || "—"} and ${made.after_store_version || "—"}`);
+}
+
+// C3b — every rank a round's fold took is typed, or a row holds it
+if (sr && ((rw && rw.rounds) || []).some((r) => foldsOf(r).length)) {
+  const loose = [];
+  let took = 0, typedHere = 0, held = 0;
+  const typedAt = new Map();
+  const typed = (k, rank) => { if (!typedAt.has(k)) typedAt.set(k, new Set(((sr.keys || {})[k] || []).map((e) => e[0]))); return typedAt.get(k).has(rank); };
+  for (const r of (rw && rw.rounds) || []) {
+    for (const x of foldsOf(r)) { took += 1; if (typed(x.key, x.rank)) typedHere += 1; else if (holds(x.key, x.rank)) held += 1; else loose.push(`${x.m} rank ${x.rank}, folded in the round of ${r.ran_at}`); }
+  }
+  check("C3b every rank a round's fold took is typed in the struck-ranks record, or a row of the store holds it: no hole stands with nothing naming it",
+    took > 0 && !loose.length, `${n(took)} folded rows read in the rounds' own lines · ${n(typedHere)} at a typed rank · ${n(held)} at a rank a row holds${loose.length ? ` · ${n(loose.length)} AT A HOLE NOTHING TYPES: ${loose.slice(0, 3).join(" · ")}` : ""}`);
 }
 
 // C4 — every version move names a reason, and a fold move moves no rows
@@ -256,6 +314,31 @@ else {
   for (const [m, c] of onDisk) if (cutsDeclared[m] === undefined) off.push(`${m}: shards hold ${n(c)}, the index names none`);
   check("C5  the index's per-source cut counts are what the shards hold, for every source this store still admits",
     off.length === 0, off.length ? off.slice(0, 4).join(" · ") : `${Object.keys(cutsDeclared).length} sources named · ${byStrike.length} of them removed by the strike and holding none by that rule · ${n(rows)} rows walked`);
+}
+
+// C6 — a row folded into another is not lost
+{
+  const FROM = "2882324f8ff3";   // the store of ship 43, the last before a round folded a piece into its entry
+  // the pieces whose words are not letter for letter in the row they were folded into, by source
+  const NOT_LETTER_FOR_LETTER = { M5: 6, M46: 51, M97: 3 };
+  if (!rw || !(index.store_version_history || []).some((h) => h.now === FROM)) note("C6  a row folded into another is not lost", `the store's history does not hold ${FROM}, so no fold since is asked`);
+  else {
+    const faults = [], off = {};
+    let folds = 0;
+    try {
+      const f = follower({ record: rw, index, readAt: FROM }), where = foldedRows({ store: openRouteStore(STORE), follow: f });
+      for (const g of f.gone) {
+        if (g.state !== "folded") continue;
+        folds += 1;
+        const x = where(g.name), said = `${g.name[2]} rank ${g.name[1]} (${g.name[3]})`;
+        if (x.lost.length || !x.rows.length) faults.push(`${said}: the row it was folded into does not stand`);
+        else if (!x.held) off[g.name[2]] = (off[g.name[2]] || 0) + 1;
+      }
+    } catch (e) { if (e instanceof FollowFault) faults.push(e.message); else throw e; }
+    for (const m of new Set([...Object.keys(off), ...Object.keys(NOT_LETTER_FOR_LETTER)])) if ((off[m] || 0) !== (NOT_LETTER_FOR_LETTER[m] || 0)) faults.push(`${n(off[m] || 0)} piece(s) of ${m} are not letter for letter in the row they were folded into, and ${n(NOT_LETTER_FOR_LETTER[m] || 0)} are known`);
+    check("C6  a row folded into another is not lost: the row that holds its words stands, and holds them letter for letter, but the pieces known by count", folds > 0 && !faults.length,
+      `${n(folds)} rows folded since ${FROM}${faults.length ? ` · ${n(faults.length)} · ${faults.slice(0, 3).join(" · ")}` : `, each led to a row that stands · not letter for letter: ${Object.entries(off).map(([m, c]) => `${m} ${c}`).join(", ") || "none"}`}`);
+  }
 }
 
 console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card
 // GUARDS: pointing-grade-rule-v5-a-row-is-graded-by-its-own-headwords-a-shureq-is-a-vowel-neither-a-word-initial-dagesh-lene-nor-the-qatan-mark-is-a-pointing-and-the-texts-word-reads-without-the-dagesh-joining-it-to-the-word-before
 // GUARDS: unpointed-row-rule-v1-a-row-its-source-does-not-point-qualifies-for-no-pointing-and-rests-held-back-where-the-gate-acts
 //
@@ -54,7 +55,7 @@ import { vowelForm, textForm, isPointed, rowCarriesHeadwords, gradeRow, heldByPo
 import { openRouteStore, factsOf } from "./gloss-store-v1.mjs";
 import { placeEntry, bdbEntriesAt, entryVerdict } from "./entry-gate-v1.mjs";
 import { nameWithheld } from "./names-gate-v1.mjs";
-import { fnv1a } from "./lattice-lib-v1.mjs";
+import { cardOfRow } from "./lattice-lib-v1.mjs";
 import { defaultZoneUrl, zonesServed } from "./zones-on-disk-v1.mjs";
 import { recountBook } from "./emit-pointing-grade-recount-v1.mjs";
 
@@ -188,7 +189,7 @@ const BASE = defaultZoneUrl().split("?")[0];
 const b = await pw.chromium.launch(launchOptions());
 const p = await b.newPage({ viewport: { width: 412, height: 915 } });
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
+await p.goto(`${BASE}?b=${ZONE}&card=spelling`, { waitUntil: "networkidle" });
 await p.waitForSelector("section.seg .he-text .wb");
 await p.waitForTimeout(600);
 console.log(`— ${ZONE} · store ${store.index.schema_version} ${store.index.store_version} —`);
@@ -211,9 +212,9 @@ const overlayRowsFor = (key) => OVERLAYS.flatMap(({ id, ix }) => {
 // row its source does not point, or no grade reaches, is held back (n), each counted apart (unpointed-row-rule-v1)
 const expectFor = (s, off, at) => {
   const gr = side.grades[s]; const lat = gr && side.routes[gr.k]; const rows = gr ? (store.routesFor(gr.k) || []) : [];
-  const fp = lat ? new Map(lat.f.map((f, i) => [f, i])) : null;
+  const cardOf = lat ? cardOfRow(side, store, gr.k) : null;
   const admitted = rows.filter((r) => store.index.m_sources[r[3]]);
-  const grades = admitted.map((r) => { const sg = gradeRow(r, s); if (sg !== "-") return sg; if (!fp) return "-"; const src = store.index.m_sources[r[3]]; const i = fp.get(fnv1a(`${r[1]}|${src.label}`)); return i === undefined ? "-" : (gr.g[i] || "-"); });
+  const grades = admitted.map((r) => { const sg = gradeRow(r, s); if (sg !== "-") return sg; if (!cardOf) return "-"; const i = cardOf(r); return i < 0 ? "-" : (gr.g[i] || "-"); });
   const place = at && at.tags ? placeEntry(at.tags) : null;
   const facts = admitted.map(factsOf);
   const bdbHere = place ? bdbEntriesAt(place, facts) : null;

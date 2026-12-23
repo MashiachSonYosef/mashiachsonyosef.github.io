@@ -48,9 +48,12 @@
 //   L5  the receipt describes the table it sits on: forms, histogram, derived
 //       cells and covers, the roles and provenance tables, and the count of
 //       occurrences with a component system all recompute from the table
-//   L6  one template across the shelf: every receipt names the same sealed
-//       file, so what a word offers does not depend on which build its zone
-//       went through
+//   L6  one source across the shelf, so what a word offers does not depend on
+//       which build its zone went through: every template receipt names the
+//       same sealed file, or every ledger receipt the same relay, lane rule
+//       and schema, each the file of its own book; never the two kinds mixed
+//       (restated 23 December 2026: every zone is ledger-layered since the
+//       lane's relay v59, and the law still asked for the template)
 //   L7  the byte count the receipts record is the one the workspace manifest
 //       records for that file, when the manifest lists it
 //   L8  when the sealed file is on this disk, it is the file the receipts
@@ -128,6 +131,7 @@ check("L0  the declaring tool still declares the rule and gathers keys from word
 // questions about the template slice, are asked of the template-layered zones
 // alone.
 const LEDGER_RULE_ID = "span-ledger-rule-v1-a-zones-divisions-are-the-corpus-lanes-span-ledger-swapped-whole";
+const ledgerReceipts = [];   // each ledger-layered zone's name and its receipt, for L6
 const ledgerLayered = (z) => !!(z && z.emitted_from && z.emitted_from.span_ledger && z.emitted_from.span_ledger.rule === LEDGER_RULE_ID);
 
 // ── the zones ─────────────────────────────────────────────────────────────
@@ -208,7 +212,7 @@ for (const f of bins) {
   const src = (sl && (byLedger ? sl.ledger : sl.source)) || {};
   const shaOk = SHA256.test(String(src.sha256 || ""));
   if (byLedger) {
-    ledgerZones += 1;
+    ledgerZones += 1; ledgerReceipts.push([f.replace(/\.bin$/, ""), sl]);
     if (!(typeof src.file === "string" && src.file.length && shaOk && Number.isInteger(src.bytes) && src.bytes > 0))
       sample(noReceipt, `${work} · the span ledger receipt names no file, sha256 or byte count`);
   }
@@ -275,7 +279,14 @@ check("L5  every receipt describes the table it sits on",
     : "forms, histogram, cells, covers, tables and occurrence counts all recompute");
 
 const namesList = [...namesSeen.entries()].sort((a, b) => b[1] - a[1]);
-check("L6  one template across the shelf: every receipt names the same sealed file",
+const ledgerSources = new Map();
+for (const [id, r] of ledgerReceipts) { const s = [r.relay, (r.ledger || {}).lane_rule, (r.ledger || {}).schema].join(" · "); ledgerSources.set(s, [...(ledgerSources.get(s) || []), id]); }
+const notItsOwn = ledgerReceipts.filter(([id, r]) => !String((r.ledger || {}).file || "").startsWith(`${id}.`)).map(([id]) => id);
+const ledgerWhole = ledgerZones > 0 && ledgerZones === layered && namesList.length === 0;
+if (ledgerZones > 0) check("L6  one source across the shelf: every zone's layer is the span ledger's, of one relay, lane rule and schema, each the file of its own book",
+  ledgerWhole && ledgerSources.size === 1 && notItsOwn.length === 0 && noReceipt.length === 0 && ledgerReceipts.length === ledgerZones,
+  `${ledgerZones} of ${layered} zones ledger-layered${namesList.length ? `, ${namesList.length} template file(s) named beside them` : ""} · ${[...ledgerSources].map(([s, l]) => `${s} x${l.length}${l.length < 6 && ledgerSources.size > 1 ? ` (${l.join(", ")})` : ""}`).join(" | ")}${notItsOwn.length ? ` · another book's file: ${named(notItsOwn)}` : ""}`);
+else check("L6  one template across the shelf: every receipt names the same sealed file",
   namesList.length === 1 && noReceipt.length === 0,
   namesList.length === 1 && noReceipt.length === 0
     ? `${namesList[0][0].split("|")[0]} · ${namesList[0][0].split("|")[1].slice(0, 16)}… · ${Number(namesList[0][0].split("|")[2]).toLocaleString()} bytes`

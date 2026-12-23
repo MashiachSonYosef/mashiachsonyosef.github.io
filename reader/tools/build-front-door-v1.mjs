@@ -49,7 +49,7 @@ import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
 import { FILE_24_ON_THE_DOOR } from "./door-filing-v1.mjs";
 import { fileURLToPath } from "node:url";
-import { openRouteStore } from "./gloss-store-v1.mjs";
+import { openRouteStore, ubsReadings } from "./gloss-store-v1.mjs";
 import { exactK } from "./k-normalization-v2.mjs";
 import { isSidecar, zonesSealed } from "./zones-on-disk-v1.mjs";
 import { readRecord, recordPath, whyNotOfThisTree, sha256Of, creditedIn, cardNameOf, isGap } from "./resting-lines-v1.mjs";
@@ -625,7 +625,8 @@ const glossSource = (key, text) => {
   // and the record itself, for the card to open on: the row's reading is one
   // sense of it ("dove" of "dove, pigeon."), and a card opened on another
   // source's exact "dove" named that source's license, not the hover's
-  return { lic: licenseName(m.licensePosture), label: m.label || "", year: hasYear(m.sourceYear) ? m.sourceYear : "", text: hits[0][1], mid: hits[0][3] };
+  // (a row of UBS's holds its definition as its text and reads its glosses: the reading is what its pill says)
+  return { lic: licenseName(m.licensePosture), label: m.label || "", year: hasYear(m.sourceYear) ? m.sourceYear : "", text: ubsReadings(hits[0]) ? text : hits[0][1], mid: hits[0][3] };
 };
 // A zone's own licenses, read from its own per-occurrence receipt. Each
 // rows-group's composite leads with its posture; the plain name comes from
@@ -1820,16 +1821,16 @@ const DEF_POSITIONS = [
     from: "data/source-corpus-v1.json \u00b7 declared_corpus",
     say: "Lexicons of the text\u2019s own era answer first \u2014 the corpus lane\u2019s classification of each source, not ours. The rest keep their own order under them." },
   { id: "masoretic", lab: "masoretic", live: true, kind: "order", shown: true,
-    from: "the lattice v12 \u00b7 VOWEL_MATCH \u00b7 projected into <book>.lattice.bin by tools/project-lattice-v12-v1.mjs",
+    from: "the lattice v13 \u00b7 VOWEL_MATCH \u00b7 projected into <book>.lattice.bin by tools/project-lattice-v13-v1.mjs",
     say: "Readings whose source points the word the way this text points it answer first \u2014 the lattice\u2019s vowel match, the corpus lane\u2019s grade and not ours. The rest keep their own order under them." },
   { id: "cites", lab: "cites here", live: true, kind: "order", shown: true,
-    from: "the lattice v12 \u00b7 names_this_verse \u00b7 projected into <book>.lattice.bin",
+    from: "the lattice v13 \u00b7 names_this_verse \u00b7 projected into <book>.lattice.bin",
     say: "Readings whose source names this verse answer first \u2014 the lattice\u2019s own citation list for this position. The rest keep their own order under them." },
   { id: "characters", lab: "characters", live: true, kind: "order", shown: true,
     from: "data/route-store \u00b7 the key itself",
     say: "Letters match exactly, pointing ignored \u2014 which is how every key on this shelf is made, so this is the catalog\u2019s own order, undisturbed." },
   { id: "vowels-differ", lab: "vowels differ", live: true, kind: "order", shown: true,
-    from: "the lattice v12 \u00b7 VOWEL_MISMATCH \u00b7 projected into <book>.lattice.bin",
+    from: "the lattice v13 \u00b7 VOWEL_MISMATCH \u00b7 projected into <book>.lattice.bin",
     say: "Readings whose source points the word differently while the letters agree answer first, to watch the sense move \u2014 the lattice\u2019s vowel mismatch. The rest keep their own order under them." },
   { id: "outside-era", lab: "outside the era", live: true, kind: "order", shown: true,
     from: "data/source-corpus-v1.json \u00b7 declared_corpus, where it is explicitly not the text\u2019s own",

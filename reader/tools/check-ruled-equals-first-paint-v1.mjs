@@ -1,4 +1,5 @@
 // RUN: page
+// TABLED: pieces
 // A RULED CELL IS THE CELL THE PAGE DRAWS FOR THAT READING (the owner,
 // 2026-10-17: "the default serve is specialized or hand selected and in the
 // systems after you dive in such as selected gloss it immediately relies on
@@ -45,7 +46,7 @@ for (const [mode, dflt] of [["he", null], ["en", null], ["he", "ubs"]]) {
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
   await p.addInitScript((mode) => { try { localStorage.clear(); if (mode === "en") localStorage.setItem("fh.mode", "en"); } catch { /* fresh reader */ } }, mode);
   // (the English reader asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
-  const asked = [dflt ? `default=${dflt}` : "", mode === "en" ? "mode=en" : ""].filter(Boolean).join("&");
+  const asked = ["pieces=on", dflt ? `default=${dflt}` : "", mode === "en" ? "mode=en" : ""].filter(Boolean).join("&");
   await p.goto(asked ? `${URL}${URL.includes("?") ? "&" : "?"}${asked}` : URL, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb");
   // every line stands as the sources in force draw it once the page says so (window.__default.ready): at once at

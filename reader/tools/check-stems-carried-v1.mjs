@@ -35,12 +35,19 @@
 //       row serves now, as the page asks it (ship 6 of 16 November 2026: the
 //       unabridged BDB's openings that took their words back): followed here
 //       from the record itself, round by round, not through the projector.
+//       Since the reissue (ship 45, relays v236 and v246) two more things are
+//       asked. A line that names a row the store no longer serves gives the
+//       sidecar nothing, and is counted; and a row that had been one sense of
+//       BDB and is now its whole entry (a retext of kind bdb_entry) carries
+//       no stem, since the entry reads under every stem BDB gives it: one
+//       sense's stem on it would withhold it at the places of its others.
 //       Without the file this is said and not judged
 //
 // The extension's rows are held to their lines at the same keys by
 // check-stems-extension-v1 (B4). The words are found in the data, never named.
 //
 // Run: node tools/check-stems-carried-v1.mjs [--row-stems <row-stems-v2.jsonl>]
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -49,18 +56,20 @@ import { fileURLToPath } from "node:url";
 import { STEMS_CARRIED_RULE_ID, keysAskedWithStems, stemsKnownAt } from "./stems-carried-v1.mjs";
 import { stemsId } from "./stems-extension-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
+import { openRouteStore } from "./gloss-store-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
 const ZONES = join(K3, "data", "zones");
 // the retexts of the row-strikes record that left a row at its key and rank under other words, in the record's
 // order: `${key}\u0001${m}\u0001${rank}` -> [[route, to_text], ...] (a retext that folded the row took it off)
-const RETEXTS = new Map();
+const RETEXTS = new Map(), ENTRIES = new Map();   // ENTRIES: the retexts that gave a row its whole entry
 {
   const rec = join(K3, "data", "row-strikes-v1.json");
-  if (existsSync(rec)) for (const r of JSON.parse(readFileSync(rec, "utf8")).rounds || []) for (const x of r.rows || []) {
+  if (existsSync(rec)) for (const r of readRowStrikesFile(rec).rounds || []) for (const x of r.rows || []) {
     if (x.action !== "retext" || x.folded_into || typeof x.to_text !== "string") continue;
     const at = `${x.key}\u0001${x.m}\u0001${x.rank}`;
+    if (x.kind === "bdb_entry") { (ENTRIES.get(x.key) || ENTRIES.set(x.key, []).get(x.key)).push([x.m, x.rank, x.route, x.to_text]); continue; }
     (RETEXTS.get(at) || RETEXTS.set(at, []).get(at)).push([x.route, x.to_text]);
   }
 }
@@ -119,7 +128,11 @@ if (FILE) {
 
 const c1 = { books: 0, keys: 0, rows: 0, keysBefore: 0, rowsBefore: 0, faults: [] };
 const c2 = { keys: 0, faults: [] };
-const c3 = { keys: 0, lines: 0, faults: [] };
+const c3 = { keys: 0, lines: 0, gone: 0, entries: 0, faults: [] };
+// the rows the store serves under a key, by the id a row's stems stand under; a source beside the store is not asked
+const store = lines ? openRouteStore(join(K3, "data", "route-store")) : null;
+const servedAt = new Map();
+const served = (k) => { if (!servedAt.has(k)) servedAt.set(k, new Set((store.routesWhole(k) || []).map((r) => stemsId(r[3], r[0], r[1])))); return servedAt.get(k); };
 for (const z of zonesServed()) {
   const sp = join(ZONES, `${z}.lattice.bin`);
   if (!existsSync(sp)) continue;
@@ -158,9 +171,12 @@ for (const z of zonesServed()) {
     const held = side.stems[k] || {};
     for (const l of lines.get(k)) {
       c3.lines += 1;
-      const got = held[stemsId(l.m, l.rank, routeNow(k, l.m, l.rank, l.route))];
+      const id = stemsId(l.m, l.rank, routeNow(k, l.m, l.rank, l.route)), got = held[id];
+      if (store.index.m_sources[l.m] && !served(k).has(id)) { c3.gone += 1; if (got && c3.faults.length < 40) c3.faults.push(`${z} «${k}» ${l.m} rank ${l.rank}: the store serves no such row and the sidecar gives it ${got.join("+")}`); continue; }
       if (!same(got, l.stems) && c3.faults.length < 40) c3.faults.push(`${z} «${k}» ${l.m} rank ${l.rank}: its line gives ${l.stems.join("+")} and the sidecar holds ${got ? got.join("+") : "nothing"}`);
     }
+    // a whole entry of BDB that had been one sense carries no stem
+    for (const [m, rank, , whole] of ENTRIES.get(k) || []) { c3.entries += 1; const got = held[stemsId(m, rank, whole)]; if (got && !lines.get(k).some((l) => l.m === m && l.rank === rank && l.route === whole) && c3.faults.length < 40) c3.faults.push(`${z} «${k}» ${m} rank ${rank}: a whole entry carries ${got.join("+")}, the stem of the one sense it had been`); }
   }
 }
 
@@ -169,8 +185,8 @@ check("C1  every served book whose sidecar carries stems names this rule and say
 check("C2  every key a sidecar carries is one a card of the book asks its rows' stems under", c2.keys > 0 && c2.faults.length === 0,
   c2.faults.length ? `${nf(c2.faults.length)}${c2.faults.length >= 40 ? " or more" : ""} · ${first(c2.faults)}` : `${nf(c2.keys)} keys, each asked`);
 if (!lines) console.log("  --  C3 was not judged here: the binyan ledger's file of row stems is not on this machine (--row-stems <row-stems-v2.jsonl> or ROW_STEMS)");
-else check("C3  at every key the page asks a row's stems under that the projection reads, found as the page finds it, the sidecar holds each line of the binyan ledger's file 2 on that key with exactly its stems", c3.lines > 0 && c3.faults.length === 0,
-  c3.faults.length ? `${nf(c3.faults.length)}${c3.faults.length >= 40 ? " or more" : ""} · ${first(c3.faults)}` : `${nf(c3.keys)} keys · ${nf(c3.lines)} lines, each held · ${basename(FILE)} ${fileSha.slice(0, 12)}…`);
+else check("C3  at every key the page asks a row's stems under that the projection reads, found as the page finds it, the sidecar holds each line of the binyan ledger's file 2 on that key with exactly its stems", c3.lines > c3.gone && c3.faults.length === 0,
+  c3.faults.length ? `${nf(c3.faults.length)}${c3.faults.length >= 40 ? " or more" : ""} · ${first(c3.faults)}` : `${nf(c3.keys)} keys · ${nf(c3.lines)} lines, ${nf(c3.lines - c3.gone)} held and ${nf(c3.gone)} of rows no longer served · ${nf(c3.entries)} whole entries of BDB, none with a stem · ${basename(FILE)} ${fileSha.slice(0, 12)}…`);
 
 console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
 process.exit(bad ? 1 : 0);

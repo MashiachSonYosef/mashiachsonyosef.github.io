@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card
 // GUARDS: words-stand-alone-rule-v1-at-rest-each-word-is-its-own-cell-and-card-and-a-joined-cell-stands-only-where-a-dictionary-that-stands-files-it, dictionary-kinds-rule-v1-each-dictionary-is-filed-by-what-it-says-it-is-and-a-kind-or-a-category-it-marks-in-its-own-data-may-rest-shut
 // LEDGER: -
 // no frame letter. A check reads the page and judges it; it is not the
@@ -86,7 +87,10 @@ if (!/^https?:/u.test(URL_ARG)) { console.log("SKIPPED — needs a served zone u
 const BOOK = "isaiah";
 const spanPath = join(K3, "data", "span-store", `${BOOK}.json`);
 if (!existsSync(join(K3, "data", "zones", `${BOOK}.bin`)) || !existsSync(spanPath)) { console.log(`SKIPPED — this tree holds no ${BOOK} with a span file`); process.exit(3); }
-const urlFor = (extra = "") => `${URL_ARG.replace(/\?.*$/u, "")}?b=${BOOK}${extra}`;
+// A1 and A5 are laws of the page at rest; every other law here is of the places of the span store, which the older card
+// lays (tabled since ship 24), and asks for it by the address
+const REST_URL = `${URL_ARG.replace(/\?.*$/u, "")}?b=${BOOK}`;
+const urlFor = (extra = "") => `${URL_ARG.replace(/\?.*$/u, "")}?b=${BOOK}&card=spelling${extra}`;
 
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
@@ -107,7 +111,7 @@ const open = async (p, url) => {
   await p.goto(url, { waitUntil: "networkidle" });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
 };
-await open(page, urlFor());
+await open(page, REST_URL);
 await page.evaluate(async () => { if (window.__materialise) await window.__materialise(); });
 await page.waitForTimeout(1500);
 
@@ -143,6 +147,11 @@ const read = (keys) => page.evaluate((keys) => {
     sections: document.querySelectorAll("section.seg").length, cells, rows, cut, openRows };
 }, keys);
 const keys = Object.keys(span.keys || {});
+const atRest = await read(keys);
+const runFileAtRest = runFileAsked;
+await open(page, urlFor());
+await page.evaluate(async () => { if (window.__materialise) await window.__materialise(); });
+await page.waitForTimeout(1500);
 const rest = await read(keys);
 if (!rest.kindsHere || rest.kinds !== "shut" || !rest.store) {
   console.log(`SKIPPED — ${BOOK} is not drawn at rest here (the record of what rests shut ${rest.kindsHere ? "holds" : "does not act on it"}, the switch stands ${rest.kinds}): A1 to A6 had nothing to judge`);
@@ -151,7 +160,7 @@ if (!rest.kindsHere || rest.kinds !== "shut" || !rest.store) {
 
 // A1
 {
-  const a1 = [];
+  const a1 = [], rest = atRest;
   if (!rest.toggles || rest.toggles.maqaf !== "pieces") a1.push(`the page says the joined words rest ${rest.toggles ? rest.toggles.maqaf : "(nothing)"}`);
   const chains = rest.cells.filter((c) => c.chain);
   if (chains.length) a1.push(`${chains.length} chain(s) drawn as one cell, first at ${chains[0].label}`);
@@ -159,7 +168,7 @@ if (!rest.kindsHere || rest.kinds !== "shut" || !rest.store) {
   const signCell = (c) => !c.span && !c.chain && !c.key && c.joinedByStroke && c.signs >= 1 && c.signs < c.n && c.gaps === c.oneSign;
   const stray = rest.cells.filter((c) => !c.span && !signCell(c));
   if (stray.length) a1.push(`${stray.length} joined cell(s) that are neither a place of the span store nor a sign's cell, first at ${stray[0].label} (${stray[0].n} words, ${stray[0].signs} all signs, ${stray[0].oneSign} one sign, ${stray[0].gaps} gaps drawn)`);
-  if (runFileAsked) a1.push(`the book's run file was asked for ${runFileAsked} time(s) and nothing is laid from it`);
+  if (runFileAtRest) a1.push(`the book's run file was asked for ${runFileAtRest} time(s) and nothing is laid from it`);
   check("A1  a first visit: the joined words rest as separate words, no chain is one cell, the run file is not asked for", a1.length === 0, a1.length ? few(a1) : `${rest.sections} sections, ${rest.cells.filter((c) => c.span).length} cells that are a place of the span store, ${rest.cells.filter(signCell).length} where a sign keeps its place beside its word`);
 }
 
@@ -190,7 +199,7 @@ const standing = places.filter(stands), aside = places.filter((pl) => !stands(pl
 }
 
 // A5 · no English row is cut by its own row (the owner's faults of 19 November)
-check("A5  on a phone no English row is cut by its own row", rest.cut.length === 0, rest.cut.length ? `${rest.cut.length} of ${rest.rows} rows — ${few(rest.cut)}` : `${rest.rows} rows at 412 wide, none cut`);
+check("A5  on a phone no English row is cut by its own row", atRest.cut.length === 0, atRest.cut.length ? `${atRest.cut.length} of ${atRest.rows} rows — ${few(atRest.cut)}` : `${atRest.rows} rows at 412 wide, none cut`);
 
 // A4 · the asked words
 {

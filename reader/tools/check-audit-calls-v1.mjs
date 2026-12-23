@@ -61,8 +61,11 @@
 //       through the rounds of the record), read at the store call 5's
 //       round ran on; this check walks no round of the record itself. One
 //       a later round took or moved again is followed there and named, not
-//       failed; one the follower refuses (a retext, a fold, a rejoin, a
-//       row strike the record does not hold) fails, in the follower's words
+//       failed; one the follower refuses (a rejoin, a row strike the record
+//       does not hold) fails, in the follower's words; one a later round
+//       made whole (rounds 25 to 28 of the record, ship 45) is named, and
+//       has to be there: the row it was retexted into or folded into stands
+//       and holds its words (tools/folded-rows-v1.mjs)
 //   A5  the re-key map (data/audit-calls/call5-rekey-map-v1.jsonl) is the
 //       bytes the pin names and says what the round says: one line per
 //       moved row, the name it had and the name it has
@@ -70,7 +73,10 @@
 //       the record landed its list; and every line's row stands in the store
 //       as the list names it, once, by key, rank, source and words, with no
 //       round of the record having struck or withheld it. The one exception
-//       is named, not passed over: a line the pin's landing leaves off for
+//       is named, not passed over. A row a round since made whole is held as
+//       A4 holds one: withheld by nobody, its words stand in the row that
+//       took it, and the count says how many stand so. The other exception:
+//       a line the pin's landing leaves off for
 //       call 5 names a row under a key that ends in a maqaf, which call 5's
 //       own list strikes and its round struck
 //   A7  call 2 is held: the pin records it so, with the reason; no round
@@ -82,7 +88,14 @@
 //       round that lands relay v187's words back (a retext from the slot
 //       words_back, row-strike-rule-v7) retexted it, with the words that
 //       round gave it, which print as the list says the row prints once its
-//       words are back; and no round of the record struck or withheld one
+//       words are back; and no round of the record struck or withheld one.
+//       Since the entries of the unabridged BDB stand whole (relay v236,
+//       round 27; ship 45, 23 December 2026) no opening is a row of its own:
+//       each has to stand in the entry its row became, its words there
+//       letter for letter; 4 of them had their middle cut out by our build
+//       and no round gave it back (the corpus lane lists them among the
+//       pieces not letter for letter in their entry), and stand there word
+//       by word, in their order
 //
 // Calls 7, 4 and 3 land in ships 5 and 6 (the pin's landings, under
 // audit-calls-landing-rule-v1): call 7 as an order and a kind, call 4 as the
@@ -111,23 +124,30 @@
 //       STEP's credit: the source's own word, not a line across words of ours
 //   A12 call 7: 7a lands no fact (no row of its list carries collocations or
 //       picked_at, and no row of the store a fact the facts slot does not
-//       name); 7b's rows are UBS's own category where they carry no name
+//       name, nor a fact of the corpus lane's reissue on a source it is not
+//       for: tools/gloss-store-v1.mjs, FACTS_OF_THE_REISSUE); 7b's rows are UBS's own category where they carry no name
 //       fact (each carries collocations), its rows outside it named by class
 //       (a name row; or a row whose text is also a plain meaning, which the
 //       derived list's receipt counts); 7c's and 7d's rows carry no
 //       collocations; and each 7e line whose row is of the category has its
-//       place in that row's picked_at, the others named by class. Until the
+//       place in that row's picked_at, the others named by class. A line
+//       whose row relay v246 folded into UBS's own meanings (ship 45: a
+//       gloss that had a row beside its meaning's) is read at the meanings
+//       that took it: in the category where each of them is, and at a place
+//       one of them names. Until the
 //       store steps lay the facts (the store's index holds no
 //       ubs_collocations) A12 is not judged, and the check exits 3
 //
 // Run: node tools/check-audit-calls-v1.mjs [--store data/route-store] [--record data/row-strikes-v1.json]
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
 import { follower, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";
-import { routePrinted, factsOf, FACTS_WRITTEN_BY } from "./gloss-store-v1.mjs";
+import { routePrinted, factsOf, FACTS_WRITTEN_BY, reissueFactOn, openRouteStore } from "./gloss-store-v1.mjs";
+import { whereItStands, holdsWordsInOrder } from "./folded-rows-v1.mjs";
 import { readRecord, recordPath } from "./resting-lines-v1.mjs";
 import { headwordsBeforeOwnPointing } from "./apply-own-pointing-v1.mjs";
 
@@ -179,7 +199,7 @@ check("A1  the lane's rule, receipt, counts, second count and lists are the byte
   pinFaults.length ? first(pinFaults) : `relay ${pin.relay} · 4 files and ${Object.keys(lists).length} lists (${nf(Object.values(lists).reduce((a, l) => a + l.length, 0))} lines) · ${twoPins}`);
 
 // ---- the record's rounds, and the store's keys and the rows this check asks of it ------------------
-const record = existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, "utf8")) : { rounds: [] };
+const record = existsSync(RECORD) ? readRowStrikesFile(RECORD) : { rounds: [] };
 const rounds = Array.isArray(record.rounds) ? record.rounds : [];
 const landing = (call) => (pin.landings || []).find((l) => l.call === call) || { leave_off: [] };
 const roundsOf = (k) => rounds.filter((r) => r.list && r.list.sha256 === ((pin.lists || {})[k] || {}).sha256);
@@ -207,9 +227,9 @@ const UBS_SAID = JSON.parse(readFileSync(join(STORE, "index.json"), "utf8")).ubs
 const callsReadAt = (() => { try { return ((JSON.parse(readFileSync(join(HOME, pin.folder, pin.receipt.file), "utf8")).inputs || {})["<given> store-now"] || {}).store_version || null; } catch { return null; } })();
 let follow7 = null, follow7Why = null;
 const now7 = new Map();   // "<list> <line>" -> the follower's answer for the row the line names
-if (UBS_SAID) {
+{
   try { follow7 = follower({ record, index: JSON.parse(readFileSync(join(STORE, "index.json"), "utf8")), readAt: callsReadAt }); } catch (e) { if (e instanceof FollowFault) follow7Why = e.message; else throw e; }
-  if (follow7) for (const [lk, L] of Object.entries(L7)) L.forEach((e, i) => {
+  if (follow7 && UBS_SAID) for (const [lk, L] of Object.entries(L7)) L.forEach((e, i) => {
     const name = [e.k ?? e.key, e.rank, String(e.m), e.sha ?? sha16Of(e.route)];
     try { now7.set(`${lk} ${i}`, follow7.nowOf(name)); } catch (f) { if (f instanceof FollowFault) now7.set(`${lk} ${i}`, { fault: f.message }); else throw f; }
   });
@@ -229,6 +249,9 @@ for (const f of readdirSync(join(STORE, "shards")).filter((x) => x.endsWith(".bi
     if (wanted.has(k)) rowsAt.set(k, rows);
   }
 }
+// where a row the lists name stands now, a fold or a retext since followed to the row that holds its words
+const lane = openRouteStore(STORE);
+const nowAt = follow7 ? whereItStands({ store: lane, follow: follow7 }) : null;
 const standing = (m, key, rank, route) => (rowsAt.get(key) || []).filter((r) => r[0] === rank && String(r[3]) === m && r[1] === route);
 const storeSources = JSON.parse(readFileSync(join(STORE, "index.json"), "utf8")).m_sources || {};
 
@@ -264,13 +287,19 @@ check("A3  no key of the store ends in a maqaf", maqafKeys.length === 0, maqafKe
 
 // ---- A4: the moved rows stand ------------------------------------------------------------------------
 {
-  const faults = follow ? [] : [followWhy], since = [];
+  const faults = follow ? [] : [followWhy], since = [], movedAt = follow ? whereItStands({ store: lane, follow }) : null;
   for (const { e, x, line } of follow ? moved : []) {
     const a = nowOfMoved.get(line) || { fault: "the follower was not asked of it" };
     if (a.fault) { faults.push(`line ${line}: ${a.fault}`); continue; }
     const by = a.by ? a.by.list || `the round of ${a.by.ran_at}` : "";
     // a later round took it: named, not failed
     if (a.state === "struck" || a.state === "withheld") { since.push(`line ${line}: ${a.state} since by ${by}`); continue; }
+    // moved by call 5 and made whole by a later round (rounds 25 to 28): its words stand in the row that took them
+    if (a.state === "folded" || (a.state === "retexted" && a.moved)) {
+      const w = movedAt([e.key, e.rank, String(e.m), sha16Of(e.route)], e.route);
+      (w.ok ? since : faults).push(`line ${line}: ${w.said}`);
+      continue;
+    }
     if (a.state !== "re-keyed") { faults.push(`line ${line}: the follower finds the row ${a.state} as the list names it, and call 5's round moved it`); continue; }
     const [key, rank] = a.name, again = key !== x.to_key || rank !== x.to_rank;
     if (again) since.push(`line ${line}: moved again to ${key} rank ${rank} by ${by}`);
@@ -310,7 +339,8 @@ const heldLaw = (law, name, call, L, found) => {
   const faults = [], want = landing(call), h = want.held || null, said = [];
   if (!h || !h.on || typeof h.why !== "string" || !h.why.trim()) faults.push(`the pin does not record ${name} as held, with the day and the reason (its landing's held)`);
   if (found.length) faults.push(`${found.length} round(s) of the row-strikes record landed ${name}'s list (${found.map((r) => r.ran_at).join(", ")}): a held call lands nothing`);
-  let stand = 0;
+  if (!nowAt) faults.push(follow7Why || "the lane's receipt names no store the calls were read on");
+  let stand = 0, inside = 0;
   L.forEach((e, i) => {
     const where = `line ${i + 1} (${e.m} rank ${e.rank} «${String(e.route).slice(0, 30)}»)`;
     const took = rounds.flatMap((r) => (r.rows || []).filter((y) => ["strike", "withhold"].includes(y.action) && y.m === e.m && y.key === e.key && y.rank === e.rank && y.route === e.route).map((y) => ({ y, r })))[0] || null;
@@ -323,10 +353,15 @@ const heldLaw = (law, name, call, L, found) => {
     }
     if (took) { faults.push(`${where} was ${took.y.action === "strike" ? "struck" : "withheld"} by ${took.r.list ? took.r.list.file : "a round with no list"}`); return; }
     const rows = standing(e.m, e.key, e.rank, e.route);
-    if (rows.length !== 1) faults.push(`${where} stands ${rows.length} times in the store`); else stand += 1;
+    if (rows.length === 1) { stand += 1; return; }
+    // a round that made the source's rows whole keeps what a held call holds: the piece stands inside its dictionary's own
+    // unit, in the row it became or was folded into, and that is read here off the store
+    const w = nowAt ? nowAt([e.key, e.rank, String(e.m), sha16Of(e.route)], e.route) : { ok: false, said: "" };
+    if (w.ok && w.made) { inside += 1; return; }
+    faults.push(`${where} ${w.said || `stands ${rows.length} times`}`);
   });
-  check(`${law}  ${name} is held: the pin records it so, with the reason; no round of the record landed its list; and every line's row stands in the store as the list names it, struck or withheld by no round${(want.leave_off || []).length ? ", but the line the pin leaves off, a row call 5's own round struck" : ""}`,
-    L.length > 0 && faults.length === 0, faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${L.length} lines · ${stand} rows stand${said.length ? ` · ${said.join("; ")}` : ""} · held on ${h.on}: ${h.why}`);
+  check(`${law}  ${name} is held: the pin records it so, with the reason; no round of the record landed its list; and every line's row stands in the store as the list names it, or, made whole since, its words stand in the row that took it; struck or withheld by no round${(want.leave_off || []).length ? ", but the line the pin leaves off, a row call 5's own round struck" : ""}`,
+    L.length > 0 && faults.length === 0, faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${L.length} lines · ${stand} rows stand${inside ? ` · ${inside} made whole since, their words in the row that took them` : ""}${said.length ? ` · ${said.join("; ")}` : ""} · held on ${h.on}: ${h.why}`);
 };
 heldLaw("A6", "call 6", 6, L6, R6);
 heldLaw("A7", "call 2", 2, L2, R2);
@@ -343,14 +378,18 @@ heldLaw("A7", "call 2", 2, L2, R2);
   // the rows the round that lands relay v187's words back retexted (row-strike-rule-v7: a retext from words_back)
   const wordsBack = new Map();
   for (const r of rounds) for (const y of r.rows || []) if (y.action === "retext" && y.from_slot === "words_back") wordsBack.set(`${y.m}\u0001${y.key}\u0001${y.rank}`, y);
-  const faults = []; let back = 0;
-  for (const [i, e] of OPENINGS.entries()) {
+  const faults = nowAt ? [] : [follow7Why || "the lane's receipt names no store the calls were read on"]; let back = 0, inside = 0; const inOrder = [];
+  for (const [i, e] of nowAt ? OPENINGS.entries() : []) {
     const where = `line ${i + 1} (${e.m} ${e.key} rank ${e.rank})`;
     const y = wordsBack.get(`${e.m}\u0001${e.key}\u0001${e.rank}`) || null;
     if (y && y.route !== e.route) { faults.push(`${where} was retexted from «${String(y.route).slice(0, 40)}», and the list reads «${String(e.route).slice(0, 40)}»`); continue; }
     const words = y ? y.to_text : e.route;
     const rows = (rowsAt.get(e.key) || []).filter((r) => r[0] === e.rank && String(r[3]) === e.m && r[1] === words);
-    if (rows.length !== 1) faults.push(`${where} stands ${rows.length} times with ${y ? "the words the retext gave it" : "the words the list gives it"}`);
+    // in the whole entry since (round 27): the words asked are those the row had last, the words-back round's where it ran
+    const w = rows.length === 1 ? null : nowAt([e.key, e.rank, String(e.m), sha16Of(e.route)], words);
+    if (w && w.ok && w.made) inside += 1;
+    else if (w && w.rows.length && w.rows.some((r) => holdsWordsInOrder(r, words))) inOrder.push(i + 1);
+    else if (w) faults.push(`${where} ${w.said}`);
     else if (y) {
       if (routePrinted(rows[0]) !== e.v187_prints) faults.push(`${where} prints «${String(routePrinted(rows[0])).slice(0, 50)}», and the list says it prints «${String(e.v187_prints).slice(0, 50)}» once its words are back`);
       else back += 1;
@@ -359,8 +398,9 @@ heldLaw("A7", "call 2", 2, L2, R2);
     const took = rounds.flatMap((r) => (r.rows || []).filter((x) => ["strike", "withhold"].includes(x.action) && x.m === e.m && x.key === e.key && x.rank === e.rank && texts.includes(x.route)).map(() => (r.list ? r.list.file : "a round with no list")))[0];
     if (took) faults.push(`${where} was struck or withheld by ${took}`);
   }
-  check("A9  the openings of the unabridged BDB that call 2 names stand, each once at its key and rank under its source, with the words the list gives it, or, retexted by the round that lands the words back, with the words it gave them, printing as the list says they print once back; no round struck or withheld one",
-    OPENINGS.length > 0 && faults.length === 0, faults.length ? `${faults.length} · ${first(faults)}` : `${OPENINGS.length} openings · ${OPENINGS.length - back} with the words the list read, ${back} with their words back${wordsBack.size ? ` (the words-back round retexted ${wordsBack.size} rows)` : " (no round has given words back yet)"}`);
+  if (inOrder.length > 4) faults.push(`${inOrder.length} openings stand in their entry word by word and not letter for letter (lines ${inOrder.join(", ")}), and 4 are known`);
+  check("A9  the openings of the unabridged BDB that call 2 names stand, each once at its key and rank under its source, with the words the list gives it, or, retexted by the round that lands the words back, with the words it gave them, printing as the list says they print once back, or, their entry whole since, stand in the entry's row; no round struck or withheld one",
+    OPENINGS.length > 0 && faults.length === 0, faults.length ? `${faults.length} · ${first(faults)}` : `${OPENINGS.length} openings · ${OPENINGS.length - back - inside - inOrder.length} with the words the list read, ${back} with their words back, ${inside} in their entry, whole since${inOrder.length ? `, ${inOrder.length} there word by word (lines ${inOrder.join(", ")})` : ""}${wordsBack.size ? ` (the words-back round retexted ${wordsBack.size} rows)` : " (no round has given words back yet)"}`);
 }
 
 // ---- the zones' places, numbered as the default picks number them (WORD_N: every entry of the book in order, a mark
@@ -459,41 +499,47 @@ else {
     const a = now7.get(`${lk} ${i}`);
     if (!a || a.fault) return { fault: a ? a.fault : "not followed" };
     if (a.state === "struck" || a.state === "withheld") return { gone: a.state };
+    if (a.state === "folded") { const l = L7[lk][i], w = nowAt([l.k ?? l.key, l.rank, String(l.m), l.sha ?? sha16Of(l.route)]); return w.ok ? { rows: w.rows, folded: true } : { fault: w.said }; }
     const [key, rank, m, h] = a.name;
     const rows = (rowsAt.get(key) || []).filter((r) => r[0] === rank && String(r[3]) === m && sha16Of(r[1]) === h);
-    return rows.length === 1 ? { row: rows[0] } : { fault: `${rows.length} rows stand under the name the follower gives it` };
+    return rows.length === 1 ? { rows } : { fault: `${rows.length} rows stand under the name the follower gives it` };
   };
   const has = (row, k) => { const f = factsOf(row); return !!f && Object.hasOwn(f, k); };
   // 7a: no fact
   let a7 = 0;
-  L7.a.forEach((e, i) => { const x = rowOf("a", i); if (x.row) { a7 += 1; if (has(x.row, "collocations") || has(x.row, "picked_at")) faults.push(`7a line ${i + 1} (${e.k} rank ${e.rank}) carries UBS's facts`); } });
+  L7.a.forEach((e, i) => { const x = rowOf("a", i); if (x.rows) { a7 += 1; if (x.rows.some((r) => has(r, "collocations") || has(r, "picked_at"))) faults.push(`7a line ${i + 1} (${e.k} rank ${e.rank}) carries UBS's facts`); } });
   const unknown = [];
-  for (const rows of rowsAt.values()) for (const r of rows) { const f = factsOf(r); if (f) for (const k of Object.keys(f)) if (!Object.hasOwn(FACTS_WRITTEN_BY, k)) unknown.push(`${r[3]} rank ${r[0]} carries the fact ${k}`); }
+  for (const rows of rowsAt.values()) for (const r of rows) { const f = factsOf(r); if (f) for (const k of Object.keys(f)) if (!Object.hasOwn(FACTS_WRITTEN_BY, k) && !reissueFactOn(k, String(r[3]))) unknown.push(`${r[3]} rank ${r[0]} carries the fact ${k}`); }
   faults.push(...unknown.slice(0, 5));
   // 7b: the category, or a name row, or a row the derived list's receipt counts as also plain
   const b7 = { category: 0, name_row: 0, also_plain: 0 };
-  L7.b.forEach((e, i) => { const x = rowOf("b", i); if (!x.row) { faults.push(`7b line ${i + 1} (${e.k} rank ${e.rank}): ${x.fault || x.gone}`); return; } b7[has(x.row, "collocations") ? "category" : has(x.row, "name") ? "name_row" : "also_plain"] += 1; });
+  let b7Folded = 0;
+  L7.b.forEach((e, i) => { const x = rowOf("b", i); if (!x.rows) { faults.push(`7b line ${i + 1} (${e.k} rank ${e.rank}): ${x.fault || x.gone}`); return; } if (x.folded) b7Folded += 1; b7[x.rows.every((r) => has(r, "collocations")) ? "category" : x.rows.every((r) => has(r, "name")) ? "name_row" : "also_plain"] += 1; });
   let receipt = null;
   try { const made = JSON.parse(readFileSync(join(K3, "data", "ubs-collocations", "PIN.json"), "utf8")).made_here.receipt; receipt = JSON.parse(readFileSync(join(K3, "data", "ubs-collocations", made.file), "utf8")); } catch { receipt = null; }
   // the receipt as tools/derive-ubs-collocations-v1.mjs writes it: call7b { lines, by_class }
   const said7b = receipt && receipt.call7b && receipt.call7b.by_class ? receipt.call7b.by_class : null;
   if (!said7b) faults.push("the derived list's receipt does not count call 7b's rows by class");
   else if (JSON.stringify({ category: said7b.category, name_row: said7b.name_row, also_plain: said7b.also_plain }) !== JSON.stringify(b7)) faults.push(`7b's rows read here: ${JSON.stringify(b7)}, and the derived list's receipt counts ${JSON.stringify(said7b)}`);
-  // 7c and 7d: no collocations
-  for (const lk of ["c", "d"]) L7[lk].forEach((e, i) => { const x = rowOf(lk, i); if (x.row && has(x.row, "collocations")) faults.push(`7${lk} line ${i + 1} (${e.k ?? e.key} rank ${e.rank}) carries collocations`); else if (!x.row && x.fault) faults.push(`7${lk} line ${i + 1}: ${x.fault}`); });
+  // 7c and 7d: no collocations. 7d's rows are Hiperbiblia's; one folded into UBS's own meaning (relay v246) has no row of
+  // its own to hold back, and whether the meaning is of the category is UBS's file's to say, so it is counted and not asked
+  let dFolded = 0;
+  for (const lk of ["c", "d"]) L7[lk].forEach((e, i) => { const x = rowOf(lk, i); if (lk === "d" && x.folded) { dFolded += 1; return; } if (x.rows && x.rows.some((r) => has(r, "collocations"))) faults.push(`7${lk} line ${i + 1} (${e.k ?? e.key} rank ${e.rank}) carries collocations`); else if (!x.rows && x.fault) faults.push(`7${lk} line ${i + 1}: ${x.fault}`); });
   // 7e: a line whose row is of the category names a place in its picked_at
   const e7 = { at_a_place_named: 0, name_row: 0, also_plain: 0 };
   L7.e.forEach((e, i) => {
     const x = rowOf("e", i);
-    if (!x.row) { faults.push(`7e line ${i + 1}: ${x.fault || x.gone}`); return; }
-    if (!has(x.row, "collocations")) { e7[has(x.row, "name") ? "name_row" : "also_plain"] += 1; return; }
-    const at = factsOf(x.row).picked_at || [];
+    if (!x.rows) { faults.push(`7e line ${i + 1}: ${x.fault || x.gone}`); return; }
+    const inCategory = x.rows.filter((r) => has(r, "collocations"));
+    if (!inCategory.length) { e7[x.rows.every((r) => has(r, "name")) ? "name_row" : "also_plain"] += 1; return; }
+    const at = inCategory.flatMap((r) => factsOf(r).picked_at || []);
     if (at.includes(`${e.book} ${e.p}`)) e7.at_a_place_named += 1;
+    else if (x.folded && inCategory.length < x.rows.length) e7.also_plain += 1;   // a gloss of several meanings, one of them with no collocation: the pick here names that one
     else faults.push(`7e line ${i + 1} (${e.book} ${e.p}, ${e.k} rank ${e.rank}): the row is of the category and its picked_at does not name the place`);
   });
   check("A12 call 7: 7a lands no fact; 7b's rows are UBS's category, its others a name row or also a plain meaning as the derived list's receipt counts them; 7c and 7d carry no collocations; each 7e line whose row is of the category has its place in that row's picked_at, the others named by class",
     faults.length === 0,
-    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `7a ${nf(a7)} rows, none with a fact of UBS's · 7b ${nf(L7.b.length)}: ${nf(b7.category)} in the category, ${b7.name_row} name rows, ${b7.also_plain} also plain · 7c ${nf(L7.c.length)} and 7d ${L7.d.length} carry none · 7e ${nf(L7.e.length)}: ${nf(e7.at_a_place_named)} at a place their row names, ${e7.name_row} name rows, ${e7.also_plain} also plain`);
+    faults.length ? `${nf(faults.length)} · ${first(faults)}` : `7a ${nf(a7)} rows, none with a fact of UBS's · 7b ${nf(L7.b.length)}: ${nf(b7.category)} in the category, ${b7.name_row} name rows, ${b7.also_plain} also plain${b7Folded ? ` (${nf(b7Folded)} read at the meanings that took their row)` : ""} · 7c ${nf(L7.c.length)} and 7d ${L7.d.length} carry none${dFolded ? ` (${dFolded} of 7d now UBS's own meanings)` : ""} · 7e ${nf(L7.e.length)}: ${nf(e7.at_a_place_named)} at a place their row names, ${e7.name_row} name rows, ${e7.also_plain} also plain`);
 }
 
 console.log(bad ? `\n${bad} FAILED` : UBS_SAID ? "\nall checks passed" : "\nSKIPPED — the rest holds; A12 is not judged until the store steps lay UBS's collocations, and a law not judged is not passed");

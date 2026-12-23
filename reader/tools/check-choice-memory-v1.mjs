@@ -1,4 +1,6 @@
 // RUN: page
+// TABLED: pieces
+import { asked, PIECES } from "./older-card-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 const pw = await loadPlaywright();
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
@@ -7,7 +9,7 @@ import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
 // stale the day that work is renamed, and this one did — it still asked for
 // "1kings", an address retired in August. The argument wins; the fallback
 // names a work that is actually published.
-const URL = defaultZoneUrl();
+const URL = asked(defaultZoneUrl(), PIECES);
 const { chromium } = pw;
 let bad = 0;
 const check = (n, ok, d="") => { if(!ok) bad++; console.log(`${ok?"  ok  ":"FAIL  "}${n}${d?"  ·  "+d:""}`); };

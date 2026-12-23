@@ -38,6 +38,7 @@
 // rows to the store as it stands.
 //
 // Usage: node tools/emit-call5-rekey-map-v1.mjs [--record data/row-strikes-v1.json] [--dry]
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,7 +63,7 @@ let lines;
 try { lines = readPinnedLines(join(HOME, pin.folder, listPin.file), listPin, `${pin.folder}/${listPin.file}`); }
 catch (e) { if (e instanceof PinFault) refuse(e.message); throw e; }
 if (!existsSync(RECORD)) refuse(`the row-strikes record is not here (${RECORD})`);
-const round = (JSON.parse(readFileSync(RECORD, "utf8")).rounds || []).find((r) => r.list && r.list.sha256 === listPin.sha256);
+const round = (readRowStrikesFile(RECORD).rounds || []).find((r) => r.list && r.list.sha256 === listPin.sha256);
 if (!round) refuse(`no round of the row-strikes record landed ${listPin.file}: the map is read out of that round`);
 
 const moved = new Map();   // the round's re-keys, by the name the list gives the row

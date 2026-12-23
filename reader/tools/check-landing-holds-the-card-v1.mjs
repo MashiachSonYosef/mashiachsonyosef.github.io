@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: other-lines
 // GUARDS: default-picks-rule-v1-each-source-prints-its-own-pick-and-the-source-that-fills-most-of-what-it-leaves-is-its-second
 // LEDGER: -
 // no frame letter. A check opens the page and reads what it draws; it is not
@@ -140,7 +141,7 @@ const lineNow = (p) => p.evaluate(({ at, find }) => {
 const movedOf = (before, after) => (before && after ? before.pills.filter(([t, x, y], i) => !after.pills[i] || after.pills[i][0] !== t || Math.abs(after.pills[i][1] - x) > 1 || Math.abs(after.pills[i][2] - y) > 1) : null);
 const sayMoved = (moved, before, after) => `${moved.length} of ${before.pills.length} pill(s) moved${moved.length ? ` (${moved.slice(0, 2).map(([t, x, y]) => { const a = after.pills.find((q) => q[0] === t); return `«${t}» ${a ? `${a[1] - x},${a[2] - y}` : "gone"}`; }).join(", ")})` : ""}`;
 // a page at rest with the book's file held back six seconds, at the size given, a finger's or a mouse's
-const atRest = async (vw, vh, touch, tag) => {
+const atRest = async (vw, vh, touch, tag, query = "") => {
   const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, ...(touch ? { hasTouch: true, isMobile: true } : {}) });
   await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("lhc-check")) { localStorage.clear(); sessionStorage.setItem("lhc-check", "1"); } } catch { /* a page with no memory is a first visit */ } });
   const p = await ctx.newPage();
@@ -148,9 +149,10 @@ const atRest = async (vw, vh, touch, tag) => {
   const s = { ctx, p, landed: null };
   s.landing = new Promise((res) => { s.land = res; });
   await p.route(`**/data/default-picks/${IX.books[W].file}*`, async (r) => { await new Promise((res) => setTimeout(res, 6000)); await r.continue(); s.landed = Date.now(); s.land(); });
-  await p.goto(`${tree.base}/zone.html?b=${W}`, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await p.goto(`${tree.base}/zone.html?b=${W}${query}`, { waitUntil: "domcontentloaded", timeout: 120000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 120000 });
-  await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 60000 }).catch(() => {});
+  // asked under another source, the page says its lines stand only once the file held back here has landed
+  if (!query) await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 60000 }).catch(() => {});
   await p.waitForTimeout(800);
   return s;
 };
@@ -204,18 +206,18 @@ try {
   // H3: a kept source, the zone held back
   {
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
-    await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("lhc-check")) { localStorage.clear(); localStorage.setItem("fh.defaults", "ubs"); sessionStorage.setItem("lhc-check", "1"); } } catch { /* a page with no memory keeps nothing */ } });
+    await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("lhc-check")) { localStorage.clear(); sessionStorage.setItem("lhc-check", "1"); } } catch { /* a page with no memory keeps nothing */ } });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => pageErrors.push(`${W} kept UBS: ${String((e && e.message) || e).slice(0, 160)}`));
     const t0 = Date.now();
     let zoneAt = null, bookAt = null;
     p.on("request", (r) => { if (bookAt === null && r.url().split("?")[0].endsWith(`/data/default-picks/${IX.books[W].file}`)) bookAt = Date.now() - t0; });
     await p.route(`**/data/zones/${W}.bin*`, async (r) => { await new Promise((res) => setTimeout(res, 3000)); zoneAt = Date.now() - t0; await r.continue(); });
-    await p.goto(`${tree.base}/zone.html?b=${W}`, { waitUntil: "domcontentloaded", timeout: 120000 });
+    await p.goto(`${tree.base}/zone.html?b=${W}&default=ubs`, { waitUntil: "domcontentloaded", timeout: 120000 });
     await p.waitForSelector("section.seg .he-text .wb", { timeout: 120000 });
     const said = await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 30000 }).then(() => true, () => false);
     const on = await p.evaluate(() => (window.__default || {}).on || null);
-    check(`H3  ${W} with UBS kept and its zone held back 3 s: the book's file is asked before the zone arrives`, bookAt !== null && zoneAt !== null && bookAt < zoneAt && said && on === "ubs",
+    check(`H3  ${W} asked under UBS (?default=ubs) and its zone held back 3 s: the book's file is asked before the zone arrives`, bookAt !== null && zoneAt !== null && bookAt < zoneAt && said && on === "ubs",
       `the book's file asked ${bookAt === null ? "never" : `at ${bookAt} ms`}, the zone let through at ${zoneAt === null ? "never" : `${zoneAt} ms`}; the page ${said ? "said its lines stand" : "did not say in 30 s that its lines stand"} under ${on || "nothing"}`);
     await ctx.close();
   }
@@ -233,13 +235,11 @@ try {
       !before ? "no card opened" : !s.landed ? "the book's file never landed" : `${sayMoved(moved, before, after)}${after ? `, ${after.sources} source line(s) added` : ", the card gone"}`);
     await s.ctx.close();
   }
-  // H5: MACULA pressed while its file is on its way, then the word tapped, on a phone with touch
+  // H5: the book asked under MACULA (?default=macula; its pill is set aside with the other sources' lines), the word
+  // tapped while the file is on its way, on a phone with touch
   {
-    const s = await atRest(412, 915, true, "H5");
-    const pb = await s.p.evaluate(() => { const b = document.getElementById("default-macula"); if (!b || b.disabled || b.closest("[hidden]")) return null; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return r.width && r.height ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
-    if (pb) await s.p.touchscreen.tap(pb.x, pb.y);
-    await s.p.waitForTimeout(500);
-    const opened = pb ? await openWord(s.p, true) : false;
+    const s = await atRest(412, 915, true, "H5", "&default=macula");
+    const opened = await openWord(s.p, true);
     const before = opened ? await card(s.p) : null;
     const was = await lineNow(s.p);
     await landed(s);
@@ -248,9 +248,9 @@ try {
     const reopened = await again(s, true);
     const moved = movedOf(before, after);
     const read = !!reopened && !!now && !!reopened.pressed && reopened.pressed.toLowerCase() === now.text.toLowerCase() && /MACULA/u.test(reopened.said);
-    check(`H5  on a phone with touch, MACULA tapped while its file is on its way and ${where} tapped: when the file lands the line reads MACULA's words and the card under the finger does not move; tapped again, the card reads its line under MACULA`,
+    check(`H5  on a phone with touch, asked under MACULA and ${where} tapped while its file is on its way: when the file lands the line reads MACULA's words and the card under the finger does not move; tapped again, the card reads its line under MACULA`,
       !!before && !!after && !!s.landed && !!now && now.src === "macula" && moved.length === 0 && read,
-      !pb ? "no MACULA pill on the row" : !before ? "no card opened" : !s.landed ? "the book's file never landed" : `the line ${was ? `«${was.text}» [${was.src || "as it rests"}]` : "unread"} then ${now ? `«${now.text}» [${now.src || "as it rests"}]` : "unread"}; ${sayMoved(moved, before, after)}; tapped again, ${reopened ? `the card says «${reopened.said}» and presses «${reopened.pressed}»` : "no card"}`);
+      !before ? "no card opened" : !s.landed ? "the book's file never landed" : `the line ${was ? `«${was.text}» [${was.src || "as it rests"}]` : "unread"} then ${now ? `«${now.text}» [${now.src || "as it rests"}]` : "unread"}; ${sayMoved(moved, before, after)}; tapped again, ${reopened ? `the card says «${reopened.said}» and presses «${reopened.pressed}»` : "no card"}`);
     await s.ctx.close();
   }
   check("H0  no page error", !pageErrors.length, pageErrors.slice(0, 2).join(" | "));

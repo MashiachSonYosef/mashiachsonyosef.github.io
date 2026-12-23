@@ -258,7 +258,7 @@ for (const x of lines) {
     const name = [x.k, rank, m, sha], facts = factsFor(m, entries, numbers);
     if (facts) GIVEN_BY_THE_LEDGER.add(m);
     const went = following(() => follow.nowOf(name));
-    if (went.state === "struck" || went.state === "withheld") {
+    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") {
       goneLines.push(went);
       const twinKey = twinKeyOf(name, went);
       if (twinKey) twinLines.push({ from: name, key: twinKey, facts, by: went.by });
@@ -375,7 +375,7 @@ for (const l of pin.lists || []) {
     }
     if (facts.n && facts.n.some((y) => !/^H[1-9]\d*$/u.test(y))) refuse(`${where} carries a number that is not H and digits: ${JSON.stringify(facts.n)}`);
     const went = following(() => followL.nowOf([c[0], rank, m, sha]));
-    if (went.state === "struck" || went.state === "withheld") { run.gone.push(went); continue; }
+    if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { run.gone.push(went); continue; }
     const [k, rankNow, , shaNow] = went.name;
     const rows = listed.get(k) || listed.set(k, new Map()).get(k);
     const id = `${rankNow} ${m} ${shaNow}`;

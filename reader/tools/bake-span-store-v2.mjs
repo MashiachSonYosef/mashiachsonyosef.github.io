@@ -52,6 +52,9 @@ if (!["on", "off"].includes(FORM_OF)) { console.error("--form-of takes on or off
 if (!RELAY) { console.error("--relay <the relay file that hands this build over> is required"); process.exit(2); }
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const stop = (m) => { console.error(`STOP: ${m}`); process.exit(1); };
+// SINCE THE SPAN STORE v3 (relay v250, 22 December 2026) THE STORE IS COPIED, NOT BAKED: its records are whole and bring
+// their own texts (tools/land-span-store-v3.mjs), and this bake, which looks each text up, never writes over it
+if (existsSync(join(OUT, "index.json")) && !["span-store-v1", "span-store-v2", "span-store-v2.1"].some((x) => String(JSON.parse(readFileSync(join(OUT, "index.json"), "utf8")).from || "").startsWith(x))) stop(`${OUT} holds a store this bake did not write; the span store is copied since v3 (tools/land-span-store-v3.mjs)`);
 const ix = JSON.parse(readFileSync(join(FROM, "index.json"), "utf8"));
 if (!["span-store-v2", "span-store-v2.1"].includes(ix.schema_version)) stop(`not a span store v2 or v2.1 build: ${ix.schema_version}`);
 const lines = (f) => readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));

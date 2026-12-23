@@ -106,8 +106,18 @@
 //   (P16 to P20 run over every fifth word of the chapters P6 runs over)
 //   P21 UBS's signs and codes (23 December 2026): the labels the card names a definition's signs by are the ones
 //       data/legends/ubs_sdbh_hebrew_v0_9_2.json gives as UBS's own, and no code of its file ({L:...}, {A:...}, {N:...},
-//       {S:...}) is printed as it stands on any UBS line or opened entry, nor any definition left out
+//       {S:...}) is printed as it stands on any UBS line or opened entry, nor any definition left out; since ship 45 a
+//       text or work a definition names by letters ({A:HALOT}) is said after the signs, by the same legend's own list
 //   P22 a pill of unfoldingWord's is one sense's Glosses line, whole, joined by «; » and no other string
+//   P23 BDB's own abbreviations (ship 45, 23 December 2026; relay v247): under every record of either BDB file the card
+//       draws, the lines of BDB's list that data/legend-keys-v1/ names for it and no other, each as that list's file has
+//       it, in its order; both lines where the lane says an abbreviation can be two things; the credit the letter gives,
+//       with the license's address; an entry the lane's ship had no row of marked data-by="rule"; and nothing under a
+//       record the files name no line for. Under the line stands the opening's key, at the opened entry's foot the whole's
+//       (which lines an entry meets is held to the lane's own places by tools/check-legend-keys-v1.mjs)
+//   P24 Strong's abbreviations: under every entry of his the card draws, and at its foot opened, the ones of his own list
+//       that stand in his words there, letter for letter, with his own meanings; his own sentences on + and × where his
+//       list of renderings has the sign; no words of ours for either
 //   P15 the language: where a number's records include ones the forms name
 //       as of the other language (ol), the unabridged row says how many and
 //       the language STEP's row at this word says (else STEP's lexicon),
@@ -180,9 +190,11 @@ const DATA_AT = "card-files/";
 const bytesAsked = new Map();
 const fetchFromDisk = async (url) => {
   const rel = String(url).startsWith(DATA_AT) ? String(url).slice(DATA_AT.length) : null;
-  // (the one file the card asks from the folder above its own: the record of the books' numbers, for a verse UBS cites)
+  // (the files the card asks from outside its own folder: the record of the books' numbers, for a verse UBS cites; the
+  // lines of each entry's abbreviations, and UBS's legend, for a work it names by letters)
   const path = rel === null ? null : join(PAGE_FILES, rel);
-  if (!path || (rel.includes("..") && rel !== "../book-codes-v1.json") || !existsSync(path)) return new Response("not here", { status: 404 });
+  const OUTSIDE = /^\.\.\/(?:book-codes-v1\.json|\.\.\/(?:legend-keys-v1\/(?:bdb|strongs|o\/[a-z]+|u\/\d{3})\.json|legends\/ubs_sdbh_hebrew_v0_9_2\.json))$/u;
+  if (!path || (rel.includes("..") && !OUTSIDE.test(rel)) || !existsSync(path)) return new Response("not here", { status: 404 });
   bytesAsked.set(rel, (bytesAsked.get(rel) || 0) + 1);
   return new Response(readFileSync(path), { status: 200 });
 };
@@ -397,7 +409,7 @@ check("P7  on every fiftieth of those words each whole entry opens from its file
     const missing = [];
     if (!lines.some((l) => (l.children[1] || { textContent: "" }).textContent === `${PLANT.stem} ${PLANT.point} ${PLANT.sub} `)) missing.push("the citation's stem and labels");
     // the record's one line under «In the dictionaries», where the number stands on several records
-    const oneLine = lines.find((l) => { const kids = l.parent.children; const btn = kids[kids.indexOf(l) + 1]; return btn && btn.dataset.id === planted.record; });
+    const oneLine = lines.find((l) => { const kids = l.parent.children; const btn = kids.slice(kids.indexOf(l) + 1).find((x) => x.is("open")); return btn && btn.dataset.id === planted.record; });
     if (!oneLine || !oneLine.textContent.includes(` (${PLANT.said})`)) missing.push("the record's language");
     check("P8  what the data says, the card says: a citation's stem and its point's labels, and a record's language, planted in a copy of the files, each print as planted", missing.length === 0 && said.length === 0,
       missing.length ? `${planted.book} ${planted.label} entry ${planted.i}: not as planted: ${missing.join("; ")}` : said.length ? first(said) : `planted at ${planted.book} ${planted.label} entry ${planted.i}, under ${planted.tag} (record ${planted.record})`);
@@ -459,6 +471,8 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
       return body;
     });
     for (let spin = 0; spin < 4000; spin += 1) { await settle(); if (bodies.every((b) => b.all((x) => x.tagName === "h3" && x.textContent === "In the dictionaries").every((h) => h.parent.dataset.ready === "1"))) break; }
+    // (a record's own file lands after its box is drawn, and its line is the record's words from then on)
+    await new Promise((r) => setTimeout(r, 60));
     for (const body of bodies) for (const btn of body.all((x) => x.tagName === "button" && x.is("open") && x.dataset.src === "unabridged_bdb_1906")) {
       if (got.has(btn.dataset.id)) continue;
       // the record's one line: the nearest line before its button, in the same holder
@@ -779,7 +793,8 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
 // ---- P21, P22: UBS's meanings and unfoldingWord's senses, each by its own legend -------------------------------------
 {
   const UBS = "ubs_sdbh_hebrew_v0_9_2", UW = "unfoldingword_uhal";
-  const L = JSON.parse(readFileSync(join(READER, "data", "legends", `${UBS}.json`), "utf8")).ubs_own_site.the_signs;
+  const legendUBS = JSON.parse(readFileSync(join(READER, "data", "legends", `${UBS}.json`), "utf8"));
+  const L = legendUBS.ubs_own_site.the_signs, WORKS = legendUBS.the_dictionary_itself.abbreviations; let works = 0;
   const { readdirSync } = await import("node:fs");
   const wrong = [], other = []; let defs = 0, signs = 0, lines = 0, verses = 0, people = 0; const seen = new Set();
   const spanText = (n) => n.textContent.replace(/\s+/gu, " ").trim();
@@ -803,15 +818,74 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
         if (!at) { wrong.push(`${tag} ${m.LEXID}: its definition is not drawn whole`); continue; }
         const ppl = (m.LEXDomains || []).length === 1 && m.LEXDomains[0].Domain === "Names of People"; if (ppl) people += 1;
         const names = ppl ? L.labels_where_the_one_lexical_domain_is_names_of_people : L.labels;
-        const must = Object.keys(names).filter((k) => words.includes(k)).map((k) => `${k} ${names[k]}`).join(" \u00b7 "); if (must) signs += 1;
+        const named = String(raw).split("{A:").slice(1).map((x) => x.slice(0, x.indexOf("}"))).filter((x, i, a) => WORKS[x] && a.indexOf(x) === i); works += named.length;
+        const must = [...Object.keys(names).filter((k) => words.includes(k)).map((k) => `${k} ${names[k]}`), ...named.map((k) => `${k} ${WORKS[k]}`)].join(" \u00b7 "); if (must) signs += 1;
         if (!drawn.some(([d, s]) => d === at[0] && s === must)) wrong.push(`${tag} ${m.LEXID}: its signs are named «${at[1]}», UBS names them «${must}»`);
       }
     }
     for (const e of Object.values(T.entries[UW] || {})) for (const s of e.senses || []) if ((s.glosses || []).length) lines += 1;
   }
-  check("P21 every UBS definition is drawn whole with the file's codes read, and its signs are named by UBS's own labels", wrong.length === 0 && defs > 0 && signs > 0,
-    wrong.length ? `${wrong.length} found wrong: ${first(wrong, 3)}` : `${defs.toLocaleString("en-US")} definitions of ${seen.size.toLocaleString("en-US")} entries, ${signs.toLocaleString("en-US")} with signs, ${people.toLocaleString("en-US")} of people's names, ${verses} citing a verse`);
+  check("P21 every UBS definition is drawn whole with the file's codes read, and its signs, and the works it names by letters, are named by UBS's own labels and list", wrong.length === 0 && defs > 0 && signs > 0 && works > 0,
+    wrong.length ? `${wrong.length} found wrong: ${first(wrong, 3)}` : `${defs.toLocaleString("en-US")} definitions of ${seen.size.toLocaleString("en-US")} entries, ${signs.toLocaleString("en-US")} with signs, ${people.toLocaleString("en-US")} of people's names, ${verses} citing a verse, ${works} works named`);
   check("P22 a pill of unfoldingWord's is one sense's Glosses line, whole", uwJ.bad.length === 0 && uwJ.n > 0, uwJ.bad.length ? `${uwJ.bad.length} found wrong: ${first(uwJ.bad, 2)}` : `${uwJ.n.toLocaleString("en-US")} pills; ${lines.toLocaleString("en-US")} senses give a line`);
+}
+// ---- P23, P24: under an entry, the abbreviations that stand in it, by its own dictionary's list ----------------------
+{
+  const OS = "openscriptures_bdb_1906", UN = "unabridged_bdb_1906", ST = "openscriptures_strongs", KEYS = join(READER, "data", "legend-keys-v1");
+  const one = (n) => n.textContent.replace(/\s+/gu, " ").trim(); const json = (p) => JSON.parse(readFileSync(p, "utf8"));
+  if (!existsSync(join(KEYS, "bdb.json"))) { check("P23 the keys' files are here (tools/bake-legend-keys-v1.mjs)", false); }
+  else {
+    const B = json(join(KEYS, "bdb.json")), K = json(join(KEYS, "strongs.json")), store = new Map();
+    const keysOf = (key, id) => { const f = key === OS ? `o/${id.slice(0, id.indexOf("."))}` : `u/${String(Math.floor(Number(id.slice(3)) / index.filed.unabridged_records_a_file)).padStart(3, "0")}`; if (!store.has(f)) store.set(f, json(join(KEYS, `${f}.json`))); return store.get(f); };
+    const flatLine = (n) => B.lines[n].split("^{").map((x, i) => (i ? x.replace("}", "") : x)).join("");
+    const itemText = (x) => (typeof x === "number" ? flatLine(x) : typeof x[0] === "number" ? `${x[1]}: ${flatLine(x[0])}` : `${x[0]}: ${x[1].map(flatLine).join(" or ")}`).replace(/\s+/gu, " ").trim();
+    const CREDIT = "Abbreviations: Brown, Driver and Briggs, 1906. Typed text: English Wikisource, CC BY-SA 4.0.";   // (the letter of relay v247, section 4)
+    const inHis = (t) => Object.keys(K.abbreviations).filter((a) => { for (let i = t.indexOf(a); i >= 0; i = t.indexOf(a, i + 1)) { const before = [...t.slice(0, i)].pop() || "", after = [...t.slice(i + a.length)][0] || ""; if (!/[\p{L}\p{M}]/u.test(before) && !/[\p{L}.]/u.test(after)) return true; } return false; });
+    const wrong = [], his = []; let keys = 0, none = 0, two = 0, rule = 0, opened = 0, hisKeys = 0, hisSigns = 0; const seen = new Set();
+    const { readdirSync } = await import("node:fs");
+    for (const f of readdirSync(join(PAGE_FILES, "entries", "t")).filter((x) => x.endsWith(".json.gz"))) {
+      const T = JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "t", f))).toString("utf8"));
+      const bodies = []; for (const [tag, ln] of Object.entries(T.tags)) {
+        const ids = [OS, UN, ST].flatMap((k) => (ln.b[k] || []).slice(1)); if (!ids.some((id) => !seen.has(id))) continue;
+        const body = STAND_IN.createElement("div"); card.draw(body, { verses: [] }, { l: "0:0", e: [] }, { i: 0, s: "", f: [{ ow: (ln.b[UN] || []).slice(1), t: { rows: ["-"], p: [["-", tag, 1, "-"]] } }] }, () => true); bodies.push([tag, body]);
+      }
+      const ready = () => bodies.every(([, body]) => body.all((x) => x.dataset.part === "entries").every((b) => b.dataset.ready === "1") && !body.all((x) => x.dataset.key === "asked").length);
+      for (let spin = 0; spin < 4000; spin += 1) { await settle(); if (ready()) break; }
+      const btns = bodies.flatMap(([tag, body]) => body.all((x) => x.is("open") && [OS, UN, ST].includes(x.dataset.src)).map((b) => [tag, b])).filter(([, b]) => { const at = `${b.dataset.src} ${b.dataset.id}`; if (seen.has(at)) return false; seen.add(at); seen.add(b.dataset.id); return true; });
+      for (const [i, [, b]] of btns.entries()) if (i % 8 === 0 || b.dataset.src === ST) { b.dataset.pressed = "1"; opened += 1; for (const fn of b.listeners.click) await fn(); }
+      for (let spin = 0; spin < 4000; spin += 1) { await settle(); if (ready()) break; }
+      for (const [tag, b] of btns) {
+        const src = b.dataset.src, id = b.dataset.id, holder = b.parent, where = `${tag} ${id}`;
+        const abbr = holder.all((x) => x.is("abbr")), inEntry = (n) => { for (let y = n.parent; y && y !== holder; y = y.parent) if (y.is("entry")) return true; return false; };
+        const under = abbr.filter((x) => !inEntry(x)), foot = abbr.filter(inEntry);
+        if (src === ST) {
+          const e = T.entries[ST][id], t = (x) => (x ? oneLine(x.t) : ""); const r = ((e.usage || {}).renderings || []).filter((x) => !x.empty);
+          const first = inHis(t(e.meaning) || t(e.source)), more = inHis([t(e.source), ...r.map(t), t((e.usage || {}).after_list)].join("\n")).filter((a) => !first.includes(a));
+          const signs = ["+", "\u00d7"].filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s)); const say = (a) => `${a} = ${K.abbreviations[a].join(", ")}`;
+          const want = [first.map(say), [...signs.map((s) => K.signs[s]), ...more.map(say)]], got = [under, foot].map((xs) => xs.flatMap((x) => x.all((y) => y.is("ab")).map(one)));
+          if (JSON.stringify(got.map((x) => x.slice().sort())) !== JSON.stringify(want.map((x) => x.slice().sort()))) his.push(`${where}: said ${JSON.stringify(got).slice(0, 160)}, his list gives ${JSON.stringify(want).slice(0, 160)}`);
+          hisKeys += got[0].length + got[1].length; hisSigns += signs.length; continue;
+        }
+        const F = keysOf(src, id), [whole, opening] = F.keys[id] || [[]];
+        const judge = (ks, items, what) => {
+          if (!items.length) { if (ks.length) wrong.push(`${where}: a key stands ${what}, and the files name no line for it`); return; }
+          if (ks.length !== 1) { wrong.push(`${where}: ${ks.length} keys stand ${what}`); return; }
+          const got = ks[0].all((x) => x.is("ab")).map(one), want = items.map(itemText), credit = ks[0].all((x) => x.is("ab-credit")), a = credit.length === 1 ? credit[0].all((x) => x.tagName === "a") : [];
+          if (JSON.stringify(got) !== JSON.stringify(want)) wrong.push(`${where}: ${what} it says ${JSON.stringify(got).slice(0, 150)}, the list gives ${JSON.stringify(want).slice(0, 150)}`);
+          if (credit.length !== 1 || one(credit[0]) !== CREDIT || a.length !== 1 || a[0].href !== "https://creativecommons.org/licenses/by-sa/4.0/" || a[0].textContent !== "CC BY-SA 4.0") wrong.push(`${where}: the credit ${what} is not the letter's, with its license's address`);
+          if ((ks[0].dataset.by === "rule") !== F.by_the_rule.includes(id)) wrong.push(`${where}: the mark of a key made by the lane's rule is not where the files put it`);
+          keys += 1; two += items.filter((x) => Array.isArray(x) && Array.isArray(x[1])).length; if (ks[0].dataset.by === "rule") rule += 1;
+        };
+        judge(under, opening || whole, "under its line"); if (!(opening || whole).length) none += 1;
+        if (b.dataset.pressed) judge(foot, opening ? whole : [], "at its opened entry's foot");
+      }
+    }
+    check("P23 under every BDB record the card draws stand the lines of BDB's own list its files name for it and no other, in the list's words and order, both where an abbreviation can be two things, with the letter's credit", wrong.length === 0 && keys > 0 && none > 0 && two > 0 && rule > 0,
+      wrong.length ? `${wrong.length} found wrong: ${first(wrong, 2)}` : `${keys.toLocaleString("en-US")} keys (${two} abbreviations with both lines, ${rule.toLocaleString("en-US")} keys made by the lane's rule); ${none.toLocaleString("en-US")} records with none; ${opened.toLocaleString("en-US")} entries opened`);
+    check("P24 under every entry of Strong's the card draws stand the abbreviations of his own list that stand in his words, with his own meanings, and his own sentences on + and \u00d7 where his renderings carry them", his.length === 0 && hisKeys > 0 && hisSigns > 0,
+      his.length ? `${his.length} found wrong: ${first(his, 2)}` : `${hisKeys.toLocaleString("en-US")} said, ${hisSigns.toLocaleString("en-US")} of them signs`);
+    check("P23, P24 no file of the keys failed to come", faults.length === 0, first(faults));
+  }
 }
 
 

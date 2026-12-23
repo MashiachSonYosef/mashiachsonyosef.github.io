@@ -16,12 +16,15 @@
 //   R3  reset forgets it: the card closes, every line drawn on the page is
 //       the line it opened as, and the pill says "default" again
 //   R4  reset puts the switches at their default: the English reader off,
-//       blobs off, card numbering on, the concordance hud off, STEP lit with
+//       blobs off, card numbering on, STEP lit with
 //       the second chosen for the book, whatever they stood at
-//   R5  with the concordance on, a pick from its dropdown is counted too, and
-//       reset puts that line back as well, and the concordance off
-//   R6  the book's title word, which stands outside the sections, goes back
-//       too, its chosen mark with it
+//   R5  with Concordance and Experimental checked beside Word, a reading picked
+//       on the word's card is counted, and reset puts the line back and the
+//       cards back to Word alone
+//   R6  a reading picked on the title's word, whose card is its place's in the
+//       first verse, goes back too: the title and every line as first drawn
+// (Restated 23 December 2026: the concordance hud and its table were retired on
+// 20 December, and a title's press opens the card of its place since ship 45.)
 // The words are found on the page, never named here (check-scope-derived S1).
 // Usage: node tools/check-reset-pill-v1.mjs [url]
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -73,10 +76,10 @@ const pickOnCard = async (from = 0) => {
 const switches = () => p.evaluate(() => {
   const on = (id) => (document.getElementById(id) || { getAttribute: () => null }).getAttribute("aria-pressed") === "true";
   const d = window.__default && window.__default.book ? window.__default : null;
-  return { en: on("modeEn"), blobs: on("blobPill"), nums: on("numsPill"), dict: on("dictPill"), dflt: d ? d.on : null, chosen: d ? Object.keys(d.chosen || {}).join(" ") : "" };
+  return { en: on("modeEn"), blobs: on("blobPill"), nums: on("numsPill"), cards: ["Word", "Conc", "Exp"].filter((x) => (document.getElementById(`cards${x}`) || { getAttribute: () => null }).getAttribute("aria-checked") === "true").join(" "), dflt: d ? d.on : null, chosen: d ? Object.keys(d.chosen || {}).join(" ") : "" };
 });
 // a second chosen for any source is away from the default (the page's dfltAtDefault)
-const atDefault = (w) => !w.en && !w.blobs && w.nums && !w.dict && (w.dflt === null || (w.dflt === "step" && !w.chosen));
+const atDefault = (w) => !w.en && !w.blobs && w.nums && w.cards === "Word" && (w.dflt === null || (w.dflt === "step" && !w.chosen));
 const p0 = await pill(), w0 = await switches();
 check("R1  the pill stands in the toggles row; it says \"default\" and cannot be pressed only while the switches stand at their default and nothing is picked",
   !!p0 && p0.inRow && p0.disabled === atDefault(w0) && p0.state === (atDefault(w0) ? "default" : ""), `${JSON.stringify(p0)} · switches ${JSON.stringify(w0)}`);
@@ -102,53 +105,45 @@ check("R3  reset forgets the pick: the card is closed, every line on the page is
   !!pk && same(first, after) && !hudOpen && p2.disabled && p2.state === "default",
   `${diff(first, after).slice(0, 3).join("; ") || "lines as first drawn"} · ${Object.keys(after).length} sections · pill ${JSON.stringify(p2)}`);
 const settingsAfter = await switches();
-const stored = await p.evaluate(() => { try { return { mode: localStorage.getItem("fh.mode"), nums: localStorage.getItem("fh.nums"), dict: localStorage.getItem("fh.dict"), dflt: localStorage.getItem("fh.defaults"), second: localStorage.getItem("fh.defaults.second") }; } catch { return null; } });
+const stored = await p.evaluate(() => { try { return { mode: localStorage.getItem("fh.mode"), nums: localStorage.getItem("fh.nums"), dflt: localStorage.getItem("fh.defaults"), second: localStorage.getItem("fh.defaults.second") }; } catch { return null; } });
 const autoBack = await p.evaluate(() => !window.__default || !window.__default.book || (window.__default.second === window.__default.auto && !Object.keys(window.__default.chosen || {}).length));
-check("R4  reset puts the switches at their default: the English reader off, blobs off, card numbering on, the concordance hud off, STEP with the book's own second",
+check("R4  reset puts the switches at their default: the English reader off, blobs off, card numbering on, STEP with the book's own second",
   settingsBefore.en && settingsBefore.blobs && !settingsBefore.nums && (settingsBefore.dflt === null || settingsBefore.dflt === "ubs") && atDefault(settingsAfter) && autoBack && !!stored && stored.mode === "he" && stored.nums === "on"
     && (settingsAfter.dflt === null || (stored.dflt === "step" && stored.second === null)),
   `before ${JSON.stringify(settingsBefore)} · after ${JSON.stringify(settingsAfter)} · kept ${JSON.stringify(stored)}`);
 
-// R5: the concordance's dropdown
-await p.click("#dictPill"); await p.waitForTimeout(200);
-let r5 = null;
-for (let i = 0; i < 30 && !r5; i += 1) {
-  const ok = await p.evaluate((i) => { const wb = [...document.querySelectorAll(".he-text .wb:not(.mark)")].filter((x) => x.querySelector(".g:not(.bare)") && !x.__run)[i]; if (!wb) return false; wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w")).click(); return true; }, i);
-  if (!ok) break;
-  if (!(await waitFor("#hud .dict-tab table", 15000))) { await p.keyboard.press("Escape"); continue; }
-  await waitFor('#hud > .rows .b-read .r-pills button[aria-pressed="true"]', 8000); await p.waitForTimeout(500);
+// R5: the other cards checked, and a pick on the word's card
+const box = (id) => p.evaluate((x) => { const y = document.getElementById(x); if (!y || y.disabled) return false; y.click(); return true; }, id);
+const pressed5 = (await box("cardsConc")) && (await box("cardsExp")); await p.waitForTimeout(600);
+const w5 = await switches(), pk5 = await pickOnCard(0);
+await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+const counted5 = await pill();
+await p.click("#resetPill"); await p.waitForTimeout(1500);
+const back5 = await lines(), p5 = await pill(), a5 = await switches();
+check("R5  with Concordance and Experimental checked, a reading picked on the word's card is counted, and reset puts the line back and the cards back to Word alone",
+  pressed5 && w5.cards === "Word Conc Exp" && !!pk5 && pk5.after !== pk5.before && /1 picked/u.test(counted5.state) && same(first, back5) && p5.state === "default" && a5.cards === "Word",
+  `cards ${w5.cards} · ${pk5 ? `"${pk5.before}" -> "${pk5.after}"` : "no reading to pick"} · counted ${JSON.stringify(counted5.state)} · after reset ${diff(first, back5).slice(0, 2).join("; ") || "lines as first drawn"} · cards ${a5.cards}`);
+// R6: the title's word
+const titleNow = () => p.evaluate(() => { const wb = document.querySelector("#workTitle .he-t .wb"); if (!wb) return null; const g = wb.querySelector(":scope > .g"); const c = g ? g.cloneNode(true) : null; if (c) c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return { line: c ? c.textContent.trim() : null, chosen: wb.classList.contains("chosen") }; });
+const title0 = await titleNow();
+if (!title0) check("R6  the title's word", false, "no title word on this page");
+else {
+  await p.evaluate(() => { const wb = document.querySelector("#workTitle .he-t .wb"); wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w") || wb).click(); });
+  await waitFor('#hud > .rows .b-read .r-pills button[aria-pressed="true"]', 10000); await p.waitForTimeout(700);
   const before = await lineOf();
-  await p.evaluate(() => { const b2 = document.querySelector("#hud .dict-tab tr.pick .r-pills button[aria-expanded=\"false\"]"); if (b2) b2.click(); });
-  await p.waitForTimeout(300);
-  const text = await p.evaluate(() => { const x = [...document.querySelectorAll("#hud .dict-tab tr.sub.reads .opts:not(.rest) .opt .r-pills button")].find((y) => y.getAttribute("aria-pressed") !== "true"); if (!x) return null; const t = x.textContent.trim(); x.click(); return t; });
-  if (!text) { await p.keyboard.press("Escape"); continue; }
-  await p.waitForTimeout(1200);
+  const text = await p.evaluate(() => { const x = [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")].find((y) => y.getAttribute("aria-pressed") !== "true"); if (!x) return null; const t2 = x.textContent.trim(); x.click(); return t2; });
+  await p.waitForTimeout(1000);
   const moved = await lineOf();
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  const counted = await pill();
+  const counted6 = await pill();
   await p.click("#resetPill"); await p.waitForTimeout(1500);
-  r5 = { before, text, moved, counted, back: await lines(), p3: await pill(), dict: await p.evaluate(() => document.getElementById("dictPill").getAttribute("aria-pressed")) };
+  const title1 = await titleNow(), back6 = await lines(), p6 = await pill();
+  const noPlace = !text && await p.evaluate(() => /No card: this title does not stand/u.test(document.body.innerText));
+  if (noPlace) console.log("  --  R6 not judged: this book's title does not stand in its first verse");
+  else check("R6  a reading picked on the title's word goes back too: the title and every line as first drawn",
+    !!text && moved !== before && /^1 picked$/u.test(counted6.state) && title1.line === title0.line && title1.chosen === title0.chosen && same(first, back6) && p6.state === "default",
+    text ? `"${before}" -> "${moved}" · counted ${JSON.stringify(counted6.state)} · the title "${title0.line}" -> "${title1.line}" · ${diff(first, back6).slice(0, 2).join("; ") || "lines as first drawn"}` : "no reading to pick on the title's card");
 }
-check("R5  with the concordance on, a pick from its dropdown is counted, and reset puts the line back and the concordance off",
-  !!r5 && r5.moved.includes(r5.text) && /^1 picked$/u.test(r5.counted.state) && same(first, r5.back) && r5.p3.state === "default" && r5.dict === "false",
-  r5 ? `"${r5.before}" -> "${r5.moved}" · counted ${r5.counted.state} · after reset ${diff(first, r5.back).slice(0, 2).join("; ") || "lines as first drawn"} · concordance ${r5.dict === "true" ? "still on" : "off"}` : "no dropdown pick found");
-// R6: the title's word
-const titleNow = () => p.evaluate(() => { const wb = document.querySelector("#workTitle .he-t .wb"); if (!wb) return null; const g = wb.querySelector(":scope > .g"); const c = g ? g.cloneNode(true) : null; if (c) c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return { line: c ? c.textContent.trim() : "", chosen: wb.classList.contains("chosen") }; });
-let r6 = null;
-await p.click("#dictPill"); await p.waitForTimeout(200);
-const title0 = await titleNow();
-if (title0) {
-  await p.evaluate(() => { const wb = document.querySelector("#workTitle .he-t .wb"); wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w") || wb).click(); });
-  await waitFor('#hud > .rows .b-read .r-pills button[aria-pressed="true"]', 10000); await p.waitForTimeout(500);
-  const text = await p.evaluate(() => { const x = [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")].find((y) => y.getAttribute("aria-pressed") !== "true"); if (!x) return null; const t2 = x.textContent.trim(); x.click(); return t2; });
-  await p.waitForTimeout(1000); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  const moved = await titleNow();
-  await p.click("#resetPill"); await p.waitForTimeout(1500);
-  r6 = { title0, text, moved, back: await titleNow(), pill: await pill() };
-}
-check("R6  the book's title word goes back too, its chosen mark with it",
-  !title0 || (!!r6 && !!r6.text && r6.moved.line !== r6.title0.line && r6.back.line === r6.title0.line && r6.back.chosen === r6.title0.chosen && r6.pill.state === "default"),
-  title0 ? (r6 ? `"${r6.title0.line}" -> "${r6.moved.line}" (${r6.moved.chosen ? "chosen" : "not chosen"}) -> "${r6.back.line}" (${r6.back.chosen ? "chosen" : "not chosen"})` : "no reading to pick on the title's card") : "no title word on this page");
 // R1 among the default sources: from the default, a source other than STEP takes the pill off "default"; STEP
 // back opens its note (an unlit pill pressed opens the note), which is away from the default too, and STEP pressed
 // again closes it and puts the pill on "default" again. A second the reader chooses is away from the default for

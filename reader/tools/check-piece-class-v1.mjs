@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
+// TABLED: spelling-card pieces
 // GUARDS: piece-class-rule-v1-a-one-letter-piece-is-asked-as-a-prefix-or-a-suffix-under-the-pointing
 //
 // THE POINTING STANDS FOR A PIECE TOO (the owner, 2026-11-06: the pointing
@@ -107,7 +108,7 @@ const openPiece = async (w, masorah) => {
   await ctx.addInitScript((m) => { try { localStorage.clear(); if (m) { localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", m); } } catch { /* fresh reader */ } }, masorah || null);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
-  await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${w.slug}&at=${encodeURIComponent(w.label)}`, { waitUntil: "networkidle", timeout: 90000 });
+  await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${w.slug}&card=spelling&rail=all&pieces=on&at=${encodeURIComponent(w.label)}`, { waitUntil: "networkidle", timeout: 90000 });
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
   await p.waitForTimeout(900);
   const r = await p.evaluate(async ({ s, piece }) => {

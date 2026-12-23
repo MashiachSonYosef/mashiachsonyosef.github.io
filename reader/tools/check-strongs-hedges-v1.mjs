@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: spelling-card
 // GUARDS: strongs-hedges-rule-v1-where-strongs-derivation-of-a-word-hedges-his-own-words-stand-under-his-reading-as-a-note
 // LEDGER: -
 // no frame letter. A check reads the ledger, the page's file, the store and
@@ -222,7 +223,7 @@ else {
       const p = await ctx.newPage();
       const errors = [];
       p.on("pageerror", (err) => errors.push(String(err && err.message)));
-      await p.goto(`${tree.base}/zone.html?b=${pick.book}`, { waitUntil: "networkidle" });
+      await p.goto(`${tree.base}/zone.html?b=${pick.book}&card=spelling&rail=all`, { waitUntil: "networkidle" });
       await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, STATES.lifted.keep);
       await p.reload({ waitUntil: "networkidle" });
       await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
@@ -252,7 +253,8 @@ else {
         };
         const a = await press(mine);
         const b = await press(plain);
-        const all = pills().map((x) => x.textContent);
+        // (Strong's whole entry opens with its derivation, one pill since ship 45: an entry's pill prints it by right)
+        const all = pills().filter((x) => x.dataset.entry !== "1").map((x) => x.textContent);
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
         return { a, b, all, hedges: window.__hedges || null };
       }, pick);
@@ -270,7 +272,7 @@ else {
         if (one.length !== 1 || one[0].text !== wantLine || !same(one[0].notes, wantNotes)) faults.push(`${where}: under «${pick.mine}» the record's derivation lines are ${JSON.stringify(one).slice(0, 220)}, and the note is «${wantLine}» with ${JSON.stringify(wantNotes[0].italic)} in italics`);
         if (got.a.pill !== pick.mine) faults.push(`${where}: the pill prints «${got.a.pill}», the row's reading «${pick.mine}»`);
       }
-      if ((got.all || []).some((t) => t.includes(want.text))) faults.push(`${where}: a pill prints the derivation`);
+      if ((got.all || []).some((t) => t.includes(want.text))) faults.push(`${where}: a gloss's pill prints the derivation`);
       if (!got.b) faults.push(`${where}: no pill credited to ${pick.m} prints «${pick.plain}»`);
       else if (got.b.lines.length) faults.push(`${where}: under «${pick.plain}» (${pick.plainEntries.join(", ")}, whose derivation does not hedge) the record carries ${JSON.stringify(got.b.lines).slice(0, 160)}`);
     }

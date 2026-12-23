@@ -144,10 +144,12 @@ export const isHeldRow = (row, rows) => rows.some((r) => String(row[3]) === r.m 
 
 /** The line a held place reads: the first reading of the key's pool less the held rows, in the store's own order (oldest
  *  first: zone-gloss-rule), or null where none is left. `store` is tools/gloss-store-v1.mjs's reader, opened as the
- *  line of the zone is read (regloss-zone). */
-export const lineUnderHold = (store, key, rows) => {
+ *  line of the zone is read (regloss-zone). `lead`: the reading the key leads with by its work's language
+ *  (language-lead-rule-v1), which stands where a row not held gives it. */
+export const lineUnderHold = (store, key, rows, lead = null) => {
   const all = store.routesFor(key) || [];
   const pool = store.readingPool(all.filter((row) => !isHeldRow(row, rows)), "oldest");
+  if (lead && pool.some((g) => g.text === lead)) return lead;
   return pool.length ? pool[0].text : null;
 };
 

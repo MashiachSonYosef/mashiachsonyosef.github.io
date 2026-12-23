@@ -37,6 +37,7 @@
 // Usage: node tools/check-names-pill-v1.mjs [url]
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { unpackLeaders } from "./lattice-lib-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl, zoneIdOf, zonesOnDisk } from "./zones-on-disk-v1.mjs";
 import { onlyLeaders } from "./place-leaders-v1.mjs";
@@ -130,7 +131,7 @@ const moved = (s0, s1) => s0.lines.map((x) => [x, s1.lines.find((y) => y.id === 
 // the zone's baked column. null where the sidecar grades the form and leaves
 // it no leader the reader's sources keep (the word goes bare by the reader's
 // own choice, which is another check's law).
-const DISK = (() => { const rd = (f) => { try { return JSON.parse(gunzipSync(readFileSync(`data/zones/${f}`)).toString("utf8")); } catch { return null; } }; return { zone: rd(`${BOOK}.bin`), lattice: rd(`${BOOK}.lattice.bin`) }; })();
+const DISK = (() => { const rd = (f) => { try { return JSON.parse(gunzipSync(readFileSync(`data/zones/${f}`)).toString("utf8")); } catch { return null; } }; return { zone: rd(`${BOOK}.bin`), lattice: unpackLeaders(rd(`${BOOK}.lattice.bin`)) }; })();
 const displaced = (x, st) => {
   const col = (((DISK.zone || {}).gloss_orders || {}).noname || {})[x.k];
   const gr = st.masorah === "only" && DISK.lattice && DISK.lattice.grades && x.s ? DISK.lattice.grades[x.s] : null;

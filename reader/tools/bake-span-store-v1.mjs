@@ -37,6 +37,9 @@ const OUT = arg("out", "data/span-store"), STORE = arg("store", "data/route-stor
 const BUILD = basename(FROM.replace(/\/+$/u, ""));
 const RELAY = arg("relay", ""), RELAY_STANDING = arg("relay-standing", ""), TAKEN_FROM = arg("taken-from", ""), HOLD_ADDED_IN = arg("hold-added-in", "");
 if (!RELAY) { console.error("--relay <the relay file that hands this build over> is required"); process.exit(2); }
+// SINCE THE SPAN STORE v3 (relay v250, 22 December 2026) THE STORE IS COPIED, NOT BAKED (tools/land-span-store-v3.mjs):
+// this bake never writes over a store it did not write
+if (existsSync(join(OUT, "index.json")) && !String(JSON.parse(readFileSync(join(OUT, "index.json"), "utf8")).from || "").startsWith("span-store-v1")) { console.error(`STOP: ${OUT} holds a store this bake did not write; the span store is copied since v3 (tools/land-span-store-v3.mjs)`); process.exit(1); }
 mkdirSync(join(OUT), { recursive: true });
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const ix = JSON.parse(readFileSync(join(FROM, "index.json"), "utf8"));

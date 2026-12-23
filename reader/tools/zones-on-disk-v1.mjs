@@ -27,10 +27,10 @@ const BASE = process.env.SERVE_BASE || `http://127.0.0.1:${PORT}`;
  *
  *  A sidecar rides beside a book zone under the book's own slug and a
  *  suffix: <slug>.commentary.bin, <slug>.hoh.bin, <slug>.lattice.bin,
- *  <slug>.volume.bin. None of them is a work. Every tool that enumerates the
- *  shelf must skip all of them, and the way a tool comes to skip three of
- *  four is by holding its own copy of the list: the copy was right when it
- *  was written and the fourth suffix arrived somewhere else. So the list
+ *  <slug>.volume.bin, <slug>.orders.bin. None of them is a work. Every tool that enumerates the
+ *  shelf must skip all of them, and the way a tool comes to skip all but
+ *  one is by holding its own copy of the list: the copy was right when it
+ *  was written and the next suffix arrived somewhere else. So the list
  *  lives here, is exported, and check-sidecars-all-named-v1 fails any tool
  *  that writes its own.
  *
@@ -45,6 +45,7 @@ export const SIDECAR_SUFFIXES = Object.freeze([
   ".hoh.bin",          // Hebrew-on-Hebrew: a dictionary in the text's own language
   ".lattice.bin",      // the corpus lane's grade of every card, per position
   ".volume.bin",       // how much commentary sits on each verse, chapter and book
+  ".orders.bin",       // the witnessed orders (tools/zone-orders-v1.mjs)
 ]);
 
 /** Whether a file name in the zones directory is a sidecar rather than a work. */
@@ -55,14 +56,15 @@ export const isSidecar = (f) => SIDECAR_SUFFIXES.some((s) => String(f).endsWith(
  *  A second axis, and a real one: a commentary sidecar and a dictionary
  *  sidecar are text — every word of them opens a card, so every check about
  *  what a reader may open asks them the same questions it asks a book. A
- *  lattice sidecar holds grades and fingerprints; a volume sidecar holds
- *  three numbers. Asking either of them about its component layer is asking
+ *  lattice sidecar holds grades; a volume sidecar holds three numbers; an
+ *  orders sidecar holds which reading leads a word under an order nobody
+ *  has pressed yet. Asking any of them about its component layer is asking
  *  a file with no words in it whether it withheld any.
  *
  *  It is a separate list from SIDECAR_SUFFIXES because it answers a separate
  *  question, and a check that wants "not a work" must not get "not text" by
  *  accident. Both are here so neither is written anywhere else. */
-export const SIDECARS_WITHOUT_READER_HEBREW = Object.freeze([".lattice.bin", ".volume.bin"]);
+export const SIDECARS_WITHOUT_READER_HEBREW = Object.freeze([".lattice.bin", ".volume.bin", ".orders.bin"]);
 
 /** Whether a name in the zones directory holds Hebrew a reader can open —
  *  true for a book, a commentary sidecar and a dictionary sidecar. */

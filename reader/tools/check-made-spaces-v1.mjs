@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: spelling-card
 // GUARDS: made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it, provider-note-rule-v1-the-providers-remark-on-its-own-file-prints-apart-from-the-text-it-stands-in
 // LEDGER: -
 // no frame letter. A check reads the lists, the store and the pages and
@@ -24,7 +25,9 @@
 //       bytes (sha256, size, lines; never by its name: relay v188.1's
 //       receipts are the builders' own) and gives it its source, which the
 //       store holds under that m id, key and label; it names the rule of its
-//       lists by the sha256 of a rule the pin holds; a receipt that read a
+//       lists by the sha256 of a rule the pin holds; a relay whose lists no
+//       row needs any more (no_longer_read, with why) is kept as the bytes
+//       its pin names, and names no source a list still read names; a receipt that read a
 //       store no page served as such has its pin say what store that is; no
 //       source has two lists
 //   M2  every line is well formed: its closes are spaces of its text, in
@@ -51,7 +54,12 @@
 //       list: it stands once at its key and rank under the words back the
 //       pinned list that landed it gives (words_back.derived.retext), and
 //       carries that list's closes on both halves of slot 9, or none where
-//       it gives none; those rows are counted apart from a relay's
+//       it gives none; those rows are counted apart from a relay's. SINCE THE
+//       ENTRIES OF BDB STAND WHOLE (relay v236, round 27; ship 45, 23
+//       December 2026) no row of either BDB holds a space of ours: their
+//       lists are read no longer, no row of theirs may carry the slot, and a
+//       row that took its words back is inside its entry, by the follower's
+//       answer (check-words-back-v1 finds the words there)
 //   M4  the store's index names the rule, the pin, the relays, the lists and
 //       the never-closed files, each source's rows as they stand now (the
 //       sha256 of their keys and texts) and totals that are a recount's, and
@@ -60,13 +68,22 @@
 //       it says a source's rows are the rows its list was read from exactly
 //       where they stand as they stood when a run found them so (the second
 //       sha256 it keeps)
+//       The rule's tool has not run since the rows were made whole (rounds 25
+//       to 28), and does not run on this store: until it does, the index's
+//       record is its last run's, of 20 November, and says so by the store it
+//       names. It is then held to that run's own receipt, word for word, and
+//       the rows as they stand are M3's and M5's to count. A record newer
+//       than those rounds is held as above
 //   M5  the corpus lane's own counts, for each source whose rows are the rows
 //       its list was read from: the rows that hold a close, and the rows
 //       that still print a space before a comma once closed (the provider's
 //       own spaces and the spaces that stand for words taken out, which are
 //       never touched). The rows are those rows where the store's own history
 //       shows no move but this rule's since the version the relay read, or
-//       where they hold the texts the index recorded when that was so. For a
+//       where they hold the texts the index recorded when that was so, or
+//       where the row-strikes record took, moved, retexted or landed no row
+//       of the source since the version the relay read, and the source has as
+//       many rows as the receipt counts (relay v230.3's reissue). For a
 //       source whose rows have moved on, the counts are said and not judged.
 //       (That record is the index's own witness: an index whose flag and
 //       second sha256 were both rewritten cannot be told from a store that
@@ -120,13 +137,15 @@
 //       note.words, credited to the provider the pin names
 //
 // Run: node tools/check-made-spaces-v1.mjs
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openRouteStore, MADE_SPACES_RULE_ID, PROVIDER_NOTE_RULE_ID, CLOSES_SLOT, routePrinted, recordPrinted, providerNoteOf, readingKey, printedForm, factsOf } from "./gloss-store-v1.mjs";
-import { zonesServed } from "./zones-on-disk-v1.mjs";
+import { zonesServed, isSidecar } from "./zones-on-disk-v1.mjs";
+import { openOrders } from "./zone-orders-v1.mjs";
 import { pageReading } from "./page-reading-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
@@ -134,7 +153,7 @@ import { linesOnPage } from "./resting-lines-v1.mjs";
 import { STATES } from "./card-readings-v1.mjs";
 import { secondRoad, fallOf } from "./made-spaces-second-road-v1.mjs";
 import { readPinnedLines, PinFault } from "./pinned-v1.mjs";
-import { RECORD_FILE } from "./row-strikes-follow-v1.mjs";
+import { RECORD_FILE, openFollower, roundsSince, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const K3 = join(HERE, "..");
@@ -211,8 +230,18 @@ for (const relay of relays) {
     if (b && src) rawsNever.push({ relay: relay.relay, name: `${relay.folder}/${p.file}`, p, src, text: b.toString("utf8") });
   }
 }
+// a relay whose lists no row needs any more: its bytes kept, its reason said, and its sources named by no list still read
+const retired = Array.isArray(pin.no_longer_read) ? pin.no_longer_read : [];
+const RETIRED = new Set();
+for (const relay of retired) {
+  if (typeof relay.why_no_longer_read !== "string" || !relay.why_no_longer_read.trim()) pinFaults.push(`relay ${relay.relay} is no longer read, and its pin does not say why`);
+  const receipt = bytesOf(relay, relay.receipt);
+  for (const p of [relay.rule, ...(relay.lists || []), ...(relay.never_closed || []), ...(relay.beside || [])]) { bytesOf(relay, p); pinnedFiles += 1; }
+  pinnedFiles += 1;
+  for (const s of receipt ? JSON.parse(receipt.toString("utf8")).sources || [] : []) if ([...(relay.lists || [])].some((p) => s.list && s.list.sha256 === p.sha256)) { RETIRED.add(s.m_id); if (raws.some((r) => r.src.m_id === s.m_id)) pinFaults.push(`relay ${relay.relay} is no longer read, and another list names its ${s.m_id}`); }
+}
 check("M1  every relay's lists, rule, receipt, never-closed files and the files kept beside them are the bytes their pin names; its receipt names each list by the same bytes and gives it its source, which the store holds so, and names the rule of its lists by a rule the pin holds; a receipt that read a store no page served has its pin say what store that is; no source has two lists", pinFaults.length === 0,
-  pinFaults.length ? first(pinFaults) : `${relays.length} relays (${relays.map((r) => `${r.relay}${r.replaces ? `, in the place of ${r.replaces.relay}` : ""}`).join("; ")}) · ${pinnedFiles} files: ${raws.length} lists, ${rawsNever.length} never-closed, a rule and a receipt each, and the files kept beside them`);
+  pinFaults.length ? first(pinFaults) : `${relays.length} relays (${relays.map((r) => `${r.relay}${r.replaces ? `, in the place of ${r.replaces.relay}` : ""}`).join("; ")}) · ${pinnedFiles} files: ${raws.length} lists, ${rawsNever.length} never-closed, a rule and a receipt each, and the files kept beside them${retired.length ? ` · no longer read: ${retired.map((r) => `relay ${r.relay}'s`).join(", ")} (${[...RETIRED].join(", ")})` : ""}`);
 
 // ---- M2: every line ---------------------------------------------------------------------------
 // the text with the characters at `places` taken out, typed here on its own: one character at a time
@@ -305,9 +334,10 @@ check("M2  every line is well formed: closes are spaces of the text and rise, pr
 // and rank, where their route text is that list's words back; read here from the record and the pinned list
 const WB = new Map();   // `${m}\u0001${key}\u0001${rank}` -> { text, closes, prints, met }
 const wbFaults = [];
+let WB_LEFT = null;   // the version of the store the words-back round left
 {
   const recordPath = join(LISTS, "..", RECORD_FILE);
-  const rounds = existsSync(recordPath) ? (JSON.parse(readFileSync(recordPath, "utf8")).rounds || []) : [];
+  const rounds = existsSync(recordPath) ? (readRowStrikesFile(recordPath).rounds || []) : [];
   const took = rounds.map((r) => ({ r, rows: (r.rows || []).filter((x) => x.action === "retext" && x.from_slot === "words_back") })).filter((x) => x.rows.length);
   if (took.length) {
     const d = (pin.words_back || {}).derived || {};
@@ -317,6 +347,7 @@ const wbFaults = [];
       let lines = [];
       try { lines = readPinnedLines(join(LISTS, d.folder, d.retext.file), d.retext, `${d.folder}/${d.retext.file}`); } catch (e) { if (!(e instanceof PinFault)) throw e; wbFaults.push(e.message); }
       const byId = new Map(lines.map((l) => [`${l.m}\u0001${l.key}\u0001${l.rank}`, l]));
+      WB_LEFT = (took[0].r.store_version || {}).now || null;
       for (const x of took[0].rows) {
         const id = `${x.m}\u0001${x.key}\u0001${x.rank}`, l = byId.get(id);
         if (!l || l.to_text !== x.to_text || !Array.isArray(l.closes) || typeof l.prints !== "string") { wbFaults.push(`${x.m} ${x.key} rank ${x.rank}: the round retexted it to words the pinned list does not give it`); continue; }
@@ -376,6 +407,9 @@ for (const f of readdirSync(join(STORE, "shards")).filter((x) => x.endsWith(".bi
     // what the source's rows still print before a comma once closed, over every row of the source (M5); a row that took
     // its words back is counted apart, as its closes are above: no relay's receipt counts its new words
     if (wb) {
+      // and as a receipt that read this store counts it: its own lists close nothing in these words, so the text as stored
+      if (comma.test(String(row[1] ?? ""))) c.rawRouteFromWordsBack = (c.rawRouteFromWordsBack || 0) + 1;
+      if (comma.test(String(row[2] ?? ""))) c.rawRecordFromWordsBack = (c.rawRecordFromWordsBack || 0) + 1;
       if (comma.test(routePrinted(row))) c.stillRouteFromWordsBack = (c.stillRouteFromWordsBack || 0) + 1;
       if (row[2] && comma.test(recordPrinted(row))) c.stillRecordFromWordsBack = (c.stillRecordFromWordsBack || 0) + 1;
     } else {
@@ -396,10 +430,23 @@ if (existsSync(join(SPAN, "index.json"))) for (const f of readdirSync(SPAN).filt
   }
 }
 rowFaults.push(...wbFaults);
-for (const [id, w] of WB) if (w.met !== 1) rowFaults.push(`${id.split("\u0001").join(" ")}: a row retexted from words back stands ${w.met} times at its key and rank under its words back`);
+// where such a row stands since, by the follower read at the store its round left: retexted or folded since, it is in its entry
+let wbInside = 0;
+if (WB.size) {
+  let f = null;
+  try { f = openFollower({ data: join(K3, "data"), index, readAt: WB_LEFT }); } catch (e) { if (!(e instanceof FollowFault)) throw e; rowFaults.push(e.message); }
+  if (f) for (const [id, w] of WB) {
+    const [m, key, rank] = id.split("\u0001");
+    if (w.met === 1) continue;
+    let state = null;
+    try { state = f.nowOf([key, Number(rank), m, sha16Of(w.text)]).state; } catch (e) { if (!(e instanceof FollowFault)) throw e; }
+    if (w.met === 0 && (state === "folded" || state === "retexted")) wbInside += 1;
+    else rowFaults.push(`${m} ${key} ${rank}: a row retexted from words back stands ${w.met} times at its key and rank under its words back, and the row-strikes record says it is ${state || "nowhere"}`);
+  }
+}
 const total = (f) => Object.values(recount).reduce((a, c) => a + c[f], 0);
 check("M3  every store row carries exactly the closes the lists give its texts (and, where a text holds the provider's note, the note's run with them and the note itself), and no other row carries the slot; none has a print slot with a route close, or a close at a ledger's mark; the span store's rows hold none", rowFaults.length === 0,
-  rowFaults.length ? `${rowFaults.length} · ${first(rowFaults)}` : `${nf(storeRows)} store rows read · ${nf(total("rows"))} of ${LISTED.size} listed sources · ${nf(total("either"))} carry the slot (${nf(total("route"))} close on the route text, ${nf(total("definition"))} on the definition text) · ${nf(spanRows)} span rows of those sources, none with a close`);
+  rowFaults.length ? `${rowFaults.length} · ${first(rowFaults)}` : `${nf(storeRows)} store rows read · ${nf(total("rows"))} of ${LISTED.size} listed sources · ${nf(total("either"))} carry the slot (${nf(total("route"))} close on the route text, ${nf(total("definition"))} on the definition text) · ${nf(spanRows)} span rows of those sources, none with a close${wbInside ? ` · ${nf(wbInside)} rows that took their words back are in their whole entries since` : ""}`);
 
 // ---- M4: the index ------------------------------------------------------------------------------
 // a source's rows as they stand: the sha256 of one line per row (its key, its route text, its definition text), sorted
@@ -408,7 +455,23 @@ const ms = index.made_spaces || null;
 const wantLists = [...LISTED.entries()].map(([m, L]) => ({ m, key: L.key, relay: L.relay, file: `${HOME}/${L.file}`, sha256: L.sha256 }));
 const wantNever = [...NEVER.entries()].map(([m, N]) => ({ m, key: N.key, relay: N.relay, file: `${HOME}/${N.file}`, sha256: N.sha256, texts: N.places.size }));
 const indexFaults = [];
-if (!ms) indexFaults.push("the index names no made spaces (index.made_spaces)");
+// the rounds that made the dictionaries' rows whole or reissued them, and whether the tool has run since
+const history = index.store_version_history || [];
+const moveTo = (v) => history.map((h) => h.now).lastIndexOf(v);
+const wholeRounds = ((index.row_strikes || {}).rounds_beside_the_record || []).length ? readRowStrikesFile(join(LISTS, "..", RECORD_FILE)).rounds.filter((r) => (r.rows || []).some((x) => x.action === "retext" && x.folded_into) && !/^row-strike-rule-/u.test(String(r.rule_id))) : [];
+const madeWholeAt = wholeRounds.length ? Math.min(...wholeRounds.map((r) => moveTo((r.store_version || {}).now))) : Infinity;
+const beforeWhole = !!ms && moveTo(ms.store_version) >= 0 && moveTo(ms.store_version) < madeWholeAt;
+if (beforeWhole) {
+  const RECEIPT = join(K3, "data", "made-spaces-receipt-v1.json");
+  const last = existsSync(RECEIPT) ? (JSON.parse(readFileSync(RECEIPT, "utf8")).runs || []).at(-1) : null;
+  if (ms.rule_id !== MADE_SPACES_RULE_ID || ms.pin !== `${HOME}/PIN.json`) indexFaults.push("the index names another rule or pin");
+  if (!last) indexFaults.push("no receipt of the rule's runs is here (data/made-spaces-receipt-v1.json)");
+  else {
+    if (last.ran_at !== ms.applied_on || (last.store_version || {}).now !== ms.store_version || (last.store_version || {}).was !== ms.store_version_before) indexFaults.push(`the index's record is of a run of ${ms.applied_on} on ${ms.store_version}, and the receipt's last is of ${last.ran_at} on ${(last.store_version || {}).now}`);
+    if (!same(last.totals, ms.totals)) indexFaults.push("the index's totals are not its run's own");
+    if (!same(last.relays, (ms.relays || []).map((r) => r.relay))) indexFaults.push("the index names other relays than its run laid");
+  }
+} else if (!ms) indexFaults.push("the index names no made spaces (index.made_spaces)");
 else {
   if (ms.rule_id !== MADE_SPACES_RULE_ID) indexFaults.push(`the index names the rule ${ms.rule_id}`);
   if (ms.pin !== `${HOME}/PIN.json`) indexFaults.push(`the index names the pin ${ms.pin}`);
@@ -429,13 +492,12 @@ else {
   if (t.rows_of_listed_sources !== total("rows") || t.rows_carrying_the_slot !== total("either") || t.rows_with_a_close_on_the_route_text !== total("route") || t.rows_with_a_close_on_the_definition_text !== total("definition"))
     indexFaults.push(`the index's totals (${t.rows_of_listed_sources}, ${t.rows_carrying_the_slot}, ${t.rows_with_a_close_on_the_route_text}, ${t.rows_with_a_close_on_the_definition_text}) are not a recount's (${total("rows")}, ${total("either")}, ${total("route")}, ${total("definition")})`);
 }
-check("M4  the store's index names the rule, the pin, its relays, the lists and the never-closed files, each source's rows as they stand, and totals that are a recount's", indexFaults.length === 0,
-  indexFaults.length ? first(indexFaults) : `applied ${String(ms.applied_on).slice(0, 10)} · this rule's last move of the store ${ms.store_version_before} -> ${ms.store_version} · ${LISTED.size} sources' rows recorded`);
+check("M4  the store's index names the rule, the pin, its relays, the lists and the never-closed files, each source's rows as they stand, and totals that are a recount's; or, its last run older than the rounds that made the rows whole, it is that run's own record, and names the store it ran on", indexFaults.length === 0,
+  indexFaults.length ? first(indexFaults) : beforeWhole ? `the record of the run of ${String(ms.applied_on).slice(0, 10)} on ${ms.store_version}, as its receipt has it (${nf(ms.totals.rows_carrying_the_slot)} rows then) · ${wholeRounds.length} rounds since made the rows whole: ${nf(total("either"))} rows carry the slot now` : `applied ${String(ms.applied_on).slice(0, 10)} · this rule's last move of the store ${ms.store_version_before} -> ${ms.store_version} · ${LISTED.size} sources' rows recorded`);
 
 // ---- M5: the corpus lane's own counts -------------------------------------------------------
 // by the store's own history: walking back from the store's version over moves that are this rule's (which changes no
 // text), is the version the relay read reached?
-const history = index.store_version_history || [];
 const reachedByThisRuleAlone = (from) => {
   let v = index.store_version;
   for (let i = history.length - 1; v !== from && i >= 0; i -= 1) {
@@ -453,21 +515,31 @@ const secondOf = (L) => {
   return roads.get(id);
 };
 const countFaults = [], judgedSources = [], saidOnly = [];
+// by the row-strikes record: no round since the version the relay read acted on a row of the source, but to give it a fact
+const untouchedSince = (m, from) => {
+  try { return roundsSince(readRowStrikesFile(join(LISTS, "..", RECORD_FILE)), index, from).every((r) => !(r.rows || []).some((x) => String(x.m) === m || (x.action === "rejoin" && (x.rows || []).some((y) => String(y[3]) === m)))); }
+  catch (e) { if (e instanceof FollowFault) return false; throw e; }
+};
 for (const [m, L] of LISTED) {
   const stated = ((L.theirs.rows_axis || {}).route_store) || {}, c = recount[m] || { rows: 0, route: 0, definition: 0, either: 0, stillRoute: 0, stillRecord: 0, served: new Map() };
   const sc = stated.space_before_a_comma || {};
   // the receipt's five counts, each less what a road takes from it (nothing, on the first road)
   const pairsLess = (less) => [["rows with a close on the route text", c.route, stated.field_1_holds_a_close - less.route], ["on the definition text", c.definition, stated.field_2_holds_a_close - less.definition], ["on either", c.either, stated.either_holds_a_close - less.either],
     ["rows whose route still prints a space before a comma", c.stillRoute, (sc.field_1 || {}).rows_that_still_print_one_after_closing - less.stillRoute], ["rows whose definition still does", c.stillRecord, (sc.field_2 || {}).rows_that_still_print_one_after_closing - less.stillRecord]];
-  const pairs = pairsLess({ route: 0, definition: 0, either: 0, stillRoute: 0, stillRecord: 0 });
+  // a receipt that read this very store (v230.3) counted the rows that took their words back with the rest: its counts
+  // of what still prints a space are held to both together (its counts of closes are of its own lists, which close none)
+  const withBack = reachedByThisRuleAlone(L.readAt) && !L.readAtIs;
+  const pairs = pairsLess({ route: 0, definition: 0, either: 0, stillRoute: withBack ? c.rawRouteFromWordsBack || 0 : 0, stillRecord: withBack ? c.rawRecordFromWordsBack || 0 : 0 });
   const differing = pairs.filter(([, here, there]) => here !== there).map(([what, here, there]) => `${m}: ${what} ${here} here, ${there} in the corpus lane's receipt`);
   const said = `${m} ${nf(c.route)}/${nf(c.definition)}/${nf(c.either)} rows close, ${c.stillRoute} and ${c.stillRecord} still print a space before a comma${c.stillRouteFromWordsBack || c.stillRecordFromWordsBack ? ` (and of the rows that took their words back, counted apart, ${c.stillRouteFromWordsBack || 0} and ${c.stillRecordFromWordsBack || 0})` : ""}`;
   const rec = (ms && ms.sources && ms.sources[m]) || null;
   const byHistory = !!L.readAt && reachedByThisRuleAlone(L.readAt);
   const byRecord = !!rec && rec.read_at_store_version === L.readAt && typeof rec.texts_sha256_as_read === "string" && rec.texts_sha256_as_read === standsAs(m);
   if (byHistory && rec && rec.texts_are_as_read !== true) countFaults.push(`${m}: the store's history shows no move but this rule's since ${L.readAt}, and the index says the source's rows are not the rows its list was read from`);
-  const second = byHistory || byRecord ? null : secondOf(L);
-  if (byHistory || byRecord) { countFaults.push(...differing); judgedSources.push(`${said} (as read at ${L.readAt}, ${byHistory ? "by the store's history" : "by the texts the index recorded"})`); }
+  const byRounds = !byHistory && !byRecord && !L.readAtIs && !!L.readAt && untouchedSince(m, L.readAt);
+  const second = byHistory || byRecord || byRounds ? null : secondOf(L);
+  if (byRounds && c.rows !== stated.rows) countFaults.push(`${m}: ${nf(c.rows)} rows here, ${nf(stated.rows)} in the corpus lane's receipt, and no round since ${L.readAt} acted on one`);
+  if (byHistory || byRecord || byRounds) { countFaults.push(...differing); judgedSources.push(`${said} (as read at ${L.readAt}, ${byHistory ? "by the store's history" : byRecord ? "by the texts the index recorded" : "no round of the row-strikes record since having acted on a row of the source"})`); }
   else if (second && !second.open) countFaults.push(`${m}: its receipt read «${L.readAt}», a store no page served, and the second road is shut: ${second.why}`);
   else if (second) {
     // the rows gone since the store the receipt read, and the lines of the landing not landed, each with its texts as
@@ -623,7 +695,9 @@ const stale = new Map();
     try { z = JSON.parse(gunzipSync(readFileSync(join(ZONES, f))).toString("utf8")); } catch { continue; }   // not a zone's JSON (a shard of another kind)
     if (!z || typeof z.gloss !== "object" || !z.gloss) continue;
     files += 1;
-    const cols = [["the line", z.gloss], ...Object.entries(z.gloss_orders || {}), ...Object.entries(z.gloss_deltas || {})];
+    // (the witnessed columns ride in the book's orders sidecar since ship 45)
+    const wo = isSidecar(f) ? null : openOrders(join(ZONES, f), store.index);
+    const cols = [["the line", z.gloss], ...Object.entries(z.gloss_orders || {}), ...Object.entries(z.gloss_deltas || {}), ...Object.entries((wo || {}).gloss_orders || {})];
     for (const [name, col] of cols) {
       if (!col || typeof col !== "object") continue;
       tables += 1;
@@ -692,7 +766,7 @@ else {
         const p = await ctx.newPage();
         const errors = [];
         p.on("pageerror", (e) => errors.push(String(e && e.message)));
-        await p.goto(`${tree.base}/zone.html?b=${pick.book}`, { waitUntil: "networkidle" });
+        await p.goto(`${tree.base}/zone.html?b=${pick.book}&card=spelling&rail=all`, { waitUntil: "networkidle" });
         // every switch that withholds a reading lifted, as the chain's second reading of a card lifts them
         await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, STATES.lifted.keep);
         await p.reload({ waitUntil: "networkidle" });
@@ -784,7 +858,7 @@ else {
           const p = await ctx.newPage();
           const errors = [];
           p.on("pageerror", (err) => errors.push(String(err && err.message)));
-          await p.goto(`${tree.base}/zone.html?b=${a.book}`, { waitUntil: "networkidle" });
+          await p.goto(`${tree.base}/zone.html?b=${a.book}&card=spelling&rail=all`, { waitUntil: "networkidle" });
           await p.evaluate((kv) => { for (const [k2, v] of Object.entries(kv)) localStorage.setItem(k2, v); }, STATES.lifted.keep);
           await p.reload({ waitUntil: "networkidle" });
           await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });

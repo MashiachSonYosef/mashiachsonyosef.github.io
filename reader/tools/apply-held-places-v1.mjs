@@ -100,9 +100,9 @@ for (const g of groups.values()) {
   const m = matchHeld(g, hits);
   if (m.fault) { fault(`${where}: ${m.fault}`); continue; }
   // the zone's own line for the key is the store's, so the line under the hold is of the store the zone reads
-  const unheld = z.store.glossFor(g.key).text;
+  const lead = Object.hasOwn(z.zone.gloss_lead || {}, g.key) ? z.zone.gloss_lead[g.key] : null, unheld = lead || z.store.glossFor(g.key).text;
   if ((z.zone.gloss || {})[g.key] !== (unheld ?? undefined)) { fault(`${where}: ${s.file} reads ${JSON.stringify((z.zone.gloss || {})[g.key] ?? null)} under the key and the store ${JSON.stringify(unheld)}: read the commentary's line again first (tools/regloss-zone.mjs)`); continue; }
-  for (const [j, rows] of m.at) z.laid.push({ g, unit: g.unit, word: hits[j].word, at: hits[j].i, rows, unheld, ph: placeHoldOf(rows, lineUnderHold(z.store, g.key, rows)) });
+  for (const [j, rows] of m.at) z.laid.push({ g, unit: g.unit, word: hits[j].word, at: hits[j].i, rows, unheld, ph: placeHoldOf(rows, lineUnderHold(z.store, g.key, rows, lead)) });
 }
 if (faults.length) refuse();
 

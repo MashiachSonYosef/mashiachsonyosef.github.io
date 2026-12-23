@@ -67,13 +67,20 @@
 // and whenever the place's pieces are laid again. Run over zones that carry
 // its work it writes nothing.
 //
-// The lane's next lattice carries each read word's tag and pieces itself
-// (the list's rule, section 8). A zone projected from it is refused here,
-// and the pin is retired then; it is never to be run past a refusal.
+// THE LATTICE THE ZONE STANDS ON (ship 45, relay v251). The lane read its
+// list from lattice v12's positions, and the zones are projected from v13's.
+// v13 is v12's words, line for line and in their order, with every fact v12
+// has of a word itself (its rule 1; its second road counts all 334,826), so
+// the list's positions name the same words there. It does not carry the read
+// words' tags or pieces: «the pieces that the 57 read words brought in stay
+// with the read words» (the letter of v251), so this pin stands. A zone
+// projected from any other file than the one the lattice's pin names for its
+// book is refused.
 //
 // A LOST TAG'S PLACE (relay v192.1). Where the lattice's piece lost TAHOT's
 // tag and English (Genesis 14:17, the one line of the amendment's list), the
-// projection reads the tag as the piece's own, and this tool lays TAHOT's
+// lattice gives the piece its tag since v13 (until then the projection did, by
+// this list), and this tool lays TAHOT's
 // words for the place on the zone's piece, which carried MACULA's: the place
 // then reads STEP's own words as every other place of the word does. The word
 // is the one its word place numbers; its piece is the one piece as it stood
@@ -90,8 +97,9 @@ import { join } from "node:path";
 import { PinFault } from "./pinned-v1.mjs";
 import { zonesOnDisk } from "./zones-on-disk-v1.mjs";
 import { typePostBuildWrite, writeZone } from "./zone-post-build-v1.mjs";
+import { LATTICE_HOME, positionsFile, readLatticePin } from "./lattice-v13-v1.mjs";
 import {
-  READ_WORDS_RULE_ID, READ_WORDS_HOME, READ_WORDS_TOOL, PASEQ_PLACE_HOME, readReadWords, readPaseqList, receiptAgainst, latticeRead,
+  READ_WORDS_RULE_ID, READ_WORDS_HOME, READ_WORDS_TOOL, PASEQ_PLACE_HOME, readReadWords, readPaseqList, receiptAgainst,
   placesOf, findPlace, wordNumberOf, carriedAt, piecesDue, HOLDS, holdsWhole, severalReadWords, strokesAgainst,
   lostTagsOf, findLostTag, lostTagCarried, pinnedAt, amendedBy, MARKS_OUT,
 } from "./read-words-v1.mjs";
@@ -110,6 +118,14 @@ const gz = (path) => JSON.parse(gunzipSync(readFileSync(path)).toString("utf8"))
 let read = null, paseq = null;
 try { read = readReadWords(PIN); paseq = readPaseqList(PASEQ_PIN); } catch (e) { if (!(e instanceof PinFault)) throw e; fault(e.message); refuse(); }
 for (const f of receiptAgainst(read, paseq.pin)) fault(f);
+// the lattice the zones are projected from, by its pin: v12's words stand in it, by its own second road
+let lattice = null;
+try { lattice = readLatticePin(`${LATTICE_HOME}/PIN.json`); } catch (e) { if (!(e instanceof PinFault)) throw e; fault(e.message); refuse(); }
+{
+  const road = lattice.verify, c = road.counts || {};
+  if (road.wrong !== 0 || c["words with every fact of v12"] !== lattice.receipt.counts.positions || c["one piece changed and no other"] !== 1 || !(lattice.receipt.replaces || []).includes("lattice v12"))
+    fault("the lattice's second road does not say that every word of lattice v12, whose positions the list names, stands in it");
+}
 const { places, faults: listFaults } = placesOf(read);
 for (const f of listFaults) fault(f);
 for (const h of Array.isArray(read.pin.pieces_held) ? read.pin.pieces_held : []) if (!HOLDS.includes(h.holds ?? "pieces")) fault(`the pin holds ${JSON.stringify(h.holds)} at ${h.book} ${h.ref}, and an entry holds ${HOLDS.map((x) => `"${x}"`).join(" or ")}`);
@@ -127,7 +143,8 @@ const zoneOf = (book) => {
     if (!existsSync(zPath)) { fault(`${book}: ${zPath} is not on disk`); zones.set(book, null); return null; }
     const zone = gz(zPath);
     const from = (((((zone.emitted_from || {}).toggles || {}).lattice || {}).source || {}).positions || {}).sha256 || null;
-    if (!from || from !== latticeRead(read.receipt, book)) { fault(`${book}: the zone is projected from lattice positions ${String(from).slice(0, 12)}, and the lane read its list from ${String(latticeRead(read.receipt, book)).slice(0, 12)}`); zones.set(book, null); return null; }
+    const due = (lattice.receipt.files[positionsFile(book)] || {}).sha256 || null;
+    if (!from || from !== due) { fault(`${book}: the zone is projected from lattice positions ${String(from).slice(0, 12)}, and the lattice's pin names ${String(due).slice(0, 12)} for the book: run the lattice projection first`); zones.set(book, null); return null; }
     zones.set(book, { zone, zPath, here: [], lost: [] });
   }
   return zones.get(book);
@@ -153,7 +170,7 @@ for (const lost of lostTags) {
   const where = `${lost.book} ${lost.ref} word ${lost.word_number}`;
   const found = findLostTag(held.zone, lost);
   if (found.fault) { fault(`${where}: ${found.fault}`); continue; }
-  if (found.word.tg !== lost.tag) { fault(`${where}: the projection gave the word the tag ${JSON.stringify(found.word.tg ?? null)}, and the list sets ${lost.tag} (tools/project-lattice-v12-v1.mjs reads the lost tag; run it first)`); continue; }
+  if (found.word.tg !== lost.tag) { fault(`${where}: the projection gave the word the tag ${JSON.stringify(found.word.tg ?? null)}, and the list sets ${lost.tag} (lattice v13 gives the piece that tag; project the lattice first)`); continue; }
   const carried = lostTagCarried(found.word, lost);
   if (carried === "other") { fault(`${where}: the zone's pieces are neither the piece as it stood nor as set (${JSON.stringify(found.word.pg ?? null)})`); continue; }
   held.lost.push({ lost, found, carried });

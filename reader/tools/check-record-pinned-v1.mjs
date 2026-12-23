@@ -12,10 +12,15 @@
 // line off the card on its way — one used to take 91% of it. So the D's text is
 // bounded and scrolls inside its own box, its source line is pinned beneath and
 // never scrolls at all, and the whole record is still reachable, entire.
+// WHAT STANDS UNDER THE WORD IS SAID ONCE (restated 23 December 2026): since ship
+// 29 the reading row («standing under the word») is not drawn where a pressed
+// pill already says it, so the law asks for the pressed pill in view, or for
+// the reading row where no pill is pressed.
 // GUARDS: span-slice-rule-v1-compspan-template-exact-key
 //
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 const pw = await loadPlaywright();
+import { asked, OLDER } from "./older-card-v1.mjs";
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
 const { chromium } = pw;
 let bad = 0;
@@ -58,8 +63,11 @@ const read = () => p.evaluate(() => {
       : !!body && body.scrollHeight > body.clientHeight,
     dClipped: !!body && body.scrollHeight > body.clientHeight + 1 &&
       getComputedStyle(body).overflowY === "visible",
-    nowLine: (h.querySelector(".r-now .v")?.textContent || "").trim(),
-    nowInside: !!h.querySelector(".r-now") && inside(h.querySelector(".r-now")),
+    ...(() => {
+      const v = h.querySelector(".r-now .v"), drawn = !!v && v.getClientRects().length > 0, pill = h.querySelector('.r-pills button[aria-pressed="true"]'), box = h.querySelector(".r-pills");
+      const r = pill && pill.getBoundingClientRect(), q = box && box.getBoundingClientRect();
+      return { nowLine: (drawn ? v.textContent : pill ? pill.textContent : "").trim(), nowInside: drawn ? inside(h.querySelector(".r-now")) : !!pill && inside(pill) && r.bottom > q.top && r.top < q.bottom };
+    })(),
     rowsScroll: rows ? rows.scrollHeight > rows.clientHeight + 1 : false,
   };
 });
@@ -83,7 +91,17 @@ for (let i = 0; i < Math.min(wbs.length, 10); i += 1) {
   await p.waitForTimeout(60);
 }
 check("the card itself never overflows", worst.overflow <= 1, `worst case ${worst.word} at ${worst.pills} readings`);
-check("no reading was capped away to make room", worst.pills > 100, `${worst.pills} readings all present`);
+// the place card holds one reading or a few of each source; the many are the older card's, asked for
+const older = await b.newPage({ viewport: { width: 412, height: 915 } });
+await older.goto(asked(defaultZoneUrl(), OLDER), { waitUntil: "networkidle" });
+await older.waitForSelector("section.seg .he-text .wb");
+let most = 0;
+for (const w of (await older.$$("section.seg .he-text .wb:has(.g:not(.bare))")).slice(0, 10)) {
+  await w.click(); await older.waitForSelector("#hud .r-pills button", { timeout: 20000 }); await older.waitForTimeout(400);
+  most = Math.max(most, await older.evaluate(() => document.querySelectorAll("#hud .r-pills button").length));
+  await older.keyboard.press("Escape"); await older.waitForTimeout(60);
+}
+check("no reading was capped away to make room, on the older card where the many stand", most > 100, `${most} readings all present`);
 check("no definition was truncated to make room", worst.dChars > 0 && !worst.dClipped,
   `${worst.dChars} characters of record, reachable whole`);
 check("the record never takes more than half the card", fattest.dPct <= 50,

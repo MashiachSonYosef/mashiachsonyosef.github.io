@@ -2,7 +2,7 @@
  "schema_version": 1,
  "rule_id": "ledger-index-rule-v1-the-writer-declares-which-letter-it-is-the-ledger-for",
  "emitted_by": "tools/emit-ledger-index-v1.mjs",
- "emitted_on": "2026-11-16",
+ "emitted_on": "2026-12-23",
  "what_this_is": "which letter of the frame each of this lane's records is the ledger for, read from the '// LEDGER:' declaration in the header of the tool that writes it. Declared by the writer, never inferred here.",
  "letters_known_to_the_frame": [
   "A",
@@ -44,7 +44,8 @@
    "serve-from-restore-v5.mjs"
   ],
   "COMPspan": [
-   "bake-span-store-v2.mjs"
+   "bake-span-store-v2.mjs",
+   "land-span-store-v3.mjs"
   ],
   "D": [
    "apply-made-spaces-v1.mjs",
@@ -53,7 +54,8 @@
    "bake-strongs-hedges-v1.mjs",
    "build-hoh-sidecar-v1.mjs",
    "derive-words-back-v1.mjs",
-   "project-lattice-v12-v1.mjs"
+   "land-span-store-v3.mjs",
+   "project-lattice-v13-v1.mjs"
   ],
   "M": [
    "apply-ledger-divisions-v1.mjs",
@@ -115,7 +117,7 @@
    "emit-call5-rekey-map-v1.mjs",
    "import-witnessed-orders-v1.mjs",
    "ledger-print-v1.mjs",
-   "project-lattice-v12-v1.mjs",
+   "project-lattice-v13-v1.mjs",
    "strike-language-v1.mjs",
    "strike-rows-v1.mjs",
    "strike-source-v1.mjs"
@@ -302,10 +304,9 @@
   "bake-default-picks-v1.mjs": {
    "letters": [],
    "updates_no_letter": true,
-   "why": "no frame letter. It reads the corpus lane's pinned ledger of default picks (named on the command line), the served zones, the served route store and the records of the resting lines (data/resting-lines/, what the page draws as each work opens, read off the page by tools/bake-resting-lines-v1.mjs), and writes into data/: one file per book under data/default-picks/, their index data/default-picks/index.json, the lane's three rules and three receipts kept beside them byte for byte, and data/default-picks-receipt-v1.json. No row is judged here and no text is changed.",
+   "why": "no frame letter. It reads the corpus lane's pinned ledger of default picks (named on the command line), the served zones, the served route store and the records of the resting lines (data/resting-lines/, what the page draws as each work opens, read off the page by tools/bake-resting-lines-v1.mjs), and writes into data/: one file per book under data/default-picks/, their index data/default-picks/index.json, the lane's rule, its amendment and its receipt kept beside them byte for byte, and data/default-picks-receipt-v1.json. No row is judged here and no text is changed.",
    "names": [
-    "default-picks-receipt-v1.json",
-    "row-strikes-v1.json"
+    "default-picks-receipt-v1.json"
    ]
   },
   "bake-dictionary-store-v1.mjs": {
@@ -328,6 +329,12 @@
    "names": [
     "form-of-pills-v1.json"
    ]
+  },
+  "bake-legend-keys-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. The owner (23 December 2026): under a dictionary's entry stand only the abbreviations that appear in it, each in the source's own words. The corpus lane's relay v247 gives BDB's own list (892 lines) and the place of each abbreviation in the BDB rows of the store. A card asks which lines, and no place, so this writes for every BDB entry the place card holds the numbers of its lines, in small files a card fetches by the entry's id:",
+   "names": []
   },
   "bake-overlay-book-counts-v1.mjs": {
    "letters": [],
@@ -368,6 +375,14 @@
    "why": "the served span store: at each place, the spans a word divides into (COMPspan) and the dictionary records that stand on each (D). The claims are the corpus lane's; this tool writes the shape the page reads and withholds what the owner's rules withhold.",
    "names": [
     "license-postures-v1.json"
+   ]
+  },
+  "bake-step-most-read-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. What STEP reads for each run of letters at the places of the thirty-nine books, most often first, counted apart where STEP marks the word Aramaic: data/step-most-read-v1.json.gz, for the keys the commentaries hold. One STEP word over one written word alone is counted; among equals the first by its letters. Usage: node tools/bake-step-most-read-v1.mjs",
+   "names": [
+    "step-most-read-v1.json"
    ]
   },
   "bake-step-tag-places-v1.mjs": {
@@ -615,6 +630,7 @@
    "updates_no_letter": true,
    "why": "no frame letter. A check reads the bake, the corpus lane's ledger where this machine holds it, and the page, and judges them; it is not the ledger for one.",
    "names": [
+    "tabled-v1.json",
     "default-picks-receipt-v1.json"
    ]
   },
@@ -705,7 +721,9 @@
    "letters": [],
    "updates_no_letter": true,
    "why": "no frame letter. A check reads the record and judges it; it is not the ledger for one.",
-   "names": []
+   "names": [
+    "title-cards-v1.json"
+   ]
   },
   "check-hebrew-is-red-v1.mjs": {
    "letters": [],
@@ -760,12 +778,6 @@
    "why": "no frame letter. A check reads the pin, the lane's lists, the lists derived from them, the row-strikes record and the store, and judges them; it is not the ledger for one.",
    "names": []
   },
-  "check-lattice-delta-v1.mjs": {
-   "letters": [],
-   "updates_no_letter": true,
-   "why": "no frame letter. A check reads the lattice delta's pin, the sidecars, the zones and, where they are on this machine, the lattice and the delta's lists, and judges them; it is not the ledger for one.",
-   "names": []
-  },
   "check-lattice-projection-v1.mjs": {
    "letters": [],
    "updates_no_letter": true,
@@ -775,6 +787,18 @@
    ]
   },
   "check-ledger-declared-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. A check reads the record and judges it; it is not the ledger for one.",
+   "names": []
+  },
+  "check-legend-keys-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. A check reads the files of data/legend-keys-v1/ and what they are made from, and writes nothing.",
+   "names": []
+  },
+  "check-line-is-a-reading-v1.mjs": {
    "letters": [],
    "updates_no_letter": true,
    "why": "no frame letter. A check reads the record and judges it; it is not the ledger for one.",
@@ -804,7 +828,9 @@
    "letters": [],
    "updates_no_letter": true,
    "why": "no frame letter. A check reads the lists, the store and the pages and judges them; it is not the ledger for one.",
-   "names": []
+   "names": [
+    "made-spaces-receipt-v1.json"
+   ]
   },
   "check-manifest-prints-unguarded-v1.mjs": {
    "letters": [],
@@ -1051,7 +1077,7 @@
   "check-search-v1.mjs": {
    "letters": [],
    "updates_no_letter": true,
-   "why": "no frame letter. A check reads what is served and judges it; it is not the ledger for one. THE SEARCH (the owner, 2026-10-18: \"hebrew by character ... and any english hits like create or be created or cut down\", at the top of the book page; no transliteration). Index baked by tools/bake-search-index-v1.mjs. Every number the page prints is counted again here, in node, from the files the page is served (the dictionary store, the route store, the index's he/ shards, the books' order), never by asking the page's own functions. S1  the field stands above the toggles row, empty, with no results shown S2  a page word's letters, typed: \"these letters\" is that word, with the store's count of its places; \"starting with these letters · N\" is every other word that begins so (a final letter matching its medial form), N as the he/ shards count it and at least two, and the hits shown are the first twelve of them, by places, then letters S3  two readings a word's card draws, typed in English: one a per-place source reads (\"read so at N places\", N counted again, with who reads it) and one only a dictionary gives (\"a dictionary reads it so\"); each label's \"N Hebrew words\" counted from the route store, pieced as the card pieces it, and the dictionary store S4  with the card shut for real, a hit opens that word's card as the concordance at its first place in this book, and the page stays S5  a reading no source gives says so, and clearing the field clears it S6  a word typed in a pointing other than its first place's is found by its consonants, says \"N pointed so\" (fewer than all its places), and opens at the first place in this book pointed so, not at the letters' first place (the owner, 2026-10-18: \"always find despite voweling, go off consonants only with voweling as best match preferencing\") S7  letters that stand only in other books open at the first of their places in the books' order: the address is that book's page with dict=on and the place, and the card there is the concordance S8  the same from a page opened with ?dict=off: the address still says dict=on, and the card is the concordance S9  a pointing typed among the words that start with its letters: the words that stand so, or begin so, come first, each saying how many places stand in the pointing it shows S10 a word typed with its final letter also lists the longer words that go on with the medial form; typed with a medial last letter it finds the word written with the final S11 a query that starts with a final letter is read as its letter (one consonant, one letter): it answers as the medial form does, never \"did not answer\" S12 the fold's odd inputs: a curly and a straight apostrophe, a reading in angle brackets and its words bare, answer alike, and as many words as the fold written here counts S13 a ketiv/qere pasted from the page, \"(ketiv) [qere]\", is read by its qere: the qere's word, with how many places stand pointed so S14 the ketiv's letters find the ketiv/qere place, and the hit opens there S15 Escape while a search is on its way clears the box, and the late answer never paints S16 a hit chosen with the keyboard leaves focus inside the card S17 with TAHOT switched off on the rail, a reading TAHOT gives no longer answers for the word it alone reads so, or its count drops S18 the index names the record of what each dictionary is (dictionary-kinds-rule-v1) it was baked under, by the sha256 of the record as served, and leaves out exactly the rows a category of their own source rests shut (an entry that names a fact: what English Wiktionary files as a name), counted again here THE DICTIONARIES THAT REST SHUT, in every count here as on the page: a row a category of its source rests shut is in the index nowhere, open or shut, and the model leaves it out as the bake does; a source the record rests shut whole stays in the index, and the page leaves it out while it rests shut, as it leaves out a source the reader switched off, on any page, since every place the index answers is of a book the record rests shut; so the model does too (its ids from the record and the store's index as served; whether they stand shut and the record held, from the page's own state). THE WORDS THAT OPEN A NUMBERED SENSE (sense-openings-rule-v1) are a note on the card and no pill: the index takes none of them, and the model leaves them out too (opensSense, below). The words are found on the page or in the data, never named here (check-scope-derived S1). Usage: node tools/check-search-v1.mjs [url]",
+   "why": "no frame letter. A check reads what is served and judges it; it is not the ledger for one. THE SEARCH (the owner, 2026-10-18: \"hebrew by character ... and any english hits like create or be created or cut down\", at the top of the book page; no transliteration). Index baked by tools/bake-search-index-v1.mjs. Every number the page prints is counted again here, in node, from the files the page is served (the dictionary store, the route store, the index's he/ shards, the books' order), never by asking the page's own functions. S1  the field stands above the toggles row, empty, with no results shown S2  a page word's letters, typed: \"these letters\" is that word, with the store's count of its places; \"starting with these letters · N\" is every other word that begins so (a final letter matching its medial form), N as the he/ shards count it and at least two, and the hits shown are the first twelve of them, by places, then letters S3  two readings a word's card draws, typed in English: one a per-place source reads (\"read so at N places\", N counted again, with who reads it) and one only a dictionary gives (\"a dictionary reads it so\"); each label's \"N Hebrew words\" counted from the route store, pieced as the card pieces it, and the dictionary store S4  with the card shut for real, a hit opens that word's card as the concordance at its first place in this book, and the page stays S5  a reading no source gives says so, and clearing the field clears it S6  a word typed in a pointing other than its first place's is found by its consonants, says \"N pointed so\" (fewer than all its places), and opens at the first place in this book pointed so, not at the letters' first place (the owner, 2026-10-18: \"always find despite voweling, go off consonants only with voweling as best match preferencing\") S7  letters that stand only in other books open at the first of their places in the books' order: the address is that book's page with dict=on and the place, and the card there is the concordance S8  the same from a page opened with ?dict=off: the address still says dict=on, and the card is the concordance S9  a pointing typed among the words that start with its letters: the words that stand so, or begin so, come first, each saying how many places stand in the pointing it shows S10 a word typed with its final letter also lists the longer words that go on with the medial form; typed with a medial last letter it finds the word written with the final S11 a query that starts with a final letter is read as its letter (one consonant, one letter): it answers as the medial form does, never \"did not answer\" S12 the fold's odd inputs: a curly and a straight apostrophe, a reading in angle brackets and its words bare, answer alike, and as many words as the fold written here counts S13 a ketiv/qere pasted from the page, \"(ketiv) [qere]\", is read by its qere: the qere's word, with how many places stand pointed so S14 the ketiv's letters find the ketiv/qere place, and the hit opens there S15 Escape while a search is on its way clears the box, and the late answer never paints S16 a hit chosen with the keyboard leaves focus inside the card S17 with TAHOT switched off on the rail, a reading TAHOT gives no longer answers for the word it alone reads so, or its count drops S19 English that stands only inside a dictionary's whole entry is found there and says so (search-parts-rule-v1, WORDS OF AN ENTRY) S18 the index names the record of what each dictionary is (dictionary-kinds-rule-v1) it was baked under, by the sha256 of the record as served, and leaves out exactly the rows a category of their own source rests shut (an entry that names a fact: what English Wiktionary files as a name), counted again here THE DICTIONARIES THAT REST SHUT, in every count here as on the page: a row a category of its source rests shut is in the index nowhere, open or shut, and the model leaves it out as the bake does; a source the record rests shut whole stays in the index, and the page leaves it out while it rests shut, as it leaves out a source the reader switched off, on any page, since every place the index answers is of a book the record rests shut; so the model does too (its ids from the record and the store's index as served; whether they stand shut and the record held, from the page's own state). THE WORDS THAT OPEN A NUMBERED SENSE (sense-openings-rule-v1) are a note on the card and no pill: the index takes none of them, and the model leaves them out too (opensSense, below). The words are found on the page or in the data, never named here (check-scope-derived S1). Usage: node tools/check-search-v1.mjs [url]",
    "names": [
     "source-defaults-v1.json"
    ]
@@ -1060,7 +1086,9 @@
    "letters": [],
    "updates_no_letter": true,
    "why": "no frame letter. A check reads the list's pin, the ruling, the store, the zones and the pages and judges them; it is not the ledger for one.",
-   "names": []
+   "names": [
+    "sense-openings-receipt-v1.json"
+   ]
   },
   "check-serve-oracle-checked-v1.mjs": {
    "letters": [],
@@ -1523,6 +1551,12 @@
    "why": "no frame letter. The gate's own functions: they read a row's entry and a place's, and write nothing.",
    "names": []
   },
+  "folded-rows-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. It reads the store through the follower and writes nothing.",
+   "names": []
+  },
   "gated-card-v1.mjs": {
    "letters": [],
    "updates_no_letter": true,
@@ -1543,7 +1577,7 @@
     "R"
    ],
    "updates_no_letter": false,
-   "why": "THE WITNESSED ORDER'S SHIPPED INPUT, KEPT BESIDE THE ZONES.",
+   "why": "THE WITNESSED ORDERS' SHIPPED INPUT, KEPT BY THE ROWS IT NAMES (tools/witnessed-orders-v1.mjs says the shape).",
    "names": []
   },
   "install-pinned-zone-successors-v1.mjs": {
@@ -1568,10 +1602,29 @@
    "why": "no frame letter. This writes a CANDIDATE under build/ and a receipt; it serves nothing and changes no letter. What it changes is whether the corpus lane's pointing store can be shown, on this side, to be exactly the store this site already serves with one slot added — before anyone swaps a wire.",
    "names": []
   },
-  "lattice-delta-v1.mjs": {
+  "land-span-store-v3.mjs": {
+   "letters": [
+    "COMPspan",
+    "D"
+   ],
+   "updates_no_letter": false,
+   "why": "the corpus lane's span store v3, copied: the records (D) that stand on each stretch of words a dictionary files as one thing (COMPspan). No record, no place and no text is made or moved here.",
+   "names": [
+    "span-store-pin-v1.json"
+   ]
+  },
+  "language-leads-v1.mjs": {
    "letters": [],
    "updates_no_letter": true,
-   "why": "no frame letter. The one reading of the corpus lane's lattice delta: it reads the pinned files and the lists they name, and writes nothing.",
+   "why": "no frame letter. Which reading leads the line under a word of a commentary, where STEP reads those letters.",
+   "names": [
+    "commentary-lead-v1.json"
+   ]
+  },
+  "lattice-v13-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. It reads the pinned receipt and rules of the lattice and, where they are on this machine, the lattice's own files, and writes nothing.",
    "names": []
   },
   "ledger-print-v1.mjs": {
@@ -1581,6 +1634,12 @@
    ],
    "updates_no_letter": false,
    "why": "THE PRINT STEP: the one step of the page's own that a ledger's branch asks for.",
+   "names": []
+  },
+  "line-rule-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. The one home of the question the line rule asks of a row, and of the order it puts a line's pool in. It reads what it is handed and writes nothing.",
    "names": []
   },
   "made-spaces-second-road-v1.mjs": {
@@ -1622,6 +1681,14 @@
    "updates_no_letter": true,
    "why": "no frame letter. The gate's own function: it reads a row's mark and a place's, and writes nothing.",
    "names": []
+  },
+  "older-card-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. It builds an address and, where asked, serves the page's head with one more line to a browser a check opened; it writes nothing.",
+   "names": [
+    "tabled-v1.json"
+   ]
   },
   "page-reading-v1.mjs": {
    "letters": [],
@@ -1769,7 +1836,7 @@
    "why": "no frame letter. This writes one small file per book under data/hud-toggles/ (and its index) from the corpus lane's moses-megacompspan-toggles-v1/build/ toggles-v1/<book>.json; it decides no HUD and writes nothing on a zone.",
    "names": []
   },
-  "project-lattice-v12-v1.mjs": {
+  "project-lattice-v13-v1.mjs": {
    "letters": [
     "R",
     "D"
@@ -1778,9 +1845,7 @@
    "why": "R because every order this tool projects is a SELECTION over readings the store already holds — masoretic, vowels differ, cites here, licence, names as sound — and rule 1 above is that it adds, removes and reorders nothing in the store itself. D because the parts band carries a named source's English for a COMPcell, two witnesses per piece, carried and never composed into a reading of the word. It creates no M and no S; it carries the ones the card it grades already names.",
    "names": [
     "dictionary-kinds-v1.json",
-    "license-postures-v1.json",
-    "language-admission-v1.json",
-    "source-strikes-v1.json"
+    "license-postures-v1.json"
    ]
   },
   "project-masoretic-marks-v1.mjs": {
@@ -1865,7 +1930,8 @@
    "why": "no frame letter. This writes only the zone it was given, a projection of the store over that zone's own keys; it decides nothing. It reads the served source corpus (data/source-corpus-v1.json) to price the shelf switches and writes no record into data/ itself.",
    "names": [
     "source-corpus-v1.json",
-    "dictionary-kinds-v1.json"
+    "dictionary-kinds-v1.json",
+    "commentary-lead-v1.json"
    ]
   },
   "restamp-zone-v1.mjs": {
@@ -2071,6 +2137,18 @@
    "names": [
     "v-ledger-posture-v1.json"
    ]
+  },
+  "witnessed-orders-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. It reads what the lane shipped and says it again; it decides nothing.",
+   "names": []
+  },
+  "zone-orders-v1.mjs": {
+   "letters": [],
+   "updates_no_letter": true,
+   "why": "no frame letter. It carries what tools/bake-witnessed-order-v1.mjs made; it decides nothing.",
+   "names": []
   },
   "zone-post-build-v1.mjs": {
    "letters": [],

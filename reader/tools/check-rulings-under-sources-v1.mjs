@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // RUN: tree
+// TABLED: pieces spelling-card other-lines
 // GUARDS: default-picks-rule-v1-each-source-prints-its-own-pick-and-the-source-that-fills-most-of-what-it-leaves-is-its-second
 // GUARDS: ruled-reading-stands-rule-v1-a-reading-the-reader-ruled-stays-on-the-card-wherever-the-ruling-stands-whatever-its-points
 // LEDGER: -
@@ -537,7 +538,7 @@ try {
     const passed = [];
     for (const [query, forms] of [["", divisionWorks.slice(0, 12)], ["&kinds=open", divisionWorks]]) {
       for (const dw of forms) {
-        ({ ctx, p } = await open(dw.b, query));
+        ({ ctx, p } = await open(dw.b, `&card=spelling&pieces=on${query}`));
         await openCard(p, dw.A.at);
         how = await pressWhole(p);
         c0 = await still(p);
@@ -548,7 +549,7 @@ try {
       if (found) break;
     }
     const { b, A, B } = found || divisionWorks[divisionWorks.length - 1];
-    if (!found) ({ ctx, p } = await open(b));
+    if (!found) ({ ctx, p } = await open(b, "&card=spelling&pieces=on"));
     await shut(p);
     const ruled = await lineOf(p, A.at), atB = await lineOf(p, B.at);
     const legs = [];
@@ -620,7 +621,7 @@ try {
     let release = () => {};
     const held = new Promise((r) => { release = r; });
     let heldBack = 0;
-    const { ctx, p } = await open(b);
+    const { ctx, p } = await open(b, "&card=spelling&pieces=on");
     await p.route(`**/data/route-store/shards/${shard}.bin*`, async (r) => { heldBack += 1; await held; await r.continue().catch(() => {}); });
     await openCard(p, A.at);
     const how = await pressWhole(p);

@@ -140,7 +140,10 @@ lines.forEach((l, at) => {
   const acted = [...ruled].sort().map((m) => following(() => follow.nowOf([l.key, l.rank, m, sha]))).filter((went) => went.state !== "served");
   if (acted.length > 1) refuse(`${where}: rounds since the store was ${readAt} acted on rows of ${acted.length} sources of the ruling's ledger under its key, rank and words, and the line names no source`);
   const went = acted[0] || { state: "served", name: [l.key, l.rank] };
-  if (went.state === "struck" || went.state === "withheld") { goneLines.push(went); return; }
+  // AN OPENING INSIDE ITS WHOLE ENTRY IS NOT MARKED (relay v236, round 27; ship 45, 23 December 2026). The row is the entry
+  // now, and the mark would take the entry's pill off the card. tools/check-sense-openings-v1.mjs (O3) holds that none is
+  if (went.by && went.by.kind === "bdb_entry") refuse(`the row of rank ${l.rank} the list names is ${went.state} since into its whole entry (${went.by.list}): BDB's entries stand whole on this store, and no opening is a row to mark`);
+  if (went.state === "struck" || went.state === "withheld" || went.state === "folded") { goneLines.push(went); return; }
   if (went.state === "re-keyed") rekeyedLines.push(went);
   if (went.state === "retexted") retextedLines.push(went);
   const [k, rankNow] = went.name;

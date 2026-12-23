@@ -75,6 +75,7 @@
 //
 // Usage: node tools/derive-fold-strike-landing-v1.mjs [--store data/route-store]
 //          [--record data/row-strikes-v1.json] [--dry]
+import { readRowStrikesFile } from "./row-strikes-follow-v1.mjs";   // the record with the rounds kept beside it
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,7 +112,7 @@ try {
 
 // ---- the store this is derived on: as it stands after call 5, and before anything else ---------
 if (!existsSync(RECORD)) refuse(`the row-strikes record is not here (${RECORD})`);
-const record = JSON.parse(readFileSync(RECORD, "utf8"));
+const record = readRowStrikesFile(RECORD);
 const rounds = Array.isArray(record.rounds) ? record.rounds : [];
 const after = pin.lands_after;
 const at = rounds.findIndex((r) => r.list && r.list.sha256 === after.sha256);

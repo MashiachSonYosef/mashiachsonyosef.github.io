@@ -100,7 +100,10 @@
 //   -> { readAt, rounds, nowOf(name), thenOf(name), gone, landed, rekeyed, retexted }
 //        nowOf    { state: "served" | "re-keyed", name } | { state: "struck" | "withheld", by, row }
 //                 | { state: "retexted", name, text, was, by }: name the row's name now, text its route text
-//                 now, was the route text the name was read with
+//                 now, was the route text the name was read with; moved
+//                 is there where an earlier round re-keyed it first
+//                 | { state: "folded", by, into, row }: into names the row
+//                 that holds its words now
 //        thenOf   { state: "served" | "re-keyed", name } | { state: "landed after", by, row }
 //                 | { state: "retexted", name, text, was, by }: name the row's name at the older store
 //        rounds   the rounds since, in order: { round, ran_at, list, list_sha256 }
@@ -112,6 +115,8 @@
 //                 name: { name (as read there), now, by }
 //        retexted the rows the older store held that stand under the name
 //                 of other words: { name (as read there), now, text, was, by }
+//        restsOf  for a name whose row a round since folded: the names of the rows that hold its words now
+//                 (WHERE A FOLDED ROW'S WORDS REST, below); for any other name, null
 //   openFollower({ data, index, readAt })  the same, the record read from <data>
 //   sha16Of(text)                          the fourth part of a name
 //   twinKeyOf(name, answer)                the key a struck row's words still stand under, where its strike says so
@@ -120,8 +125,9 @@
 //     a check counts again: the rounds, and how many lines and rows took
 //     each answer, by the list of the round that gave it
 //   followedSaid(record)                   the same, in words
+import { gunzipSync } from "node:zlib";
 import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { sha256Of } from "./pinned-v1.mjs";
 
 export const ROW_FOLLOW_RULE_ID = "row-strikes-follow-rule-v2-a-name-read-at-an-older-store-is-followed-through-the-rounds-since-and-never-guessed-a-retexted-row-is-followed-to-its-new-words";
@@ -175,7 +181,7 @@ const readRound = (r, n) => {
     const m = String(x.m), name = [x.key, x.rank, m, sha16Of(x.route)];
     if (x.action === "strike" || x.action === "withhold") put(left, name, { went: x.action === "strike" ? "struck" : "withheld", by: by(x), row: x.row });
     else if (x.action === "re-key") {
-      if (x.folded_into) { put(left, name, { went: "folded", by: by(x), row: x.row }); continue; }
+      if (x.folded_into) { put(left, name, { went: "folded", by: by(x), row: x.row, text: x.route, into: x.folded_into }); continue; }
       if (typeof x.to_key !== "string" || !Number.isInteger(x.to_rank)) throw new FollowFault(`${where} re-keyed ${said(name)} and does not say the key and the rank it took`);
       const to = [x.to_key, x.to_rank, m, name[3]];
       put(left, name, { went: "re-keyed", by: by(x), row: x.row, to });
@@ -183,7 +189,7 @@ const readRound = (r, n) => {
     } else if (x.action === "retext") {
       // a retext keeps the row's key and rank and names it by the route text it took; one that folded the row into
       // the same source's row of those words is refused where it is met, as a re-key's fold is
-      if (x.folded_into) { put(left, name, { went: "folded", by: by(x), row: x.row }); continue; }
+      if (x.folded_into) { put(left, name, { went: "folded", by: by(x), row: x.row, text: x.route, into: x.folded_into }); continue; }
       if (typeof x.to_text !== "string" || !x.to_text) throw new FollowFault(`${where} retexted ${said(name)} and does not say the text it took`);
       const to = [x.key, x.rank, m, sha16Of(x.to_text)];
       put(left, name, { went: "retexted", by: by(x), row: x.row, to, text: x.to_text, was: x.route });
@@ -213,12 +219,59 @@ export const follower = ({ record, index, readAt }) => {
         return { state: hit.went, by: hit.by, row: hit.row };
       }
       if (hit.went === "re-keyed") { if (retext) throw both(cur, R); cur = hit.to; moved = hit.by; continue; }
-      if (hit.went === "retexted") { if (moved) throw both(cur, R); cur = hit.to; retext = { by: hit.by, text: hit.text, was: retext ? retext.was : hit.was }; continue; }
-      throw new FollowFault(`${said(cur)} was ${hit.went === "folded" ? "folded into another row by a re-key or a retext" : "taken into a rejoined row"} in ${R.where}, and no plan names the answer for such a row`);
+      // MOVED, THEN RETEXTED (v230.2): the row stands under its moved key with the words the later round gave it. The
+      // answer is «retexted», its name the name it has now, and `moved` says which round moved it first
+      if (hit.went === "retexted") { cur = hit.to; retext = { by: hit.by, text: hit.text, was: retext ? retext.was : hit.was }; continue; }
+      // A FOLD IS AN ANSWER (the corpus lane's v230.2, 21 December 2026): a round that folds a row into another names
+      // the row that now holds its words (folded_into); the row is gone from its name, and where its words went is said
+      if (hit.went === "folded") return { state: "folded", by: hit.by, into: hit.into ?? null, row: hit.row, text: hit.text, at: i, named: cur };
+      throw new FollowFault(`${said(cur)} was taken into a rejoined row in ${R.where}, and no plan names the answer for such a row`);
     }
-    if (retext) return { state: "retexted", name: cur, text: retext.text, was: retext.was, by: retext.by };
+    if (retext) return { state: "retexted", name: cur, text: retext.text, was: retext.was, by: retext.by, ...(moved ? { moved } : {}) };
     return moved ? { state: "re-keyed", name: cur, by: moved } : { state: "served", name: cur };
   };
+  // WHERE A FOLDED ROW'S WORDS REST (ship 45, 23 December 2026). The whole rows and the reissue (rounds 25 to 28) fold a
+  // piece into the entry or the meaning that holds its words, and folded_into names that row as the round left it: by
+  // rank and source, and by its words' hash where the round gives it (round 28, and 27 where a rank holds two). A later
+  // round may fold or retext that row in its turn, so each is followed on from there. Where the round gives no hash, the
+  // rows it retexted or landed at that rank are taken; where it did neither, the row was one it left alone, and is named
+  // by rank and source with no hash. A row struck since holds nothing, and gives no name
+  const byRank = rounds.map(() => null);   // each round's names by key, rank and source, made once where asked
+  const at = (i, side) => {
+    const R = (byRank[i] ||= { left: null, came: null });
+    if (!R[side]) { R[side] = new Map(); for (const hit of rounds[i][side].values()) { const id = `${hit.name[0]}\u0001${hit.name[1]}\u0001${hit.name[2]}`; (R[side].get(id) || R[side].set(id, []).get(id)).push(hit); } }
+    return R[side];
+  };
+  const restsFrom = (answer, k, seen) => {
+    const out = [];
+    for (const x of answer.into || []) {
+      const m = String(x.m), id = `${k}\u0001${x.rank}\u0001${m}`;
+      const names = x.sha16 ? [[k, x.rank, m, x.sha16]] : ((at(answer.at, "came").get(id) || []).map((h) => h.name));
+      if (!names.length) names.push([k, x.rank, m, null]);
+      for (const name of names) {
+        const once = `${answer.at}\u0001${idOf(name)}`;
+        if (seen.has(once)) continue;
+        seen.add(once);
+        if (name[3] === null) {
+          // a row the round left alone, known by its rank and source: the first later round that took or renamed a row there says where it went
+          let i = answer.at + 1, hits = null;
+          for (; i < rounds.length && !hits; i += 1) hits = at(i, "left").get(id) || null;
+          if (!hits) { out.push(name); continue; }
+          for (const h of hits) out.push(...restsOfAt(h.name, i - 1, seen));
+          continue;
+        }
+        out.push(...restsOfAt(name, answer.at + 1, seen));
+      }
+    }
+    const once = new Set();
+    return out.filter((n) => !once.has(idOf(n)) && once.add(idOf(n)));
+  };
+  const restsOfAt = (name, from, seen) => {
+    const a = walkOn(name, from);
+    if (a.state === "folded") return restsFrom(a, a.named[0], seen);
+    return a.name ? [a.name] : [];
+  };
+  const restsOf = (name) => { const a = walkOn(name, 0); return a.state === "folded" ? restsFrom(a, a.named[0], new Set()) : null; };
   // a name of the store as it stood after the round before `before`, followed back through the rounds before it
   const walkBack = (name, before = rounds.length) => {
     let cur = whole(name), moved = null, retext = null;
@@ -243,14 +296,14 @@ export const follower = ({ record, index, readAt }) => {
     // the lists say how the whole store differs from the older one: a round since that did what no answer names
     // makes them short, so they are refused whole, whichever row it was
     for (const R of rounds) {
-      for (const hit of R.left.values()) if (hit.went === "folded" || hit.went === "rejoined") throw new FollowFault(`${said(hit.name)} was ${hit.went === "folded" ? "folded into another row by a re-key or a retext" : "taken into a rejoined row"} in ${R.where}, and no plan names the answer for such a row: how the store differs from the one read at ${readAt} cannot be listed`);
+      for (const hit of R.left.values()) if (hit.went === "rejoined") throw new FollowFault(`${said(hit.name)} was ${hit.went === "folded" ? "folded into another row by a re-key or a retext" : "taken into a rejoined row"} in ${R.where}, and no plan names the answer for such a row: how the store differs from the one read at ${readAt} cannot be listed`);
       for (const hit of R.came.values()) if (hit.how === "restored") throw new FollowFault(`${said(hit.name)} was put back by a restore in ${R.where}, and no plan names the answer for such a row: how the store differs from the one read at ${readAt} cannot be listed`);
     }
     rounds.forEach((R, i) => {
       for (const hit of R.left.values()) {
-        if (hit.went !== "struck" && hit.went !== "withheld") continue;
+        if (hit.went !== "struck" && hit.went !== "withheld" && hit.went !== "folded") continue;   // a fold leaves its name as a strike does (v230.2)
         const then = walkBack(hit.name, i);   // a row a round since landed and a later one took was never the older store's
-        if (then.state !== "landed after") gone.push({ name: then.name, state: hit.went, by: hit.by, row: hit.row });
+        if (then.state !== "landed after") gone.push({ name: then.name, state: hit.went, by: hit.by, row: hit.row, ...(hit.went === "folded" ? { text: hit.text } : {}) });
       }
       for (const hit of R.came.values()) {
         const now = walkOn(hit.name, i + 1);
@@ -269,6 +322,7 @@ export const follower = ({ record, index, readAt }) => {
     rounds: since.map((r) => ({ round: numberOf(r), ran_at: r.ran_at, list: r.list ? r.list.file : null, list_sha256: r.list ? r.list.sha256 : null })),
     nowOf: (name) => walkOn(name, 0),
     thenOf: (name) => walkBack(name, rounds.length),
+    restsOf,
     get gone() { return listsOf().gone; },
     get landed() { return listsOf().landed; },
     get rekeyed() { return listsOf().rekeyed; },
@@ -276,10 +330,36 @@ export const follower = ({ record, index, readAt }) => {
   };
 };
 
+// THE ROUNDS BESIDE THE RECORD (the corpus lane's v230.2, 21 December 2026, on the owner's word). A round that would
+// carry the record near GitHub's 100 MB limit is shipped in a gzipped file of its own beside it, and the route store's
+// index names each such file in row_strikes.rounds_beside_the_record ({ round, file }). The record is the record file's
+// rounds and then those, in their round's order; every tool reads it here, so none reads half of it.
+export const readRowStrikes = (data) => {
+  const path = join(data, RECORD_FILE);
+  if (!existsSync(path)) return null;
+  const record = JSON.parse(readFileSync(path, "utf8"));
+  let index = null;
+  try { index = JSON.parse(readFileSync(join(data, "route-store", "index.json"), "utf8")); } catch { index = null; }
+  const beside = (((index || {}).row_strikes || {}).rounds_beside_the_record || []).slice().sort((a, b) => a.round - b.round);
+  for (const b of beside) {
+    const file = join(data, String(b.file).replace(/^reader\/data\//u, ""));
+    if (!existsSync(file)) throw new FollowFault(`the round the index keeps beside the record is not here (${file})`);
+    const x = JSON.parse(gunzipSync(readFileSync(file)).toString("utf8"));
+    if ((record.rounds || []).some((r) => r.round === x.round_number)) continue;
+    record.rounds = [...(record.rounds || []), x.round];
+    // the totals the record would carry with this round inside it
+    if (x.cumulative_with_this_round) record.cumulative = x.cumulative_with_this_round;
+  }
+  return record;
+};
+
+// the same, asked by the record file's own path
+export const readRowStrikesFile = (path) => readRowStrikes(dirname(path));
+
 export const openFollower = ({ data, index, readAt }) => {
   const path = join(data, RECORD_FILE);
   if (!existsSync(path)) throw new FollowFault(`the row-strikes record is not here (${path})`);
-  return follower({ record: JSON.parse(readFileSync(path, "utf8")), index, readAt });
+  return follower({ record: readRowStrikes(data), index, readAt });
 };
 
 // answers counted by the list of the round that gave each, in the order of the rounds

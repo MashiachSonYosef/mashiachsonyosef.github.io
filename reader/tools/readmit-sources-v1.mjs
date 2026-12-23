@@ -33,7 +33,8 @@
 // Wiktionary's translation tables, 126 return (relay v210); the rest name Yiddish, Ladino and other languages in their
 // own field, or a modern Neo-Aramaic or Classical Syriac, and stay out. Only the landings
 // write rows, and only the lines the lane lists. A tool that reads rows or cards of a source from outside the store
-// must ask `readmitted.returns` before it takes one: tools/project-lattice-v12-v1.mjs does.
+// must ask `readmitted.returns` before it takes one. (The lattice projection did until ship 45; a card of lattice v13
+// is a row of the store, so it takes none from outside.)
 //
 // A SOURCE THE RECORD HOLDS BACK STAYS STRUCK (22 November 2026, the corpus lane's relay v210, which corrects v207).
 // The own-language list of v210 carries PanLex's lines beside the translation tables', and PanLex waits on a ruling
