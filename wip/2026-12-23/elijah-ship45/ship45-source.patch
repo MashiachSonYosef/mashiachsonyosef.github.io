@@ -6665,6 +6665,62 @@ index db4006809e..b3b36de37b 100644
  }
  
  console.log(bad ? `\n${bad} FAILED` : UBS_SAID ? "\nall checks passed" : "\nSKIPPED — the rest holds; A12 is not judged until the store steps lay UBS's collocations, and a law not judged is not passed");
+diff --git a/reader/tools/check-choice-memory-v1.mjs b/reader/tools/check-choice-memory-v1.mjs
+index f85bb12f62..c8312e8ade 100644
+--- a/reader/tools/check-choice-memory-v1.mjs
++++ b/reader/tools/check-choice-memory-v1.mjs
+@@ -1,4 +1,6 @@
+ // RUN: page
++// TABLED: pieces
++import { asked, PIECES } from "./older-card-v1.mjs";
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+ const pw = await loadPlaywright();
+ import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
+@@ -7,7 +9,7 @@ import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
+ // stale the day that work is renamed, and this one did — it still asked for
+ // "1kings", an address retired in August. The argument wins; the fallback
+ // names a work that is actually published.
+-const URL = defaultZoneUrl();
++const URL = asked(defaultZoneUrl(), PIECES);
+ const { chromium } = pw;
+ let bad = 0;
+ const check = (n, ok, d="") => { if(!ok) bad++; console.log(`${ok?"  ok  ":"FAIL  "}${n}${d?"  ·  "+d:""}`); };
+diff --git a/reader/tools/check-compspan-coverage-v1.mjs b/reader/tools/check-compspan-coverage-v1.mjs
+index f7a769b1c0..48c8a9f3a3 100644
+--- a/reader/tools/check-compspan-coverage-v1.mjs
++++ b/reader/tools/check-compspan-coverage-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: pieces
+ // check-compspan-coverage-v1 · every word its source divides opens a card that offers the division
+ //
+ // GUARDS: compspan-coverage-rule-v1-a-word-its-source-divides-opens-with-its-divisions
+@@ -43,13 +44,14 @@
+ //       block carries the source's line
+ //
+ // Run: node tools/check-compspan-coverage-v1.mjs [url]
++import { asked, PIECES } from "./older-card-v1.mjs";
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+ import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
+ 
+ const pw = await loadPlaywright();
+ let bad = 0;
+ const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
+-const URL = defaultZoneUrl();
++const URL = asked(defaultZoneUrl(), PIECES);
+ const PER = 4;   // cards opened per piece count and kind
+ const b = await pw.chromium.launch(launchOptions());
+ const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+@@ -228,7 +230,7 @@ check("C2  each card opens offering every complete division, its finest the sour
+   picks.length > 0 && noDiv.length === 0 && wrongFinest.length === 0,
+   `${picks.length} cards: ${kinds.join(", ")}` + (noDiv.length ? ` · ${noDiv.slice(0, 3).join("; ")}` : "") + (wrongFinest.length ? ` · ${wrongFinest.slice(0, 3).join("; ")}` : ""));
+ check("C3  the source's set is one reading of its division, never fanned out, never on the whole form; its card opens on the core block, the set on top",
+-  picks.length > 0 && notLed.length === 0,
++  picks.length > noDiv.length && notLed.length === 0,
+   notLed.length ? notLed.slice(0, 3).join("; ") : `${picks.filter((c) => c.core >= 0).length} cards opened on the set's core block and ${picks.filter((c) => c.core < 0).length} on the set whole; every block of the set's division kept the set on top and none offered it; no whole form offered a divided reading or the source's line`);
+ 
+ await b.close();
 diff --git a/reader/tools/check-default-picks-v1.mjs b/reader/tools/check-default-picks-v1.mjs
 index ead3246e55..cfdf923d54 100644
 --- a/reader/tools/check-default-picks-v1.mjs
@@ -7320,11 +7376,55 @@ index ead3246e55..cfdf923d54 100644
    const T = (() => {
      for (const b of byPlaces) for (const x of IDS) {
        const fl = IX.books[b].fills, s = autoSecond(fl, x), z = s ? IDS.find((y) => y !== x && y !== s && fl[x][y] === fl[x][s]) : null;
+diff --git a/reader/tools/check-default-spans-v1.mjs b/reader/tools/check-default-spans-v1.mjs
+index 68bf388a81..743f4da740 100644
+--- a/reader/tools/check-default-spans-v1.mjs
++++ b/reader/tools/check-default-spans-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: spans-by-letters
+ // GUARDS: default-spans-rule-v1-a-default-sources-line-that-reads-several-words-is-one-unit-of-those-words-read-from-the-sources-own-data
+ // LEDGER: -
+ // no frame letter. A check reads the spans' pin, the default picks' book files and receipt, the zones and, where it
+@@ -184,8 +185,7 @@ const readSource = async (x) => {
+         const p = await ctx.newPage();
+         const errors = [];
+         p.on("pageerror", (e) => errors.push(String(e && e.message)));
+-        await p.addInitScript((src) => { try { localStorage.setItem("fh.defaults", src); } catch { /* none */ } }, x);
+-        await p.goto(`${tree.base}/zone.html?b=${b}`, { waitUntil: "networkidle" });
++        await p.goto(`${tree.base}/zone.html?b=${b}&default=${x}&card=spelling`, { waitUntil: "networkidle" });
+         const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);
+         if (!drew) { R.faults.push(`${b}: the page drew no word within a minute${errors.length ? ` (it threw: ${errors[0]})` : ""}`); continue; }
+         let got = null;
 diff --git a/reader/tools/check-dictionary-kinds-v1.mjs b/reader/tools/check-dictionary-kinds-v1.mjs
-index 3c620c7474..56aa57c327 100644
+index 3c620c7474..bc77b006df 100644
 --- a/reader/tools/check-dictionary-kinds-v1.mjs
 +++ b/reader/tools/check-dictionary-kinds-v1.mjs
-@@ -151,7 +151,11 @@
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: spelling-card dictionaries
+ // GUARDS: dictionary-kinds-rule-v1-each-dictionary-is-filed-by-what-it-says-it-is-and-a-kind-or-a-category-it-marks-in-its-own-data-may-rest-shut
+ // GUARDS: ubs-collocations-rule-v1-a-row-carries-the-collocations-its-ubs-meanings-name-and-the-places-ubs-own-pick-names-it
+ // LEDGER: -
+@@ -136,10 +137,11 @@
+ //       a book the record rests shut it says it was read with the
+ //       dictionaries shut, and no line it keeps is credited to a source
+ //       shut whole; on any other work it says they did not act there. Every
+-//       chain book says the same of its state at rest, and its lifted state
+-//       holds them open; no pill of a card at rest stands on sources shut
+-//       whole alone, and lifted, the book's cards hold such pills again
+-//       where its stamp says it carries their rows.
++//       chain book says the same of its state, and no pill of a card of it
++//       stands on sources shut whole alone. (Until 23 December 2026 this
++//       asked a second state too, the cards with every switch lifted; the
++//       chain has held one state, at rest, since the lifted one was dropped,
++//       tools/build-chain-book-v2.mjs.)
+ //   K6  UBS's collocation mark at rest (ship 5; the entry that rests the
+ //       UBS dictionary's collocation rows shut and stands them where UBS's
+ //       own pick names them). The derived list (data/ubs-collocations/,
+@@ -151,7 +153,11 @@
  //       picked_at (none where the line names none); the rule rests each such
  //       row shut with no place and at a place outside it, and stands it at
  //       each place it names; no other row of the store carries collocations
@@ -7337,15 +7437,18 @@ index 3c620c7474..56aa57c327 100644
  //       the store steps have run (the index holds no record of the tool that
  //       writes the facts) K6 is not judged: it says so, and the check exits
  //       3, never a pass.
-@@ -168,6 +172,7 @@
+@@ -166,8 +172,10 @@
+ //   book), for a proof run on a few books baked at rest, and the check says
+ //   so on a line of its own: a law judged on some works is not judged on
  //   all.
++import { restOnOlderCard } from "./older-card-v1.mjs";
  import { readFileSync, readdirSync, existsSync } from "node:fs";
  import { gunzipSync } from "node:zlib";
 +import { unpackLeaders } from "./lattice-lib-v1.mjs";
  import { createHash } from "node:crypto";
  import { dirname, join, resolve } from "node:path";
  import { fileURLToPath } from "node:url";
-@@ -175,6 +180,7 @@ import { factsOf, openRouteStore, readingKey, FACTS_WRITTEN_BY } from "./gloss-s
+@@ -175,6 +183,7 @@ import { factsOf, openRouteStore, readingKey, FACTS_WRITTEN_BY } from "./gloss-s
  import { readPinnedLines, PinFault } from "./pinned-v1.mjs";
  import { openFollower, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";
  import { glossMFor } from "./gloss-m-v1.mjs";
@@ -7353,7 +7456,7 @@ index 3c620c7474..56aa57c327 100644
  import { DICTIONARY_KINDS_RULE_ID, DICTIONARY_KINDS_RECORD, readKinds, restsOffOf, restsOffIds, restsOffIn } from "./dictionary-kinds-v1.mjs";
  import { zonesServed, carriesReaderHebrew } from "./zones-on-disk-v1.mjs";
  import { wordListsOf } from "./zone-walk-v1.mjs";
-@@ -330,6 +336,8 @@ const K6 = { entry: rec.rests_off.find((e) => e.fact === "collocations") || null
+@@ -330,6 +339,8 @@ const K6 = { entry: rec.rests_off.find((e) => e.fact === "collocations") || null
      if (f) K6.lines.forEach((l, i) => {
        try {
          const a = f.nowOf([l.k, l.rank, String(l.m), l.sha]);
@@ -7362,7 +7465,7 @@ index 3c620c7474..56aa57c327 100644
          if (a.state === "struck" || a.state === "withheld") { K6.faults.push(`line ${i + 1} (${l.m} ${l.k} rank ${l.rank}) names a row ${a.state} since the facts were laid`); return; }
          l.now = a.name;
          K6.wanted.add(a.name[0]);
-@@ -504,10 +512,23 @@ if (k2Unjudged) side("K2  not judged: the page does not carry the rule yet", `${
+@@ -504,10 +515,23 @@ if (k2Unjudged) side("K2  not judged: the page does not carry the rule yet", `${
  if (K6.unjudged) side("K6  not judged", `${K6.unjudged}; a law not judged is not passed`);
  else if (rule) {
    const faults = [...K6.faults], listed = new Set();
@@ -7388,7 +7491,7 @@ index 3c620c7474..56aa57c327 100644
      const id = `${l.now[0]}\u0001${l.now[1]}\u0001${l.now[2]}\u0001${l.now[3]}`;
      const row = K6.found.get(id);
      if (!row) { faults.push(`${where}: no row of the store stands under the name the follower gives it (${l.now[0]} rank ${l.now[1]})`); return; }
-@@ -529,9 +550,9 @@ else if (rule) {
+@@ -529,9 +553,9 @@ else if (rule) {
      if (!listed.has(k6Id(key, row))) faults.push(`${key} ${row[3]} rank ${row[0]} «${String(row[1]).slice(0, 30)}» carries ${Object.hasOwn(f, "collocations") ? "collocations" : "picked_at"} and is no row of the list`);
      if (Object.hasOwn(f, "name") && Object.hasOwn(f, "collocations")) faults.push(`${key} ${row[3]} rank ${row[0]} carries collocations beside a name`);
    }
@@ -7400,7 +7503,7 @@ index 3c620c7474..56aa57c327 100644
  }
  
  // ---- K3: the bakes are at rest ------------------------------------------------------------------------------------
-@@ -644,10 +665,19 @@ if (storeAtRest && rule) {
+@@ -644,10 +668,19 @@ if (storeAtRest && rule) {
        const alone = onShutRowsAlone(k, text, ids);
        if (alone.length) k3.aloneFaults.push(`${name} ${k}: ${what} credits «${String(text).slice(0, 40)}» to ${alone.join(" ")}, whose only rows carrying it rest shut`);
        if (m.alt && typeof m.alt === "object") credit(k, m.alt.text, m.alt, `${what}'s alternate`);
@@ -7420,7 +7523,7 @@ index 3c620c7474..56aa57c327 100644
        const tbl = ((((zone.emitted_from || {}).toggles || {}).sources || {}).sources) || {};
        const inTable = Object.keys(tbl).filter((m) => SHUT_IDS.has(m));
        if (inTable.length) k3.shutFaults.push(`${name}: the switches' table prices ${inTable.join(" ")}, which the record rests shut`);
-@@ -657,7 +687,7 @@ if (storeAtRest && rule) {
+@@ -657,7 +690,7 @@ if (storeAtRest && rule) {
        // K3g: the headword's reading a word carries (hg, the line under «the headword»; hm its source, by label), a
        // lattice card the projector lays on the word: none of a source shut whole, and none its source gives under the
        // headword only in rows that rest shut (the review of 15 November 2026: Genesis 19:25 read Hebrew WordNet's)
@@ -7429,7 +7532,7 @@ index 3c620c7474..56aa57c327 100644
        for (const words of wordListsOf(zone)) for (const w of words) {
          if (!w || typeof w.hg !== "string" || !w.hm || !w.h) continue;
          k3.headwords += 1;
-@@ -693,7 +723,7 @@ if (storeAtRest && rule) {
+@@ -693,7 +726,7 @@ if (storeAtRest && rule) {
      // K3f: the lattice sidecar
      const sp = join(ZONES, `${name}.lattice.bin`);
      if (existsSync(sp)) {
@@ -7438,6 +7541,113 @@ index 3c620c7474..56aa57c327 100644
        k3.sidecars += 1;
        if (!rests) { if (side.rests_off) k3.sideFaults.push(`${name}.lattice.bin names a record of what rests shut, and the record does not rest ${name} shut`); }
        else if (!side.rests_off || side.rests_off.sha256 !== kinds.sha256 || side.rests_off.version !== rec.version) k3.sideFaults.push(`${name}.lattice.bin ${side.rests_off ? `names the record at ${String(side.rests_off.sha256).slice(0, 12)}…` : "names no record of what rests shut"}: its leaders were not baked at rest under this one`);
+@@ -773,6 +806,7 @@ if (rule) {
+     const errors = [];
+     try {
+       const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
++      await restOnOlderCard(ctx);   // the laws press reset, which puts the card back to where the page rests
+       const p = await ctx.newPage();
+       p.on("pageerror", (e) => errors.push(String(e && e.message)));
+       // (the BSB's file for the book was held here until the press below, since its landing built the first card again
+@@ -1134,6 +1168,7 @@ if (rule) {
+       } else if (!OTHER) side("K4  the other work not judged: every served work rests shut, and no work is held off the site");
+       else {
+         const ctx2 = await browser.newContext({ viewport: { width: 412, height: 915 } });
++        await restOnOlderCard(ctx2);
+         const q = await ctx2.newPage();
+         q.on("pageerror", (e) => errors.push(String(e && e.message)));
+         await q.goto(`${tree.base}/zone.html?b=${OTHER}`, { waitUntil: "networkidle" });
+@@ -1198,6 +1233,7 @@ if (rule) {
+         // the keys whose line stands on sources shut whole alone: what a gated card would hold back, every reading of it
+         const tkeys = Object.entries(cz.gloss_m || {}).filter(([k, m]) => cz.gloss && cz.gloss[k] && m && Array.isArray(m.by) && m.by.length && m.by.every((id) => SHUT_IDS.has(String(id)))).map(([k]) => k);
+         const ctx3 = await browser.newContext({ viewport: { width: 412, height: 915 } });
++        await restOnOlderCard(ctx3);
+         const t = await ctx3.newPage();
+         t.on("pageerror", (e) => errors.push(String(e && e.message)));
+         await t.goto(`${tree.base}/zone.html?b=${TBOOK}&commentary=on`, { waitUntil: "networkidle" });
+@@ -1271,38 +1307,27 @@ if (rule) {
+   // the chain names a source by the fingerprint of its label, taken here with node's own sha256
+   const short = (x) => createHash("sha256").update(String(x), "utf8").digest("hex").slice(0, CHAIN_SHORT);
+   const shutShorts = new Set([...SHUT_LABELS].filter((l) => !shutLabelShared.includes(l)).map(short));
+-  let restPills = 0, liftedShut = 0, booksRead = 0;
++  let restPills = 0, booksRead = 0;
+   for (const b of books) {
+     const c = JSON.parse(gunzipSync(readFileSync(join(CHAIN, b, CHAIN_FILE))).toString("utf8"));
+     booksRead += 1;
+     const rests = scopeOf.get(b);
+     const st = (c.read_off && c.read_off.states) || {};
+-    const restPage = (st.rest || {}).page || {}, liftedPage = (st.lifted || {}).page || {};
++    const restPage = (st.rest || {}).page || {};
+     if (restPage.kinds !== (rests ? "shut" : null)) chainFaults.push(`${b}: its cards at rest were read with the dictionaries that rest shut ${JSON.stringify(restPage.kinds)}`);
+-    if (liftedPage.kinds !== (rests ? "open" : null)) chainFaults.push(`${b}: its cards lifted were read with the dictionaries that rest shut ${JSON.stringify(liftedPage.kinds)}, not ${rests ? "open" : "null"}`);
+     if (!rests) continue;
+     const alone = (pill) => { const by = Array.isArray(pill.by) && pill.by.length ? pill.by : [pill.s]; return by.length > 0 && by.every((x) => shutShorts.has(x)); };
+-    let restAlone = 0, liftedAlone = 0;
++    let restAlone = 0;
+     for (const sec of c.sections || []) for (const cell of sec.cells || []) {
+-      for (const [which, card] of [["rest", cell.rest], ["lifted", cell.lifted]]) {
+-        if (!card || card.pool === null || card.pool === undefined) continue;
+-        for (const pill of c.pools[card.pool] || []) {
+-          if (which === "rest") restPills += 1;
+-          if (!alone(pill)) continue;
+-          if (which === "rest") restAlone += 1; else liftedAlone += 1;
+-        }
+-      }
++      const card = cell.rest;
++      if (!card || card.pool === null || card.pool === undefined) continue;
++      for (const pill of c.pools[card.pool] || []) { restPills += 1; if (alone(pill)) restAlone += 1; }
+     }
+-    liftedShut += liftedAlone;
+     if (restAlone) chainFaults.push(`${b}: ${restAlone} pills of its cards at rest stand on sources the record rests shut whole, alone`);
+-    const zone = gz(join(ZONES, `${b}.bin`));
+-    const held = (((zone.emitted_from || {}).rests_off || {}).entries || {});
+-    const wholeRows = rec.rests_off.filter((e) => !e.fact).reduce((n, e) => n + Number((held[e.id] || {}).rows || 0), 0);
+-    if (wholeRows && !liftedAlone) chainFaults.push(`${b}: its stamp holds ${wholeRows} rows of sources shut whole, and no card of it lifted holds a pill of theirs alone`);
+   }
+   if (!books.length) side("K5  the chain books not judged: no chain book on this shelf", CHAIN);
+-  else check("K5  every chain book's cards at rest were read with the dictionaries shut and lifted with them open, and no pill at rest stands on sources shut whole alone; lifted, such pills are back", chainFaults.length === 0,
+-    chainFaults.length ? `${nf(chainFaults.length)} · ${first(chainFaults)}` : `${booksRead} chain books · ${nf(restPills)} pills at rest · ${nf(liftedShut)} pills lifted that sources shut whole alone carry`);
++  else check("K5  every chain book's cards at rest were read with the dictionaries that rest shut standing shut, and no pill of theirs stands on sources shut whole alone", chainFaults.length === 0,
++    chainFaults.length ? `${nf(chainFaults.length)} · ${first(chainFaults)}` : `${booksRead} chain books · ${nf(restPills)} pills at rest`);
+ }
+ 
+ const unjudged = [...(k1Waiting.length ? [`K1 is not judged on the rows of ${k1Waiting.map((e) => e.id).join(", ")} until the store carries the fact its tool writes`] : []), ...(k2Unjudged ? ["K2 is not judged until the page carries the rule"] : []), ...(K6.unjudged ? ["K6 is not judged until the store steps lay UBS's collocations"] : [])];
+diff --git a/reader/tools/check-dictionary-toggle-v1.mjs b/reader/tools/check-dictionary-toggle-v1.mjs
+index fc87cb6333..b673f5c191 100644
+--- a/reader/tools/check-dictionary-toggle-v1.mjs
++++ b/reader/tools/check-dictionary-toggle-v1.mjs
+@@ -55,6 +55,11 @@
+ // Usage: node tools/check-dictionary-toggle-v1.mjs [url]
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+ import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
++// RETIRED WITH THE HUD IT READS (20 December 2026). The concordance hud and its table were retired at the owner's word
++// with the Concordance card in their place, which tools/check-study-card-v1.mjs holds (I1 I2 C1 W2 W4 R1); the way back
++// (D6) is held by tools/check-conveniences-at-rest-v1.mjs.
++console.log("SKIPPED — retired: the concordance hud and its table were retired on 20 December 2026 at the owner's word; the Concordance card is held by check-study-card-v1 (I1 I2 C1 W2 W4 R1), the way back by check-conveniences-at-rest-v1");
++process.exit(3);
+ let bad = 0;
+ const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
+ const URL = defaultZoneUrl(/^https?:/u.test(process.argv[2] || "") ? process.argv[2] : "");
+diff --git a/reader/tools/check-disk-gloss-is-the-line-v1.mjs b/reader/tools/check-disk-gloss-is-the-line-v1.mjs
+index 53c21e1953..2813049430 100644
+--- a/reader/tools/check-disk-gloss-is-the-line-v1.mjs
++++ b/reader/tools/check-disk-gloss-is-the-line-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: other-lines
+ // GUARDS: served-line-rule-v1-the-zones-gloss-field-is-the-line-the-page-draws-and-no-lane-need-model-the-sort
+ // LEDGER: -
+ // no frame letter. A check reads the record and judges it; it is not the
+@@ -82,7 +83,7 @@ const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+ // the order and the pointing position the field is the line under
+ await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.def.order", "oldest"); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); localStorage.setItem("fh.parked-2026-10-24", "1"); localStorage.setItem("fh.signs", "printed"); } catch { /* a device that remembers nothing still reads */ } });
+-await p.goto(`${BASE}?b=${BOOK}`, { waitUntil: "networkidle" });
++await p.goto(`${BASE}?b=${BOOK}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+ await p.waitForSelector("section.seg .he-text .wb");
+ await p.waitForTimeout(2600);
+ const drawn = await p.evaluate(() => [...document.querySelectorAll("section.seg")].flatMap((s) =>
 diff --git a/reader/tools/check-entry-gate-v1.mjs b/reader/tools/check-entry-gate-v1.mjs
 index 1f510d1da9..5ffddfb3d6 100644
 --- a/reader/tools/check-entry-gate-v1.mjs
@@ -7771,10 +7981,16 @@ index a8432c0e57..3efaaabdeb 100644
    const named = ((derived.lines_under_a_key_that_ends_in_a_maqaf || {}).lines) || [], keyFaults = [];
    if (!same(named.map((l) => [l.line, l.m, l.key, l.rank, l.route]), forKey.map((x) => [x.from.line, x.m, x.key, x.rank, x.route]))) keyFaults.push(`the pin names ${named.length} line(s) under a key that ends in a maqaf, and the list of lines not landed holds ${forKey.length} of that kind, or other ones`);
 diff --git a/reader/tools/check-form-of-v1.mjs b/reader/tools/check-form-of-v1.mjs
-index d09cee5637..c488c868a5 100644
+index d09cee5637..bbc665f9f3 100644
 --- a/reader/tools/check-form-of-v1.mjs
 +++ b/reader/tools/check-form-of-v1.mjs
-@@ -124,6 +124,7 @@ import { sha256Of } from "./pinned-v1.mjs";
+@@ -1,4 +1,5 @@
+ // RUN: page
++// TABLED: spelling-card
+ // GUARDS: pointer-line-rule-v1-a-pointer-that-would-lead-a-line-prints-the-resolution-its-pill-prints
+ // GUARDS: form-of-pills-rule-v3-the-pointer-stays-the-sources-bytes-the-resolution-rides-beside-it-a-pure-pointer-prints-the-english-the-lanes-map-carries-one-reading-one-pill, pointer-one-pill-rule-v1-a-pointer-whose-resolution-prints-as-another-reading-of-the-card-is-that-readings-pill-the-pointer-beside-it
+ // A READING THAT POINTS AT ANOTHER WORD'S READING (the corpus lane's map of
+@@ -124,6 +125,7 @@ import { sha256Of } from "./pinned-v1.mjs";
  import { rulingsPinned } from "./rulings-v1.mjs";
  import { pointerMap } from "./pointer-map-v1.mjs";
  import { openFollower, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";
@@ -7782,7 +7998,7 @@ index d09cee5637..c488c868a5 100644
  import { openRouteStore, routePrinted, printedForm, readingKey } from "./gloss-store-v1.mjs";
  import { pageReading } from "./page-reading-v1.mjs";
  import { STATES, lineOfPill } from "./card-readings-v1.mjs";
-@@ -320,20 +321,35 @@ const placedSince = (key, row) => {
+@@ -320,20 +322,35 @@ const placedSince = (key, row) => {
    } catch (e) { if (e instanceof FollowFault) faults.push(e.message); else throw e; }
    // the lane's own tally of the 458 pure pointers that had no English of their own, against the record
    const tally = { ruled_print: 0, served: 0, unresolved: 0 }, off = [];
@@ -7821,7 +8037,7 @@ index d09cee5637..c488c868a5 100644
    console.log(`--  F9 the text against the source's own file is not judged here: the lane's source files (${Object.keys(files).join(", ")}) are not kept in this tree; ${ruledPrinted.length} ruled prints counted`);
  }
  
-@@ -351,7 +367,7 @@ const placedSince = (key, row) => {
+@@ -351,7 +368,7 @@ const placedSince = (key, row) => {
      const where = `line ${r.line}: ${r.m} rank ${r.rank} at ${r.key} «${String(r.text).slice(0, 40)}»`;
      let went;
      try { went = follow.nowOf([r.key, r.rank, r.m, sha16Of(r.text)]); } catch (e) { if (e instanceof FollowFault) { faults.push(`${where}: ${e.message}`); continue; } throw e; }
@@ -7830,6 +8046,42 @@ index d09cee5637..c488c868a5 100644
      if (went.state === "re-keyed") { followed += 1; movedRows.add(tupleId(r.key, r.rank, r.m, r.text)); }
      const rows = (store.routesFor(went.name[0]) || []).filter((x) => x[0] === went.name[1] && String(x[3]) === r.m && String(x[1]) === r.text);
      if (rows.length !== 1) faults.push(`${where} stands ${rows.length} times at ${went.name[0]} rank ${went.name[1]}`);
+@@ -386,7 +403,7 @@ const MAX = 12, MAX_SLASHED = 6, MAX_RULED = 6;
+       seen.add(w.k);
+       const rows = (store.routesFor(w.k) || []).filter((r) => store.index.m_sources[r[3]]);
+       const carried = (x) => x.resolved && store.carriersOf(rows, x.t).some((r) => String(r[3]) === x.m);
+-      const here = { url: base ? `${base}/zone.html?b=${id}` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
++      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
+       const plain = plainOnes.length < MAX ? l.find((x) => !x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
+       const slash = slashed.length < MAX_SLASHED ? l.find((x) => x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
+       const ruled = ruledOnes.length < MAX_RULED ? l.find((x) => carried(x) && x.resolved.ruled) : null;
+@@ -577,7 +594,7 @@ else {
+         if (!pr.some((r) => String(r[3]) === x.m) || pr.some((r) => forbidsCut(r[3]) || !isPointer(r, x.t))) return false;
+         return store.carriersOf(rows, x.resolved.text).some((r) => !forbidsCut(r[3]) && !isPointer(r, x.resolved.text));
+       };
+-      const here = { url: base ? `${base}/zone.html?b=${id}` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
++      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
+       const ef = wantFold ? l.find(folds13) : null;
+       if (ef) { seenF.add(w.k); folds.push({ ...here, e: ef }); }
+       const ea = l.find((x) => lineIs(x) && folds13(x));
+@@ -660,7 +677,7 @@ else {
+     const ctx = await b.newContext({ viewport: { width: 1100, height: 900 } });
+     let letGo = () => {};
+     try {
+-      await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* a device that keeps nothing */ } }, STATES.lifted.keep);
++      await ctx.addInitScript((kv) => { try { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); } catch { /* a device that keeps nothing */ } }, { ...STATES.lifted.keep, "fh.parked-2026-10-24": "1", "fh.pointing-stands-2026-11-06": "1" });
+       const q = await ctx.newPage();
+       q.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+       const held = new Promise((r) => { letGo = r; });
+@@ -713,7 +730,7 @@ else {
+       const row = (store.routesFor(w.k) || []).find((r) => !Array.isArray(r[7]) && !Array.isArray(r[8]) && mixedOf.get(w.k).some((l) => l.m_id === String(r[3]) && l.text === String(r[1])));
+       if (!row) continue;
+       seen.add(w.k);
+-      picks.push({ url: base ? `${base}/zone.html?b=${zid}` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
++      picks.push({ url: base ? `${base}/zone.html?b=${zid}&rail=all&card=spelling` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
+     }
+   }
+   const faults = [], judged = [];
 diff --git a/reader/tools/check-front-door-opens-title-v1.mjs b/reader/tools/check-front-door-opens-title-v1.mjs
 index 9a17161644..d4e56dfffc 100644
 --- a/reader/tools/check-front-door-opens-title-v1.mjs
@@ -8019,6 +8271,117 @@ index 57da295203..9856924b6c 100644
  //
  import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
  const pw = await loadPlaywright();
+diff --git a/reader/tools/check-kq-declared-weld-v1.mjs b/reader/tools/check-kq-declared-weld-v1.mjs
+index 6723d6229f..d2ebbe623e 100644
+--- a/reader/tools/check-kq-declared-weld-v1.mjs
++++ b/reader/tools/check-kq-declared-weld-v1.mjs
+@@ -1,4 +1,5 @@
+ // RUN: page
++// TABLED: spelling-card
+ // GUARDS: kq-declared-weld-v1-the-written-form-is-defined-by-what-is-read
+ //
+ // THE WRITTEN FORM OF A PAIR IS DEFINED BY WHAT IS READ.
+@@ -38,6 +39,7 @@
+ //
+ // Sites are derived from the zones on disk, never typed here.
+ // Run: SERVE_PORT=<port> node tools/check-kq-declared-weld-v1.mjs
++import { restOnOlderCard } from "./older-card-v1.mjs";
+ import { readFileSync } from "node:fs";
+ import { gunzipSync } from "node:zlib";
+ import { dirname, join } from "node:path";
+@@ -93,6 +95,7 @@ if (!sites.homograph || !sites.plain) { console.log("SKIPPED \u2014 no served pa
+ const { chromium } = await loadPlaywright();
+ const browser = await chromium.launch(launchOptions());
+ const ctx = await browser.newContext({ viewport: { width: 1100, height: 1400 } });
++await restOnOlderCard(ctx);
+ const p = await ctx.newPage();
+ const errors = [];
+ p.on("pageerror", (e) => errors.push(e.message));
+diff --git a/reader/tools/check-landing-holds-the-card-v1.mjs b/reader/tools/check-landing-holds-the-card-v1.mjs
+index 8ca252d7e2..83a64ba54a 100644
+--- a/reader/tools/check-landing-holds-the-card-v1.mjs
++++ b/reader/tools/check-landing-holds-the-card-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: other-lines
+ // GUARDS: default-picks-rule-v1-each-source-prints-its-own-pick-and-the-source-that-fills-most-of-what-it-leaves-is-its-second
+ // LEDGER: -
+ // no frame letter. A check opens the page and reads what it draws; it is not
+@@ -140,7 +141,7 @@ const lineNow = (p) => p.evaluate(({ at, find }) => {
+ const movedOf = (before, after) => (before && after ? before.pills.filter(([t, x, y], i) => !after.pills[i] || after.pills[i][0] !== t || Math.abs(after.pills[i][1] - x) > 1 || Math.abs(after.pills[i][2] - y) > 1) : null);
+ const sayMoved = (moved, before, after) => `${moved.length} of ${before.pills.length} pill(s) moved${moved.length ? ` (${moved.slice(0, 2).map(([t, x, y]) => { const a = after.pills.find((q) => q[0] === t); return `«${t}» ${a ? `${a[1] - x},${a[2] - y}` : "gone"}`; }).join(", ")})` : ""}`;
+ // a page at rest with the book's file held back six seconds, at the size given, a finger's or a mouse's
+-const atRest = async (vw, vh, touch, tag) => {
++const atRest = async (vw, vh, touch, tag, query = "") => {
+   const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, ...(touch ? { hasTouch: true, isMobile: true } : {}) });
+   await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("lhc-check")) { localStorage.clear(); sessionStorage.setItem("lhc-check", "1"); } } catch { /* a page with no memory is a first visit */ } });
+   const p = await ctx.newPage();
+@@ -148,9 +149,10 @@ const atRest = async (vw, vh, touch, tag) => {
+   const s = { ctx, p, landed: null };
+   s.landing = new Promise((res) => { s.land = res; });
+   await p.route(`**/data/default-picks/${IX.books[W].file}*`, async (r) => { await new Promise((res) => setTimeout(res, 6000)); await r.continue(); s.landed = Date.now(); s.land(); });
+-  await p.goto(`${tree.base}/zone.html?b=${W}`, { waitUntil: "domcontentloaded", timeout: 120000 });
++  await p.goto(`${tree.base}/zone.html?b=${W}${query}`, { waitUntil: "domcontentloaded", timeout: 120000 });
+   await p.waitForSelector("section.seg .he-text .wb", { timeout: 120000 });
+-  await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 60000 }).catch(() => {});
++  // asked under another source, the page says its lines stand only once the file held back here has landed
++  if (!query) await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 60000 }).catch(() => {});
+   await p.waitForTimeout(800);
+   return s;
+ };
+@@ -204,18 +206,18 @@ try {
+   // H3: a kept source, the zone held back
+   {
+     const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+-    await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("lhc-check")) { localStorage.clear(); localStorage.setItem("fh.defaults", "ubs"); sessionStorage.setItem("lhc-check", "1"); } } catch { /* a page with no memory keeps nothing */ } });
++    await ctx.addInitScript(() => { try { if (!sessionStorage.getItem("lhc-check")) { localStorage.clear(); sessionStorage.setItem("lhc-check", "1"); } } catch { /* a page with no memory keeps nothing */ } });
+     const p = await ctx.newPage();
+     p.on("pageerror", (e) => pageErrors.push(`${W} kept UBS: ${String((e && e.message) || e).slice(0, 160)}`));
+     const t0 = Date.now();
+     let zoneAt = null, bookAt = null;
+     p.on("request", (r) => { if (bookAt === null && r.url().split("?")[0].endsWith(`/data/default-picks/${IX.books[W].file}`)) bookAt = Date.now() - t0; });
+     await p.route(`**/data/zones/${W}.bin*`, async (r) => { await new Promise((res) => setTimeout(res, 3000)); zoneAt = Date.now() - t0; await r.continue(); });
+-    await p.goto(`${tree.base}/zone.html?b=${W}`, { waitUntil: "domcontentloaded", timeout: 120000 });
++    await p.goto(`${tree.base}/zone.html?b=${W}&default=ubs`, { waitUntil: "domcontentloaded", timeout: 120000 });
+     await p.waitForSelector("section.seg .he-text .wb", { timeout: 120000 });
+     const said = await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 30000 }).then(() => true, () => false);
+     const on = await p.evaluate(() => (window.__default || {}).on || null);
+-    check(`H3  ${W} with UBS kept and its zone held back 3 s: the book's file is asked before the zone arrives`, bookAt !== null && zoneAt !== null && bookAt < zoneAt && said && on === "ubs",
++    check(`H3  ${W} asked under UBS (?default=ubs) and its zone held back 3 s: the book's file is asked before the zone arrives`, bookAt !== null && zoneAt !== null && bookAt < zoneAt && said && on === "ubs",
+       `the book's file asked ${bookAt === null ? "never" : `at ${bookAt} ms`}, the zone let through at ${zoneAt === null ? "never" : `${zoneAt} ms`}; the page ${said ? "said its lines stand" : "did not say in 30 s that its lines stand"} under ${on || "nothing"}`);
+     await ctx.close();
+   }
+@@ -233,13 +235,11 @@ try {
+       !before ? "no card opened" : !s.landed ? "the book's file never landed" : `${sayMoved(moved, before, after)}${after ? `, ${after.sources} source line(s) added` : ", the card gone"}`);
+     await s.ctx.close();
+   }
+-  // H5: MACULA pressed while its file is on its way, then the word tapped, on a phone with touch
++  // H5: the book asked under MACULA (?default=macula; its pill is set aside with the other sources' lines), the word
++  // tapped while the file is on its way, on a phone with touch
+   {
+-    const s = await atRest(412, 915, true, "H5");
+-    const pb = await s.p.evaluate(() => { const b = document.getElementById("default-macula"); if (!b || b.disabled || b.closest("[hidden]")) return null; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return r.width && r.height ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
+-    if (pb) await s.p.touchscreen.tap(pb.x, pb.y);
+-    await s.p.waitForTimeout(500);
+-    const opened = pb ? await openWord(s.p, true) : false;
++    const s = await atRest(412, 915, true, "H5", "&default=macula");
++    const opened = await openWord(s.p, true);
+     const before = opened ? await card(s.p) : null;
+     const was = await lineNow(s.p);
+     await landed(s);
+@@ -248,9 +248,9 @@ try {
+     const reopened = await again(s, true);
+     const moved = movedOf(before, after);
+     const read = !!reopened && !!now && !!reopened.pressed && reopened.pressed.toLowerCase() === now.text.toLowerCase() && /MACULA/u.test(reopened.said);
+-    check(`H5  on a phone with touch, MACULA tapped while its file is on its way and ${where} tapped: when the file lands the line reads MACULA's words and the card under the finger does not move; tapped again, the card reads its line under MACULA`,
++    check(`H5  on a phone with touch, asked under MACULA and ${where} tapped while its file is on its way: when the file lands the line reads MACULA's words and the card under the finger does not move; tapped again, the card reads its line under MACULA`,
+       !!before && !!after && !!s.landed && !!now && now.src === "macula" && moved.length === 0 && read,
+-      !pb ? "no MACULA pill on the row" : !before ? "no card opened" : !s.landed ? "the book's file never landed" : `the line ${was ? `«${was.text}» [${was.src || "as it rests"}]` : "unread"} then ${now ? `«${now.text}» [${now.src || "as it rests"}]` : "unread"}; ${sayMoved(moved, before, after)}; tapped again, ${reopened ? `the card says «${reopened.said}» and presses «${reopened.pressed}»` : "no card"}`);
++      !before ? "no card opened" : !s.landed ? "the book's file never landed" : `the line ${was ? `«${was.text}» [${was.src || "as it rests"}]` : "unread"} then ${now ? `«${now.text}» [${now.src || "as it rests"}]` : "unread"}; ${sayMoved(moved, before, after)}; tapped again, ${reopened ? `the card says «${reopened.said}» and presses «${reopened.pressed}»` : "no card"}`);
+     await s.ctx.close();
+   }
+   check("H0  no page error", !pageErrors.length, pageErrors.slice(0, 2).join(" | "));
 diff --git a/reader/tools/check-landings-v1.mjs b/reader/tools/check-landings-v1.mjs
 index 64cbd3a98f..9e2f1d69fc 100644
 --- a/reader/tools/check-landings-v1.mjs
@@ -8314,6 +8677,26 @@ index 70de64d0fb..0000000000
 -
 -console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
 -process.exit(bad ? 1 : 0);
+diff --git a/reader/tools/check-lattice-orders-v1.mjs b/reader/tools/check-lattice-orders-v1.mjs
+index a98890b654..d7a08ad3bb 100644
+--- a/reader/tools/check-lattice-orders-v1.mjs
++++ b/reader/tools/check-lattice-orders-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card
+ // GUARDS: lattice-projection-rule-v1-the-lattice-is-projected-over-a-zones-own-positions-and-never-replaces-the-store
+ //
+ // The lattice orders answer on the page. A word opened on a book that
+@@ -58,7 +59,7 @@ const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+ // has its own check (check-line-reads-the-place-v1). A stored choice is kept.
+ await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); } catch { /* a device that remembers nothing still reads */ } });
+ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
++await p.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+ await p.waitForSelector("section.seg .he-text .wb");
+ await p.waitForTimeout(600);
+ console.log(`— ${ZONE} —`);
 diff --git a/reader/tools/check-lattice-projection-v1.mjs b/reader/tools/check-lattice-projection-v1.mjs
 index c14f1114ab..f6f5e043bb 100644
 --- a/reader/tools/check-lattice-projection-v1.mjs
@@ -8735,19 +9118,20 @@ index c14f1114ab..f6f5e043bb 100644
    l8.length ? `${l8.filter(Boolean).length}: ${few(l8)}`
      : `${pcAll.toLocaleString()} of ${bareAll.toLocaleString()} words with no English of their own carry ${pcPieces.toLocaleString()} pieces; every other word carries none`);
 diff --git a/reader/tools/check-ledger-divisions-v1.mjs b/reader/tools/check-ledger-divisions-v1.mjs
-index 8f3d4005bc..39e252e37b 100644
+index 8f3d4005bc..44292e679d 100644
 --- a/reader/tools/check-ledger-divisions-v1.mjs
 +++ b/reader/tools/check-ledger-divisions-v1.mjs
-@@ -1,7 +1,7 @@
+@@ -1,7 +1,8 @@
  #!/usr/bin/env node
  // RUN: page
++// TABLED: spelling-card
  // GUARDS: ledger-division-rule-v2-a-ledgered-row-divides-prints-a-part-or-prints-no-pill-only-as-its-ledger-and-the-owner-say
 -// GUARDS: zone-gloss-rule-v8-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary
 +// GUARDS: zone-gloss-rule-v9-a-gloss-before-an-entry-printed-form-ledger-division-whole-without-a-ledger-at-rest-a-rendering-carrying-strongs-sign-after-every-plain-one-antiquity-1940-lastuary
  //
  // THE PAGE READS THE LEDGER'S DIVISION, AND THE DIVISION IS THE LEDGER'S.
  //
-@@ -34,6 +34,19 @@
+@@ -34,6 +35,19 @@
  //       words back (ship 6) the unabridged BDB's openings carry BDB's own
  //       Hebrew points, for which its ledger has no shape: the design of ships
  //       5 and 6 put the question back to the corpus lane (put-back 4)
@@ -8767,7 +9151,7 @@ index 8f3d4005bc..39e252e37b 100644
  //   D4  the store's readingsOf and the page's readingsOfRow, read out of
  //       zone.html as bake-search-index reads the page's functions, give the
  //       same readings for every sampled row, ledgered or not
-@@ -174,8 +187,49 @@ if (!ONLY || ONLY === "D2" || ONLY === "D3" || ONLY === "D8") {
+@@ -174,8 +188,49 @@ if (!ONLY || ONLY === "D2" || ONLY === "D3" || ONLY === "D8") {
  /** t is a run of text's own characters in their own order (code points, not code units) */
  const inOrder = (text, t) => { const cs = [...t]; let j = 0; for (const ch of text) if (ch === cs[j]) j += 1; return j === cs.length; };
  
@@ -8818,7 +9202,7 @@ index 8f3d4005bc..39e252e37b 100644
    const faults = []; let rows = 0, divided = 0, printed = 0, noPill = 0;
    for (const [key, C] of classifiers) {
      const { classify } = await import(pathToFileURL(resolve(C.cls)).href);
-@@ -230,7 +284,7 @@ if (!ONLY || ONLY === "D3") {
+@@ -230,7 +285,7 @@ if (!ONLY || ONLY === "D3") {
  // D8 — the span store's rows carry the same slots (data/span-store/<book>.json)
  if (!ONLY || ONLY === "D8") {
    const SPAN = join(K3, "data", "span-store");
@@ -8827,7 +9211,7 @@ index 8f3d4005bc..39e252e37b 100644
    if (!existsSync(join(SPAN, "index.json"))) console.log("  --  D8  no span store on this disk");
    else {
      const spanIndex = JSON.parse(readFileSync(join(SPAN, "index.json"), "utf8"));
-@@ -245,6 +299,8 @@ if (!ONLY || ONLY === "D8") {
+@@ -245,6 +300,8 @@ if (!ONLY || ONLY === "D8") {
        for (const [k, rs] of Object.entries(file.keys)) for (const r of rs) {
          const row = r.slots; if (!Array.isArray(row)) { faults.push(`${f} ${k}: a row with no slots`); continue; }
          rows += 1;
@@ -8836,7 +9220,7 @@ index 8f3d4005bc..39e252e37b 100644
          const key = keyOfSpanM(String(row[3]));
          const C = key && classifiers.get(key);
          if (!C) { if (row.length !== 7) faults.push(`${f} ${k} (${row[3]}): a row of a source under no ledger carries ${row.length - 7} slot(s) beyond the lane's seven`); continue; }
-@@ -269,9 +325,9 @@ if (!ONLY || ONLY === "D8") {
+@@ -269,9 +326,9 @@ if (!ONLY || ONLY === "D8") {
        }
      }
      const sc = (spanIndex.ledgers || {}).counts || {};
@@ -8849,7 +9233,16 @@ index 8f3d4005bc..39e252e37b 100644
    }
  }
  
-@@ -368,6 +424,9 @@ if (!ONLY || ONLY === "D5") {
+@@ -334,7 +391,7 @@ const pillsOnCard = async (pw, launchOptions, defaultZoneUrl, pick) => {
+   // under the default was not on the card to be read whole)
+   await p.addInitScript((ids) => { try { localStorage.clear(); localStorage.setItem("fh.sources.off", JSON.stringify(ids)); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); } catch { /* a device that remembers nothing still reads */ } }, OV_IDS);
+   const BASE = defaultZoneUrl(/^https?:/u.test(process.argv[2] || "") ? process.argv[2] : "").split("?")[0];
+-  await p.goto(`${BASE}?b=${pick.book}`, { waitUntil: "networkidle" });
++  await p.goto(`${BASE}?b=${pick.book}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   const opened = await p.evaluate(async ({ label, surface }) => {
+     let g = 0;
+@@ -368,6 +425,9 @@ if (!ONLY || ONLY === "D5") {
    const pick = findWord(zonesServed, (rows) => rows.find((r) => {
              const route = routePrinted(r);   // the route as it prints: a made space closed (made-spaces-rule-v1)
              if (!index.m_sources[r[3]].ledger || Array.isArray(r[7]) || Array.isArray(r[8]) || !/,/u.test(route) || outside(route, ";").length !== 1) return false;
@@ -9123,10 +9516,17 @@ index 0000000000..3b2b70bbb3
 +console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
 +process.exit(bad ? 1 : 0);
 diff --git a/reader/tools/check-made-spaces-v1.mjs b/reader/tools/check-made-spaces-v1.mjs
-index 9f35dd4126..393118e630 100644
+index 9f35dd4126..a294756272 100644
 --- a/reader/tools/check-made-spaces-v1.mjs
 +++ b/reader/tools/check-made-spaces-v1.mjs
-@@ -24,7 +24,9 @@
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: spelling-card
+ // GUARDS: made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it, provider-note-rule-v1-the-providers-remark-on-its-own-file-prints-apart-from-the-text-it-stands-in
+ // LEDGER: -
+ // no frame letter. A check reads the lists, the store and the pages and
+@@ -24,7 +25,9 @@
  //       bytes (sha256, size, lines; never by its name: relay v188.1's
  //       receipts are the builders' own) and gives it its source, which the
  //       store holds under that m id, key and label; it names the rule of its
@@ -9137,7 +9537,7 @@ index 9f35dd4126..393118e630 100644
  //       store no page served as such has its pin say what store that is; no
  //       source has two lists
  //   M2  every line is well formed: its closes are spaces of its text, in
-@@ -51,7 +53,12 @@
+@@ -51,7 +54,12 @@
  //       list: it stands once at its key and rank under the words back the
  //       pinned list that landed it gives (words_back.derived.retext), and
  //       carries that list's closes on both halves of slot 9, or none where
@@ -9151,7 +9551,7 @@ index 9f35dd4126..393118e630 100644
  //   M4  the store's index names the rule, the pin, the relays, the lists and
  //       the never-closed files, each source's rows as they stand now (the
  //       sha256 of their keys and texts) and totals that are a recount's, and
-@@ -60,13 +67,22 @@
+@@ -60,13 +68,22 @@
  //       it says a source's rows are the rows its list was read from exactly
  //       where they stand as they stood when a run found them so (the second
  //       sha256 it keeps)
@@ -9175,7 +9575,7 @@ index 9f35dd4126..393118e630 100644
  //       source whose rows have moved on, the counts are said and not judged.
  //       (That record is the index's own witness: an index whose flag and
  //       second sha256 were both rewritten cannot be told from a store that
-@@ -120,13 +136,15 @@
+@@ -120,13 +137,15 @@
  //       note.words, credited to the provider the pin names
  //
  // Run: node tools/check-made-spaces-v1.mjs
@@ -9192,7 +9592,7 @@ index 9f35dd4126..393118e630 100644
  import { pageReading } from "./page-reading-v1.mjs";
  import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
  import { serveTree } from "./serve-tree-v1.mjs";
-@@ -134,7 +152,7 @@ import { linesOnPage } from "./resting-lines-v1.mjs";
+@@ -134,7 +153,7 @@ import { linesOnPage } from "./resting-lines-v1.mjs";
  import { STATES } from "./card-readings-v1.mjs";
  import { secondRoad, fallOf } from "./made-spaces-second-road-v1.mjs";
  import { readPinnedLines, PinFault } from "./pinned-v1.mjs";
@@ -9201,7 +9601,7 @@ index 9f35dd4126..393118e630 100644
  
  const HERE = dirname(fileURLToPath(import.meta.url));
  const K3 = join(HERE, "..");
-@@ -211,8 +229,18 @@ for (const relay of relays) {
+@@ -211,8 +230,18 @@ for (const relay of relays) {
      if (b && src) rawsNever.push({ relay: relay.relay, name: `${relay.folder}/${p.file}`, p, src, text: b.toString("utf8") });
    }
  }
@@ -9221,7 +9621,7 @@ index 9f35dd4126..393118e630 100644
  
  // ---- M2: every line ---------------------------------------------------------------------------
  // the text with the characters at `places` taken out, typed here on its own: one character at a time
-@@ -305,9 +333,10 @@ check("M2  every line is well formed: closes are spaces of the text and rise, pr
+@@ -305,9 +334,10 @@ check("M2  every line is well formed: closes are spaces of the text and rise, pr
  // and rank, where their route text is that list's words back; read here from the record and the pinned list
  const WB = new Map();   // `${m}\u0001${key}\u0001${rank}` -> { text, closes, prints, met }
  const wbFaults = [];
@@ -9233,7 +9633,7 @@ index 9f35dd4126..393118e630 100644
    const took = rounds.map((r) => ({ r, rows: (r.rows || []).filter((x) => x.action === "retext" && x.from_slot === "words_back") })).filter((x) => x.rows.length);
    if (took.length) {
      const d = (pin.words_back || {}).derived || {};
-@@ -317,6 +346,7 @@ const wbFaults = [];
+@@ -317,6 +347,7 @@ const wbFaults = [];
        let lines = [];
        try { lines = readPinnedLines(join(LISTS, d.folder, d.retext.file), d.retext, `${d.folder}/${d.retext.file}`); } catch (e) { if (!(e instanceof PinFault)) throw e; wbFaults.push(e.message); }
        const byId = new Map(lines.map((l) => [`${l.m}\u0001${l.key}\u0001${l.rank}`, l]));
@@ -9241,7 +9641,7 @@ index 9f35dd4126..393118e630 100644
        for (const x of took[0].rows) {
          const id = `${x.m}\u0001${x.key}\u0001${x.rank}`, l = byId.get(id);
          if (!l || l.to_text !== x.to_text || !Array.isArray(l.closes) || typeof l.prints !== "string") { wbFaults.push(`${x.m} ${x.key} rank ${x.rank}: the round retexted it to words the pinned list does not give it`); continue; }
-@@ -376,6 +406,9 @@ for (const f of readdirSync(join(STORE, "shards")).filter((x) => x.endsWith(".bi
+@@ -376,6 +407,9 @@ for (const f of readdirSync(join(STORE, "shards")).filter((x) => x.endsWith(".bi
      // what the source's rows still print before a comma once closed, over every row of the source (M5); a row that took
      // its words back is counted apart, as its closes are above: no relay's receipt counts its new words
      if (wb) {
@@ -9251,7 +9651,7 @@ index 9f35dd4126..393118e630 100644
        if (comma.test(routePrinted(row))) c.stillRouteFromWordsBack = (c.stillRouteFromWordsBack || 0) + 1;
        if (row[2] && comma.test(recordPrinted(row))) c.stillRecordFromWordsBack = (c.stillRecordFromWordsBack || 0) + 1;
      } else {
-@@ -396,10 +429,23 @@ if (existsSync(join(SPAN, "index.json"))) for (const f of readdirSync(SPAN).filt
+@@ -396,10 +430,23 @@ if (existsSync(join(SPAN, "index.json"))) for (const f of readdirSync(SPAN).filt
    }
  }
  rowFaults.push(...wbFaults);
@@ -9277,7 +9677,7 @@ index 9f35dd4126..393118e630 100644
  
  // ---- M4: the index ------------------------------------------------------------------------------
  // a source's rows as they stand: the sha256 of one line per row (its key, its route text, its definition text), sorted
-@@ -408,7 +454,23 @@ const ms = index.made_spaces || null;
+@@ -408,7 +455,23 @@ const ms = index.made_spaces || null;
  const wantLists = [...LISTED.entries()].map(([m, L]) => ({ m, key: L.key, relay: L.relay, file: `${HOME}/${L.file}`, sha256: L.sha256 }));
  const wantNever = [...NEVER.entries()].map(([m, N]) => ({ m, key: N.key, relay: N.relay, file: `${HOME}/${N.file}`, sha256: N.sha256, texts: N.places.size }));
  const indexFaults = [];
@@ -9302,7 +9702,7 @@ index 9f35dd4126..393118e630 100644
  else {
    if (ms.rule_id !== MADE_SPACES_RULE_ID) indexFaults.push(`the index names the rule ${ms.rule_id}`);
    if (ms.pin !== `${HOME}/PIN.json`) indexFaults.push(`the index names the pin ${ms.pin}`);
-@@ -429,13 +491,12 @@ else {
+@@ -429,13 +492,12 @@ else {
    if (t.rows_of_listed_sources !== total("rows") || t.rows_carrying_the_slot !== total("either") || t.rows_with_a_close_on_the_route_text !== total("route") || t.rows_with_a_close_on_the_definition_text !== total("definition"))
      indexFaults.push(`the index's totals (${t.rows_of_listed_sources}, ${t.rows_carrying_the_slot}, ${t.rows_with_a_close_on_the_route_text}, ${t.rows_with_a_close_on_the_definition_text}) are not a recount's (${total("rows")}, ${total("either")}, ${total("route")}, ${total("definition")})`);
  }
@@ -9318,7 +9718,7 @@ index 9f35dd4126..393118e630 100644
  const reachedByThisRuleAlone = (from) => {
    let v = index.store_version;
    for (let i = history.length - 1; v !== from && i >= 0; i -= 1) {
-@@ -453,21 +514,31 @@ const secondOf = (L) => {
+@@ -453,21 +515,31 @@ const secondOf = (L) => {
    return roads.get(id);
  };
  const countFaults = [], judgedSources = [], saidOnly = [];
@@ -9353,7 +9753,7 @@ index 9f35dd4126..393118e630 100644
    else if (second && !second.open) countFaults.push(`${m}: its receipt read «${L.readAt}», a store no page served, and the second road is shut: ${second.why}`);
    else if (second) {
      // the rows gone since the store the receipt read, and the lines of the landing not landed, each with its texts as
-@@ -623,7 +694,9 @@ const stale = new Map();
+@@ -623,7 +695,9 @@ const stale = new Map();
      try { z = JSON.parse(gunzipSync(readFileSync(join(ZONES, f))).toString("utf8")); } catch { continue; }   // not a zone's JSON (a shard of another kind)
      if (!z || typeof z.gloss !== "object" || !z.gloss) continue;
      files += 1;
@@ -9364,11 +9764,36 @@ index 9f35dd4126..393118e630 100644
      for (const [name, col] of cols) {
        if (!col || typeof col !== "object") continue;
        tables += 1;
+@@ -692,7 +766,7 @@ else {
+         const p = await ctx.newPage();
+         const errors = [];
+         p.on("pageerror", (e) => errors.push(String(e && e.message)));
+-        await p.goto(`${tree.base}/zone.html?b=${pick.book}`, { waitUntil: "networkidle" });
++        await p.goto(`${tree.base}/zone.html?b=${pick.book}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+         // every switch that withholds a reading lifted, as the chain's second reading of a card lifts them
+         await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, STATES.lifted.keep);
+         await p.reload({ waitUntil: "networkidle" });
+@@ -784,7 +858,7 @@ else {
+           const p = await ctx.newPage();
+           const errors = [];
+           p.on("pageerror", (err) => errors.push(String(err && err.message)));
+-          await p.goto(`${tree.base}/zone.html?b=${a.book}`, { waitUntil: "networkidle" });
++          await p.goto(`${tree.base}/zone.html?b=${a.book}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+           await p.evaluate((kv) => { for (const [k2, v] of Object.entries(kv)) localStorage.setItem(k2, v); }, STATES.lifted.keep);
+           await p.reload({ waitUntil: "networkidle" });
+           await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
 diff --git a/reader/tools/check-masorah-toggle-v1.mjs b/reader/tools/check-masorah-toggle-v1.mjs
-index deea73982e..6ca4f6a966 100644
+index deea73982e..527903c317 100644
 --- a/reader/tools/check-masorah-toggle-v1.mjs
 +++ b/reader/tools/check-masorah-toggle-v1.mjs
-@@ -56,6 +56,7 @@ import { defaultZoneUrl, zonesServed } from "./zones-on-disk-v1.mjs";
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card
+ // GUARDS: masorah-toggle-rule-v1-the-pointing-is-kept-the-gate-or-lifted-and-the-page-never-changes
+ //
+ // THE POINTING TOGGLE, PRESSED.
+@@ -56,6 +57,7 @@ import { defaultZoneUrl, zonesServed } from "./zones-on-disk-v1.mjs";
  import { onlyLeaders } from "./place-leaders-v1.mjs";
  import { readFileSync, existsSync } from "node:fs";
  import { gunzipSync } from "node:zlib";
@@ -9376,7 +9801,7 @@ index deea73982e..6ca4f6a966 100644
  
  let bad = 0;
  const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
-@@ -67,8 +68,8 @@ const ZONE = zonesServed().find((z) => {
+@@ -67,8 +69,8 @@ const ZONE = zonesServed().find((z) => {
  });
  if (!ZONE) { console.log("SKIPPED — no served zone carries the lattice layer, so check-masorah-toggle-v1 has nothing to press"); process.exit(3); }
  // the sidecar must carry the row-level leader this toggle reads
@@ -9387,7 +9812,25 @@ index deea73982e..6ca4f6a966 100644
  
  const BASE = (defaultZoneUrl()).split("?")[0];
  const b = await pw.chromium.launch(launchOptions());
-@@ -224,7 +225,7 @@ check("M4  the line under the word is the sidecar's filter leader (o.l) at its p
+@@ -79,7 +81,7 @@ const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+ // has its own check (check-line-reads-the-place-v1). A stored choice is kept.
+ await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); } catch { /* a device that remembers nothing still reads */ } });
+ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
++await p.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+ await p.waitForSelector("section.seg .he-text .wb");
+ await p.waitForTimeout(600);
+ console.log(`— ${ZONE} —`);
+@@ -200,7 +202,7 @@ check("M4  the line under the word is the sidecar's filter leader (o.l) at its p
+     await ctx.addInitScript((off) => { try { localStorage.setItem("fh.def.order", "oldest"); localStorage.setItem("fh.sources.off", JSON.stringify(off)); } catch { /* a device that remembers nothing still reads */ } }, ids);
+     const q = await ctx.newPage();
+     q.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-    await q.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
++    await q.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+     await q.waitForSelector("section.seg .he-text .wb");
+     await q.waitForTimeout(600);
+     r = await q.evaluate(async (i) => {
+@@ -224,7 +226,7 @@ check("M4  the line under the word is the sidecar's filter leader (o.l) at its p
      ? norm(r.line) === norm(la[0]) && !!pressed && norm(pressed.t) === norm(la[0])
      : r.bare);
    check("M4b the filter's leader names its carriers, and with every one switched off the line reads the filter's own alternate (o.la) and the card opens pressed on it, or goes bare where none remains",
@@ -9585,6 +10028,34 @@ index 3d1a7411ab..c6b9d9c5a9 100644
 +check("O4  the witnessed orders ride in the sidecar the zone names, whole, over the store its line was read from", o4.length === 0 && sidecars > 0, o4.length ? `${o4.length} · ${o4.slice(0, 3).join(" | ")}` : sidecars ? "" : "no zone on this disk carries one");
  console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
  process.exit(bad ? 1 : 0);
+diff --git a/reader/tools/check-overlays-v1.mjs b/reader/tools/check-overlays-v1.mjs
+index 49b0d8508e..950074ada9 100644
+--- a/reader/tools/check-overlays-v1.mjs
++++ b/reader/tools/check-overlays-v1.mjs
+@@ -1,4 +1,5 @@
+ // RUN: page
++// TABLED: spelling-card
+ // check-overlays-v1 · an overlay's rows are rows like the store's, and its chips switch them
+ //
+ // GUARDS: overlay-rule-v2-an-overlay-row-is-a-row-like-the-stores
+@@ -93,7 +94,7 @@ const CHIPS = '.rail .row[data-toggle="sources"] .dfp[data-ids], #kindsRow .kind
+ 
+ // (each pass keeps the chips on the device, which the page reads under ?rail=all alone since ship 32: the pass opens there)
+ const pass = async (state) => {
+-  await p.goto(`${BASE}?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
++  await p.goto(`${BASE}?b=${BOOK}&rail=all&card=spelling`, { waitUntil: "networkidle" });
+   await p.evaluate(({ ovs, ids, off, ver, kinds }) => {
+     for (const id of ovs) localStorage.removeItem(`fh.overlay.${id}`);
+     // a reader who has seen the resting-off defaults (source-defaults-rule-v1)
+@@ -177,7 +178,7 @@ check("O5  the line under every word is the same on and off", diffLines === 0 &&
+ const pick = on.cards.findIndex((c) => c.ov.some(Boolean));
+ if (pick < 0) check("O6  an overlay's reading names its overlay in the card", false, `no overlay reading among the first ${SAMPLE} cards of ${BOOK}`);
+ else {
+-  await p.goto(`${BASE}?b=${BOOK}&rail=all`, { waitUntil: "networkidle" });
++  await p.goto(`${BASE}?b=${BOOK}&rail=all&card=spelling`, { waitUntil: "networkidle" });
+   await p.evaluate(({ ver, kinds }) => { localStorage.setItem("fh.sources.defaults", ver); localStorage.setItem("fh.sources.off", "[]"); if (kinds) localStorage.setItem("fh.kinds", kinds); }, { ver: DEFAULTS_VER, kinds: KINDS_OPEN });
+   await p.reload({ waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
 diff --git a/reader/tools/check-page-agrees-with-store-v1.mjs b/reader/tools/check-page-agrees-with-store-v1.mjs
 index 32b34d34d3..28e8ed3577 100644
 --- a/reader/tools/check-page-agrees-with-store-v1.mjs
@@ -9598,6 +10069,45 @@ index 32b34d34d3..28e8ed3577 100644
  //
  import { execFileSync } from "node:child_process";
  import { readFileSync, mkdtempSync } from "node:fs";
+diff --git a/reader/tools/check-piece-class-v1.mjs b/reader/tools/check-piece-class-v1.mjs
+index b9f6c674b0..a2d3eb9bf3 100644
+--- a/reader/tools/check-piece-class-v1.mjs
++++ b/reader/tools/check-piece-class-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card pieces
+ // GUARDS: piece-class-rule-v1-a-one-letter-piece-is-asked-as-a-prefix-or-a-suffix-under-the-pointing
+ //
+ // THE POINTING STANDS FOR A PIECE TOO (the owner, 2026-11-06: the pointing
+@@ -107,7 +108,7 @@ const openPiece = async (w, masorah) => {
+   await ctx.addInitScript((m) => { try { localStorage.clear(); if (m) { localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", m); } } catch { /* fresh reader */ } }, masorah || null);
+   const p = await ctx.newPage();
+   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-  await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${w.slug}&at=${encodeURIComponent(w.label)}`, { waitUntil: "networkidle", timeout: 90000 });
++  await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${w.slug}&card=spelling&rail=all&pieces=on&at=${encodeURIComponent(w.label)}`, { waitUntil: "networkidle", timeout: 90000 });
+   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+   await p.waitForTimeout(900);
+   const r = await p.evaluate(async ({ s, piece }) => {
+diff --git a/reader/tools/check-piece-store-v1.mjs b/reader/tools/check-piece-store-v1.mjs
+index 12d6689f23..d63861bfa9 100644
+--- a/reader/tools/check-piece-store-v1.mjs
++++ b/reader/tools/check-piece-store-v1.mjs
+@@ -1,4 +1,5 @@
+ // RUN: page
++// TABLED: spelling-card pieces
+ // THE PIECE STORE SERVED (Moses, FOR-ELIJAH-v77, 2026-10-17; the owner,
+ // 2026-10-16: "each piece in the + sign is RMD (r pill, M license, D
+ // definition)"; "share the record, never share the claim"; "no default
+@@ -245,7 +246,7 @@ const pills = () => p.evaluate(() => [...document.querySelectorAll("#hud .band.b
+ const press = async (sel, t, nth = 0) => { const ok = await p.evaluate(({ sel, t, nth }) => { const xs = [...document.querySelectorAll(sel)].filter((y) => y.textContent.trim() === t); const x = xs[nth]; if (x) x.click(); return !!x; }, { sel, t, nth }); await p.waitForTimeout(1100); return ok; };
+ const CUT = "#hud .b-cut .s-pills button, #hud .b-chain .s-pills button", CELL = "#hud .b-cell .s-pills button";
+ const land = async (book, at, query = "") => {
+-  await p.goto(`${BASE}?b=${book}${query}#${at}`, { waitUntil: "networkidle" });
++  await p.goto(`${BASE}?b=${book}&card=spelling&pieces=on${query}#${at}`, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   const t0 = Date.now(); while (Date.now() - t0 < 15000 && !(await p.$("#hud .r-pills button"))) await p.waitForTimeout(100);
+   await p.waitForTimeout(700);
 diff --git a/reader/tools/check-place-card-one-place-v1.mjs b/reader/tools/check-place-card-one-place-v1.mjs
 index a20ff0bf5e..ee1cea48fd 100644
 --- a/reader/tools/check-place-card-one-place-v1.mjs
@@ -9743,11 +10253,38 @@ index a20ff0bf5e..ee1cea48fd 100644
  
  
  console.log(bad ? `\n${bad} failing` : "\nthe place card is drawn by one block, and both pages carry it");
+diff --git a/reader/tools/check-pointing-gate-v1.mjs b/reader/tools/check-pointing-gate-v1.mjs
+index 370a0f834c..bbc916209f 100644
+--- a/reader/tools/check-pointing-gate-v1.mjs
++++ b/reader/tools/check-pointing-gate-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card pieces
+ // GUARDS: stem-family-rule-v2-a-reading-of-another-stem-is-one-whose-stems-share-no-family-with-the-words
+ // GUARDS: unpointed-row-rule-v1-a-row-its-source-does-not-point-qualifies-for-no-pointing-and-rests-held-back-where-the-gate-acts
+ //
+@@ -184,7 +185,7 @@ const open = async (w, masorah, wholeForm = false) => {
+   await ctx.addInitScript((m) => { try { localStorage.clear(); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); if (m) localStorage.setItem("fh.masorah", m); } catch { /* fresh reader */ } }, masorah || null);
+   const p = await ctx.newPage();
+   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-  await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${w.zone}&at=${encodeURIComponent(w.label)}`, { waitUntil: "networkidle", timeout: 90000 });
++  await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${w.zone}&card=spelling&rail=all&pieces=on&at=${encodeURIComponent(w.label)}`, { waitUntil: "networkidle", timeout: 90000 });
+   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+   await p.waitForTimeout(900);
+   const r = await p.evaluate(async ({ s, label, wholeForm }) => {
 diff --git a/reader/tools/check-pointing-grade-v1.mjs b/reader/tools/check-pointing-grade-v1.mjs
-index c419b3d3aa..f00756c726 100644
+index c419b3d3aa..4f07dd6bd8 100644
 --- a/reader/tools/check-pointing-grade-v1.mjs
 +++ b/reader/tools/check-pointing-grade-v1.mjs
-@@ -54,7 +54,7 @@ import { vowelForm, textForm, isPointed, rowCarriesHeadwords, gradeRow, heldByPo
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card
+ // GUARDS: pointing-grade-rule-v5-a-row-is-graded-by-its-own-headwords-a-shureq-is-a-vowel-neither-a-word-initial-dagesh-lene-nor-the-qatan-mark-is-a-pointing-and-the-texts-word-reads-without-the-dagesh-joining-it-to-the-word-before
+ // GUARDS: unpointed-row-rule-v1-a-row-its-source-does-not-point-qualifies-for-no-pointing-and-rests-held-back-where-the-gate-acts
+ //
+@@ -54,7 +55,7 @@ import { vowelForm, textForm, isPointed, rowCarriesHeadwords, gradeRow, heldByPo
  import { openRouteStore, factsOf } from "./gloss-store-v1.mjs";
  import { placeEntry, bdbEntriesAt, entryVerdict } from "./entry-gate-v1.mjs";
  import { nameWithheld } from "./names-gate-v1.mjs";
@@ -9756,7 +10293,16 @@ index c419b3d3aa..f00756c726 100644
  import { defaultZoneUrl, zonesServed } from "./zones-on-disk-v1.mjs";
  import { recountBook } from "./emit-pointing-grade-recount-v1.mjs";
  
-@@ -211,9 +211,9 @@ const overlayRowsFor = (key) => OVERLAYS.flatMap(({ id, ix }) => {
+@@ -188,7 +189,7 @@ const BASE = defaultZoneUrl().split("?")[0];
+ const b = await pw.chromium.launch(launchOptions());
+ const p = await b.newPage({ viewport: { width: 412, height: 915 } });
+ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
++await p.goto(`${BASE}?b=${ZONE}&card=spelling`, { waitUntil: "networkidle" });
+ await p.waitForSelector("section.seg .he-text .wb");
+ await p.waitForTimeout(600);
+ console.log(`— ${ZONE} · store ${store.index.schema_version} ${store.index.store_version} —`);
+@@ -211,9 +212,9 @@ const overlayRowsFor = (key) => OVERLAYS.flatMap(({ id, ix }) => {
  // row its source does not point, or no grade reaches, is held back (n), each counted apart (unpointed-row-rule-v1)
  const expectFor = (s, off, at) => {
    const gr = side.grades[s]; const lat = gr && side.routes[gr.k]; const rows = gr ? (store.routesFor(gr.k) || []) : [];
@@ -9768,6 +10314,150 @@ index c419b3d3aa..f00756c726 100644
    const place = at && at.tags ? placeEntry(at.tags) : null;
    const facts = admitted.map(factsOf);
    const bdbHere = place ? bdbEntriesAt(place, facts) : null;
+diff --git a/reader/tools/check-proper-name-v1.mjs b/reader/tools/check-proper-name-v1.mjs
+index 37650b25d7..b6ca063b7f 100644
+--- a/reader/tools/check-proper-name-v1.mjs
++++ b/reader/tools/check-proper-name-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card
+ // GUARDS: proper-name-rule-v1-a-name-leads-with-the-name-when-the-witness-reading-the-place-and-the-entry-it-belongs-to-name-it-alike
+ // LEDGER: -
+ // no frame letter. A check reads the zones and the page and judges them; it
+@@ -136,7 +137,7 @@ const openNamed = async (ctx) => {
+   const p = await ctx.newPage();
+   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+   // (the order and the sources switched off are kept on the device, which the page reads under ?rail=all alone, ship 32)
+-  await p.goto(`${url}${url.includes("?") ? "&" : "?"}rail=all`, { waitUntil: "networkidle", timeout: 60000 });
++  await p.goto(`${url}${url.includes("?") ? "&" : "?"}rail=all&card=spelling`, { waitUntil: "networkidle", timeout: 60000 });
+   await p.waitForSelector("section.seg .he-text .wb", { timeout: 30000 });
+   await p.waitForTimeout(800);
+   // every section built: the name is sought on its own, outside any run (a
+diff --git a/reader/tools/check-read-form-offsets-v1.mjs b/reader/tools/check-read-form-offsets-v1.mjs
+index b59035777e..a25d821b5d 100644
+--- a/reader/tools/check-read-form-offsets-v1.mjs
++++ b/reader/tools/check-read-form-offsets-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card pieces
+ // GUARDS: read-form-offsets-rule-v1-a-read-forms-piece-without-letters-takes-the-lanes-alignment-or-none
+ //
+ // THE READ FORM'S PIECES ANSWER THEIR OWN BLOCKS (the corpus lane's v108,
+@@ -111,7 +112,7 @@ const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
+ await ctx.addInitScript(() => { try { localStorage.clear(); } catch { /* a fresh reader */ } });
+ const p = await ctx.newPage();
+ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${found.book}&at=${encodeURIComponent(found.label)}`, { waitUntil: "networkidle", timeout: 90000 });
++await p.goto(`${BASE}${BASE.includes("?") ? "&" : "?"}b=${found.book}&card=spelling&pieces=on&at=${encodeURIComponent(found.label)}`, { waitUntil: "networkidle", timeout: 90000 });
+ await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+ await p.waitForTimeout(900);
+ const r = await p.evaluate(async ({ label, n, block }) => {
+diff --git a/reader/tools/check-read-words-v1.mjs b/reader/tools/check-read-words-v1.mjs
+index e4b0f4ce72..664970df14 100644
+--- a/reader/tools/check-read-words-v1.mjs
++++ b/reader/tools/check-read-words-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: spelling-card pieces
+ // GUARDS: read-words-rule-v1-each-read-word-of-a-read-form-of-several-words-carries-its-own-entry-and-the-place-reads-their-pieces
+ // LEDGER: -
+ // no frame letter. A check reads the list's pin, the zones, the store and
+@@ -381,7 +382,7 @@ if (at.length) {
+         const p = await ctx.newPage();
+         const errors = [];
+         p.on("pageerror", (e) => errors.push(String(e && e.message)));
+-        await p.goto(`${tree.base}/zone.html?b=${book}`, { waitUntil: "networkidle" });
++        await p.goto(`${tree.base}/zone.html?b=${book}&card=spelling&pieces=on`, { waitUntil: "networkidle" });
+         const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);
+         if (!drew) { lineFaults.push(`${book}: the page drew no word within a minute${errors.length ? ` (it threw: ${errors[0]})` : ""}`); cardFaults.push(`${book}: the page drew no word`); continue; }
+         // the lines first, as the page rests: nothing pressed yet
+diff --git a/reader/tools/check-readers-faults-cards-v1.mjs b/reader/tools/check-readers-faults-cards-v1.mjs
+index 447fa88340..c1e0dbae23 100644
+--- a/reader/tools/check-readers-faults-cards-v1.mjs
++++ b/reader/tools/check-readers-faults-cards-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: spelling-card pieces
+ // LEDGER: -
+ // no frame letter. A check opens the page and reads what it draws; it is not the ledger for anything.
+ //
+@@ -104,7 +105,7 @@ const law = async (id, text, run) => {
+ 
+ // C2 (finding 2). Ruth 1:2 word 3: the pill «Elimelech», then the first witness of its record, close, open again.
+ await law("C2", "a reading chosen through its witness line is the pill its card opens on again", async (keep) => {
+-  const { ctx, p } = await openPage("b=ruth"); keep(ctx);
++  const { ctx, p } = await openPage("b=ruth&card=spelling"); keep(ctx);
+   const src = wordSrc("1:2", 3);
+   await pressWord(p, src); await pillsArrive(p);
+   // a pill the card does not open on, whose record carries a witness line: the first such
+@@ -135,7 +136,7 @@ if (!ONLY || ONLY.has("C4")) console.log("  --  C4  a dictionary shard that fail
+ // C9 (finding 9). Ruth 1:1 word 4, the whole panel drawn: the whole-form division (no dictionary gives the form
+ // whole), then the switch «names: as sound».
+ await law("C9", "a switch pressed over a block that has no reading draws no other block's notes", async (keep) => {
+-  const { ctx, p } = await openPage("b=ruth&rail=all"); keep(ctx);
++  const { ctx, p } = await openPage("b=ruth&rail=all&card=spelling&pieces=on"); keep(ctx);
+   await openRail(p);
+   await pressWord(p, wordSrc("1:1", 4)); await pillsArrive(p);
+   const band = () => p.evaluate(() => { const r = document.querySelector("#hud > .rows .b-read"); return r ? { pills: r.querySelectorAll(".r-pills button").length, notes: [...r.querySelectorAll(":scope > p.kq-role")].map((x) => x.textContent.slice(0, 70)), says: [...r.querySelectorAll(":scope > p:not(.r-label):not(.kq-role):not(.r-dflt):not(.r-piece):not(.r-wait)")].map((x) => x.textContent.slice(0, 60)).join(" / ") } : null; });
+@@ -160,7 +161,7 @@ await law("C9", "a switch pressed over a block that has no reading draws no othe
+ // C10 (finding 10, first half). Genesis 35:7 words 6 to 8, a run that names a run inside it: the division of two
+ // blocks, its block of two words, a reading on it that the card did not open on.
+ await law("C10", "a reading pressed on a block of several words of a run is what the run's line reads", async (keep) => {
+-  const { ctx, p } = await openPage("b=genesis", { label: "35:7" }); keep(ctx);
++  const { ctx, p } = await openPage("b=genesis&card=spelling&pieces=on", { label: "35:7" }); keep(ctx);
+   const src = wordSrc("35:7", 6);
+   const rest = await lineUnder(p, src);
+   await pressWord(p, src);
+diff --git a/reader/tools/check-readers-faults-rail-v1.mjs b/reader/tools/check-readers-faults-rail-v1.mjs
+index 7619e86a6b..5c4c767645 100644
+--- a/reader/tools/check-readers-faults-rail-v1.mjs
++++ b/reader/tools/check-readers-faults-rail-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: other-lines word-senses
+ // LEDGER: -
+ // no frame letter. A check opens the page and reads what it draws; it is not the ledger for anything.
+ //
+@@ -112,7 +113,7 @@ const pickThenReset = async (p, label, n) => {
+ 
+ // ---- F9 --------------------------------------------------------------------------------------------------------
+ await law("F9", "the rail's one line says switched off what the fold's own line says, at a fresh load and with a chip of several ledger ids off", async (keep) => {
+-  const { p, ctx } = await load("b=obadiah"); keep(ctx);
++  const { p, ctx } = await load("b=obadiah&rail=all"); keep(ctx);
+   const read = () => p.evaluate(() => {
+     const chips = [...document.querySelectorAll("#sourcesRow .src-row")];
+     const rail = ((document.querySelector('#railNow b[data-toggle="sources"]') || {}).textContent || "").trim();
+@@ -141,7 +142,7 @@ await law("F9", "the rail's one line says switched off what the fold's own line
+ 
+ // ---- F4 --------------------------------------------------------------------------------------------------------
+ await law("F4", "the box on a whole-source line switches its source off and on as its chip does, and the panel being read stays open", async (keep) => {
+-  const { p, ctx } = await load("b=obadiah"); keep(ctx);
++  const { p, ctx } = await load("b=obadiah&rail=all"); keep(ctx);
+   await p.evaluate(() => { document.getElementById("rail").open = true; });
+   const keys = await p.evaluate(() => [...document.querySelectorAll("#sourcesRow .src-open")].map((x) => x.dataset.key));
+   // the first dictionary of the strip whose panel draws a live box
+@@ -220,13 +221,14 @@ await law("F15", "a word typed without its final letter shows the readings line
+ 
+ // ---- F3 --------------------------------------------------------------------------------------------------------
+ await law("F3", "(rail=all) the scribes' marks button still stands under the fold, and works, after a switch draws the rail again", async (keep) => {
+-  const { p, ctx } = await load("b=obadiah&rail=all"); keep(ctx);
++  const { p, ctx } = await load("b=obadiah&rail=all&card=spelling"); keep(ctx);
+   const marks = () => p.evaluate(() => {
+     const m = document.getElementById("marksToggle");
+     return { inPage: !!m, row: !!(m && m.closest("#railRows details.more-switches .marks-row")), shown: !!m && !m.hidden, text: m ? m.textContent : "", pressed: m ? m.getAttribute("aria-pressed") : null, on: document.body.classList.contains("marks-on") };
+   });
+   const s0 = await marks();
+-  await p.click("#sensesPill");                  // the word senses: the rail is drawn again
++  // the word senses on the rail's own row (their pill is set aside with them): the rail is drawn again
++  await p.evaluate(() => { document.getElementById("rail").open = true; const f = document.querySelector("#railRows details.more-switches"); if (f) f.open = true; const x = [...document.querySelectorAll('#railRows .row[data-toggle="senses"] button')].find((y) => y.getAttribute("aria-pressed") !== "true"); if (x) x.click(); });
+   await p.waitForTimeout(1500);
+   const s1 = await marks();
+   if (s1.inPage) {
 diff --git a/reader/tools/check-reading-place-v1.mjs b/reader/tools/check-reading-place-v1.mjs
 new file mode 100644
 index 0000000000..83114c1b74
@@ -9930,6 +10620,83 @@ index 0000000000..83114c1b74
 +await b.close(); srv.close();
 +console.log(bad ? `\n${bad} FAILED` : "\nall laws hold");
 +process.exit(bad ? 1 : 0);
+diff --git a/reader/tools/check-ruled-equals-first-paint-v1.mjs b/reader/tools/check-ruled-equals-first-paint-v1.mjs
+index f1a7ae7c39..c9e42a2327 100644
+--- a/reader/tools/check-ruled-equals-first-paint-v1.mjs
++++ b/reader/tools/check-ruled-equals-first-paint-v1.mjs
+@@ -1,4 +1,5 @@
+ // RUN: page
++// TABLED: pieces
+ // A RULED CELL IS THE CELL THE PAGE DRAWS FOR THAT READING (the owner,
+ // 2026-10-17: "the default serve is specialized or hand selected and in the
+ // systems after you dive in such as selected gloss it immediately relies on
+@@ -45,7 +46,7 @@ for (const [mode, dflt] of [["he", null], ["en", null], ["he", "ubs"]]) {
+   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+   await p.addInitScript((mode) => { try { localStorage.clear(); if (mode === "en") localStorage.setItem("fh.mode", "en"); } catch { /* fresh reader */ } }, mode);
+   // (the English reader asked by the address: a choice kept on the device is read under ?rail=all alone, ship 32)
+-  const asked = [dflt ? `default=${dflt}` : "", mode === "en" ? "mode=en" : ""].filter(Boolean).join("&");
++  const asked = ["pieces=on", dflt ? `default=${dflt}` : "", mode === "en" ? "mode=en" : ""].filter(Boolean).join("&");
+   await p.goto(asked ? `${URL}${URL.includes("?") ? "&" : "?"}${asked}` : URL, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   // every line stands as the sources in force draw it once the page says so (window.__default.ready): at once at
+diff --git a/reader/tools/check-rulings-under-sources-v1.mjs b/reader/tools/check-rulings-under-sources-v1.mjs
+index 496866139e..193736486d 100644
+--- a/reader/tools/check-rulings-under-sources-v1.mjs
++++ b/reader/tools/check-rulings-under-sources-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: pieces spelling-card other-lines
+ // GUARDS: default-picks-rule-v1-each-source-prints-its-own-pick-and-the-source-that-fills-most-of-what-it-leaves-is-its-second
+ // GUARDS: ruled-reading-stands-rule-v1-a-reading-the-reader-ruled-stays-on-the-card-wherever-the-ruling-stands-whatever-its-points
+ // LEDGER: -
+@@ -537,7 +538,7 @@ try {
+     const passed = [];
+     for (const [query, forms] of [["", divisionWorks.slice(0, 12)], ["&kinds=open", divisionWorks]]) {
+       for (const dw of forms) {
+-        ({ ctx, p } = await open(dw.b, query));
++        ({ ctx, p } = await open(dw.b, `&card=spelling&pieces=on${query}`));
+         await openCard(p, dw.A.at);
+         how = await pressWhole(p);
+         c0 = await still(p);
+@@ -548,7 +549,7 @@ try {
+       if (found) break;
+     }
+     const { b, A, B } = found || divisionWorks[divisionWorks.length - 1];
+-    if (!found) ({ ctx, p } = await open(b));
++    if (!found) ({ ctx, p } = await open(b, "&card=spelling&pieces=on"));
+     await shut(p);
+     const ruled = await lineOf(p, A.at), atB = await lineOf(p, B.at);
+     const legs = [];
+@@ -620,7 +621,7 @@ try {
+     let release = () => {};
+     const held = new Promise((r) => { release = r; });
+     let heldBack = 0;
+-    const { ctx, p } = await open(b);
++    const { ctx, p } = await open(b, "&card=spelling&pieces=on");
+     await p.route(`**/data/route-store/shards/${shard}.bin*`, async (r) => { heldBack += 1; await held; await r.continue().catch(() => {}); });
+     await openCard(p, A.at);
+     const how = await pressWhole(p);
+diff --git a/reader/tools/check-run-card-forms-v1.mjs b/reader/tools/check-run-card-forms-v1.mjs
+index 64b0e4597d..f49782a6b7 100644
+--- a/reader/tools/check-run-card-forms-v1.mjs
++++ b/reader/tools/check-run-card-forms-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card pieces
+ // GUARDS: megacompspan-rule-v1-one-maqaf-run-one-card, weld-forms-rule-v1-a-joined-run-is-offered-in-every-form-a-source-published-and-in-no-form-it-did-not
+ //
+ // A MAQAF RUN'S CARD HOLDS ITS LATTICE: AS WRITTEN, JOINED, AND WORD BY WORD.
+@@ -113,7 +114,7 @@ await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("
+ // anymore thats a subtoggle"); it leads wherever TAHOT reads the word, and it
+ // has its own check (check-line-reads-the-place-v1). A stored choice is kept.
+ await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); } catch { /* a device that remembers nothing still reads */ } });
+-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
++await p.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all&pieces=on`, { waitUntil: "networkidle" });
+ await p.waitForSelector("section.seg .he-text .wb");
+ await p.evaluate(async () => { let g = 0; while (g < 4000) { const n = document.querySelector("section.seg.seg-wait"); if (!n) break; n.scrollIntoView({ block: "center" }); await new Promise((r) => setTimeout(r, 5)); g += 1; } });
+ 
 diff --git a/reader/tools/check-same-product-v1.mjs b/reader/tools/check-same-product-v1.mjs
 index 85c55ca45c..ded6c13210 100644
 --- a/reader/tools/check-same-product-v1.mjs
@@ -10497,10 +11264,17 @@ index 1296b4f4e8..7c7dd4af04 100644
    }
    check("G4  no witnessed entry opens with Strong's sign where the key's pool at rest holds a plain reading, and each column's receipt types for the sign the refusals the shipped input gives, and off the scope none",
 diff --git a/reader/tools/check-source-switch-v1.mjs b/reader/tools/check-source-switch-v1.mjs
-index 3674be3d0c..3e13444ce9 100644
+index 3674be3d0c..3fadf53a45 100644
 --- a/reader/tools/check-source-switch-v1.mjs
 +++ b/reader/tools/check-source-switch-v1.mjs
-@@ -44,6 +44,7 @@ import { onlyLeaders } from "./place-leaders-v1.mjs";
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card
+ // GUARDS: source-switch-rule-v1-a-reading-remembers-who-carried-it
+ // GUARDS: source-short-names-rule-v1-a-shelf-chip-wears-a-short-name-this-record-keeps-and-the-full-name-on-press
+ //
+@@ -44,6 +45,7 @@ import { onlyLeaders } from "./place-leaders-v1.mjs";
  import { lineOfPill } from "./card-readings-v1.mjs";
  import { readFileSync, existsSync, readdirSync } from "node:fs";
  import { gunzipSync } from "node:zlib";
@@ -10508,7 +11282,7 @@ index 3674be3d0c..3e13444ce9 100644
  
  let bad = 0;
  const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
-@@ -56,7 +57,7 @@ for (const z of zonesServed()) {
+@@ -56,7 +58,7 @@ for (const z of zonesServed()) {
  if (!ZONE) { console.log("SKIPPED — no served zone carries the source switches' receipt; run tools/regloss-zone.mjs"); process.exit(3); }
  const rec = zone.emitted_from.toggles.sources;
  // the lattice sidecar, for what the line reads under the default pointing
@@ -10517,11 +11291,27 @@ index 3674be3d0c..3e13444ce9 100644
  const spanJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/u, "");
  // WHAT THE LINE READS AND WHO CARRIES IT, for a word standing alone under
  // "oldest first" with the pointing kept ("only", the default): a graded
+@@ -110,7 +112,7 @@ await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) l
+ // check-line-reads-the-place-v1)
+ await p.addInitScript(() => { try { if (!localStorage.getItem("fh.signs")) localStorage.setItem("fh.signs", "printed"); } catch { /* a device that remembers nothing still reads */ } });
+ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+-await p.goto(`${BASE}?b=${ZONE}`, { waitUntil: "networkidle" });
++await p.goto(`${BASE}?b=${ZONE}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+ await p.waitForSelector("section.seg .he-text .wb");
+ await p.waitForTimeout(600);
+ console.log(`— ${ZONE} —`);
 diff --git a/reader/tools/check-span-grade-v1.mjs b/reader/tools/check-span-grade-v1.mjs
-index cd00e8e370..0adefac248 100644
+index cd00e8e370..934d4ddb87 100644
 --- a/reader/tools/check-span-grade-v1.mjs
 +++ b/reader/tools/check-span-grade-v1.mjs
-@@ -16,8 +16,8 @@
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: spelling-card spans-by-letters
+ // GUARDS: span-grade-rule-v1-a-joined-reading-with-no-pointing-or-pointed-otherwise-where-step-tags-its-words-as-separate-entries-rests-held-back, span-line-rule-v1-a-pointer-leads-no-joined-line-and-under-only-nor-does-a-row-its-place-holds-back, span-order-rule-v1-a-span-row-is-ordered-as-every-row-is-the-tier-before-1940-the-year-then-the-rank
+ // LEDGER: -
+ // no frame letter. A check reads the pin, the span store, the zones and the
+@@ -16,8 +17,8 @@
  //
  // What is held here, each recomputed and none read from a tool's receipt:
  //
@@ -10532,7 +11322,7 @@ index cd00e8e370..0adefac248 100644
  //       and the rule by the pin's figures, and its second count agrees with
  //       that list
  //   G2  the list recounted: one line per place, every row graded same, same
-@@ -53,13 +53,17 @@
+@@ -53,13 +54,17 @@
  //   G8  the line's row: on each book opened, for every key of its file, the
  //       row a joined line over the key reads (window.__spanLine) is the first
  //       of the key's resting rows that is no pointer (form_of): a pointer never
@@ -10552,7 +11342,7 @@ index cd00e8e370..0adefac248 100644
  //
  // The places are found in the data, never named: the four cards are the
  // pin's (named_cards), and the silent one is the first the data gives.
-@@ -77,6 +81,7 @@ import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
+@@ -77,6 +82,7 @@ import { readPinned, readPinnedLines, PinFault } from "./pinned-v1.mjs";
  import { numberOf } from "./entry-gate-v1.mjs";
  import { openRouteStore, factsOf } from "./gloss-store-v1.mjs";
  import { readKinds, restsOffOf } from "./dictionary-kinds-v1.mjs";
@@ -10560,7 +11350,7 @@ index cd00e8e370..0adefac248 100644
  import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
  import { serveTree } from "./serve-tree-v1.mjs";
  
-@@ -106,7 +111,9 @@ let lines = [], laneReceipt = null, laneVerify = null;
+@@ -106,7 +112,9 @@ let lines = [], laneReceipt = null, laneVerify = null;
      laneReceipt = JSON.parse(readPinned(join(folder, pin.receipt.file), pin.receipt).toString("utf8"));
      for (const b of pin.beside || []) { const bytes = readPinned(join(folder, b.file), b); if (/^verify-receipt/u.test(b.file)) laneVerify = JSON.parse(bytes.toString("utf8")); }
    } catch (e) { if (e instanceof PinFault) faults.push(e.message); else throw e; }
@@ -10571,7 +11361,16 @@ index cd00e8e370..0adefac248 100644
    if (laneReceipt && (!out || out.sha256 !== pin.list.sha256 || out.bytes !== pin.list.bytes || out.lines !== pin.list.lines)) faults.push("the lane's receipt names another list than the pin's");
    if (laneReceipt && (laneReceipt.rule || {}).sha256 !== pin.rule.sha256) faults.push("the lane's receipt names another rule than the pin's");
    if (!laneVerify || laneVerify.verdict !== "AGREE" || ((laneVerify.checked || {}).list || {}).sha256 !== pin.list.sha256) faults.push("the lane's second count does not agree with the pin's list");
-@@ -344,9 +351,11 @@ else if (cards.length) {
+@@ -322,7 +330,7 @@ else if (cards.length) {
+     const errors = [];
+     page.on("pageerror", (e) => errors.push(e.message));
+     await page.addInitScript((m) => { try { localStorage.clear(); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", m); } catch { /* a fresh reader */ } }, masorah);
+-    await page.goto(`${tree.base}/zone.html?b=${book}${query}`, { waitUntil: "networkidle" });
++    await page.goto(`${tree.base}/zone.html?b=${book}&card=spelling&rail=all${query}`, { waitUntil: "networkidle" });
+     await page.waitForSelector("section.seg .he-text .wb");
+     return { page, errors };
+   };
+@@ -344,9 +352,11 @@ else if (cards.length) {
              g8.keys += 1;
              if (!a) { g8.faults.push(`${book} ${k}: the page answers nothing for the line's row`); return; }
              const formOf = new Set(books.get(book).file.keys[k].filter((r) => r.form_of).map((r) => r.row_id));
@@ -10585,7 +11384,7 @@ index cd00e8e370..0adefac248 100644
            });
          }
          if (errors.length) (m === "only" ? g6 : g7).push({ ok: false, say: `${book}: page error ${errors[0]}` });
-@@ -410,10 +419,10 @@ else if (cards.length) {
+@@ -410,10 +420,10 @@ else if (cards.length) {
          const groups = new Map();
          for (const r of books.get(book).file.keys[c.pl.key] || []) {
            if (shut(book, r)) continue;
@@ -10598,7 +11397,7 @@ index cd00e8e370..0adefac248 100644
          const pills = keep.pool.map(stopless), judged = pills.length > 1 && keep.ov.length === pills.length && keep.ov.every((x) => x === "span-store") && pills.length === order.length;
          g9.push({ judged, ok: !judged || JSON.stringify(pills) === JSON.stringify(order), say: `${at}: ${!judged ? (pills.length > 1 ? "another store's row carries a reading too, not judged" : "one reading, nothing to order") : JSON.stringify(pills) === JSON.stringify(order) ? `${pills.length} pills in the page's order` : `pills ${pills.join(" | ")} against the page's order ${order.join(" | ")}`}` });
          // the named reading stands under «keep» where a row of the place that rests open prints it, and is absent
-@@ -427,7 +436,7 @@ else if (cards.length) {
+@@ -427,7 +437,7 @@ else if (cards.length) {
    } finally { await browser.close().catch(() => {}); await tree.close(); }
    check("G6  under «only» the run's joined rung leaves out every reading only the place's held rows print, keeps every reading a kept row prints, and counts what it held back by why; the named reading as the pin names it", g6.length > 0 && g6.every((x) => x.ok), g6.map((x) => x.say).join(" ‖ "));
    check("G7  under «keep» the same cards hold nothing back, and every reading the place holds back stands", g7.length > 0 && g7.every((x) => x.ok), g7.map((x) => x.say).join(" ‖ "));
@@ -10608,10 +11407,16 @@ index cd00e8e370..0adefac248 100644
    check("G9  under «keep» a span card's pills stand in the page's order, as every row's: the tier before 1940, the dated first, the year, then the rank", g9.some((x) => x.judged) && g9.every((x) => x.ok), g9.map((x) => x.say).join(" ‖ "));
  }
 diff --git a/reader/tools/check-span-store-v1.mjs b/reader/tools/check-span-store-v1.mjs
-index 4b1a20ec06..84d66a15d2 100644
+index 4b1a20ec06..a46b1549f1 100644
 --- a/reader/tools/check-span-store-v1.mjs
 +++ b/reader/tools/check-span-store-v1.mjs
-@@ -34,8 +34,10 @@
+@@ -1,4 +1,5 @@
+ // RUN: page
++// TABLED: spelling-card spans-by-letters
+ // THE SPAN STORE ON THE PAGE (Moses, relay v75.3; the owner: "an underline
+ // is one license defining both words"; "right, no +, in fact basically the
+ // opposite of most compspans"). Judged on disk and on the page:
+@@ -34,8 +35,10 @@
  //       with a space is a key the store holds (the second review, 2026-10-17:
  //       the chain at Genesis 18:5 offered the place spaced)
  //   S6  a span card's pills stand in the page's order wherever every pill is
@@ -10624,7 +11429,7 @@ index 4b1a20ec06..84d66a15d2 100644
  //       and the lowest rank of the rows that print it. A span row is ordered
  //       as every row is (span-order-rule-v1, 16 November 2026: the corpus
  //       lane's v169, section 5, «order a span row as a store row is
-@@ -67,7 +69,8 @@
+@@ -67,7 +70,8 @@
  // card by the rows that rest open, and the line's reading by the first of
  // them, open or shut. The page must say they act where the stamp is, and
  // nowhere else. The rule is the record's (tools/dictionary-kinds-v1.mjs),
@@ -10634,7 +11439,7 @@ index 4b1a20ec06..84d66a15d2 100644
  // A RUN READS ITS WORDS (run-reads-its-words-rule-v1, call 3 of relay v189 as
  // the lead landed it, 15 November 2026): a run keeps its joined line only
  // where some word of it has no reading of its own at the place; a word's own
-@@ -80,9 +83,11 @@
+@@ -80,9 +84,11 @@
  // holds an inner key written with a maqaf inside an outer written with a
  // space, where the rung's own key differs from its words joined by spaces.
  // Usage: node tools/check-span-store-v1.mjs [url] [--books <book>,<book>]
@@ -10646,7 +11451,7 @@ index 4b1a20ec06..84d66a15d2 100644
  import { gunzipSync } from "node:zlib";
  import { openRouteStore, factsOf } from "./gloss-store-v1.mjs";
  import { readKinds, restsOffOf } from "./dictionary-kinds-v1.mjs";
-@@ -124,14 +129,24 @@ const restsOff = restsOffOf(readKinds("data").rec, rix.m_sources, factsOf);
+@@ -124,14 +130,24 @@ const restsOff = restsOffOf(readKinds("data").rec, rix.m_sources, factsOf);
  const stampedAtRest = (bk) => { const f = `data/zones/${bk}.bin`; if (!existsSync(f)) return false; const z = JSON.parse(gunzipSync(readFileSync(f)).toString("utf8")); return !!(z.emitted_from && z.emitted_from.rests_off); };
  // a span row of a source under a ledger carries the page's division slots beyond the lane's seven (apply-ledger-divisions-v1, 6 November 2026)
  const ledgeredKeys = new Set(Object.keys((rix.ledgers && rix.ledgers.sources) || {}));
@@ -10672,7 +11477,7 @@ index 4b1a20ec06..84d66a15d2 100644
    places += b.places;
    if (b.placesList.length !== b.places) badRows += 1;
    for (const p of b.placesList) {
-@@ -141,8 +156,9 @@ for (const f of files) {
+@@ -141,8 +157,9 @@ for (const f of files) {
      for (const r of rows) { rowsSeen.add(r.row_id); const m = ms[r.slots[3]]; if (!m || !postures[m.licensePosture]) badM += 1; if (!slotsOk(r) || typeof r.slots[1] !== "string" || typeof r.slots[2] !== "string") badRows += 1; }
    }
  }
@@ -10684,7 +11489,16 @@ index 4b1a20ec06..84d66a15d2 100644
  check("S4  the sources the shelf lacked resolve with a licence the page knows", ["M197", "M199"].every((id) => ms[id] && postures[ms[id].licensePosture]), Object.keys(ix.m_sources).map((id) => `${id} ${ms[id].licensePosture}`).join(", "));
  // S2, S3 on the page
  const pw = await loadPlaywright();
-@@ -237,6 +253,10 @@ for (const book of BOOKS) {
+@@ -153,7 +170,7 @@ p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
+ await p.addInitScript(() => { try { localStorage.clear(); } catch { /* fresh reader */ } });
+ for (const book of BOOKS) {
+   if (!existsSync(`${DIR}/${book}.json`)) { console.log(`  --  ${book}: no span file; skipped`); continue; }
+-  await p.goto(`${BASE}?b=${book}`, { waitUntil: "networkidle" });
++  await p.goto(`${BASE}?b=${book}&card=spelling`, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb");
+   await p.evaluate(async () => { let g = 0; while (g < 4000) { const n = document.querySelector("section.seg.seg-wait"); if (!n) break; n.scrollIntoView({ block: "center" }); await new Promise((r) => setTimeout(r, 5)); g += 1; } window.scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400)); });
+   const onDisk = JSON.parse(readFileSync(`${DIR}/${book}.json`, "utf8"));
+@@ -237,6 +254,10 @@ for (const book of BOOKS) {
    const kindsSaid = r2.kindsHere === atRest;
    check(`S2  ${book}: every place laid as one cell whose ink is the key, one line from the store under a chip, one blob, but a place whose every word reads its own at the place, its line word by word`, kindsSaid && r2.laid + r2.overlapped + r2.aside === r2.places && r2.rested === r2.aside && r2.asideCell.length === 0 && r2.skipped.length === 0 && r2.absorbedLoose.length === 0 && r2.noCell.length === 0 && r2.lineBad.length === 0 && r2.chipBad.length === 0 && r2.blobBad.length === 0,
      `${r2.laid} of ${r2.places} places laid [places]${r2.overlapped ? ` (${r2.overlapped} overlapping another, as the store marks them, not laid)` : ""}${r2.aside || r2.rested ? ` · ${r2.aside} set aside at rest, no row of theirs standing (the page says ${r2.rested})` : ""}${r2.asideCell.length ? ` · A CELL WHERE NO ROW STANDS: ${r2.asideCell.slice(0, 3).join(" | ")}` : ""} · ${r2.cells} cells on the page` + (r2.inner ? ` · ${r2.inner} inside another place, a rung of its cell` : "") + (r2.absorbed.length ? ` · ${r2.absorbed.length} drawn inside a maqaf compound's cell, the line word by word (open question): ${r2.absorbed.slice(0, 3).join(" | ")}` : "") + (r2.shutLine.length ? ` · ${r2.shutLine.length} whose every row rests shut, the line its pieces: ${r2.shutLine.slice(0, 3).join(" | ")}` : "") + (r2.wordByWord.length ? ` · ${r2.wordByWord.length} whose every word reads its own at the place, the line word by word (call 3): ${r2.wordByWord.slice(0, 2).join(" | ")}` : "") + (kindsSaid ? "" : ` · the page says the dictionaries that rest shut ${r2.kindsHere ? "act" : "do not act"} here, and the zone ${atRest ? "was" : "was not"} baked at rest`) + (r2.absorbedLoose.length ? ` · LOST, no cell and no compound: ${r2.absorbedLoose.slice(0, 3).join(" | ")}` : "") + (r2.skipped.length ? ` · skipped: ${r2.skipped.slice(0, 2).join(" | ")}` : "") + (r2.noCell.length ? ` · ink: ${r2.noCell.slice(0, 2).join(" | ")}` : "") + (r2.lineBad.length ? ` · line: ${r2.lineBad.slice(0, 2).join(" | ")}` : "") + (r2.chipBad.length ? ` · no chip: ${r2.chipBad.slice(0, 2).join(" | ")}` : "") + (r2.blobBad.length ? ` · blob: ${r2.blobBad.slice(0, 2).join(" | ")}` : ""));
@@ -10695,7 +11509,7 @@ index 4b1a20ec06..84d66a15d2 100644
    // S3: the first spaced place, the first maqaf place, the first nested place, each with a row that rests open
    const file = onDisk;
    // (and, under «only», the page's default, some row the place does not hold back: span-grade-rule-v1)
-@@ -288,23 +308,28 @@ for (const book of BOOKS) {
+@@ -288,23 +309,28 @@ for (const book of BOOKS) {
      const rows = (file.keys[pl.key] || []).filter((r) => !off.has(r.slots[3]) && !(shutNow && shutRow(r)) && !heldHere(r));
      // the line reads the first row that rests open, open or shut, but a pointer (a form_of row leads no line: v169,
      // section 5) and, under «only», a row the place holds back
@@ -10731,7 +11545,7 @@ index 4b1a20ec06..84d66a15d2 100644
      // an inner place stands as a piece of a division of the outer card
      // ("outer + inner"), by its own key
      const rungsOk = pl.contains.every((k) => got.cuts.some((x) => x.t.split(" + ").includes(k)));
-@@ -317,11 +342,15 @@ for (const book of BOOKS) {
+@@ -317,11 +343,15 @@ for (const book of BOOKS) {
      const yearOf = (r) => { const y = Number.parseInt(r.slots[4], 10); return Number.isInteger(y) ? y : Infinity; };
      const byReading = new Map();
      for (const r of rows) for (const x of readingsOfRow(r)) {
@@ -10750,7 +11564,7 @@ index 4b1a20ec06..84d66a15d2 100644
      // the pool as the page sorted it, and which of its readings stand on span rows alone (the page's own words: __pool,
      // __poolOv); a reading another store's row also carries keeps that row's rank and year, and its card is not judged
      const pillOrder = (got.pool || []).map(stopless);
-@@ -330,7 +359,7 @@ for (const book of BOOKS) {
+@@ -330,12 +360,12 @@ for (const book of BOOKS) {
      r3.push({ ok, say: got.err ? `${pl.ref} ${pl.key}: ${got.err}` : `${pl.ref} ${pl.key}${pl.absorbed ? " (inside a maqaf compound's cell)" : ""}: opens on ${on ? on.t : "nothing"} · lit "${got.lit}" (the line's row: "${lineRows.length ? spanJoin(lineRows[0].slots[1]) : "none on"}") · ${wantR.filter(asPillsText).length} of ${wantR.length} readings among ${got.pills.length} pills · D ${dOk ? "a row's of the lit reading" : "not a row's"}${pl.contains.length ? ` · rungs ${pl.contains.join(",")} ${rungsOk ? "offered" : "missing"}` : ""}` });
    }
    check(`S3  ${book}: a cell's card opens on the span whole where its line reads it whole, its pills the rows' readings, the record the first row's D, an inner place a rung of the outer card; a cell whose words read their own opens on the word pressed, the place a press away`, r3.length > 0 && r3.every((x) => x.ok), r3.map((x) => x.say).join(" ‖ "));
@@ -10759,6 +11573,50 @@ index 4b1a20ec06..84d66a15d2 100644
      r6.map((x) => `${x.at}: ${!x.judged ? "another store's row carries a reading too, not judged" : x.ok ? `${x.pills.length} pills in the page's order` : `pills ${x.pills.join(" | ")} against the page's order ${x.store.join(" | ")}`}`).join(" ‖ "));
    // S5: a nested place the ink writes as one maqaf chain, its first word's card
    const chainNest = file.placesList.find((x) => !/ /u.test(x.key) && (x.contains || []).length);
+   if (chainNest) {
+-    await p.goto(`${BASE}?b=${book}#${chainNest.ref}:${chainNest.first}`, { waitUntil: "networkidle" });
++    await p.goto(`${BASE}?b=${book}&card=spelling#${chainNest.ref}:${chainNest.first}`, { waitUntil: "networkidle" });
+     await p.waitForSelector("section.seg .he-text .wb");
+     const t0 = Date.now(); while (Date.now() - t0 < 12000 && !(await p.$("#hud .s-pills button"))) await p.waitForTimeout(100);
+     await p.waitForTimeout(600);
+diff --git a/reader/tools/check-spelling-bridge-v1.mjs b/reader/tools/check-spelling-bridge-v1.mjs
+index 0eaa1ee4f4..fede9b8c48 100644
+--- a/reader/tools/check-spelling-bridge-v1.mjs
++++ b/reader/tools/check-spelling-bridge-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: pieces
+ // GUARDS: spelling-bridge-rule-v1-where-our-text-spells-a-word-otherwise-and-step-names-our-spelling-the-place-reads-steps-own-words-for-it-cut-on-our-letters
+ // LEDGER: -
+ // no frame letter. A check reads the bridge's pin, the zones, the records of
+@@ -88,7 +89,7 @@
+ //       words it; and the part with its square and angle brackets taken
+ //       out, its spaces closed and its ends trimmed, character by character,
+ //       is v1's English for the piece on v1's own line
+-//   B5  on the page as a first visit opens it, in each book the pin names a
++//   B5  on the page with a word's pieces asked for (?pieces=on), in each book the pin names a
+ //       reading of: the line under every laid place of the book is as B4
+ //       owes it; and the card opened on a named place stands on the place's
+ //       own division with its core block pressed, says the place's reading
+@@ -328,7 +329,7 @@ if (NODE_ONLY) { console.log(bad ? `\n${bad} FAILED` : "\nall checks passed (the
+         const p = await ctx.newPage();
+         const errors = [];
+         p.on("pageerror", (e) => errors.push(String(e && e.message)));
+-        await p.goto(`${tree.base}/zone.html?b=${book}`, { waitUntil: "networkidle" });
++        await p.goto(`${tree.base}/zone.html?b=${book}&pieces=on`, { waitUntil: "networkidle" });
+         const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);
+         if (!drew) { faults.push(`${book}: the page drew no word within a minute${errors.length ? ` (it threw: ${errors[0]})` : ""}`); continue; }
+         for (const x of list) {
+@@ -378,7 +379,7 @@ if (NODE_ONLY) { console.log(bad ? `\n${bad} FAILED` : "\nall checks passed (the
+     }
+   } finally { await browser.close(); await tree.close(); }
+   const due = at.filter((x) => books.includes(x.place.book)).length;
+-  check("B5  on the page as a first visit opens it, in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
++  check("B5  on the page with a word's pieces asked for (?pieces=on), in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
+     faults.length === 0 && read.lines === due && read.cards.length === NAMED.length,
+     faults.length ? `${faults.length} · ${first(faults, 4)}` : `${read.lines} lines in ${books.length} books are their place's pieces (${read.standing || 0} of them STEP's reading, which stands there) · the cards: ${read.cards.join(" · ")}`);
+ }
 diff --git a/reader/tools/check-stems-carried-v1.mjs b/reader/tools/check-stems-carried-v1.mjs
 index ca6f7f3e9f..c45344f05c 100644
 --- a/reader/tools/check-stems-carried-v1.mjs
@@ -11146,14 +12004,35 @@ index ce7ae523f7..821abca2c5 100644
 +
  console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
  process.exit(bad ? 1 : 0);
+diff --git a/reader/tools/check-strongs-hedges-v1.mjs b/reader/tools/check-strongs-hedges-v1.mjs
+index a05246b572..e4721a0725 100644
+--- a/reader/tools/check-strongs-hedges-v1.mjs
++++ b/reader/tools/check-strongs-hedges-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: spelling-card
+ // GUARDS: strongs-hedges-rule-v1-where-strongs-derivation-of-a-word-hedges-his-own-words-stand-under-his-reading-as-a-note
+ // LEDGER: -
+ // no frame letter. A check reads the ledger, the page's file, the store and
+@@ -222,7 +223,7 @@ else {
+       const p = await ctx.newPage();
+       const errors = [];
+       p.on("pageerror", (err) => errors.push(String(err && err.message)));
+-      await p.goto(`${tree.base}/zone.html?b=${pick.book}`, { waitUntil: "networkidle" });
++      await p.goto(`${tree.base}/zone.html?b=${pick.book}&card=spelling&rail=all`, { waitUntil: "networkidle" });
+       await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, STATES.lifted.keep);
+       await p.reload({ waitUntil: "networkidle" });
+       await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
 diff --git a/reader/tools/check-witnessed-order-v1.mjs b/reader/tools/check-witnessed-order-v1.mjs
-index 903f1d32ff..6c1706bb83 100644
+index 903f1d32ff..0448859975 100644
 --- a/reader/tools/check-witnessed-order-v1.mjs
 +++ b/reader/tools/check-witnessed-order-v1.mjs
-@@ -1,50 +1,54 @@
+@@ -1,50 +1,55 @@
  #!/usr/bin/env node
  // RUN: page
 -// GUARDS: witnessed-order-bake-rule-v2-three-columns-as-shipped-each-reading-with-its-own-credit-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one
++// TABLED: spelling-card
 +// GUARDS: witnessed-order-bake-rule-v3-every-entry-by-the-row-it-names-the-credit-the-lanes-the-second-readings-the-stores-at-rest-and-an-entry-whose-row-prints-only-strongs-signed-renderings-is-refused-where-the-pool-holds-a-plain-one, zone-orders-rule-v1-the-witnessed-orders-ride-in-a-sidecar-fetched-when-one-is-pressed-and-an-entry-is-named-by-its-row-never-laid-on-a-line
  // LEDGER: -
  // no frame letter. A check reads what is served and judges it; it is not the ledger for one.
@@ -11241,7 +12120,7 @@ index 903f1d32ff..6c1706bb83 100644
  //
  // THE BAKE KNOWS THE STORE'S SOURCES (as check-card-opens-on-the-line-v1 C2
  // judges it). The dictionaries beside the store sort on the card like every
-@@ -52,219 +56,190 @@
+@@ -52,219 +57,190 @@
  // of their readings is the oldest the card leads with it while the line
  // keeps the store's (Amos 1:1's בימי: Jastrow's "Bimi" before "in + days").
  // W4 asks whether the column and the card's sort agree, so it is judged with
@@ -11515,7 +12394,7 @@ index 903f1d32ff..6c1706bb83 100644
 +// THE ORDER THESE CLAIMS ARE WRITTEN AGAINST: oldest first, on the older card, with every switch drawn (?rail=all): the
 +// orders stand behind «readings matched by spelling», and the place card, where the page rests, sorts by none of them
 +await p.addInitScript(() => { try { if (!localStorage.getItem("fh.def.order")) localStorage.setItem("fh.def.order", "oldest"); localStorage.setItem("fh.card", "spelling"); } catch { /* a device that remembers nothing still reads */ } });
-+await p.goto(`${BASE}?b=${ZONE}&rail=all`, { waitUntil: "networkidle" });
++await p.goto(`${BASE}?b=${ZONE}&rail=all&card=spelling`, { waitUntil: "networkidle" });
  await p.waitForSelector("section.seg .he-text .wb");
  await p.evaluate(async () => { let g = 0; while (g < 4000) { const n = document.querySelector("section.seg.seg-wait"); if (!n) break; n.scrollIntoView({ block: "center" }); await new Promise((r) => setTimeout(r, 5)); g += 1; } window.scrollTo(0, 0); });
 +const beforePress = asked.length;
@@ -11595,6 +12474,49 @@ index 903f1d32ff..6c1706bb83 100644
  await b.close();
  console.log(bad ? `\n${bad} FAILED` : "\nall green");
  process.exit(bad ? 1 : 0);
+diff --git a/reader/tools/check-word-senses-v1.mjs b/reader/tools/check-word-senses-v1.mjs
+index bf4fc21f6d..d6e5977be8 100644
+--- a/reader/tools/check-word-senses-v1.mjs
++++ b/reader/tools/check-word-senses-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: tree
++// TABLED: word-senses spelling-card
+ // GUARDS: word-senses-rule-v1-a-word-sense-is-not-a-definition-and-prints-only-under-the-word-senses-switch-which-rests-off
+ // LEDGER: -
+ // no frame letter. A check reads the record, the overlay and the page, and judges them; it is not the ledger for one.
+@@ -61,6 +62,7 @@
+ //       2026: «should it say that in purple somewhere if we are stripping the brackets»)
+ //
+ // Run: node tools/check-word-senses-v1.mjs
++import { restOnOlderCard } from "./older-card-v1.mjs";
+ import { readFileSync, existsSync, statSync } from "node:fs";
+ import { dirname, join, relative, sep } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -307,6 +309,7 @@ try {
+     if (!places.length) continue;
+     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+     try {
++      await restOnOlderCard(ctx);   // W4 presses reset, which puts the card back to where the page rests
+       const p = await ctx.newPage();
+       // the records of word senses the first page asks for, and how each was answered
+       if (w2.said === null) p.on("response", (q) => { const u = new URL(q.url()); if (u.pathname.startsWith("/data/word-senses/")) w2.asked.push(`${u.pathname} ${q.status()}`); });
+@@ -410,6 +413,7 @@ try {
+   if (w5.work) {
+     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+     try {
++      await restOnOlderCard(ctx);   // W4 presses reset, which puts the card back to where the page rests
+       const p = await ctx.newPage();
+       await p.addInitScript(() => { try { if (!sessionStorage.getItem("ws-check5")) { localStorage.clear(); sessionStorage.setItem("ws-check5", "1"); } } catch { /* a page with no memory is a first visit */ } });
+       await p.goto(`${tree.base}/zone.html?b=${w5.work}&default=ubs&kinds=open`, { waitUntil: "networkidle", timeout: 120000 });
+@@ -458,6 +462,7 @@ const legendPlaces = (id, most) => {
+       if (!places.length) continue;
+       const ctx = await b6.newContext({ viewport: { width: 412, height: 915 } });
+       try {
++        await restOnOlderCard(ctx);
+         const p = await ctx.newPage();
+         // the pointing lifted ("keep"), so Jastrow's records reach the cards where the verse points the word
+         // otherwise than Jastrow's headword; the legend is asked of the record printed, whatever withheld others
 diff --git a/reader/tools/check-words-back-v1.mjs b/reader/tools/check-words-back-v1.mjs
 index af53304ecb..aececfb2a1 100644
 --- a/reader/tools/check-words-back-v1.mjs
@@ -11803,6 +12725,77 @@ index af53304ecb..aececfb2a1 100644
      faults.length ? `${nf(faults.length)} · ${first(faults)}` : `${sidecars} sidecars · ${nf(carried)} retexted rows' stems carried by their new words · ${nf(followedSaid)} followed through the retext, as the sidecars say`);
  }
  
+diff --git a/reader/tools/check-words-stand-alone-v1.mjs b/reader/tools/check-words-stand-alone-v1.mjs
+index f5da9dc6be..93b62c69ae 100644
+--- a/reader/tools/check-words-stand-alone-v1.mjs
++++ b/reader/tools/check-words-stand-alone-v1.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ // RUN: page
++// TABLED: spelling-card
+ // GUARDS: words-stand-alone-rule-v1-at-rest-each-word-is-its-own-cell-and-card-and-a-joined-cell-stands-only-where-a-dictionary-that-stands-files-it, dictionary-kinds-rule-v1-each-dictionary-is-filed-by-what-it-says-it-is-and-a-kind-or-a-category-it-marks-in-its-own-data-may-rest-shut
+ // LEDGER: -
+ // no frame letter. A check reads the page and judges it; it is not the
+@@ -86,7 +87,10 @@ if (!/^https?:/u.test(URL_ARG)) { console.log("SKIPPED — needs a served zone u
+ const BOOK = "isaiah";
+ const spanPath = join(K3, "data", "span-store", `${BOOK}.json`);
+ if (!existsSync(join(K3, "data", "zones", `${BOOK}.bin`)) || !existsSync(spanPath)) { console.log(`SKIPPED — this tree holds no ${BOOK} with a span file`); process.exit(3); }
+-const urlFor = (extra = "") => `${URL_ARG.replace(/\?.*$/u, "")}?b=${BOOK}${extra}`;
++// A1 and A5 are laws of the page at rest; every other law here is of the places of the span store, which the older card
++// lays (tabled since ship 24), and asks for it by the address
++const REST_URL = `${URL_ARG.replace(/\?.*$/u, "")}?b=${BOOK}`;
++const urlFor = (extra = "") => `${URL_ARG.replace(/\?.*$/u, "")}?b=${BOOK}&card=spelling${extra}`;
+ 
+ let bad = 0;
+ const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
+@@ -107,7 +111,7 @@ const open = async (p, url) => {
+   await p.goto(url, { waitUntil: "networkidle" });
+   await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+ };
+-await open(page, urlFor());
++await open(page, REST_URL);
+ await page.evaluate(async () => { if (window.__materialise) await window.__materialise(); });
+ await page.waitForTimeout(1500);
+ 
+@@ -143,6 +147,11 @@ const read = (keys) => page.evaluate((keys) => {
+     sections: document.querySelectorAll("section.seg").length, cells, rows, cut, openRows };
+ }, keys);
+ const keys = Object.keys(span.keys || {});
++const atRest = await read(keys);
++const runFileAtRest = runFileAsked;
++await open(page, urlFor());
++await page.evaluate(async () => { if (window.__materialise) await window.__materialise(); });
++await page.waitForTimeout(1500);
+ const rest = await read(keys);
+ if (!rest.kindsHere || rest.kinds !== "shut" || !rest.store) {
+   console.log(`SKIPPED — ${BOOK} is not drawn at rest here (the record of what rests shut ${rest.kindsHere ? "holds" : "does not act on it"}, the switch stands ${rest.kinds}): A1 to A6 had nothing to judge`);
+@@ -151,7 +160,7 @@ if (!rest.kindsHere || rest.kinds !== "shut" || !rest.store) {
+ 
+ // A1
+ {
+-  const a1 = [];
++  const a1 = [], rest = atRest;
+   if (!rest.toggles || rest.toggles.maqaf !== "pieces") a1.push(`the page says the joined words rest ${rest.toggles ? rest.toggles.maqaf : "(nothing)"}`);
+   const chains = rest.cells.filter((c) => c.chain);
+   if (chains.length) a1.push(`${chains.length} chain(s) drawn as one cell, first at ${chains[0].label}`);
+@@ -159,7 +168,7 @@ if (!rest.kindsHere || rest.kinds !== "shut" || !rest.store) {
+   const signCell = (c) => !c.span && !c.chain && !c.key && c.joinedByStroke && c.signs >= 1 && c.signs < c.n && c.gaps === c.oneSign;
+   const stray = rest.cells.filter((c) => !c.span && !signCell(c));
+   if (stray.length) a1.push(`${stray.length} joined cell(s) that are neither a place of the span store nor a sign's cell, first at ${stray[0].label} (${stray[0].n} words, ${stray[0].signs} all signs, ${stray[0].oneSign} one sign, ${stray[0].gaps} gaps drawn)`);
+-  if (runFileAsked) a1.push(`the book's run file was asked for ${runFileAsked} time(s) and nothing is laid from it`);
++  if (runFileAtRest) a1.push(`the book's run file was asked for ${runFileAtRest} time(s) and nothing is laid from it`);
+   check("A1  a first visit: the joined words rest as separate words, no chain is one cell, the run file is not asked for", a1.length === 0, a1.length ? few(a1) : `${rest.sections} sections, ${rest.cells.filter((c) => c.span).length} cells that are a place of the span store, ${rest.cells.filter(signCell).length} where a sign keeps its place beside its word`);
+ }
+ 
+@@ -190,7 +199,7 @@ const standing = places.filter(stands), aside = places.filter((pl) => !stands(pl
+ }
+ 
+ // A5 · no English row is cut by its own row (the owner's faults of 19 November)
+-check("A5  on a phone no English row is cut by its own row", rest.cut.length === 0, rest.cut.length ? `${rest.cut.length} of ${rest.rows} rows — ${few(rest.cut)}` : `${rest.rows} rows at 412 wide, none cut`);
++check("A5  on a phone no English row is cut by its own row", atRest.cut.length === 0, atRest.cut.length ? `${atRest.cut.length} of ${atRest.rows} rows — ${few(atRest.cut)}` : `${atRest.rows} rows at 412 wide, none cut`);
+ 
+ // A4 · the asked words
+ {
 diff --git a/reader/tools/check-zone-single-pass-receipts-v1.mjs b/reader/tools/check-zone-single-pass-receipts-v1.mjs
 index 8e79c5b1be..ded7f58849 100644
 --- a/reader/tools/check-zone-single-pass-receipts-v1.mjs
@@ -12028,6 +13021,19 @@ index 0000000000..bd95ca1dba
 +    return { ...out, name: went.name, ok: held, made: held, rows, said: rows.length !== 1 ? `retexted since by ${list(went.by)}, and stands ${rows.length} times under its new words` : held ? `retexted since by ${list(went.by)}, its words inside the row's` : `retexted since by ${list(went.by)}, and the row no longer holds its words` };
 +  };
 +};
+diff --git a/reader/tools/gated-card-v1.mjs b/reader/tools/gated-card-v1.mjs
+index a00957cd7c..39eeeb2c28 100644
+--- a/reader/tools/gated-card-v1.mjs
++++ b/reader/tools/gated-card-v1.mjs
+@@ -99,7 +99,7 @@ export const openGatedCard = async (browser, base, pick, { masorah = null, sourc
+     p.on("pageerror", (e) => errors.push(String(e && e.message)));
+     // both visits under ?rail=all, where the switches are drawn and what a device keeps is read and written: at rest the
+     // page reads and writes nothing kept (ship 32), so the first visit's stamp of the resting switches is written here
+-    const at = `${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}&rail=all`;
++    const at = `${base}/zone.html?b=${pick.zone}${kinds === "open" ? "&kinds=open" : ""}&rail=all&card=spelling`;
+     await p.goto(at, { waitUntil: "networkidle" });
+     await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); },
+       { "fh.signs": "printed", "fh.def.order": "oldest", ...(sources === "all" ? { "fh.sources.off": "[]" } : {}), ...(masorah ? { "fh.masorah": masorah } : {}) });
 diff --git a/reader/tools/gloss-m-v1.mjs b/reader/tools/gloss-m-v1.mjs
 index 8cb60fa366..ce43094507 100644
 --- a/reader/tools/gloss-m-v1.mjs
@@ -13091,6 +14097,54 @@ index b9aae66cb2..bc50adeb8a 100644
  // source the lane did not read for names marks none, and its names stand.
  // The page carries this function under the same name.
  export const NAMES_GATE_RULE_ID = "names-gate-rule-v1-a-row-its-own-source-gives-as-a-name-is-withheld-where-the-word-on-the-page-is-not-a-name";
+diff --git a/reader/tools/older-card-v1.mjs b/reader/tools/older-card-v1.mjs
+new file mode 100644
+index 0000000000..8273fbe9e4
+--- /dev/null
++++ b/reader/tools/older-card-v1.mjs
+@@ -0,0 +1,42 @@
++// Synthesis lane · the older card, asked for: the page held to a tabled feature a law is about
++//
++// LEDGER: -
++// no frame letter. It builds an address and, where asked, serves the page's
++// head with one more line to a browser a check opened; it writes nothing.
++//
++// WHY THIS IS A FILE. Since ship 23 a word opens the place card, and since
++// ship 24 the readings matched by spelling, a word's pieces, the other
++// sources' lines, the concordance and the word senses stand on /toggles/
++// (data/tabled-v1.json) and not on the page at rest. Laws about them have
++// nothing to judge at rest: forty-nine checks were red from ship 32 to ship
++// 43 for it, and a new red could not be seen among them. A law of a tabled
++// feature opens the page with that feature asked for, by the page's own
++// address, and says so.
++//
++//   asked(url, params)    the address with each param set, its hash kept
++//   OLDER                 { card: "spelling" }: the older card (zone.html, CARD_REST)
++//   PIECES                { pieces: "on" }: a word's divisions and blocks
++//   KEPT                  { rail: "all" }: what a device keeps is read (KEPT_READ)
++//   restOnOlderCard(x)    for a law that presses reset: reset puts the card
++//                         back to where the page RESTS, so the page is served
++//                         with the head's meta reader-card, as a build would
++//                         write it, and rests on the older card. x is a
++//                         browser context or a page; nothing on disk changes.
++export const OLDER = Object.freeze({ card: "spelling" });
++export const PIECES = Object.freeze({ pieces: "on" });
++export const KEPT = Object.freeze({ rail: "all" });
++
++export const asked = (url, ...params) => {
++  const at = String(url), i = at.indexOf("#");
++  const u = new URL(i < 0 ? at : at.slice(0, i));
++  for (const p of params) for (const [k, v] of Object.entries(p || {})) u.searchParams.set(k, v);
++  return `${u}${i < 0 ? "" : at.slice(i)}`;
++};
++
++const META = '<meta name="reader-card" content="spelling">';
++export const restOnOlderCard = (x) => x.route(/\/zone\.html(\?|$)/u, async (route) => {
++  const r = await route.fetch();
++  const body = await r.text();
++  if (body.split("</head>").length !== 2) throw new Error("restOnOlderCard: the page has not one </head>");
++  await route.fulfill({ response: r, body: body.replace("</head>", `${META}\n</head>`) });
++});
 diff --git a/reader/tools/page-reading-v1.mjs b/reader/tools/page-reading-v1.mjs
 index 295b6f10e0..dc07779506 100644
 --- a/reader/tools/page-reading-v1.mjs
