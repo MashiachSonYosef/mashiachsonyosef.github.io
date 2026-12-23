@@ -19,3 +19,10 @@
 - The limit struck ~13:15 (reset 16:20); container restarted. ROUND DONE (exit 0, 13:20). Tree safe on branch ship45-wip (parent 972b032c88), all staged on ship45 (HEAD 972b032c88).
 - Suite running: S/v45/suite46.sh (after a stop: RESUME=1 bash it), state S/v45/suite.state, then lawdiff suite45 vs suite46.
 - Review wf_468a9642-35c got nothing back (limit); its three lenses still to be done, two at a time at most. Commentary-lines question is with the owner, unanswered.
+
+## 19:05 UTC 23 December (the lead)
+- suite46 done: 26 red (live 49). Triage: v45/work/red/ (t*.py, zh*.json = every edit made since, in order; t45.sh = scratch tree with hard links to s45, rebakes the named books' orders).
+- FIXED in s45, NOT yet rebuilt: (1) the witnessed orders' file was never fetched on a first press (chooseDefOrder returned early); (2) a witnessed entry named by [rank, M, n] where two rows share a rank; (3) rows with facts.bdb_word stand behind glosses (line-rule-v1, 400 lines). NEED: the whole round again (zones, stamps, search, defaults, translit, records, lines, chain, titles, door).
+- Checks restated since: witnessed-order, search S12, line-reads P4, kq KW6, ledger D5 D6, lattice-orders license, dictionary-kinds K4, word-address W2, source-switch S1 S2, menu-switches, reset-pill, usable-card, record-pinned, respan L6, lattice-parts P4, default-picks D4 D6 D7 D15 D17, demonstrations data (25 pairs), scope-derived (two tools read data). LEFT: rulings U1 U4, form-of, made-spaces M10, strongs-hedges H5, spelling-bridge B5, span-grade G7, source-switch S4.
+- Reviews: letters.md done (5 findings; 1 and 2 fixed, 3 4 5 follow in ship 46). reader.md and page.md running.
+- The owner has not answered: commentary lines STEP first?

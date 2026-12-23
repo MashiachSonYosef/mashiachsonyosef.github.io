@@ -6751,7 +6751,7 @@ index f7a769b1c0..48c8a9f3a3 100644
  
  await b.close();
 diff --git a/reader/tools/check-default-picks-v1.mjs b/reader/tools/check-default-picks-v1.mjs
-index ead3246e55..3c98e5776c 100644
+index ead3246e55..c95db0addd 100644
 --- a/reader/tools/check-default-picks-v1.mjs
 +++ b/reader/tools/check-default-picks-v1.mjs
 @@ -16,8 +16,8 @@
@@ -6855,7 +6855,29 @@ index ead3246e55..3c98e5776c 100644
  //
  // PAGE LAWS, on works found from the data, never named here: w1 the smallest
  // work (fewest places) holding a place both STEP and its second leave; w2 the
-@@ -247,7 +253,8 @@
+@@ -171,7 +177,8 @@
+ // II Samuel 6:10:15-16 reads whole, and with it, its words).
+ //   D4  a first visit: «STEP» alone is pressed, the pills are the index's in
+ //       its order, the note is hidden, nothing is kept, the second is the one
+-//       counted here, and the Menu mirrors the four pills and no chooser
++//       counted here, and the Menu holds none of the four (their row is
++//       tabled since ship 24, data/tabled-v1.json) and no chooser
+ //   (The page model: a word of a unit held apart rests on STEP's own words where today's line is bare, and a sign
+ //   alone beside STEP's own words is the hidden sign's gap, as the page draws both; first met at Daniel, 21 November
+ //   2026, when the landings of ship 11c made Daniel the smallest work with a fill on a bare word.)
+@@ -181,8 +188,9 @@
+ //       own reading stands, a pair among them: there the second's line under
+ //       the second's chip, or STEP's words under STEP's, and its card pressed
+ //       on it
+-//   D6  each pill, pressed on the row and in the Menu, leaves one lit; the
+-//       choice is kept and a reload keeps it, ?default= is not kept; the note
++//   D6  each pill, pressed on the row, leaves one lit; the choice is kept on
++//       the device and a reload rests on STEP all the same (no kept choice is
++//       read at rest, ship 32), ?default= is not kept; the note
+ //       shows by its rule, its shares are this check's of the index's counts,
+ //       and it says only what is true of the line as drawn (STEP's: what its
+ //       layer is, the line as it rests, STEP's own words where its reading
+@@ -247,7 +255,8 @@
  //       first with no pieces that answer, where STEP has picks 2..n)
  //   D14 w4: no pills, no note, no book file asked, its lines the record's
  //   D15 the index is asked once, at boot; the book file not at rest, once at
@@ -6865,7 +6887,7 @@ index ead3246e55..3c98e5776c 100644
  //       the line as it rests (the layer under STEP), the note says it could
  //       not be fetched, nothing throws
  //   D16 no page error anywhere, and every reading came to rest
-@@ -259,8 +266,9 @@
+@@ -259,8 +268,9 @@
  //
  // THE FAULT HARNESS (--self-test): each law is run again on a fault and must
  // go red, said "  ok  Hn the law went red as it should". Node side, on copies
@@ -6877,7 +6899,7 @@ index ead3246e55..3c98e5776c 100644
  // the other way (D3), H5 a sign alone and BDB's picks with no words counted
  // as lines, and that fault only (D3), H13 an index whose has.step counts the
  // places where STEP's line rests bare (D3), H14 a record whose hidden sign's
-@@ -286,7 +294,7 @@
+@@ -286,7 +296,7 @@
  // printed holds Hebrew: a text from a source is printed with any Hebrew as
  // U+ codes.
  //
@@ -6886,7 +6908,7 @@ index ead3246e55..3c98e5776c 100644
  import { readFileSync, existsSync } from "node:fs";
  import { dirname, join } from "node:path";
  import { fileURLToPath } from "node:url";
-@@ -298,8 +306,7 @@ import { zonesOnDisk } from "./zones-on-disk-v1.mjs";
+@@ -298,8 +308,7 @@ import { zonesOnDisk } from "./zones-on-disk-v1.mjs";
  import { linesOnPage, readRecord, recordPath } from "./resting-lines-v1.mjs";
  import { DEFAULT_PICKS_RULE_ID } from "./bake-default-picks-v1.mjs";
  import { defaultsNotAtRest } from "./bake-resting-lines-v1.mjs";
@@ -6896,7 +6918,7 @@ index ead3246e55..3c98e5776c 100644
  import { lineOfPill } from "./card-readings-v1.mjs";
  
  const HERE = dirname(fileURLToPath(import.meta.url));
-@@ -343,8 +350,8 @@ const FIXED_SOURCES = [
+@@ -343,8 +352,8 @@ const FIXED_SOURCES = [
    { id: "ubs", pill: "UBS", m: "M18" },
    { id: "bdb", pill: "BDB", m: "M46" },
  ];
@@ -6907,7 +6929,7 @@ index ead3246e55..3c98e5776c 100644
  // a share as the note prints it: 0, all, under a tenth, over 99.9, else floored to one decimal
  const pct = (c, all) => {
    if (!all || !c || c <= 0) return "0%";
-@@ -423,7 +430,7 @@ const placesOf = (zone) => {
+@@ -423,7 +432,7 @@ const placesOf = (zone) => {
  const slimOf = new Map();
  /** A book's places, its work's name and the texts of its baked table, read once. */
  const slim = (b) => {
@@ -6916,7 +6938,7 @@ index ead3246e55..3c98e5776c 100644
    return slimOf.get(b);
  };
  /** A source's line at a place, as the rule reads it from the book file: true for STEP (whose words the line prints
-@@ -612,9 +619,7 @@ const chooserSays = (first, second, counts, on = IDS) => (IDS.some((y) => y !==
+@@ -612,9 +621,7 @@ const chooserSays = (first, second, counts, on = IDS) => (IDS.some((y) => y !==
  })) : []);
  
  // ---- the ledger, parsed here ------------------------------------------------------------------------------------
@@ -6927,7 +6949,7 @@ index ead3246e55..3c98e5776c 100644
  const ledgerFile = (rel) => join(LEDGER, rel);
  // the ledger is here only where the folder --ledger names holds every pinned file; --ledger naming a folder that
  // does not, or naming none, is a fault said under D1 and D2, never a machine without the ledger
-@@ -623,85 +628,42 @@ const ledgerHere = !!LEDGER && !ledgerLacks.length;
+@@ -623,85 +630,42 @@ const ledgerHere = !!LEDGER && !ledgerLacks.length;
  const ledgerFault = LEDGER_ASKED && !ledgerHere
    ? (LEDGER ? `--ledger names ${LEDGER}, which holds no ${ledgerLacks.slice(0, 3).join(", ")}${ledgerLacks.length > 3 ? ` and ${ledgerLacks.length - 3} more` : ""}` : "--ledger names no folder")
    : null;
@@ -7034,7 +7056,7 @@ index ead3246e55..3c98e5776c 100644
      const bdb = bdbList.length ? bdbList.map((x) => [senseOf(x), hasText(x[5]) ? x[5] : 0]) : 0;
      const slots = [step.length ? step : 0, mac, ubs, bdb];
      out[p.n - 1] = slots.every((s) => s === 0) ? null : slots;
-@@ -718,7 +680,7 @@ const expectedPlaces = (book, lines, zp, { skip = null, refs = null } = {}) => {
+@@ -718,7 +682,7 @@ const expectedPlaces = (book, lines, zp, { skip = null, refs = null } = {}) => {
        bdb: bdbList.filter((x, j) => j === 0 || hasText(x[5])).map((x) => rowsOf(x[4])),
      };
    });
@@ -7043,7 +7065,7 @@ index ead3246e55..3c98e5776c 100644
  };
  /** Where a book file's places differ from the ledger's, each place's BDB words read through bdb_words. */
  const placesDiffer = (book, bf, want) => {
-@@ -777,91 +739,81 @@ for (const r of PIN.relays || []) {
+@@ -777,91 +741,81 @@ for (const r of PIN.relays || []) {
  if (SPLIT_HELD.fault) keptFaults.push(SPLIT_HELD.fault);
  const LEDGER_BOOKS = new Map();   // book -> its parsed ledger lines, kept only for the harness's book
  const NAMED = new Map();   // book -> per place (n - 1), the rows each pill's pick names, per source (expectedPlaces): D20
@@ -7186,7 +7208,7 @@ index ead3246e55..3c98e5776c 100644
  }
  
  // ---- D2 · every named row re-resolves ----------------------------------------------------------------------------
-@@ -869,90 +821,61 @@ const STORE = join(K3, "data", "route-store");
+@@ -869,90 +823,61 @@ const STORE = join(K3, "data", "route-store");
  const shardOf = (key) => sha256(Buffer.from(key, "utf8")).slice(0, 2);
  const shard = (sh) => { const p = join(STORE, "shards", `${sh}.bin`); return existsSync(p) ? readGz(p) : {}; };
  const rowsUnder = (served, [key, rank, m, h]) => (served[key] || []).filter((x) => Array.isArray(x) && x[0] === rank && x[3] === m && typeof x[1] === "string" && sha256(Buffer.from(x[1], "utf8")).slice(0, 16) === h);
@@ -7316,7 +7338,7 @@ index ead3246e55..3c98e5776c 100644
  
  // ---- D3 · the index's counts ------------------------------------------------------------------------------------
  /** The index's counts held to this check's, and the second of every first to the receipt's. `tie` (the fault H4,
-@@ -1124,6 +1047,36 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
+@@ -1124,6 +1049,36 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
    }
  }
  
@@ -7353,7 +7375,7 @@ index ead3246e55..3c98e5776c 100644
  // ---- D5 (node) · beside STEP's words, the hidden sign's gap --------------------------------------------------------
  /** The line a record draws over a place: the unit standing over its entry, or null. */
  const recordLineOver = (rec, p) => ((rec.sections[p.i] || [])[1] || []).find((x) => p.e >= x[0] && p.e < x[0] + x[1]) || null;
-@@ -1192,7 +1145,7 @@ const pillsOf = (bf, p, src) => {
+@@ -1192,7 +1147,7 @@ const pillsOf = (bf, p, src) => {
    // x has none and y fills; STEP's own words only where they print, never where they only may; STEP's picks 2..n are
    // text at rest, pills under another first), and those the card makes: no row of the pill's own source that the
    // store holds under a key the card asks there (the word's own, its pieces') prints it whole. With the ledger, each
@@ -7362,7 +7384,7 @@ index ead3246e55..3c98e5776c 100644
    // of the pill's own source among them, another source's row only, or none; and printed whole by a row it names that
    // stands under a key the card asks there (the row as the served store holds it, read as the card reads a pill)
    const got = Object.fromEntries(IDS.map((x) => [x, {}]));
-@@ -1277,7 +1230,7 @@ const sourceWords = (b, first, second) => {
+@@ -1277,7 +1232,7 @@ const sourceWords = (b, first, second) => {
    }
    return out;
  };
@@ -7371,7 +7393,7 @@ index ead3246e55..3c98e5776c 100644
  {
    const atRest = [], all = new Set(), perBook = new Map();
    for (const b of BOOKS) {
-@@ -1299,13 +1252,16 @@ const MEASURED_COLLISIONS = [["M3", "thumbs/big toes of"], ["M17", "juice of pur
+@@ -1299,13 +1254,16 @@ const MEASURED_COLLISIONS = [["M3", "thumbs/big toes of"], ["M17", "juice of pur
    }
    const inBook = [];
    for (const [key, t] of m4) for (const b of BOOKS) if (perBook.get(b).has(t) && slim(b).places.some((p) => p.keys.includes(key))) inBook.push(`${b} ${said(t)}`);
@@ -7392,7 +7414,7 @@ index ead3246e55..3c98e5776c 100644
  }
  
  // ==== THE PAGE ====================================================================================================
-@@ -1750,6 +1706,15 @@ const runsReadWhole = (b, base) => {
+@@ -1750,6 +1708,15 @@ const runsReadWhole = (b, base) => {
    });
    return out;
  };
@@ -7408,7 +7430,7 @@ index ead3246e55..3c98e5776c 100644
  const BASE = new Map();
  let wholeRunFaults = 0;
  const baseOf = async (b) => {
-@@ -1757,6 +1722,11 @@ const baseOf = async (b) => {
+@@ -1757,6 +1724,11 @@ const baseOf = async (b) => {
      const s = await open(b, { serve: [NO_SOURCE] });
      try {
        const B = await lines(s);
@@ -7420,7 +7442,7 @@ index ead3246e55..3c98e5776c 100644
        BASE.set(b, B);
        const whole = B ? runsReadWhole(b, B) : [];
        wholeRunFaults += whole.length;
-@@ -1998,7 +1968,7 @@ const underEach = async (b, isW1) => {
+@@ -1998,7 +1970,7 @@ const underEach = async (b, isW1) => {
  };
  
  /** D4 on a page read at a first visit: STEP alone lit, the index's pills in its order, no note, nothing kept, the
@@ -7429,7 +7451,7 @@ index ead3246e55..3c98e5776c 100644
  const judgeD4 = (r, b, m, ix = IX) => {
    const faults = [];
    const e = ix.books[b], want = autoSecond(IX.books[b].fills, "step");
-@@ -2013,7 +1983,7 @@ const judgeD4 = (r, b, m, ix = IX) => {
+@@ -2013,7 +1985,7 @@ const judgeD4 = (r, b, m, ix = IX) => {
    if (lit[0] && lit[0].dir !== dir) faults.push(`under the lit pill ${said(lit[0].dir)}, owed ${said(dir)}`);
    if (m) {
      const items = m.items.filter((x) => /^default-/u.test(x.id));
@@ -7438,7 +7460,7 @@ index ead3246e55..3c98e5776c 100644
      if (m.items.some((x) => !x.id)) faults.push("the Menu holds a button standing for no pill of the row (the note's chooser)");
    }
    return faults;
-@@ -2054,21 +2024,13 @@ const pillsAndNote = async (b) => {
+@@ -2054,21 +2026,13 @@ const pillsAndNote = async (b) => {
      const back = await row(s);
      one(back, "step", "the lit UBS pressed again");
      if (!back.noteHidden) f6.push("the lit UBS pressed again: the note still shows");
@@ -7464,7 +7486,7 @@ index ead3246e55..3c98e5776c 100644
      await s.p.goto(`${tree.base}/zone.html?b=${b}&default=bdb`, { waitUntil: "networkidle" }); await s.p.waitForSelector("section.seg .he-text .wb"); await ready(s.p);
      const once = await row(s);
      one(once, "bdb", "?default=bdb");
-@@ -2227,8 +2189,13 @@ const fetches = async (b) => {
+@@ -2227,8 +2191,13 @@ const fetches = async (b) => {
    const k = await open(b, { kept: { "fh.defaults": "ubs" } });
    try {
      const n = k.asked.filter(isBook).length;
@@ -7479,7 +7501,7 @@ index ead3246e55..3c98e5776c 100644
    const B = await baseOf(b);
    const x = await open(b, { query: "&default=ubs", refuse: [bookAt(b)] });
    try {
-@@ -2243,9 +2210,10 @@ const fetches = async (b) => {
+@@ -2243,9 +2212,10 @@ const fetches = async (b) => {
  const oldestFirst = async (b) => {
    const f = law("D17").faults;
    const kept = { "fh.def.order": "oldest" };
@@ -7492,7 +7514,7 @@ index ead3246e55..3c98e5776c 100644
    try {
      const r = await row(s), L = await lines(s);
      const d = L && Bo ? differ(b, Bo.sections.map((sec) => new Map(sec.units.map((u) => [u[0], u]))), L) : [{ where: "the lines were not read" }];
-@@ -2330,9 +2298,9 @@ if (PAGE) {
+@@ -2330,9 +2300,9 @@ if (PAGE) {
      await pool([["D9", () => rulingAndReset(W1)], ["D18", () => sourceOff(W1)]]);
    } finally { await browser.close(); await tree.close(); }
    if (!wholeRunFaults) law("D7").saw.unshift(wholeRunsSaid());
@@ -7504,7 +7526,7 @@ index ead3246e55..3c98e5776c 100644
    verdict("D7", "under each source every line of w1-w3 and w5 is the model: a pair and a run the source does not read whole keep today's line, else the source's, else its second's (STEP's: today's line, or its own words where that is bare or where its reading stands), else today's");
    verdict("D8", "the second can be changed: the lines that move are the model's, the note follows, the choice is kept for that source, the auto source pressed clears it");
    verdict("D9", "a ruling outranks a source: across every source, joined words out and back, and back on STEP");
-@@ -2345,7 +2313,7 @@ if (PAGE) {
+@@ -2345,7 +2315,7 @@ if (PAGE) {
    verdict("D13", "a source's picks 2..n stand on the card in the ledger's order, UBS's numbered in each piece, a variant's letter as given", (v) => v.saw.some((x) => !/not on this card/u.test(x) && !x.includes(D13_SAMPLED)));
    if (W4) verdict("D14", "a work the index does not list: no pills, no note, no book file asked, its lines its record's");
    else side("D14  not judged here: every work on this disk is in the index");
@@ -7513,7 +7535,7 @@ index ead3246e55..3c98e5776c 100644
    check("D16 no page error anywhere, and every reading came to rest", !pageErrors.length && !unsettled.length, pageErrors.length || unsettled.length ? first([...pageErrors, ...unsettled]) : "none");
    verdict("D17", "under «oldest first» no pill is lit and every line is today's; a pill pressed puts the line back on «the source here»");
    verdict("D18", "MACULA switched off: its pill dead, the second found again among the sources on, every line the model's, no chip names it");
-@@ -2367,15 +2335,29 @@ if (SELF_TEST) {
+@@ -2367,15 +2337,29 @@ if (SELF_TEST) {
      copy.places[at][0][0][1] = `${copy.places[at][0][0][1]} (a fault)`;
      const red1 = placesDiffer(hb, copy, want.places);
      went("H1", !base.length, red1.length === 1 && red1[0].includes(`n ${at + 1}:`), `one STEP pick's words changed in ${hb} at n ${at + 1}: D1 (b) finds ${red1.length} place(s)`);
@@ -7551,7 +7573,7 @@ index ead3246e55..3c98e5776c 100644
      }
    }
    // H3: D2 on one row with its sha16 flipped
-@@ -2387,7 +2369,7 @@ if (SELF_TEST) {
+@@ -2387,7 +2371,7 @@ if (SELF_TEST) {
    }
    // H4, H5: D3
    // H4: a tie for a second broken the other way, the later source put before the earlier; where no second ties in
