@@ -19,6 +19,8 @@
 //      terms, and above the pills STEP's key in the record's words where the
 //      reader's card says it (7 December 2026); no pill or row of any door card is a definition line of UBS's
 //      (its marks ◄ ►), and opening every card asks the route store nothing
+//   1c a definition and the legend of its signs stand on lines of their own, and the page's small notes («cites this
+//      very word») apart from the source's words, as the reader's card sets them (23 December 2026)
 //   1b a word with no place (a title not in its first verse, a shelf's name)
 //      opens with no pill, and says why
 //
@@ -94,6 +96,19 @@ const REC = JSON.parse(readFileSync(join(K3, "data", "title-cards-v1.json"), "ut
   } finally { await tree.close(); }
   check("1  the record of the title cards is the reader's card at each title word's place, read again now, pill for pill and the one pressed", words > 0 && !off.length,
     `${words} title words in ${Object.keys(REC.books || {}).length} books${off.length ? ` · ${off.length} differ: ${off.slice(0, 2).join("; ")}` : ""}`);
+}
+{
+  const off = []; let notes = 0;
+  for (const [slug, bk] of Object.entries(REC.books || {})) for (const w of bk.words) for (const x of w.pills) {
+    const line = (x.card && x.card.line) || [];
+    line.forEach(([k, t], i) => {
+      if (k === "note") notes += 1;
+      if (k === "t" && /cites this (?:very word|verse)$/u.test(t)) off.push(`${slug} «${x.t}»: a note runs into the source's words`);
+      if (k === "note" && / Description\b|^. (?:Description|Function|Source|Association|Social role|Lineage)/u.test(t) && (line[i - 1] || [])[0] !== "br") off.push(`${slug} «${x.t}»: the legend of the signs has no line of its own`);
+      if (k === "t" && /\p{L}= /u.test(t) && x.card.src === "ubs_sdbh_hebrew_v0_9_2") off.push(`${slug} «${x.t}»: the definition runs into the glosses`);
+    });
+  }
+  check("1c the definition, the legend of its signs and the page's notes stand apart in every title card's row", notes > 0 && !off.length, `${notes} notes${off.length ? ` · ${off.length} run together: ${off.slice(0, 3).join("; ")}` : ""}`);
 }
 const asked = [];
 p.on("request", (r) => asked.push(r.url()));

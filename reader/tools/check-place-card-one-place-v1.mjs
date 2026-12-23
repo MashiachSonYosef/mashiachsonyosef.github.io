@@ -104,6 +104,10 @@
 //       page rests shut by the dictionary kinds record, the brief of 27 November 2026, F3) exactly where the number's
 //       UBS entry gives it only under a collocation and UBS does not cite it at this very word
 //   (P16 to P20 run over every fifth word of the chapters P6 runs over)
+//   P21 UBS's signs and codes (23 December 2026): the labels the card names a definition's signs by are the ones
+//       data/legends/ubs_sdbh_hebrew_v0_9_2.json gives as UBS's own, and no code of its file ({L:...}, {A:...}, {N:...},
+//       {S:...}) is printed as it stands on any UBS line or opened entry, nor any definition left out
+//   P22 a pill of unfoldingWord's is one sense's Glosses line, whole, joined by «; » and no other string
 //   P15 the language: where a number's records include ones the forms name
 //       as of the other language (ol), the unabridged row says how many and
 //       the language STEP's row at this word says (else STEP's lexicon),
@@ -176,8 +180,9 @@ const DATA_AT = "card-files/";
 const bytesAsked = new Map();
 const fetchFromDisk = async (url) => {
   const rel = String(url).startsWith(DATA_AT) ? String(url).slice(DATA_AT.length) : null;
+  // (the one file the card asks from the folder above its own: the record of the books' numbers, for a verse UBS cites)
   const path = rel === null ? null : join(PAGE_FILES, rel);
-  if (!path || rel.includes("..") || !existsSync(path)) return new Response("not here", { status: 404 });
+  if (!path || (rel.includes("..") && rel !== "../book-codes-v1.json") || !existsSync(path)) return new Response("not here", { status: 404 });
   bytesAsked.set(rel, (bytesAsked.get(rel) || 0) + 1);
   return new Response(readFileSync(path), { status: 200 });
 };
@@ -246,6 +251,8 @@ const resolved = (s) => String(s).replace(/\\?&(#x[0-9A-Fa-f]+|#[0-9]+|amp|lt|gt
 const oneLine = (s) => resolved(s).replace(/\s+/gu, " ").trim();
 // A CARD'S LINE SAYS A READING ONCE (30 November 2026, the block's «once»): a reading a source's line gives twice,
 // letter for letter, is printed once, in its first place, so what must stand is said once here too
+/** A UBS meaning's glosses on one line, as its own page joins them (23 December 2026: a meaning is one pill). */
+const ubsOf = (gs) => (gs || []).map(oneLine).filter((g, i, a) => g && a.indexOf(g) === i).join(", ");
 const quoted = (list, none) => (list.length ? [...new Set(list.map((g) => `«${oneLine(g)}»`))].join(", ") : none);
 // THE RECORD'S ITALICS AT A CITATION: a run the chapter file classes as the entry's meaning or as the words its unit
 // opens with is printed inside «», the rest plain (each once), as the record's italics. Each run of a citation comes
@@ -266,8 +273,8 @@ const mustStand = (e) => {
     const h = f.h || {};
     if (h.u) {
       const very = h.u.filter((u) => u[1] < 2), verse = h.u.filter((u) => u[1] >= 2);
-      if (very.length) rows.push(["UBS Dictionary of Biblical Hebrew", very.flatMap((u) => (u[1] === 1 ? [u[3], quoted(u[2], "(a sense with no gloss)")] : [quoted(u[2], "(a sense with no gloss)")]))]);
-      if (verse.length) rows.push(["UBS Dictionary of Biblical Hebrew", verse.map((u) => quoted(u[2], "(a sense with no gloss)"))]);
+      if (very.length) rows.push(["UBS Dictionary of Biblical Hebrew", very.flatMap((u) => (u[1] === 1 ? [u[3], (ubsOf(u[2]) || "(a sense with no gloss)")] : [(ubsOf(u[2]) || "(a sense with no gloss)")]))]);
+      if (verse.length) rows.push(["UBS Dictionary of Biblical Hebrew", verse.map((u) => (ubsOf(u[2]) || "(a sense with no gloss)"))]);
     }
     if (h.o) rows.push(["Brown-Driver-Briggs, the Open Scriptures file", h.o.map((o) => quoted(o[3], "(no meaning is marked in this sense)"))]);
     if (h.b) rows.push(["Brown-Driver-Briggs, unabridged", h.b.flatMap((b) => [b[7], ...citedWords(b)])]);
@@ -421,6 +428,7 @@ const wholeText = (key, id, tag) => {
 };
 /** Is `said` the whole definition of that text: all of it, or all of it after its headword? */
 const isWhole = (W, said) => !!W && !!said && (said === W.s || (W.s.endsWith(said) && LEFT_OFF(W.s.slice(0, W.s.length - said.length), W.w)));
+const uwJ = { n: 0, bad: [] };
 const WHOLE_KEYS = new Set(["openscriptures_strongs", "openscriptures_bdb_1906", "unabridged_bdb_1906"]);
 const bare = (s) => String(s).replace(/\s+/gu, "");
 
@@ -680,7 +688,7 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
           let r = null;
           if (u[1] === 1) { const j = (f.m || []).findIndex((x, k) => ms[k] && x[2] === u[3]); r = j >= 0 ? ms[j] : null; }
           else { const ent = `${u[0].slice(0, 6)}000000000`; const i = tp.findIndex((p) => { const tg = tagOf(p[1]); const ln = tg && !/^H9\d\d\d$/u.test(tg) ? tagLine(tg) : null; return !!ln && (ln.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent); }); r = i >= 0 ? ss[i] : null; }
-          if (r) for (const g of u[2]) if (oneLine(g)) cellOf(r).must.push(["ubs_sdbh_hebrew_v0_9_2", oneLine(g)]);
+          if (r && ubsOf(u[2])) cellOf(r).must.push(["ubs_sdbh_hebrew_v0_9_2", ubsOf(u[2])]);   // (a meaning is one pill)
         }
         for (const [tag, key, ms2] of shownLines) { if (WHOLE_KEYS.has(key)) continue; const i = partOfTag(tag); if (i >= 0 && ss[i]) for (const s of ms2) cellOf(ss[i]).must.push([key, s]); }
         w.cells = (w.cells || []).concat([...cells.values()].map((c) => ({ ...c, reading, t, f })));
@@ -707,6 +715,11 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
           else if (!of.some((x) => (w.lineOf.get(`${p.src}|${x.id}`) || []).some((ln) => bare(ln).includes(bare(p.text))))) fail.P16.push(`${where}: «${p.text.slice(0, 120)}» (${p.src}) is not what its card says`);
           continue;
         }
+        if (p.src === "unfoldingword_uhal") {
+          uwJ.n += 1; const tg = tagOf(p.how.slice(p.how.lastIndexOf(" under "))); const ln = tg ? tagLine(tg) : null;
+          const ok = !!ln && (ln.b[p.src] || []).slice(1).some((id) => ((((tagFileOf(tg).entries || {})[p.src] || {})[id] || {}).senses || []).some((s) => (s.glosses || []).map((g) => oneLine(g.t)).filter(Boolean).join("; ") === p.text));
+          if (!ok) uwJ.bad.push(`${where}: «${p.text}»`);
+        }
         // P16: the listing prints it as that source's meaning (a whole word's reading: each of its parts)
         const set = printedOf(p.src);
         const ok = p.text.includes("/") && (p.src === "step" || p.src === "macula") ? p.text.split("/").every((x) => set.has(x)) : set.has(p.text);
@@ -731,7 +744,7 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
         const ln = tg && !/^H9\d\d\d$/u.test(tg) ? tagLine(tg) : null;
         const [how, ...ids] = ln ? ln.b.ubs_sdbh_hebrew_v0_9_2 || ["0"] : ["0"];
         const coll = new Set(), plain = new Set();
-        if (how !== "H") for (const id of ids) { const e = ((tagFileOf(tg).entries || {}).ubs_sdbh_hebrew_v0_9_2 || {})[id]; for (const bf of (e && e.BaseForms) || []) for (const m of bf.LEXMeanings || []) for (const g of ((m.LEXSenses || [])[0] || {}).Glosses || []) ((m.LEXCollocations || []).length ? coll : plain).add(oneLine(g)); }
+        if (how !== "H") for (const id of ids) { const e = ((tagFileOf(tg).entries || {}).ubs_sdbh_hebrew_v0_9_2 || {})[id]; for (const bf of (e && e.BaseForms) || []) for (const m of bf.LEXMeanings || []) ((m.LEXCollocations || []).length ? coll : plain).add(ubsOf(((m.LEXSenses || [])[0] || {}).Glosses)); }
         for (const p of got.pills.filter((x) => x.src === "ubs_sdbh_hebrew_v0_9_2")) {
           ubsJ += 1; if (p.colloc) collocJ += 1;
           const want = !p.cites && coll.has(p.text) && !plain.has(p.text);
@@ -763,6 +776,44 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
     fail.P20.length ? `${fail.P20.length} found wrong: ${first(fail.P20, 2)}` : `${collocJ.toLocaleString("en-US")} of ${ubsJ.toLocaleString("en-US")} UBS pills marked`);
   check("P18 every meaning the listing prints as this word's (at this word, and on the one line of each record shown as this word's) is a pill in its cell", fail.P18.length === 0 && meaningsJ > 0, said("P18") || `${meaningsJ.toLocaleString("en-US")} meanings; ${emptyCells.toLocaleString("en-US")} cells with no pill; ${maculaOtherwise.toLocaleString("en-US")} forms MACULA divides otherwise than STEP, its parts held to the whole word alone`);
 }
+// ---- P21, P22: UBS's meanings and unfoldingWord's senses, each by its own legend -------------------------------------
+{
+  const UBS = "ubs_sdbh_hebrew_v0_9_2", UW = "unfoldingword_uhal";
+  const L = JSON.parse(readFileSync(join(READER, "data", "legends", `${UBS}.json`), "utf8")).ubs_own_site.the_signs;
+  const { readdirSync } = await import("node:fs");
+  const wrong = [], other = []; let defs = 0, signs = 0, lines = 0, verses = 0, people = 0; const seen = new Set();
+  const spanText = (n) => n.textContent.replace(/\s+/gu, " ").trim();
+  for (const f of readdirSync(join(PAGE_FILES, "entries", "t")).filter((x) => x.endsWith(".json.gz"))) {
+    const T = JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "t", f))).toString("utf8"));
+    const todo = Object.entries(T.tags).filter(([, ln]) => (ln.b[UBS] || []).slice(1).some((id) => !seen.has(id)));
+    const bodies = todo.map(([tag, ln]) => { const ids = ln.b[UBS].slice(1).filter((id) => !seen.has(id)); ids.forEach((id) => seen.add(id));
+      const body = STAND_IN.createElement("div"); card.draw(body, { verses: [] }, { l: "0:0", e: [] }, { i: 0, s: "", f: [{ t: { rows: ["-"], p: [["-", tag, 1, "-"]] } }] }, () => true); return { tag, ids, body }; });
+    for (let spin = 0; spin < 4000; spin += 1) { await settle(); if (bodies.every(({ body }) => body.all((x) => x.tagName === "h3" && x.textContent === "In the dictionaries").every((h) => h.parent.dataset.ready === "1"))) break; }
+    for (const { body } of bodies) for (const btn of body.all((x) => x.tagName === "button" && x.is("open") && x.dataset.src === UBS)) for (const fn of btn.listeners.click || []) await fn();
+    await settle();
+    for (const { tag, ids, body } of bodies) for (const btn of body.all((x) => x.tagName === "button" && x.is("open") && x.dataset.src === UBS && ids.includes(x.dataset.id))) {
+      const e = (T.entries[UBS] || {})[btn.dataset.id]; const holder = btn.parent; const drawn = holder.all((x) => x.is("defn")).map((x) => [spanText(x), (() => { const k = x.parent.children, s = k[k.indexOf(x) + 1]; return s && s.is && s.is("signs") ? spanText(s) : ""; })()]);
+      if (/\{[A-Z]:|<SDBH/u.test(holder.textContent)) wrong.push(`${tag} ${btn.dataset.id}: a code of the file is printed as it stands`);
+      for (const b of e.BaseForms || []) for (const m of b.LEXMeanings || []) {
+        const raw = ((m.LEXSenses || [])[0] || {}).DefinitionShort; if (!raw) continue; defs += 1;
+        // the definition's own words, its codes taken out here by cutting at the braces
+        const words = String(raw).split("{").flatMap((x, i) => { if (!i) return [x]; const [code, ...rest] = x.split("}"); const kind = code.slice(0, 2), inside = code.slice(2).split("<")[0]; if (kind === "S:") verses += 1; return [kind === "L:" || kind === "A:" ? inside : kind === "S:" ? "\u0000" : "", rest.join("}")]; }).join("");
+        const parts = oneLine(words).split("\u0000").map((x) => bare(x));
+        const at = drawn.find(([d]) => { const s = bare(d); return parts.length === 1 ? s === parts[0] : s.startsWith(parts[0]) && s.endsWith(parts[parts.length - 1]) && /\d+:\d+/u.test(d); });
+        if (!at) { wrong.push(`${tag} ${m.LEXID}: its definition is not drawn whole`); continue; }
+        const ppl = (m.LEXDomains || []).length === 1 && m.LEXDomains[0].Domain === "Names of People"; if (ppl) people += 1;
+        const names = ppl ? L.labels_where_the_one_lexical_domain_is_names_of_people : L.labels;
+        const must = Object.keys(names).filter((k) => words.includes(k)).map((k) => `${k} ${names[k]}`).join(" \u00b7 "); if (must) signs += 1;
+        if (!drawn.some(([d, s]) => d === at[0] && s === must)) wrong.push(`${tag} ${m.LEXID}: its signs are named «${at[1]}», UBS names them «${must}»`);
+      }
+    }
+    for (const e of Object.values(T.entries[UW] || {})) for (const s of e.senses || []) if ((s.glosses || []).length) lines += 1;
+  }
+  check("P21 every UBS definition is drawn whole with the file's codes read, and its signs are named by UBS's own labels", wrong.length === 0 && defs > 0 && signs > 0,
+    wrong.length ? `${wrong.length} found wrong: ${first(wrong, 3)}` : `${defs.toLocaleString("en-US")} definitions of ${seen.size.toLocaleString("en-US")} entries, ${signs.toLocaleString("en-US")} with signs, ${people.toLocaleString("en-US")} of people's names, ${verses} citing a verse`);
+  check("P22 a pill of unfoldingWord's is one sense's Glosses line, whole", uwJ.bad.length === 0 && uwJ.n > 0, uwJ.bad.length ? `${uwJ.bad.length} found wrong: ${first(uwJ.bad, 2)}` : `${uwJ.n.toLocaleString("en-US")} pills; ${lines.toLocaleString("en-US")} senses give a line`);
+}
+
 
 console.log(bad ? `\n${bad} failing` : "\nthe place card is drawn by one block, and both pages carry it");
 process.exit(bad ? 1 : 0);

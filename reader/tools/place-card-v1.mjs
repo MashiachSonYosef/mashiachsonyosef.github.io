@@ -105,7 +105,35 @@ export const placeCardOf = (host) => {
   const he = (s) => el("span", "he", s);
   const rd = (s) => el("span", "rd", s);
   /** A dictionary's running words with the Hebrew among them marked as Hebrew, for a text that arrives after the card is drawn. */
-  const rdHe = (s) => el("span", "rd", ...String(s).split(/([\u0591-\u05f4\ufb1d-\ufb4f]+(?:\s+[\u0591-\u05f4\ufb1d-\ufb4f]+)*)/u).map((x, i) => (i % 2 ? he(x) : x)).filter((x) => x !== ""));
+  const heRuns = (s) => String(s).split(/([\u0591-\u05f4\ufb1d-\ufb4f]+(?:\s+[\u0591-\u05f4\ufb1d-\ufb4f]+)*)/u).map((x, i) => (i % 2 ? he(x) : x)).filter((x) => x !== "");
+  const rdHe = (s) => el("span", "rd", ...heRuns(s));
+  // UBS'S DICTIONARY, BY ITS OWN LEGEND (23 December 2026; data/legends/ubs_sdbh_hebrew_v0_9_2.json, which quotes it). Its
+  // unit is the lexical meaning: «a short definition, accompanied by one or more glosses», and a gloss is only a label
+  // for a meaning. So a meaning is one pill, its glosses on one line joined by a comma as UBS's own page joins them, and
+  // the card gives its definition whole. The signs in a definition are named beneath it by UBS's own labels, those that
+  // stand in it and no others; where the meaning's one domain is «Names of People» two of them have another label.
+  const ubsLine = (glosses) => once((glosses || []).map(tidy).filter(Boolean)).join(", ");
+  const ubsMeaning = (m) => (((m && m.LEXSenses) || [])[0]) || {};
+  const UBS_SIGNS = { "=": "Description", "\u25ba": "Function", "\u25c4": "Source", "\u2248": "Association" };
+  const UBS_SIGNS_PEOPLE = { ...UBS_SIGNS, "\u25ba": "Social role/status", "\u25c4": "Lineage/ancestry" };
+  /** A definition for printing: the file's own codes read as its README explains them. A link prints the word it links, a
+   *  text or translation its short name, a verse its place, and a footnote's mark is left out. UBS counts the books in the English order, so a verse waits for
+   *  the record of the books' numbers (`books`, asked only where a verse stands in the text: ubsText). */
+  const ubsSays = (s, books) => tidy(String(s || "").replace(/\{L:([^<}]*)(?:<[^}]*>)?\}/gu, "$1").replace(/\{A:([^}]*)\}/gu, "$1").replace(/\{N:\d+\}/gu, "")
+    .replace(/\{S:(\d{3})(\d{3})(\d{3})\d*\}/gu, (all, b, c, v) => { const at = (books || []).find((x) => x.english_number === Number(b)), k = at && INDEX.books.find((x) => x.book === at.book); return k ? `${k.title} ${Number(c)}:${Number(v)}` : ""; }));
+  /** A definition's words in an element. */
+  const ubsText = (tag, cls, s) => {
+    const n = el(tag, cls, ...heRuns(ubsSays(s)));
+    if (/\{S:\d/u.test(String(s))) getFile("../book-codes-v1.json").then((r) => n.replaceChildren(...heRuns(ubsSays(s, r.books)))).catch((err) => fault(err.message));
+    return n;
+  };
+  /** The definition under a meaning's glosses, and the legend of the signs in it. */
+  const ubsDefinition = (m) => {
+    const t = ubsSays(ubsMeaning(m).DefinitionShort); if (!t) return [];
+    const ds = m.LEXDomains || []; const names = ds.length === 1 && ds[0].Domain === "Names of People" ? UBS_SIGNS_PEOPLE : UBS_SIGNS;
+    const here = Object.keys(names).filter((k) => t.includes(k));
+    return [ubsText("span", "defn", ubsMeaning(m).DefinitionShort), here.length ? el("span", "signs", here.map((k) => `${k} ${names[k]}`).join(" \u00b7 ")) : ""];
+  };
   const lic = (s) => el("span", "lic", s);
   const pad3 = (n) => String(n).padStart(3, "0");
   const tagFile = (tag) => `entries/t/${pad3(Math.floor(Number(tag.slice(1, 5)) / FILED.tags_a_file))}.json.gz`;
@@ -251,7 +279,7 @@ export const placeCardOf = (host) => {
     const h = f.h || {};
     if (h.u) {
       const very = h.u.filter((u) => u[1] < 2), verse = h.u.filter((u) => u[1] >= 2);
-      const glosses = (u) => (u[2].length ? once(u[2].map((g) => `«${tidy(g)}»`)).join(", ") : "(a sense with no gloss)");
+      const glosses = (u) => ubsLine(u[2]) || "(a sense with no gloss)";
       if (very.length) {
         const row = el("div", "row", srcHead("ubs_sdbh_hebrew_v0_9_2", "cites this very word"));
         // a sense under the entry STEP's number reaches is the word's own; one found by MACULA's dictionary form names the part it stands on
@@ -366,12 +394,12 @@ export const placeCardOf = (host) => {
       // The base form that holds a sense cited at this very word stands first; where none is, the base forms in the file's
       // order, said as such. `cited` is { very, verse }: the senses cited at this very word, and at the verse only.
       first: (e, cited) => {
-        const forms = e.BaseForms || []; const gl = (m) => once((((m.LEXSenses || [])[0] || {}).Glosses || []).map((g) => `«${tidy(g)}»`)).join(", ") || "(no gloss)";
+        const forms = e.BaseForms || []; const gl = (m) => [rd(ubsLine(ubsMeaning(m).Glosses) || "(no gloss)"), ...ubsDefinition(m)];
         const lead = forms.filter((b) => (b.LEXMeanings || []).some((m) => cited.very.has(m.LEXID)));
         const out = [he(e.Lemma), " "];
-        if (lead.length) { lead.forEach((b, i) => { const ms = b.LEXMeanings || []; const hit = ms.filter((m) => cited.very.has(m.LEXID)); if (i) out.push(el("span", "gap", " | ")); out.push(rd(hit.map(gl).join(" | ")), ms.length > hit.length ? el("span", "gap", ` … (${ms.length} senses of this word)`) : ""); }); return out; }
+        if (lead.length) { lead.forEach((b, i) => { const ms = b.LEXMeanings || []; const hit = ms.filter((m) => cited.very.has(m.LEXID)); if (i) out.push(el("span", "gap", " | ")); hit.forEach((m, k) => { if (k) out.push(el("span", "gap", " | ")); out.push(...gl(m)); }); out.push(ms.length > hit.length ? el("span", "gap", ` … (${ms.length} senses of this word)`) : ""); }); return out; }
         if (forms.length > 1) out.push(el("span", "gap", "no sense is cited at this very word; the words of this entry in the file's order: "));
-        forms.forEach((b, i) => { const ms = b.LEXMeanings || []; if (i) out.push(el("span", "gap", " | ")); if (forms.length > 1) out.push(el("span", "gap", `${i + 1}. `)); out.push(rd(ms.length ? gl(ms[0]) : "(no sense)"), ms.length > 1 ? el("span", "gap", ` … (${ms.length} senses)`) : ""); });
+        forms.forEach((b, i) => { const ms = b.LEXMeanings || []; if (i) out.push(el("span", "gap", " | ")); if (forms.length > 1) out.push(el("span", "gap", `${i + 1}. `)); out.push(...(ms.length ? gl(ms[0]) : [rd("(no sense)")]), ms.length > 1 ? el("span", "gap", ` … (${ms.length} senses)`) : ""); });
         return out;
       },
       whole: (e, cited) => {
@@ -381,12 +409,12 @@ export const placeCardOf = (host) => {
           // (the word's parts of speech, as the file gives them, and no count of ours over them)
           const nodes = [el("p", "", (b.PartsOfSpeech || []).join(", "))];
           for (const m of b.LEXMeanings || []) {
-            const s = (m.LEXSenses || [])[0] || {}; const d = el("div", "sense", rd((s.Glosses || []).map((g) => `«${tidy(g)}»`).join(", ") || "(no gloss)"));
+            const s = (m.LEXSenses || [])[0] || {}; const d = el("div", "sense", rd(ubsLine(s.Glosses) || "(no gloss)"));
             if (cited.very.has(m.LEXID) || cited.verse.has(m.LEXID)) { d.classList.add("cited"); d.append(el("span", "cited-note", cited.very.has(m.LEXID) ? "cites this very word" : "cites this verse")); }
-            if (s.DefinitionShort) d.append(el("p", "", tidy(s.DefinitionShort)));
+            d.append(...ubsDefinition(m));
             const facts = []; if ((m.LEXForms || []).length) facts.push(m.LEXForms.join(", ")); if ((m.LEXDomains || []).length) facts.push(`field: ${m.LEXDomains.map((x) => x.Domain).join(", ")}`); facts.push(`cited at ${m.verses_cited} ${m.verses_cited === 1 ? "place" : "places"}`);
             const fp = el("p", "how", facts.join(" · ")); if ((m.LEXCollocations || []).length) { fp.append(" · with "); m.LEXCollocations.forEach((c, i) => { if (i) fp.append(", "); fp.append(he(c)); }); } d.append(fp);
-            if (s.Comments) d.append(el("p", "how", tidy(s.Comments)));
+            if (s.Comments) d.append(ubsText("p", "how", s.Comments));
             nodes.push(d);
           }
           return nodes;
@@ -404,9 +432,9 @@ export const placeCardOf = (host) => {
       },
     },
     unfoldingword_uhal: {
-      // its one line is its first sense with glosses (uhalFirst, SENSES BY STEM): the count says how many it gives in all
-      first: (e) => { const g0 = []; for (const s of e.senses || []) for (const x of s.glosses || []) g0.push(tidy(x.t)); const all = once(g0); const g = once(uhalFirst(e).map(tidy)); return [he(e.headword.t), " ", g.length ? rd(g.slice(0, 6).map((x) => `«${x}»`).join(", ")) : el("span", "gap", "(no gloss)"), all.length > Math.min(g.length, 6) ? el("span", "gap", ` … (${all.length})`) : ""]; },
-      whole: (e) => [el("p", "", he(e.headword.t), ` ${e.part_of_speech ? tidy(e.part_of_speech.t) : ""}`), ...(e.senses || []).map((s) => el("div", "sense", el("span", "lab", `sense ${s.label}`), s.title ? `${tidy(s.title.t)} ` : "", rd((s.glosses || []).map((x) => `«${tidy(x.t)}»`).join(", ")), (s.citations || []).length ? el("p", "how", `cites ${s.citations.map((c) => tidy(c.t)).join("; ")}`) : ""))],
+      // its one line is its first sense that gives glosses, its Glosses line whole as published (uhalFirst)
+      first: (e) => { const g = uhalFirst(e); return [he(e.headword.t), " ", g ? rd(g) : el("span", "gap", "(no gloss)")]; },
+      whole: (e) => [el("p", "", he(e.headword.t), ` ${e.part_of_speech ? tidy(e.part_of_speech.t) : ""}`), ...(e.senses || []).map((s) => el("div", "sense", el("span", "lab", `sense ${s.label}`), s.title ? `${tidy(s.title.t)} ` : "", rd(uhalLine(s)), (s.citations || []).length ? el("p", "how", `cites ${s.citations.map((c) => tidy(c.t)).join("; ")}`) : ""))],
     },
   };
 
@@ -648,8 +676,8 @@ export const placeCardOf = (host) => {
     if (key === "stepbible_tbesh_gloss") return [e.Gloss];
     if (key === "openscriptures_strongs") return e.meaning && tidy(e.meaning.t) ? [e.meaning.t] : [];
     if (key === "openscriptures_lexical_index") return e.def !== undefined ? [e.def] : [];
-    if (key === "unfoldingword_uhal") return (e.senses || []).flatMap((x) => (x.glosses || []).map((g) => g.t));
-    if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).flatMap((m) => ((m.LEXSenses || [])[0] || {}).Glosses || []));
+    if (key === "unfoldingword_uhal") return once((e.senses || []).map(uhalLine).filter(Boolean));
+    if (key === "ubs_sdbh_hebrew_v0_9_2") return once((e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).map((m) => ubsLine(ubsMeaning(m).Glosses))).filter(Boolean));
     if (key === "openscriptures_bdb_1906") return [bdbWhole(e)];
     if (key === "unabridged_bdb_1906") return [unabridgedOpening(e)];   // (its whole record, the file entries/u/)
     return [];
@@ -659,21 +687,25 @@ export const placeCardOf = (host) => {
    *  R pills ... when the R pill is selected it shows that M/D card»), these are a dictionary's pills. */
   const firstLineOf = (key, e) => {
     if (!e) return [];
-    if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => { const m = (b.LEXMeanings || [])[0]; return m ? (((m.LEXSenses || [])[0] || {}).Glosses || []) : []; });
-    if (key === "unfoldingword_uhal") return uhalFirst(e).slice(0, 6);
+    if (key === "ubs_sdbh_hebrew_v0_9_2") return (e.BaseForms || []).flatMap((b) => { const s = ubsLine(ubsMeaning((b.LEXMeanings || [])[0]).Glosses); return s ? [s] : []; });
+    if (key === "unfoldingword_uhal") return [uhalFirst(e)].filter(Boolean);
     return meaningsOf(key, e);
   };
   // THE SURFACE DEFAULT (30 November 2026; the owner: «right lets avoid senses, i can live with bara not having cut down»).
   // The Unlocked Hebrew and Aramaic Lexicon numbers its senses: its pills are its first sense that gives glosses
   // (uhalFirst). BDB's stems need no pick of their own since 22 December: its one pill holds every stem its entry gives.
-  /** The glosses of the lexicon's first sense that gives any, as the file writes them. */
-  const uhalFirst = (e) => { const s = ((e && e.senses) || []).find((x) => (x.glosses || []).some((g) => tidy(g.t))); return s ? s.glosses.map((g) => g.t).filter((t) => tidy(t)) : []; };
+  // A SENSE IS ONE PILL (23 December 2026; data/legends/unfoldingword_uhal.json): the lexicon's own division is the numbered
+  // sense, and its Glosses line is one line; none of its documents says a semicolon divides anything, so none divides it.
+  /** A sense's Glosses line as the lexicon publishes it. */
+  const uhalLine = (s) => ((s && s.glosses) || []).map((g) => tidy(g.t)).filter(Boolean).join("; ");
+  /** The line of the lexicon's first sense that gives any gloss. */
+  const uhalFirst = (e) => ((e && e.senses) || []).map(uhalLine).find(Boolean) || "";
   /** UBS's own phrase mark: the glosses of the meanings the entries under a number give under a collocation (their
    *  LEXCollocations), where no meaning of those entries without one gives the same gloss. The page rests them shut by
    *  the dictionary kinds record, except where UBS cites this very word. */
   const ubsCollocations = (es) => {
     const ms = es.flatMap((e) => ((e && e.BaseForms) || []).flatMap((x) => x.LEXMeanings || []));
-    const gl = (m) => (((m.LEXSenses || [])[0] || {}).Glosses || []).map(tidy);
+    const gl = (m) => [ubsLine(ubsMeaning(m).Glosses)].filter(Boolean);
     const plain = new Set(ms.filter((m) => !(m.LEXCollocations || []).length).flatMap(gl));
     return new Set(ms.filter((m) => (m.LEXCollocations || []).length).flatMap(gl).filter((g) => !plain.has(g)));
   };
@@ -723,7 +755,7 @@ export const placeCardOf = (host) => {
         if (u[1] >= 2) continue;
         const ent = `${u[0].slice(0, 6)}000000000`;
         const mine = u[1] === 0 ? !!line && (line.b.ubs_sdbh_hebrew_v0_9_2 || []).slice(1).includes(ent) : lettersIn(u[3]) === b - a + 1 && (f.m || []).some((x, j) => { const r = spansOf(f.m.map((y) => y[2]))[j]; return r && r[0] === a && r[1] === b && x[2] === u[3]; });
-        if (mine) for (const g of u[2]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true, false, false, u[1] === 0);
+        if (mine) for (const g of [ubsLine(u[2])]) put("ubs_sdbh_hebrew_v0_9_2", g, `UBS sense ${u[0]}, cited at this very word${u[1] === 1 ? " (its entry by MACULA's dictionary form of the part)" : ""}`, true, false, false, u[1] === 0);
       }
       // A PILL AND ITS CARD ARE ONE ENTRY (30 November 2026): a line or sense that cites this verse gives a pill only where
       // its record is one the card holds as this word's under the number (thisWords, as «In the dictionaries» draws them)
@@ -751,7 +783,7 @@ export const placeCardOf = (host) => {
     }
     // a UBS sense found by MACULA's dictionary form stands on its part where STEP gives that part no dictionary's
     // number (none, or one of STEP's own)
-    if (!tag || stepsOwn(tag)) for (const u of h.u || []) if (u[1] === 1 && f.m) { const ms = spansOf(f.m.map((y) => y[2])); f.m.forEach((x, j) => { if (ms[j] && ms[j][0] === a && ms[j][1] === b && x[2] === u[3]) for (const g of u[2]) add(g, "ubs_sdbh_hebrew_v0_9_2", `UBS sense ${u[0]}, cited at this very word (its entry by MACULA's dictionary form of the part)`, true); }); }
+    if (!tag || stepsOwn(tag)) for (const u of h.u || []) if (u[1] === 1 && f.m) { const ms = spansOf(f.m.map((y) => y[2])); f.m.forEach((x, j) => { if (ms[j] && ms[j][0] === a && ms[j][1] === b && x[2] === u[3]) for (const g of [ubsLine(u[2])]) add(g, "ubs_sdbh_hebrew_v0_9_2", `UBS sense ${u[0]}, cited at this very word (its entry by MACULA's dictionary form of the part)`, true); }); }
     // the Berean Standard Bible's words for the whole word (bsbAt)
     if (whole) { const w = bsbAt(doc, v, e); if (w) add(w, "bsb", `${SRC.bsb[0]} at this word`, false, false, true); }
     return { pills: out, form: f.s || e.s, why: out.length ? null : "No source reads this part by itself here." };
@@ -880,6 +912,8 @@ export const placeCardOf = (host) => {
     [".row .sub", "margin: 0.1rem 0 0; font-size: 0.76rem; color: var(--muted); line-height: 1.4;"],
     [".row .sub .he", "font-size: 1.02rem;"],
     [".def", "font-family: 'reading', Georgia, serif; font-weight: 500; color: var(--tekhelet-ink);"],
+    [".defn", "display: block; margin: 0.15rem 0 0; color: var(--ink);"],
+    [".signs", "display: block; margin: 0.1rem 0 0.2rem; font-size: 0.72rem; line-height: 1.4; color: var(--muted);"],
     [".row .line small.ctx", "font-size: 0.72em; color: var(--muted);"],
     [".records[hidden], .more[hidden], .entry[hidden], .credits-full[hidden]", "display: none;"],
     [".more-btn", "display: block;"],
