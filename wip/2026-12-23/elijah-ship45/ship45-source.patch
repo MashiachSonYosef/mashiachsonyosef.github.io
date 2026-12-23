@@ -5932,10 +5932,10 @@ index 0000000000..6ba0b93b88
 +for (const k of ["openscriptures_bdb_1906", "unabridged_bdb_1906"]) { const c = counts[k]; console.log(`${k}: ${c.entries} entries, ${c.by_a_row} by a row, ${c.by_the_rule} by the rule; ${c.with_a_key} with a key`); }
 +console.log(`${list.length} files, ${list.reduce((n, x) => n + x[1], 0)} bytes; ${held.length} keys held back`);
 diff --git a/reader/tools/bake-search-index-v1.mjs b/reader/tools/bake-search-index-v1.mjs
-index db66cce96b..4f278d41a3 100644
+index db66cce96b..d6f1915cc8 100644
 --- a/reader/tools/bake-search-index-v1.mjs
 +++ b/reader/tools/bake-search-index-v1.mjs
-@@ -118,9 +118,36 @@ const pageAt = (ix) => { try { return pageReading(zone, ix); } catch (e) { if (e
+@@ -118,9 +118,47 @@ const pageAt = (ix) => { try { return pageReading(zone, ix); } catch (e) { if (e
  // closed in either (made-spaces-rule-v1). The functions are the page's, run
  // against the index the row's source stands in: the store's, or an
  // overlay's own.
@@ -5948,8 +5948,19 @@ index db66cce96b..4f278d41a3 100644
 +//   - an entry or a definition (the page's isEntryRow) is never parted, and is a key only where the whole of it is as
 +//     short as a rendering (Strong's «to cover»); Strong's King James lists are lists
 +//   - a NoDerivatives text is found whole, as it prints
++//   - WORDS OF AN ENTRY (23 December 2026, the review of ship 45): English that no pill, list or place gives is looked
++//     for inside the entries, each word of three letters or more and each run of up to four words between two marks, and
++//     such an answer says that it stands in an entry (a fifth field, 1). «lovingkindness» stood on a row of its own until
++//     the reissue put Brown-Driver-Briggs's entries back whole, and the search said that no source reads it. A word in the
++//     entries of more than ENTRY_WORDS_MOST Hebrew words is the dictionaries' own apparatus and answers nothing
 +// tools/check-search-v1.mjs types the same rule on its own.
-+const PILL_MAX = 80, PART_MAX = 60;
++const PILL_MAX = 80, PART_MAX = 60, ENTRY_WORDS_MOST = 60;
++const entryWords = (t) => {
++  const s = fold(String(t)), out = new Set();
++  for (const w of s.match(/[a-z][a-z'-]{2,}/gu) || []) out.add(w.replace(/['-]+$/u, ""));
++  for (const run of String(t).split(/[,;:.()[\]\u2014\u2013=]|\s-\s/u)) { const p = fold(run); if (/^[a-z][a-z'-]*( [a-z][a-z'-]*){1,3}$/u.test(p)) out.add(p); }
++  return [...out].filter((x) => x.length > 2);
++};
 +const partsOf = (t) => {
 +  const out = []; let depth = 0, from = 0;
 +  for (let i = 0; i < t.length; i += 1) {
@@ -5973,7 +5984,42 @@ index db66cce96b..4f278d41a3 100644
  };
  
  const dix = JSON.parse(readFileSync(join(DATA, "dictionary-store/index.json"), "utf8"));
-@@ -313,7 +340,7 @@ for (const [h, obj] of [...shards].sort()) put(`en/${h}.bin`, obj);
+@@ -222,6 +260,8 @@ const add = (t, L, by, places) => {
+     e.per.get(by).add(placeKey(q));
+   }
+ };
++const inEntries = new Map();   // folded -> Map(letters -> Set(source)): the words of the entries (WORDS OF AN ENTRY)
++const { isEntryRow, isNoDerivs, routePrinted } = pageAt(rix);
+ let routeRows = 0, struckRows = 0, unnamedRows = 0, otherKeys = 0, pillCount = 0;
+ const routes = readShards(join(DATA, "route-store/shards"), (rix.counts || {}).shards);
+ for (const [K, rows] of Object.entries(routes)) {
+@@ -237,6 +277,10 @@ for (const [K, rows] of Object.entries(routes)) {
+     if (restsFact(row)) { factRows += 1; continue; }
+     routeRows += 1;
+     for (const p of pills(row, src)) { pillCount += 1; add(joinSpan(p), L, m, null); }
++    if (isEntryRow(row) && !isNoDerivs(src.licensePosture)) for (const f of entryWords(routePrinted(row))) {
++      if (!inEntries.has(f)) inEntries.set(f, new Map());
++      const at2 = inEntries.get(f); if (!at2.has(L)) at2.set(L, new Set()); at2.get(L).add(m);
++    }
+   }
+ }
+ // THE OVERLAYS' ROWS ARE ROWS LIKE THE STORE'S (Jastrow, the Samaritan
+@@ -309,11 +353,22 @@ for (const [f, m] of en) {
+   if (!shards.has(h)) shards.set(h, {});
+   shards.get(h)[f] = [...m].map(([L, e]) => [L, [...e.by].sort(), e.exact.size, Object.fromEntries([...e.per].sort().map(([s, set]) => [s, set.size]))]);
+ }
++let entryKeys = 0, entryDropped = 0;
++for (const [f, m] of inEntries) {
++  if (en.has(f)) continue;
++  const at2 = [...m].filter(([L]) => he.has(L));
++  if (!at2.length) continue;
++  if (at2.length > ENTRY_WORDS_MOST) { entryDropped += 1; continue; }
++  const h = sha(Buffer.from(f, "utf8")).slice(0, 2);
++  if (!shards.has(h)) shards.set(h, {});
++  shards.get(h)[f] = at2.map(([L, by]) => [L, [...by].sort(), 0, {}, 1]);
++  entryKeys += 1;
++}
+ for (const [h, obj] of [...shards].sort()) put(`en/${h}.bin`, obj);
  const index = {
    rule: "search-index-v1-hebrew-letters-and-english-readings-folded-arithmetic-over-served-stores",
    fold: "NFKC; lower case; U+2018 U+2019 U+201B U+2032 U+02BC as ' and U+201C U+201D U+201E U+2033 as \"; '/' and '+' as spaces; [ ] ( ) < > dropped, their words kept; white space runs one space; trimmed; one closing period dropped",
@@ -5982,6 +6028,21 @@ index db66cce96b..4f278d41a3 100644
    ketiv_qere: "a place written '(ketiv) [qere]' stands in the row of each word of either side (split at a space or a maqaf), as that word is written there; a ketiv's letters may be no key of the dictionary store",
    runs: "a place of the span store (data/span-store/<book>.json) stands as a row keyed by its words' letters joined by one space, its face the words as printed there; its rows feed the English side as its card draws them",
    overlays: "data/overlays/*: each overlay's rows feed the English side as the card draws them, under the overlay's own source ids",
+@@ -321,12 +376,12 @@ const index = {
+   letters_key: dix.letters_key,
+   he_shard_rule: "he/<the first letter's code point, 4 hex>.bin: [letters, places, pointed, book, ref, w, [[pointing, places]]] sorted by letters; letters are a dictionary-store key, a ketiv's letters, or a run's words' letters joined by one space; pointed is the most common print of the most common pointing",
+   pointing: "NFD; the letters U+05D0 to U+05EA and the points U+05B0 to U+05BC, U+05BF, U+05C1, U+05C2, U+05C7, in order; cantillation and meteg dropped",
+-  en_shard_rule: "en/<first two hex of sha256(utf8(folded))>.bin: { folded: [[letters, [source ids], places a source reads exactly these words, { per-place source: its places }]] }",
++  en_shard_rule: "en/<first two hex of sha256(utf8(folded))>.bin: { folded: [[letters, [source ids], places a source reads exactly these words, { per-place source: its places }, 1 where the words stand only inside the source's entry]] }",
+   from: { dictionary_store_version: dix.store_version, route_store_version: rix.store_version, zone_split_sha256: sha(Buffer.from(pageReadingSource(zone))).slice(0, 12) },
+   rests_off: { rule: DICTIONARY_KINDS_RULE_ID, record: DICTIONARY_KINDS_RECORD, version: kinds.rec.version, sha256: kinds.sha256,
+     facts_left_out: factRows, entries_left_out: kinds.rec.rests_off.filter((e) => e.fact).map((e) => e.id),
+     says: "a row a resting entry that names a fact shuts (a category inside a source) is left out of the index, open or shut, wherever a row of the store is read; a whole source a resting entry shuts stays in the index, and the page leaves it out while it rests shut (window.__restsOffIds), as it leaves out a source the reader switched off" },
+-  counts: { letters: he.size, english: en.size, pairs: [...en.values()].reduce((n, m) => n + m.size, 0), route_rows: routeRows, route_pills: pillCount, struck_rows_left_out: struckRows, unnamed_rows_left_out: unnamedRows, other_keys_left_out: otherKeys, kq_places: kqSeen.size, kq_added_to_ketiv_rows: kqAdded.ketiv, kq_added_to_qere_rows: kqAdded.qere, overlay_rows: overlayRows, run_places: spanPlaces, run_rows: spanRows, piece_places_passed_over: piecePlacesPassedOver, files: files.length, bytes: files.reduce((n, f) => n + f.bytes, 0) },
++  counts: { letters: he.size, english: en.size, entry_words: entryKeys, entry_words_left_out: entryDropped, pairs: [...en.values()].reduce((n, m) => n + m.size, 0), route_rows: routeRows, route_pills: pillCount, struck_rows_left_out: struckRows, unnamed_rows_left_out: unnamedRows, other_keys_left_out: otherKeys, kq_places: kqSeen.size, kq_added_to_ketiv_rows: kqAdded.ketiv, kq_added_to_qere_rows: kqAdded.qere, overlay_rows: overlayRows, run_places: spanPlaces, run_rows: spanRows, piece_places_passed_over: piecePlacesPassedOver, files: files.length, bytes: files.reduce((n, f) => n + f.bytes, 0) },
+   index_version: sha(Buffer.from(files.map((f) => f.sha256).join("\n"))).slice(0, 12),
+   files,
+ };
 diff --git a/reader/tools/bake-span-store-v1.mjs b/reader/tools/bake-span-store-v1.mjs
 index 1fe362c461..c499cad161 100644
 --- a/reader/tools/bake-span-store-v1.mjs
@@ -11203,10 +11264,19 @@ index 85c55ca45c..ded6c13210 100644
  // (onlyLeaders: its e[…].l, else o.l), and the table's line of each of its keys where it does not, or where the name
  // leads; each with its own carriers. Never an alternate (la, the table's alt): the line reads one only under the
 diff --git a/reader/tools/check-search-v1.mjs b/reader/tools/check-search-v1.mjs
-index 00edad3809..327f2d04a7 100644
+index 00edad3809..3d512965eb 100644
 --- a/reader/tools/check-search-v1.mjs
 +++ b/reader/tools/check-search-v1.mjs
-@@ -107,6 +107,8 @@ const wordsOf = (s) => String(s || "").split(/[\s\u05be]+/u).filter(Boolean);
+@@ -52,6 +52,8 @@
+ //   S16 a hit chosen with the keyboard leaves focus inside the card
+ //   S17 with TAHOT switched off on the rail, a reading TAHOT gives no longer
+ //       answers for the word it alone reads so, or its count drops
++//   S19 English that stands only inside a dictionary's whole entry is found
++//       there and says so (search-parts-rule-v1, WORDS OF AN ENTRY)
+ //   S18 the index names the record of what each dictionary is
+ //       (dictionary-kinds-rule-v1) it was baked under, by the sha256 of the
+ //       record as served, and leaves out exactly the rows a category of
+@@ -107,6 +109,8 @@ const wordsOf = (s) => String(s || "").split(/[\s\u05be]+/u).filter(Boolean);
  // period dropped
  const spanJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/u, "");
  const isNoDerivs = (key) => /(^|[^a-z])nd([^a-z]|$)/iu.test(String(key || "")) || /noderiv/iu.test(String(key || ""));
@@ -11215,7 +11285,7 @@ index 00edad3809..327f2d04a7 100644
  // the pieces a row prints: whole for a NoDerivatives source; as its row says for
  // a source under a ledger (ledger-division-rule-v2: the print slot row[8], else
  // the cuts in row[7], else whole); whole for a source with no ledger (7 November
-@@ -115,7 +117,26 @@ const isNoDerivs = (key) => /(^|[^a-z])nd([^a-z]|$)/iu.test(String(key || "")) |
+@@ -115,7 +119,36 @@ const isNoDerivs = (key) => /(^|[^a-z])nd([^a-z]|$)/iu.test(String(key || "")) |
  // names for the route text are left out of the piece they fall in). Typed
  // here on its own, as the rest of this check's reading of a row is: the bake
  // runs the page's functions, and this is the second count beside them.
@@ -11228,6 +11298,16 @@ index 00edad3809..327f2d04a7 100644
 +  const at = []; let open = 0;
 +  [...t].forEach((c, i) => { if (/[([{<]/u.test(c)) open += 1; else if (/[)\]}>]/u.test(c)) open -= open > 0 ? 1 : 0; else if (open === 0 && (c === ";" || c === ",")) at.push(i); });
 +  const u = [...t]; return [-1, ...at].map((i, n) => u.slice(i + 1, at[n] ?? u.length).join("").trim()).filter(Boolean);
++};
++// whether a row is an entry or a definition (the second count of the page's isEntryRow)
++const isEntry = (row) => { const u = (factsOf(row) || {}).ubs, says = String(row[11] || ""); return row[3] === "M97" || !!(row[10] && row[10].bdb_word) || (Array.isArray(u) && !u.some((x) => (x[1] || []).some((g) => String(g).trim() && String(g).trim() !== "NO DATA YET"))) || (!!says && !says.startsWith("gloss") && !says.startsWith("one expansion")); };
++// the English inside an entry (WORDS OF AN ENTRY, search-parts-rule-v1): each word of three letters or more, and each run of
++// two to four words between two marks
++const wordsInside = (t) => {
++  const out = new Set();
++  for (const m of fold(t).matchAll(/[a-z](?:[a-z'-]){2,}/gu)) { let w = m[0]; while (/['-]$/u.test(w)) w = w.slice(0, -1); if (w.length > 2) out.add(w); }
++  for (const x of t.replace(/\s-\s/gu, ";").split(/[;,:.=()\u2013\u2014]|\[|\]/u)) { const p = fold(x), n = p.split(" "); if (n.length > 1 && n.length < 5 && n.every((y) => /^[a-z][a-z'-]*$/u.test(y))) out.add(p); }
++  return out;
 +};
 +const findsOf = (row, src) => {
 +  const u = (factsOf(row) || {}).ubs, given = Array.isArray(u) ? u.map((x) => (x[1] || []).map((g) => String(g).trim()).filter((g) => g && g !== "NO DATA YET")) : [];
@@ -11242,16 +11322,25 @@ index 00edad3809..327f2d04a7 100644
    const t = String(row[1]), shut = Array.isArray(row[9]) ? row[9][0] || [] : [];
    const part = (a, b) => { let s = ""; for (let i = a; i < b; i += 1) if (!shut.includes(i)) s += t[i]; return s; };
    if (isNoDerivs(src.licensePosture)) return [part(0, t.length)];
-@@ -225,7 +246,7 @@ const loadModel = async (DATA) => {
+@@ -182,6 +215,7 @@ const loadModel = async (DATA) => {
+   const perPlace = new Map();    // folded -> Map(letters -> Map(source -> Set(place key)))
+   const perFolds = new Map();    // letters -> Map(source -> Set(folded))
+   const routeBy = new Map();     // folded -> Map(letters -> Set(M))
++  const entryBy = new Map();     // folded -> Map(letters -> Set(M)): the words inside a whole entry, asked where nothing else answers
+   const odd = { apos: new Map(), angleWhole: new Map(), anglePart: new Map() };   // folded -> what was printed
+   const addPlace = (L, q) => { if (!places.has(L)) places.set(L, new Map()); places.get(L).set(q.pk, q); };
+   const sawPrinted = (printed, f) => {
+@@ -225,7 +259,8 @@ const loadModel = async (DATA) => {
          if (restsFact(row)) { kinds.factRows += 1; continue; }
          if (opensSense(row)) continue;
          const nd = isNoDerivs(src.licensePosture);
 -        const pieces = piecesOf(row, src);
 +        const pieces = findsOf(row, src);
++        if (!nd && isEntry(row)) for (const f of wordsInside(String(row[1]))) { if (!entryBy.has(f)) entryBy.set(f, new Map()); const byK = entryBy.get(f); if (!byK.has(K)) byK.set(K, new Set()); byK.get(K).add(m); }
          for (const piece of pieces) {
            const printed = spanJoin(piece), f = fold(printed);
            if (!f) continue;
-@@ -250,6 +271,9 @@ const loadModel = async (DATA) => {
+@@ -250,6 +285,9 @@ const loadModel = async (DATA) => {
    for (const id of overlayIds) {
      const oix = await maybeJson(`${DATA}overlays/${id}/index.json`);
      if (!oix) continue;
@@ -11261,7 +11350,7 @@ index 00edad3809..327f2d04a7 100644
      await inPool(HEX2, 16, async (h) => {
        const shard = await asGz(`${DATA}overlays/${id}/shards/${h}.bin`);
        for (const [K, rows] of Object.entries(shard || {})) {
-@@ -261,7 +285,7 @@ const loadModel = async (DATA) => {
+@@ -261,7 +299,7 @@ const loadModel = async (DATA) => {
            // an overlay's division slots stand at 8 and 9 (its slot 7 is the
            // lane's own), read into 7 and 8 as the page reads them
            const served = row.length > 8 ? [...row.slice(0, 7), Array.isArray(row[8]) ? row[8] : null, Array.isArray(row[9]) ? row[9] : null] : row.slice(0, 7);
@@ -11270,7 +11359,7 @@ index 00edad3809..327f2d04a7 100644
            for (const piece of pieces) {
              const f = fold(spanJoin(piece));
              if (!f) continue;
-@@ -287,7 +311,7 @@ const loadModel = async (DATA) => {
+@@ -287,7 +325,7 @@ const loadModel = async (DATA) => {
          if (!src || struck.has(m)) continue;
          if (restsFact(row)) { kinds.factRows += 1; continue; }
          if (opensSense(row)) continue;
@@ -11279,6 +11368,44 @@ index 00edad3809..327f2d04a7 100644
          for (const piece of pieces) {
            const f = fold(spanJoin(piece));
            if (!f) continue;
+@@ -309,7 +347,7 @@ const loadModel = async (DATA) => {
+   const forms = (L) => { const m = new Map(); for (const q of (places.get(L) || new Map()).values()) m.set(q.pt, (m.get(q.pt) || 0) + 1); return m; };
+   const sorted = (L, book = null) => [...(places.get(L) || new Map()).values()].filter((q) => !book || q.book === book).sort(before);
+   return {
+-    dix, rix, six, kinds, ORDER, perM, places, kq, perPlace, perFolds, routeBy, odd, before, forms, sorted, shardOf,
++    dix, rix, six, kinds, ORDER, perM, places, kq, perPlace, perFolds, routeBy, entryBy, odd, before, forms, sorted, shardOf,
+     // the rows that are these letters, a final letter matching its medial
+     exactOf: (L) => { if (!exactMemo.has(L)) { const F = medial(L); exactMemo.set(L, (shardOf(L) || []).filter((r) => med.get(r) === F)); } return exactMemo.get(L); },
+     // every other row that begins with these letters; a pointing typed puts
+@@ -338,6 +376,11 @@ const loadModel = async (DATA) => {
+         if (!places.has(L)) continue;
+         for (const [src, set] of bySrc) { if (off.has(src) || (perM[src] && off.has(perM[src]))) continue; const e = get(L); e.by.add(src); for (const pk of set) e.exact.add(pk); }
+       }
++      // nothing gives it as a reading, any source switched off or not: the entries that hold it, but for an apparatus word
++      if (![...(routeBy.get(f) || new Map()).keys(), ...(perPlace.get(f) || new Map()).keys()].some((L) => places.has(L))) {
++        const at = [...(entryBy.get(f) || [])].filter(([L]) => places.has(L));
++        if (at.length <= 60) for (const [L, ms] of at) for (const m of ms) if (!off.has(m)) get(L).by.add(m);
++      }
+       return out;
+     },
+   };
+@@ -703,6 +746,16 @@ for (const pr of pairs) {
+ check("S12 the fold's odd inputs answer alike: a curly and a straight apostrophe, a reading in angle brackets and its words bare, each as many words as the fold counts",
+   pairs.length === 3 && s12.every((x) => x.ok), s12.map((x) => x.say).join("  |  ") || "no odd inputs in the data");
+ 
++// S19: English no source gives as a reading, standing inside a dictionary's entry, is found there and said to be
++{
++  await closeCard(p);
++  const only = [...M.entryBy.keys()].filter((f) => /^[a-z]{9,}$/u.test(f) && !M.routeBy.has(f) && !M.perPlace.has(f)).map((f) => [f, M.answers(f, OFF).size]).filter(([, n]) => n > 0 && n <= 12).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
++  const got = [];
++  for (const [f, n] of only) { const r = await type(p, f); got.push({ f, n, lab: (r.groups[0] || {}).lab || r.notes[0] || "", n1: num((r.groups[0] || {}).lab, /·\s*([\d,]+)\s+Hebrew word/u), said: r.hits.every((h) => /in a dictionary\u2019s entry/u.test(h.meta) && !!h.rd) }); }
++  check("S19 English that stands only inside a dictionary's entry is found there, as many words as are counted here, and says that it is in an entry and whose",
++    got.length === 3 && got.every((g) => g.n1 === g.n && /^in an entry:/u.test(g.lab) && g.said), got.map((g) => `"${g.f}": ${g.lab} (counted ${g.n})`).join("  |  "));
++}
++
+ // S13: a ketiv/qere pasted from the page
+ const zoneKq = await p.evaluate(() => { const out = []; for (const s of (window.__zone && window.__zone.sections) || []) for (const w of s.words || []) if (w.kq && /^\([^()]*\)\s*\[[^[\]]*\]$/u.test(String(w.s || "").trim())) out.push({ label: s.label, s: w.s }); return out; });
+ const kqCases = [...zoneKq, ...[...M.places.values()].flatMap((m) => [...m.values()]).filter((q) => q.kq && /^\([^()]*\)\s*\[[^[\]]*\]$/u.test(String(q.pointed).trim())).slice(0, 200).map((q) => ({ label: `${q.book} ${q.ref}`, s: q.pointed }))];
 diff --git a/reader/tools/check-sense-openings-v1.mjs b/reader/tools/check-sense-openings-v1.mjs
 index 72e57dcb56..0280c5458e 100644
 --- a/reader/tools/check-sense-openings-v1.mjs
@@ -16844,7 +16971,7 @@ index 0ab2863311..5c72e9889d 100644
  /** Whether a name in the zones directory holds Hebrew a reader can open —
   *  true for a book, a commentary sidecar and a dictionary sidecar. */
 diff --git a/reader/zone.html b/reader/zone.html
-index fe82b961b0..b69edf2708 100644
+index fe82b961b0..ef962c16b4 100644
 --- a/reader/zone.html
 +++ b/reader/zone.html
 @@ -1696,6 +1696,7 @@
@@ -17788,10 +17915,42 @@ index fe82b961b0..b69edf2708 100644
          if (pos.needs === "lattice" && !latticeStore) latticeReady().then((s) => { if (!s || defOrder !== pos.id) return; repaintGlossOrder(); if (redrawReadings) redrawReadings(); });
      }
    };
-@@ -20913,6 +21181,29 @@
+@@ -20558,13 +20826,13 @@
+         const rs = ((dix && dix.readings_sources) || {})[id];
+         return !!rs && Object.entries((index && index.m_sources) || {}).some(([m, s2]) => s2.key === rs.key && sourcesOff.has(m));
+       };
+-      const live = hits.map(([L, by, exact, per]) => {
++      const live = hits.map(([L, by, exact, per, inEntry]) => {
+         const keep = by.filter((m) => !off(m));
+         const gone = Object.keys(per || {}).filter((id) => off(id));
+         const n = !gone.length ? exact : Object.entries(per || {}).filter(([id]) => !gone.includes(id)).reduce((t, [, k]) => Math.max(t, k), 0);
+-        return [L, keep, n];
++        return [L, keep, n, inEntry === 1];
+       }).filter(([, by, exact]) => by.length || exact);
+-      const rows = await Promise.all(live.map(async ([L, by, exact]) => ({ row: await heRow(L), by, exact })));
++      const rows = await Promise.all(live.map(async ([L, by, exact, inEntry]) => ({ row: await heRow(L), by, exact, inEntry })));
+       return rows.filter((x) => x.row).sort((a, b) => b.exact - a.exact || b.row[1] - a.row[1] || (a.row[0] < b.row[0] ? -1 : 1));
+     };
+     // who reads it so, as short as the page names them
+@@ -20695,8 +20963,10 @@
+           const hits = await english(f, dix);
+           if (my !== seq) return;
+           if (!hits.length) { say(`no word is read \u201c${q.trim()}\u201d by a source on this shelf`); return; }
+-          out.replaceChildren(label(`read \u201c${q.trim()}\u201d \u00b7 ${hits.length} Hebrew word${hits.length === 1 ? "" : "s"}`),
+-            list(hits, (h) => hitEl(h.row, books.names, h.exact ? `read so at ${h.exact} place${h.exact === 1 ? "" : "s"}` : "a dictionary reads it so", [...new Set(h.by.map((m) => nameOf(m, dix)))].join(" \u00b7 "), null, f)));
++          // (words no source gives as a reading, met inside an entry, say so: search-parts-rule-v1)
++          const inEntry = hits.every((h) => h.inEntry);
++          out.replaceChildren(label(`${inEntry ? "in an entry:" : "read"} \u201c${q.trim()}\u201d \u00b7 ${hits.length} Hebrew word${hits.length === 1 ? "" : "s"}`),
++            list(hits, (h) => hitEl(h.row, books.names, h.exact ? `read so at ${h.exact} place${h.exact === 1 ? "" : "s"}` : h.inEntry ? "in a dictionary\u2019s entry" : "a dictionary reads it so", [...new Set(h.by.map((m) => nameOf(m, dix)))].join(" \u00b7 "), null, f)));
+         }
+         out.hidden = false;
+       } catch { if (my === seq) say("the search index did not answer; try again"); }
+@@ -20912,7 +21182,46 @@
+   // title-key-rule-v1 and only where the store already answers for the form.
    if (zone.work_he_tokens && zone.work_he_tokens.some((t) => t.k)) {
      const heT2 = document.querySelector("#workTitle .he-t");
-     heT2.replaceChildren(titleRow(zone.work_he_tokens, zone.work_he));
+-    heT2.replaceChildren(titleRow(zone.work_he_tokens, zone.work_he));
++    // (its words are drawn once their places are known: below)
 +    // A TITLE WORD OPENS THE CARD OF ITS PLACE (title-card-rule-v1-a-title-word-on-the-door-opens-the-card-the-reader-opens-at-its-place,
 +    // the home page's rule, and one rule on both: tools/build-title-cards-v1.mjs titlePlacesOf). Until ship 45 the press
 +    // asked for the file of a chapter named NaN and said «What the sources say here did not arrive», on every book.
@@ -17806,6 +17965,22 @@ index fe82b961b0..b69edf2708 100644
 +      }
 +      return out;
 +    };
++    // A TITLE WORD READS WHAT IT READS IN ITS OWN BOOK (ship 45). Its letters alone answer with whatever word of the shelf
++    // leads their list: Hosea read «Joshua», Malachi «messengers», Micah «Micaiah», and before that Deuteronomy «bee» and
++    // Isaiah «Jeshaiah». So it takes the reading of its place in the first verse, the one its card opens on and the home
++    // page prints, else of the first word of the book that is its letters and is read there; where the book has none
++    // («kings»), the letters' own line stands. The letter that numbers a book («Samuel, 2») is a numeral, no word: it
++    // reads nothing and opens nothing
++    const titleAt = titlePlaces();
++    const placed = zone.work_he_tokens.map((t) => {
++      if (!t.k) return t;
++      if (zone.work_he_tokens.length > 1 && [...t.k].length === 1) { const { k, ...bare } = t; return bare; }
++      const n = titleAt ? titleAt.get(t.k) : 0, read = (w) => Array.isArray(w.pg) && w.pg.length > 0 && w.pg.every((p) => String((p && p.g) || "").trim());
++      let at = n ? (zone.sections[0].words || []).filter((w) => !w.mark)[n - 1] : null;
++      for (const sec of at ? [] : zone.sections || []) { at = (sec.words || []).find((w) => w.k === t.k && !w.kq && read(w)); if (at) break; }
++      return at && read(at) ? { ...t, pg: at.pg } : t;
++    });
++    heT2.replaceChildren(titleRow(placed, zone.work_he));
 +    heT2.addEventListener("click", (e) => {
 +      const wb = e.target.closest ? e.target.closest(".wb") : null;
 +      if (!wb || !placeCardOn()) return;
@@ -17818,7 +17993,7 @@ index fe82b961b0..b69edf2708 100644
    }
  
    // The name it is commonly force-read by. The English over a book title is
-@@ -23087,6 +23378,7 @@
+@@ -23087,6 +23396,7 @@
    // section already drawn is brought to it
    applyGlossOrder(defOrder);
    repaintGlossOrder();
