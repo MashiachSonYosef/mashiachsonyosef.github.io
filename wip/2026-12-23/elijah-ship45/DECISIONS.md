@@ -9,7 +9,7 @@ Inputs pulled from the store and verified: S/v45/in/lists/facts-slot-wiktionary-
 4. Witness counts everywhere go by work.
 5. The lattice: new tool project-lattice-v13-v1.mjs, ZONE_LATTICE_V2 with each leader once, delta and its pin retired. The follow never carries a sense's stem onto a whole entry (kind bdb_entry).
 6. Sense openings, made spaces, ledger divisions: their apply tools do not run on this store. Their checks state the law that holds now and must still be able to fail.
-7. Davidson's year: the owner accepted 1848; the corpus lane's rows now say 1855 from the print they were read from. The store's bytes stay as shipped. Where the page prints or sorts by Davidson's year it goes on doing what it does today (1848). The lead asks the owner.
+7. Davidson's year: the owner ruled 1848 (first edition, by the catalog) on 8 November; its writing on the rows has been held since (data/source-years-v1/HELD.json); the corpus lane's v246 rows say 1855. The store's bytes stay as shipped and HELD.json stays, saying so. The lead puts it to the owner.
 8. A check that is changed keeps a real guard: say in its header what changed and why, and show it red on a broken copy.
 9. The place card at rest (three placeCardOf copies) changes only for BDB's key (v247) and other dictionaries' legends.
 10. The masthead title fix (plan/backlog.md 1.1, 1.2, with backlog-drafts/title-at-its-place.patch.md) rides this ship: page area.
