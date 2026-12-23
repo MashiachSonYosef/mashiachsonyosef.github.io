@@ -44,3 +44,7 @@
 ## Ship 45 PUSHED 21:40 UTC: main bc47e38dc9, gh-pages 638c994179
 - suite47: 6 red (live 49), none new but nothing-hard-wired (fixed: the count tool takes flags, output the same bytes) and nothing-unlanded (true until the push). Cards looked at against live.
 - Pages and live check passed 21:42 UTC. Next: ship 46 (list above), tree to be made from main bc47e38dc9; S/s45 is now the live tree.
+
+## Ship 46 started 21:55 UTC: tree S/s46, branch ship46 on bc47e38dc9
+- In it: letters.md 3 (also), 4 (pointing word), 5 (Strong's own words); page.md 2 3 4; checks form-of, spelling-bridge B5, made-spaces M10, rulings U1 U4. The Masoretic card waits: v234 has names only, no source for what a mark does (plan/backlog.md 8).
+- 23 Dec ~23:1x UTC: all code of ship 46 is on branch ship46 (wip commits). v46/both46.sh: round46.sh translit,lines,chain,titles,door then suite48.sh (three lanes; state v46/suite.state; RESUME=1 bash v46/suite48.sh). Then lawdiff suite47 vs suite48, squash to one commit, push-46. New check: check-older-card-says-v1. For ship 47: BDB's key on the older card and the run card.
