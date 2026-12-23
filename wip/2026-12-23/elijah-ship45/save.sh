@@ -3,7 +3,9 @@
 S=/tmp/claude-0/-home-user-mashiachsonyosef-github-io/c72302ec-11e7-5b6d-a5ab-47bb077585fe/scratchpad
 exec 9>$S/v45/save.lock; flock 9
 D=$S/notes-a/wip/2026-12-23/elijah-ship45; mkdir -p $D/plan
-cp $S/v45/*.md $S/v45/*.sh $D/ 2>/dev/null; rsync -a --max-size=2m $S/v45/plan/ $D/plan/ 2>/dev/null || cp -r $S/v45/plan/. $D/plan/
+cp $S/v45/*.md $S/v45/*.sh $D/ 2>/dev/null
+# the plans and their small drafts only: never an agent's bulk data
+(cd $S/v45/plan && find . -type f -size -200k \( -name '*.md' -o -name '*.mjs' -o -name '*.py' -o -name '*.json' -o -name '*.txt' \) -print0 | tar --null -T - -cf - ) | tar -xf - -C $D/plan
 # the source (not the data) of ship 45, as a patch with the new files in it
 cd $S/s45 && GIT_INDEX_FILE=$S/v45/save.index; export GIT_INDEX_FILE; rm -f $GIT_INDEX_FILE; git read-tree HEAD
 git add -A reader/tools reader/zone.html reader/place.html reader/data/legends reader/PIPELINE.md 2>/dev/null

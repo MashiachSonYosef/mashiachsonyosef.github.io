@@ -1,0 +1,11 @@
+import { readFileSync } from "node:fs"; import { gunzipSync, gzipSync } from "node:zlib";
+const [S45, DATA, B] = process.argv.slice(2);
+const { openRouteStore } = await import(S45 + "/tools/gloss-store-v1.mjs"); const { glossMFor, licenceColumns } = await import(S45 + "/tools/gloss-m-v1.mjs");
+const zone = JSON.parse(gunzipSync(readFileSync(`${S45}/data/zones/${B}.bin`)).toString("utf8")); const gz = (o) => gzipSync(Buffer.from(JSON.stringify(o)), { level: 9 }).length;
+const corpus = JSON.parse(readFileSync(DATA + "/source-corpus-v1.json", "utf8")), corpusOf = (m) => ((corpus.witnesses || {})[m] || {}).corpus || null;
+const st = openRouteStore(DATA + "/route-store", { atRest: true, signLast: true });
+const { table, deltas } = st.tableFor(Object.keys(zone.gloss), { corpusOf }); const lc = licenceColumns(st, table);
+const say = (n, o) => { const L = Object.values(o).map((x) => x.length).sort((a, b) => b - a); console.log(n.padEnd(16), "keys", L.length, "gz", gz(o), "max", L[0], "over 200:", L.filter((x) => x > 200).length, "over 1000:", L.filter((x) => x > 1000).length); };
+say("gloss today", zone.gloss); say("gloss new", table); for (const [o, c] of Object.entries(deltas)) say(o, c); for (const [o, c] of Object.entries(lc.columns)) say(o, c);
+const gm = glossMFor(st, table).gloss_m; console.log("gloss_m new gz", gz(gm), "today", gz(zone.gloss_m));
+for (const [o, c] of Object.entries(lc.columns)) console.log("m of", o, gz(glossMFor(st, c).gloss_m));

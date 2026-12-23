@@ -16,3 +16,11 @@ Helper (read only): S/v45/plan/spans-lib.py.
 - Measured old vs v3: 1,698 -> 2,392 row ids; 173 gone, every one of them named in exactly one `folded` under the same key; 0 old places lost, 13 new; the outside sources' records are the same but for slot 0 (652 key-rows compared, 0 differ).
 - No file of the site outside data/span-store and data/span-grade names any old row id (rg over S/s45), and no address of the page carries one (zone.html QUERY/hash readers listed).
 - project-hud-runs, project-run-cards, check-run-cards, span-slice, apply-span-ledger do NOT read the span store (they read the lane's HUD record, run-card ledger, COMPspan template and span ledger): nothing of v250 touches them.
+- MEASURED (drafts-spans/measure-lines.mjs): at 0 of 2,858 places is a joined span line drawn on the page (every word reads its own at every place), before and after. So v250 moves NO line under any word. What moves is the card: the row the joined rung opens on (spanLineRow) changes text at 220 of 472 keys, 195 of them to a UBS definition where v2.1 had UBS's gloss.
+- MEASURED (drafts-spans/card-at.mjs ezra 2:21 2 old|new|"new ubs"): the pills of Ezra 2:21 (see section 5).
+- UBS rows in v3: 191 records, each exactly one meaning; 172 with one gloss, 18 with two, 1 with three.
+- 2 M46 records carry C1 control characters from M46's own file (U+0099 twice in 455e1052382da0f9, U+0098 twice in 851a76a8b0153d82).
+- Years: 0 span rows need a year move under data/source-years-v1 (M7 brings 1906 itself and is not in the list). Ledger slots left in v3: 210 key-rows divide (M13 193, M60 17), 24 print a part (M13 20, M197 4), of 5,165 key-rows; none on the twelve.
+- v247's BDB pieces reach only 13 of the 244 BDB records of the span store (join by source + hash of the text; drafts-spans/legend-reach.py): BDB1069 (Bethlehem, M46) is one of them, its M5 twin b.bp.az is not. 231 have no pieces anywhere: to ask of Moses.
+- UBS sign labels need the meaning's domain (Names of People: other labels for two signs): not in v3's facts; the v0.9.2 meanings file of v239 has it (50 of 181 signed span meanings are people).
+- Transfer: 39 books gzip 222,128 -> 416,750 bytes with held (largest: joshua 20,489 -> 41,723).

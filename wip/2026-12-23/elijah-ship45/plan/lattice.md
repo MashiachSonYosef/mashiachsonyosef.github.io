@@ -13,3 +13,5 @@ Working notes (to be rewritten as the plan):
 - MEASURED (m2) field diff Ruth whole + Genesis 1: only route_grades, key_cards_in_book, sorted_route_index, score/tier_of_index, top_score, cards_by_key inner fields gone; names_this_verse, key_cards, sort new; counts/gaps/in_routes recomputed; everything else identical.
 - check-dictionary-kinds K3g needs hg == String(row[1]).
 - decision: new tool project-lattice-v13-v1.mjs (git mv of v12-v1), new module lattice-v13-v1.mjs, new pin data/lattice-v13/PIN.json; delta + its rule, tool, check retired.
+- DRAFTS THAT RUN (plan/lattice-drafts): tools/lattice-v13-v1.mjs (reader module), tools/project-lattice-v13-v1.mjs (projector, made by patch-projector.py from the v12 tool), pin/ (PIN.json + kept bytes), run13.sh <book>, run12.sh (control: the v12 tool over the v246 store), cmp.mjs.
+- RUTH, over the v246 store: v13 tool 9.1 s wall, 803 MB peak rss, 826 keys/30,225 cards, 0 grades not the row's own; against the control (v12 tool, same store) every o.m/o.x/o.l/o.la/o.s/e/nl/st, tg/te/np/ld is byte-equal; only hg/hm and the citations (n, v, o.c) move. hg 462 -> 740; 94 first cards rest shut (v12: 1).

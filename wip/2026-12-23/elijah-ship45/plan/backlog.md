@@ -39,3 +39,21 @@ STATUS: being written (first save). Tree read: S/s45/reader (ship 43 + ship 44's
   C3 passes on nothing. ?pieces=on.  spelling-bridge B5, ruled-equals E4, choice-memory: ?pieces=on.
 - words-stand-alone, word-address W2, span-store, span-grade: ?card=spelling.
 - lattice-parts P4: the line now is STEP's own row at the place (ship 24). Stale law.
+- rulings-under-sources: U7 U9 older card + pieces; U4: since 30 Nov (zone.html:8560-8598) the export cites only what the
+  place's card gives, so a ruled reading no source gives at the OTHER place is held and said so: stale law. U1: the card
+  at Obadiah 1:7:9 lights «to + you» while the line reads the ruled «to you»: open question, needs a browser.
+- source-switch S1 S1f S2: the BSB's chip (ship 31) has id "BSB", no row in the zone's receipt: teach the check.
+- landing-holds-the-card H3 H5, default-spans S3: `fh.defaults` kept is read nowhere since ship 24 (zone.html:5520-5524):
+  ask ?default=.
+- respan-projection L6: all 39 zones stand on the span LEDGER (relay v59.3, 2026-10-09), none on the template, so
+  "every receipt names the same sealed file" has nothing to read: stale. State it per kind (below).
+- scope-derived: a true red, ours, tools only: bake-transliteration-v1.mjs:69-76 and
+  compare-place-answers-page-with-resting-lines-v1.mjs:87-88 type book slugs. Fix by the book-codes record.
+- dictionary-kinds K5: the chain books no longer carry a "lifted" state (build-chain-book-v2.mjs:38-40), the law still
+  asks for it: stale half. K4: older card.
+- default-picks: D4/D6 Menu mirror is tabled (zone.html:2830 #tabledDefaults hidden; the Menu mirrors shown pills only,
+  zone.html:23283); D15 kept source is not read; D17 order needs the older card.
+- readers-faults-rail F4 F9 open b=obadiah without rail=all (the rail is hidden at rest, zone.html:19108-19111);
+  F3 clicks #sensesPill, inside the hidden #tabledPills. 3 x 60 s of waiting = 180 of its 323 s.
+- lanes: suite-lanes.sh runs --jobs 1, so run-checks-v1.mjs never re-runs a check stopped for time (its `JOBS > 1`).
+- env.sh exports nothing, though the corpus lane's lattice, delta, stems and extension are back in S/v42: laws not judged.
