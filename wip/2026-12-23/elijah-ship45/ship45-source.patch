@@ -8198,7 +8198,7 @@ index a8432c0e57..3efaaabdeb 100644
    const named = ((derived.lines_under_a_key_that_ends_in_a_maqaf || {}).lines) || [], keyFaults = [];
    if (!same(named.map((l) => [l.line, l.m, l.key, l.rank, l.route]), forKey.map((x) => [x.from.line, x.m, x.key, x.rank, x.route]))) keyFaults.push(`the pin names ${named.length} line(s) under a key that ends in a maqaf, and the list of lines not landed holds ${forKey.length} of that kind, or other ones`);
 diff --git a/reader/tools/check-form-of-v1.mjs b/reader/tools/check-form-of-v1.mjs
-index d09cee5637..bbc665f9f3 100644
+index d09cee5637..62efe70bc5 100644
 --- a/reader/tools/check-form-of-v1.mjs
 +++ b/reader/tools/check-form-of-v1.mjs
 @@ -1,4 +1,5 @@
@@ -8207,7 +8207,15 @@ index d09cee5637..bbc665f9f3 100644
  // GUARDS: pointer-line-rule-v1-a-pointer-that-would-lead-a-line-prints-the-resolution-its-pill-prints
  // GUARDS: form-of-pills-rule-v3-the-pointer-stays-the-sources-bytes-the-resolution-rides-beside-it-a-pure-pointer-prints-the-english-the-lanes-map-carries-one-reading-one-pill, pointer-one-pill-rule-v1-a-pointer-whose-resolution-prints-as-another-reading-of-the-card-is-that-readings-pill-the-pointer-beside-it
  // A READING THAT POINTS AT ANOTHER WORD'S READING (the corpus lane's map of
-@@ -124,6 +125,7 @@ import { sha256Of } from "./pinned-v1.mjs";
+@@ -118,12 +119,15 @@
+ // Usage: node tools/check-form-of-v1.mjs [url-base]
+ import { readFileSync, existsSync } from "node:fs";
+ import { gunzipSync } from "node:zlib";
++// THE POINTERS ARE WIKTIONARY'S, which rests shut since the owner's twelve of 19 November 2026: every page these laws open
++// has the dictionaries that rest shut opened for the load (?kinds=open), on the older card, where such a pill stands.
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+ import { zoneUrls, zoneIdOf } from "./zones-on-disk-v1.mjs";
+ import { sha256Of } from "./pinned-v1.mjs";
  import { rulingsPinned } from "./rulings-v1.mjs";
  import { pointerMap } from "./pointer-map-v1.mjs";
  import { openFollower, sha16Of, FollowFault } from "./row-strikes-follow-v1.mjs";
@@ -8215,7 +8223,7 @@ index d09cee5637..bbc665f9f3 100644
  import { openRouteStore, routePrinted, printedForm, readingKey } from "./gloss-store-v1.mjs";
  import { pageReading } from "./page-reading-v1.mjs";
  import { STATES, lineOfPill } from "./card-readings-v1.mjs";
-@@ -320,20 +322,35 @@ const placedSince = (key, row) => {
+@@ -320,20 +324,35 @@ const placedSince = (key, row) => {
    } catch (e) { if (e instanceof FollowFault) faults.push(e.message); else throw e; }
    // the lane's own tally of the 458 pure pointers that had no English of their own, against the record
    const tally = { ruled_print: 0, served: 0, unresolved: 0 }, off = [];
@@ -8254,7 +8262,7 @@ index d09cee5637..bbc665f9f3 100644
    console.log(`--  F9 the text against the source's own file is not judged here: the lane's source files (${Object.keys(files).join(", ")}) are not kept in this tree; ${ruledPrinted.length} ruled prints counted`);
  }
  
-@@ -351,7 +368,7 @@ const placedSince = (key, row) => {
+@@ -351,7 +370,7 @@ const placedSince = (key, row) => {
      const where = `line ${r.line}: ${r.m} rank ${r.rank} at ${r.key} «${String(r.text).slice(0, 40)}»`;
      let went;
      try { went = follow.nowOf([r.key, r.rank, r.m, sha16Of(r.text)]); } catch (e) { if (e instanceof FollowFault) { faults.push(`${where}: ${e.message}`); continue; } throw e; }
@@ -8263,25 +8271,25 @@ index d09cee5637..bbc665f9f3 100644
      if (went.state === "re-keyed") { followed += 1; movedRows.add(tupleId(r.key, r.rank, r.m, r.text)); }
      const rows = (store.routesFor(went.name[0]) || []).filter((x) => x[0] === went.name[1] && String(x[3]) === r.m && String(x[1]) === r.text);
      if (rows.length !== 1) faults.push(`${where} stands ${rows.length} times at ${went.name[0]} rank ${went.name[1]}`);
-@@ -386,7 +403,7 @@ const MAX = 12, MAX_SLASHED = 6, MAX_RULED = 6;
+@@ -386,7 +405,7 @@ const MAX = 12, MAX_SLASHED = 6, MAX_RULED = 6;
        seen.add(w.k);
        const rows = (store.routesFor(w.k) || []).filter((r) => store.index.m_sources[r[3]]);
        const carried = (x) => x.resolved && store.carriersOf(rows, x.t).some((r) => String(r[3]) === x.m);
 -      const here = { url: base ? `${base}/zone.html?b=${id}` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
-+      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
++      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling&kinds=open` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
        const plain = plainOnes.length < MAX ? l.find((x) => !x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
        const slash = slashed.length < MAX_SLASHED ? l.find((x) => x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
        const ruled = ruledOnes.length < MAX_RULED ? l.find((x) => carried(x) && x.resolved.ruled) : null;
-@@ -577,7 +594,7 @@ else {
+@@ -577,7 +596,7 @@ else {
          if (!pr.some((r) => String(r[3]) === x.m) || pr.some((r) => forbidsCut(r[3]) || !isPointer(r, x.t))) return false;
          return store.carriersOf(rows, x.resolved.text).some((r) => !forbidsCut(r[3]) && !isPointer(r, x.resolved.text));
        };
 -      const here = { url: base ? `${base}/zone.html?b=${id}` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
-+      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
++      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling&kinds=open` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
        const ef = wantFold ? l.find(folds13) : null;
        if (ef) { seenF.add(w.k); folds.push({ ...here, e: ef }); }
        const ea = l.find((x) => lineIs(x) && folds13(x));
-@@ -660,7 +677,7 @@ else {
+@@ -660,7 +679,7 @@ else {
      const ctx = await b.newContext({ viewport: { width: 1100, height: 900 } });
      let letGo = () => {};
      try {
@@ -8290,12 +8298,12 @@ index d09cee5637..bbc665f9f3 100644
        const q = await ctx.newPage();
        q.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
        const held = new Promise((r) => { letGo = r; });
-@@ -713,7 +730,7 @@ else {
+@@ -713,7 +732,7 @@ else {
        const row = (store.routesFor(w.k) || []).find((r) => !Array.isArray(r[7]) && !Array.isArray(r[8]) && mixedOf.get(w.k).some((l) => l.m_id === String(r[3]) && l.text === String(r[1])));
        if (!row) continue;
        seen.add(w.k);
 -      picks.push({ url: base ? `${base}/zone.html?b=${zid}` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
-+      picks.push({ url: base ? `${base}/zone.html?b=${zid}&rail=all&card=spelling` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
++      picks.push({ url: base ? `${base}/zone.html?b=${zid}&rail=all&card=spelling&kinds=open` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
      }
    }
    const faults = [], judged = [];
@@ -11781,7 +11789,7 @@ index 3674be3d0c..31892e9e6d 100644
  const wrongCost = rail ? rail.keys.filter((k) => {
    const want = costOf.get(k), said = (rail.said || {})[k] || [];
 diff --git a/reader/tools/check-span-grade-v1.mjs b/reader/tools/check-span-grade-v1.mjs
-index cd00e8e370..934d4ddb87 100644
+index cd00e8e370..c5bdddc9bc 100644
 --- a/reader/tools/check-span-grade-v1.mjs
 +++ b/reader/tools/check-span-grade-v1.mjs
 @@ -1,5 +1,6 @@
@@ -11864,7 +11872,17 @@ index cd00e8e370..934d4ddb87 100644
            });
          }
          if (errors.length) (m === "only" ? g6 : g7).push({ ok: false, say: `${book}: page error ${errors[0]}` });
-@@ -410,10 +420,10 @@ else if (cards.length) {
+@@ -402,18 +412,19 @@ else if (cards.length) {
+         if (only.noCell) g6.push({ ok: true, say: `${at}: no row of the place stands under «only» (it holds back ${wantHeld.otherwise} pointed otherwise, ${wantHeld.silent} with no pointing), so the place is no cell there and its words are words; a cell again under «keep»` });
+         else g6.push({ ok: !leaked.length && !lost.length && counted && named,
+           say: `${at}: «${c.reads}» ${poolOnly.has(low(c.reads)) ? "stands" : "absent"} (named ${c.under_only}) · ${only.pool.length} readings · held back ${only.held ? `${only.held.otherwise} pointed otherwise, ${only.held.silent} no pointing` : "nothing said"} (the place: ${wantHeld.otherwise}, ${wantHeld.silent})${leaked.length ? ` · held readings still on the card: ${leaked.join(", ")}` : ""}${lost.length ? ` · kept readings gone: ${lost.join(", ")}` : ""}` });
+-        const back = c.heldOpen.filter((x) => !poolKeep.has(x));
+         const keepHeld = !!keep.held && keep.held.otherwise === 0 && keep.held.silent === 0;
+         // G9: the page's order over the key's rows that rest open (stopless: one closing stop is not another reading)
+         const stopless = (t) => low(t).replace(/\.$/u, "");
++        // (a pill prints no closing stop, and a held reading that ends with one is read so: «Jiphthah-el.», 23 December 2026)
++        const keptStopless = new Set(keep.pool.map(stopless)), back = c.heldOpen.filter((x) => !keptStopless.has(stopless(x)));
+         const yearOf = (r) => { const y = Number.parseInt(r.slots[4], 10); return Number.isInteger(y) ? y : Infinity; };
          const groups = new Map();
          for (const r of books.get(book).file.keys[c.pl.key] || []) {
            if (shut(book, r)) continue;
@@ -11877,7 +11895,7 @@ index cd00e8e370..934d4ddb87 100644
          const pills = keep.pool.map(stopless), judged = pills.length > 1 && keep.ov.length === pills.length && keep.ov.every((x) => x === "span-store") && pills.length === order.length;
          g9.push({ judged, ok: !judged || JSON.stringify(pills) === JSON.stringify(order), say: `${at}: ${!judged ? (pills.length > 1 ? "another store's row carries a reading too, not judged" : "one reading, nothing to order") : JSON.stringify(pills) === JSON.stringify(order) ? `${pills.length} pills in the page's order` : `pills ${pills.join(" | ")} against the page's order ${order.join(" | ")}`}` });
          // the named reading stands under «keep» where a row of the place that rests open prints it, and is absent
-@@ -427,7 +437,7 @@ else if (cards.length) {
+@@ -427,7 +438,7 @@ else if (cards.length) {
    } finally { await browser.close().catch(() => {}); await tree.close(); }
    check("G6  under «only» the run's joined rung leaves out every reading only the place's held rows print, keeps every reading a kept row prints, and counts what it held back by why; the named reading as the pin names it", g6.length > 0 && g6.every((x) => x.ok), g6.map((x) => x.say).join(" ‖ "));
    check("G7  under «keep» the same cards hold nothing back, and every reading the place holds back stands", g7.length > 0 && g7.every((x) => x.ok), g7.map((x) => x.say).join(" ‖ "));
@@ -12060,7 +12078,7 @@ index 4b1a20ec06..a46b1549f1 100644
      const t0 = Date.now(); while (Date.now() - t0 < 12000 && !(await p.$("#hud .s-pills button"))) await p.waitForTimeout(100);
      await p.waitForTimeout(600);
 diff --git a/reader/tools/check-spelling-bridge-v1.mjs b/reader/tools/check-spelling-bridge-v1.mjs
-index 0eaa1ee4f4..fede9b8c48 100644
+index 0eaa1ee4f4..6466df7c02 100644
 --- a/reader/tools/check-spelling-bridge-v1.mjs
 +++ b/reader/tools/check-spelling-bridge-v1.mjs
 @@ -1,5 +1,6 @@
@@ -12075,7 +12093,7 @@ index 0eaa1ee4f4..fede9b8c48 100644
  //       out, its spaces closed and its ends trimmed, character by character,
  //       is v1's English for the piece on v1's own line
 -//   B5  on the page as a first visit opens it, in each book the pin names a
-+//   B5  on the page with a word's pieces asked for (?pieces=on), in each book the pin names a
++//   B5  on the page with a word's pieces asked for (?pieces=on, on the older card), in each book the pin names a
  //       reading of: the line under every laid place of the book is as B4
  //       owes it; and the card opened on a named place stands on the place's
  //       own division with its core block pressed, says the place's reading
@@ -12084,7 +12102,7 @@ index 0eaa1ee4f4..fede9b8c48 100644
          const errors = [];
          p.on("pageerror", (e) => errors.push(String(e && e.message)));
 -        await p.goto(`${tree.base}/zone.html?b=${book}`, { waitUntil: "networkidle" });
-+        await p.goto(`${tree.base}/zone.html?b=${book}&pieces=on`, { waitUntil: "networkidle" });
++        await p.goto(`${tree.base}/zone.html?b=${book}&pieces=on&card=spelling`, { waitUntil: "networkidle" });
          const drew = await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }).then(() => true, () => false);
          if (!drew) { faults.push(`${book}: the page drew no word within a minute${errors.length ? ` (it threw: ${errors[0]})` : ""}`); continue; }
          for (const x of list) {
@@ -12093,7 +12111,7 @@ index 0eaa1ee4f4..fede9b8c48 100644
    } finally { await browser.close(); await tree.close(); }
    const due = at.filter((x) => books.includes(x.place.book)).length;
 -  check("B5  on the page as a first visit opens it, in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
-+  check("B5  on the page with a word's pieces asked for (?pieces=on), in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
++  check("B5  on the page with a word's pieces asked for (?pieces=on, on the older card), in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
      faults.length === 0 && read.lines === due && read.cards.length === NAMED.length,
      faults.length ? `${faults.length} · ${first(faults, 4)}` : `${read.lines} lines in ${books.length} books are their place's pieces (${read.standing || 0} of them STEP's reading, which stands there) · the cards: ${read.cards.join(" · ")}`);
  }
@@ -12485,7 +12503,7 @@ index ce7ae523f7..821abca2c5 100644
  console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
  process.exit(bad ? 1 : 0);
 diff --git a/reader/tools/check-strongs-hedges-v1.mjs b/reader/tools/check-strongs-hedges-v1.mjs
-index a05246b572..e4721a0725 100644
+index a05246b572..54b33fa7d3 100644
 --- a/reader/tools/check-strongs-hedges-v1.mjs
 +++ b/reader/tools/check-strongs-hedges-v1.mjs
 @@ -1,5 +1,6 @@
@@ -12504,6 +12522,25 @@ index a05246b572..e4721a0725 100644
        await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, STATES.lifted.keep);
        await p.reload({ waitUntil: "networkidle" });
        await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 });
+@@ -252,7 +253,8 @@ else {
+         };
+         const a = await press(mine);
+         const b = await press(plain);
+-        const all = pills().map((x) => x.textContent);
++        // (Strong's whole entry opens with its derivation, one pill since ship 45: an entry's pill prints it by right)
++        const all = pills().filter((x) => x.dataset.entry !== "1").map((x) => x.textContent);
+         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+         return { a, b, all, hedges: window.__hedges || null };
+       }, pick);
+@@ -270,7 +272,7 @@ else {
+         if (one.length !== 1 || one[0].text !== wantLine || !same(one[0].notes, wantNotes)) faults.push(`${where}: under «${pick.mine}» the record's derivation lines are ${JSON.stringify(one).slice(0, 220)}, and the note is «${wantLine}» with ${JSON.stringify(wantNotes[0].italic)} in italics`);
+         if (got.a.pill !== pick.mine) faults.push(`${where}: the pill prints «${got.a.pill}», the row's reading «${pick.mine}»`);
+       }
+-      if ((got.all || []).some((t) => t.includes(want.text))) faults.push(`${where}: a pill prints the derivation`);
++      if ((got.all || []).some((t) => t.includes(want.text))) faults.push(`${where}: a gloss's pill prints the derivation`);
+       if (!got.b) faults.push(`${where}: no pill credited to ${pick.m} prints «${pick.plain}»`);
+       else if (got.b.lines.length) faults.push(`${where}: under «${pick.plain}» (${pick.plainEntries.join(", ")}, whose derivation does not hedge) the record carries ${JSON.stringify(got.b.lines).slice(0, 160)}`);
+     }
 diff --git a/reader/tools/check-usable-card-v1.mjs b/reader/tools/check-usable-card-v1.mjs
 index c9432ee0d9..4c58f24bf7 100644
 --- a/reader/tools/check-usable-card-v1.mjs
