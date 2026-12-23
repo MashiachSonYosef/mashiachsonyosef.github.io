@@ -1,0 +1,349 @@
+diff --git a/reader/tools/check-reading-place-v1.mjs b/reader/tools/check-reading-place-v1.mjs
+new file mode 100644
+index 0000000000..75bddac4c8
+--- /dev/null
++++ b/reader/tools/check-reading-place-v1.mjs
+@@ -0,0 +1,135 @@
++#!/usr/bin/env node
++// RUN: tree
++// GUARDS: reading-place-rule-v1-a-book-comes-back-to-the-word-it-was-left-on
++// LEDGER: -
++// no frame letter. A check reads the page and judges it; it is not the
++// ledger for one.
++//
++// A BOOK COMES BACK TO THE WORD IT WAS LEFT ON (the owner, 23 December 2026:
++// «leviticus still lost my spot when i came back to it»). The device kept the
++// verse and not the word in it, so a verse taller than half a phone's window
++// came back to its first word; a swipe into the next chapter and out of the
++// page at once came back to the top of the chapter before; and the sections
++// built after a press or a landing carried the word off. Read on a phone's
++// window, with a finger's own touches:
++//
++//   P1  left inside a verse, the book opened again by its own address stands
++//       on that word, at the height it was left
++//   P2  the page left the moment a swipe has crossed into another chapter,
++//       and loaded again at the address it stood at, stands at the verse it
++//       was left on
++//   P3  the Hebrew turned off as soon as the book has come back, and the page
++//       touched: the word stays at its line
++//   P4  the phone turned: the word stays at its line, inside a word's row
++//   P5  P1, P3 and P4 again in a browser that does not hold a page's place
++//       by itself (overflow-anchor off)
++//   P6  no page errors
++//
++// The book is the first served book that has chapter addresses, never named
++// here (check-scope-derived S1).
++//
++// Usage: node tools/check-reading-place-v1.mjs
++import { createServer } from "node:http";
++import { readFile } from "node:fs/promises";
++import { existsSync } from "node:fs";
++import { join, dirname, extname, normalize } from "node:path";
++import { fileURLToPath } from "node:url";
++import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
++import { zonesServed } from "./zones-on-disk-v1.mjs";
++
++let bad = 0;
++const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
++const BOOK = zonesServed().map((z) => (typeof z === "string" ? z : z.slug || z.id)).find((id) => existsSync(join(ROOT, id, "3", "index.html")));
++if (!BOOK) { console.log("no served book of this tree has chapter addresses; nothing to read here"); process.exit(3); }
++const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
++const srv = createServer(async (req, res) => {
++  const rel = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^\/+/u, "");
++  for (const f of [rel, join(rel, "index.html")]) {
++    try { const body = await readFile(join(ROOT, f)); res.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream" }); res.end(body); return; } catch { /* the next spelling */ }
++  }
++  res.writeHead(404); res.end();
++});
++await new Promise((r) => srv.listen(0, "127.0.0.1", r));
++const BASE = `http://127.0.0.1:${srv.address().port}`;
++const errors = [];
++const b = await (await loadPlaywright()).chromium.launch(launchOptions());
++
++const visit = async (path, holds) => {
++  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
++  if (!holds) await ctx.addInitScript(() => { document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "*{overflow-anchor:none!important}"; document.head.append(s); }); });
++  const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
++  const cdp = await ctx.newCDPSession(p);
++  const ready = () => p.waitForSelector("section.seg .he-text .wb .g", { timeout: 60000 });
++  const drag = async (from, to) => {
++    const send = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 200, y }] });
++    await send("touchStart", from);
++    for (let i = 1; i <= 10; i += 1) { await send("touchMove", from + ((to - from) * i) / 10); await p.waitForTimeout(14); }
++    await p.waitForTimeout(120); await send("touchEnd", to);
++  };
++  await p.goto(BASE + path, { waitUntil: "domcontentloaded" }); await ready(); await p.waitForTimeout(1500);
++  return { ctx, p, ready, drag };
++};
++// the word at the reading line, and where the word asked for stands now
++const word = (p, of = null) => p.evaluate((o) => {
++  const secs = [...document.querySelectorAll("section.seg")];
++  const s = o ? secs.find((x) => x.id === o.sec) : secs.find((x) => x.getBoundingClientRect().bottom > 80);
++  const ws = [...s.querySelectorAll(".he-text .wb")];
++  let i = o ? o.i : ws.findIndex((w) => { const r = w.getBoundingClientRect(); return r.height > 0 && r.bottom > 80; });
++  if (i < 0) i = ws.length - 1;
++  const r = ws[i].getBoundingClientRect();
++  return { sec: s.id, at: s.__sec ? String(s.__sec.label) : "", i, y: Math.round(r.top), h: Math.round(r.height) };
++}, of);
++// the tallest verse of the third chapter, the window brought into the middle of it by the reader's finger
++const readIn = async (v) => {
++  await v.p.evaluate(() => {
++    const all = [...document.querySelectorAll("section.seg")].filter((s) => s.__sec && String(s.__sec.label).startsWith("3:"));
++    const s = all.slice(1).sort((a, c) => c.offsetHeight - a.offsetHeight)[0] || all[0];
++    window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 60);
++  });
++  await v.p.waitForTimeout(700); await v.drag(700, 480); await v.p.waitForTimeout(700);
++};
++const away = async (v) => { await v.p.goto(`${BASE}/`, { waitUntil: "domcontentloaded" }); await v.p.goto(`${BASE}/${BOOK}`, { waitUntil: "domcontentloaded" }); await v.ready(); };
++const near = (was, now, px) => Math.abs(now.y - was.y) <= px;
++const say = (was, now) => `${was.at} word ${was.i + 1}: left at ${was.y}px, now ${now.y}px`;
++
++const run = async (holds) => {
++  const tag = holds ? "" : "P5  ", but = holds ? "" : ", the browser not holding its place";
++  const v = await visit(`/${BOOK}/3/`, holds);
++  await readIn(v);
++  const was = await word(v.p);
++  await away(v); await v.p.waitForTimeout(2500);
++  let now = await word(v.p, was);
++  check(`${tag}P1  opened again, the book stands on the word it was left on${but}`, was.i > 0 && near(was, now, 4), say(was, now));
++  await away(v);
++  const back = await word(v.p, was);
++  await v.p.evaluate(() => document.getElementById("lineHe").click());
++  await v.p.waitForTimeout(200); await v.drag(500, 420); await v.drag(420, 500); await v.p.waitForTimeout(3000);
++  now = await word(v.p, was);
++  // (the word loses its Hebrew row, so its own height may move it within the line it stands on)
++  check(`${tag}P3  the Hebrew off as the book comes back: the word stays at its line${but}`, near(back, now, 90), say(back, now));
++  await v.ctx.close();
++  const t = await visit(`/${BOOK}/3/`, holds);
++  await readIn(t);
++  const up = await word(t.p);
++  await t.p.setViewportSize({ width: 915, height: 412 }); await t.p.waitForTimeout(1800);
++  now = await word(t.p, up);
++  check(`${tag}P4  the phone turned: the word stays at its line${but}`, near(up, now, 24), say(up, now));
++  await t.ctx.close();
++};
++const crossing = async () => {
++  const v = await visit(`/${BOOK}/2/`, true);
++  await v.p.evaluate(() => { const s = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && String(x.__sec.label).startsWith("3:")); window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 400); });
++  await v.p.waitForTimeout(700);
++  await v.drag(800, 200);
++  const was = await word(v.p);
++  await v.p.reload({ waitUntil: "domcontentloaded" }); await v.ready(); await v.p.waitForTimeout(1500);
++  const now = await word(v.p);
++  check("P2  left the moment a swipe crossed into another chapter, the page loaded again stands at the verse it was left on", was.at.startsWith("3:") && now.at === was.at, `left at ${was.at}, back at ${now.at}, ${new URL(v.p.url()).pathname}`);
++  await v.ctx.close();
++};
++await Promise.all([run(true), run(false), crossing()]);
++check("P6  no page errors", !errors.length, errors.slice(0, 2).join(" · "));
++await b.close(); srv.close();
++console.log(bad ? `\n${bad} FAILED` : "\nall laws hold");
++process.exit(bad ? 1 : 0);
+diff --git a/reader/zone.html b/reader/zone.html
+index db60d9cc68..f5b3f732ad 100644
+--- a/reader/zone.html
++++ b/reader/zone.html
+@@ -19957,6 +19957,34 @@
+   // kept its scroll in pixels, so the reader was carried off to another verse. The word at the reading line before
+   // the change (the line the reading place is read by, 80 pixels down) stands at the same height after it. The page
+   // moves itself here, which is not the reader's own move (THE READING PLACE), so the kept verse is not rewritten
++  // THE WORD IS HELD WHILE THE PAGE FILLS IN (reading-place-rule-v1-a-book-comes-back-to-the-word-it-was-left-on;
++  // the owner, 23 December 2026: «leviticus still lost my spot when i came back
++  // to it»). Sections are built as they come within reach, the faces and the lines' files arrive late, and each lays the
++  // verses again at another height; one correction, or four in a third of a second, let the word go before the last of
++  // them. So the word is put back at its height each time the page's own height changes, for eight seconds (a slow phone is still building at two). A scroll while
++  // the page's height stands is the reader's (or a press's own jump): the word is held where that leaves it, and let go
++  // once it is a window away. A card that opens lets it go
++  let held = null;
++  const letGo = () => { if (!held) return; held.ro.disconnect(); clearTimeout(held.t); held = null; };
++  const pageTall = () => document.documentElement.scrollHeight;
++  const keepAt = (find, y) => {
++    letGo();
++    const h = held = { tall: pageTall(), card: !hud.hidden, ro: null, t: 0 };
++    const settle = () => {
++      if (held !== h) return;
++      const el = find();
++      if (!el || !el.isConnected || (!h.card && !hud.hidden)) { letGo(); return; }
++      const r = el.getBoundingClientRect();
++      h.tall = pageTall();
++      if (r.height > 0 && Math.abs(r.top - y) > 1) window.scrollBy(0, r.top - y);
++    };
++    h.moved = () => { const el = find(), r = el && el.getBoundingClientRect(); if (!r || !r.height || pageTall() !== h.tall) return; if (Math.abs(r.top) > 2 * window.innerHeight) letGo(); else y = r.top; };
++    h.ro = new ResizeObserver(settle); h.ro.observe(document.body);
++    h.t = setTimeout(letGo, 8000);
++    settle(); requestAnimationFrame(() => { settle(); requestAnimationFrame(settle); });
++    if (document.fonts) document.fonts.ready.then(settle, () => { /* no faces to wait for */ });
++  };
++  window.addEventListener("scroll", () => { if (held) held.moved(); }, { passive: true });
+   const holdPlace = (change) => {
+     const LINE = 80, secs = document.querySelectorAll("section.seg");
+     // the word itself, not its verse: a section the page has not laid, or a word it hides, measures nothing, so
+@@ -19972,8 +20000,7 @@
+     const top0 = anchor ? anchor.getBoundingClientRect().top : 0;
+     change();
+     if (!anchor) return;
+-    const settle = () => { if (!anchor.isConnected) return; const d = anchor.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) window.scrollBy(0, d); };
+-    settle(); requestAnimationFrame(() => { settle(); requestAnimationFrame(settle); }); setTimeout(settle, 350);
++    keepAt(() => anchor, top0);
+   };
+   const chooseLine = (k, on) => {
+     if (LINES[k] === on) return;
+@@ -21235,6 +21262,11 @@
+   // offer the place the reader left, not the one they are reading now.
+   const SPOT_KEY = BOOK ? `fh.at.${BOOK}` : "";
+   const spotKept = (() => { try { return SPOT_KEY ? String(keptForEase(SPOT_KEY) || "") : ""; } catch { return ""; } })();
++  // AND THE WORD IN THAT VERSE (the owner, 23 December 2026). A verse of Leviticus is taller than half a phone's
++  // window, so a place kept to the verse alone gave back the verse's first word. Beside the verse the device keeps which
++  // word stood at the reading line and its height; it counts only while it names the verse kept
++  const SPOT_WORD_KEY = SPOT_KEY ? `${SPOT_KEY}.word` : "";
++  const spotWord = (() => { try { const w = JSON.parse((SPOT_WORD_KEY && keptForEase(SPOT_WORD_KEY)) || "null"); return w && w.at === spotKept && Number.isInteger(w.word) && w.word >= 0 && Number.isFinite(w.y) ? w : null; } catch { return null; } })();
+   // A verse label's chapter is what stands before its colon ("7:14" is
+   // chapter "7"). That is the door build's cut for the chapter addresses
+   // wherever a label has a colon. A label with no colon, which the build
+@@ -21251,7 +21283,17 @@
+   // the chapter meta gives way; ?at= and a #v hash name a verse, and still
+   // win outright.
+   const keptInChapter = !QUERY.get("at") && !hashAt && !!AT_META && verseChapterOf(spotKept) === AT_META.trim();
+-  const openSpot = (!openAt || keptInChapter) && !hashAt && spotKept ? spotKept : "";
++  // AND THE PAGE LOADED AGAIN COMES BACK TO THE LINE IN ANY CHAPTER (23 December 2026). The bar names the next chapter only
++  // when the scrolling rests, so a page left in the middle of a swipe is loaded again at the address of the chapter
++  // before. As it was left this tab kept the address it stood at and the verse the reader was on (leave, below); a
++  // reload or a step back to that address, with that verse still the one kept, is the reader coming back, not a link
++  const leftHere = !QUERY.get("at") && !hashAt && !!AT_META && !!spotKept && (() => {
++    try {
++      const l = JSON.parse(sessionStorage.getItem("fh.left") || "null"), n = performance.getEntriesByType("navigation")[0];
++      return !!l && Array.isArray(l.paths) && l.paths.includes(location.pathname) && l.at === spotKept && !!n && (n.type === "reload" || n.type === "back_forward");
++    } catch { return false; }
++  })();
++  const openSpot = (!openAt || keptInChapter || leftHere) && !hashAt && spotKept ? spotKept : "";
+   // ?palette=tabernacle used to live here, as a link somebody followed on
+   // purpose so the page every other reader got stayed untouched. The owner
+   // looked at it and ruled it in on 2026-09-10, so there is nothing left to
+@@ -23050,6 +23092,13 @@
+   // where the arrival landed, at which line, in which chapter, and whether
+   // on the kept place: THE READING PLACE, below, works from these
+   let landedEl = null, landedLine = 0, landedCh = "", landedKept = false;
++  // the kept word of the kept verse, where the verse still carries it
++  const keptWordIn = (target) => (spotWord && target ? target.querySelectorAll(".he-text .wb")[spotWord.word] || null : null);
++  const landOnKept = (target) => {
++    landOn(target, 80);
++    const w = keptWordIn(target), r = w && w.getBoundingClientRect();
++    if (r && r.height > 0) window.scrollBy(0, r.top - spotWord.y);
++  };
+   // the card on the word an address names, once the lanes are laid and the
+   // verse is built (a card opened before the lanes would close when they lay)
+   const openWordAt = (target, n, land = null) => {
+@@ -23101,7 +23150,7 @@
+     if (label) {
+       const target = document.getElementById(byLabel.get(label));
+       if (target) {
+-        landOn(target, 80);
++        if (kept) landOnKept(target); else landOn(target, 80);
+         // the kept place is where the reader was, not a verse anyone asked
+         // for, so it wears no mark
+         if (!kept) target.querySelector(".vnum")?.classList.add("at");
+@@ -23318,19 +23367,17 @@
+   let readerMoved = false;
+   for (const type of ["wheel", "touchmove", "keydown", "pointerdown", "click"])
+     window.addEventListener(type, (e) => { if (e.isTrusted) readerMoved = true; }, { capture: true, passive: true });
+-  // The landing is made once more when the page's fonts have all arrived,
+-  // unless the reader has moved by then. A face arriving after the landing
++  // The landing is held while the page fills in (keepAt: the fonts, the
++  // sections, the lines' files), unless the reader has moved by then. A face arriving after the landing
+   // re-wraps the words of the section that straddles the top of the window,
+   // the browser holds that section's top, and the landed verse slides below
+   // the line (Psalms 23:4 landed at 169px, under 23:3). Not where the address
+   // asks the page to open something (?c=open, ?t=open), which carries the
+   // reader on from the landing, and not once anything has taken the page a
+   // window away from it.
+-  if (landedEl && document.fonts && QUERY.get("c") !== "open" && QUERY.get("t") !== "open") {
+-    document.fonts.ready.then(() => {
+-      const off = landedEl.getBoundingClientRect().top - landedLine;
+-      if (!readerMoved && off && Math.abs(off) < window.innerHeight) window.scrollTo(0, window.scrollY + off);
+-    }, () => { /* no fonts to wait for: the landing stands */ });
++  if (landedEl && !wordAt && QUERY.get("c") !== "open" && QUERY.get("t") !== "open") {
++    const w = landedKept ? keptWordIn(landedEl) : null, drawn = !!w && w.getBoundingClientRect().height > 0;
++    keepAt(() => (drawn ? keptWordIn(landedEl) : landedEl), drawn ? spotWord.y : landedLine);
+   }
+   let spotLast = "";
+   const rememberSpot = () => {
+@@ -23350,6 +23397,21 @@
+       }
+     }
+   };
++  // the word at the reading line and its height, read when the scrolling rests and when the page is left: the first
++  // word of the verse that reaches past the line, or the verse's last where the line stands under its words
++  let restAt = null;
++  const wordHere = () => {
++    const s = spotOf(); if (!s || !s.sec || !s.sec.label) return null;
++    let at = -1, y = 0;
++    const words = s.el.querySelectorAll(".he-text .wb");
++    for (let i = 0; i < words.length; i += 1) { const r = words[i].getBoundingClientRect(); if (!r.height) continue; at = i; y = r.top; if (r.bottom > 80) break; }
++    return at < 0 ? null : { el: s.el, at: String(s.sec.label), word: at, y: Math.round(y) };
++  };
++  const rememberWord = () => {
++    restAt = wordHere();
++    if (!restAt || !SPOT_WORD_KEY || !readerMoved) return;
++    try { localStorage.setItem(SPOT_WORD_KEY, JSON.stringify({ at: restAt.at, word: restAt.word, y: restAt.y })); } catch { /* a device that remembers nothing still reads */ }
++  };
+   // THE READING PLACE (the owner, 2026-10-09). Three questions were put to the owner.
+   // (1) Should the address follow you as you read, /amos/7 to /amos/8,
+   // with no reload and no extra back-button steps? "seems like yes if that
+@@ -23435,7 +23497,7 @@
+   // the bar names that place's chapter as it lands. Not where the address
+   // asks the page to open something (?c=open, ?t=open): that carries the
+   // reader on from the kept place, and the bar waits for them to move.
+-  if (BAR_FOLLOWS && landedKept && !AT_META && landedCh && QUERY.get("c") !== "open" && QUERY.get("t") !== "open") nameChapter(landedCh);
++  if (BAR_FOLLOWS && landedKept && landedCh && landedCh !== AT_META.trim() && QUERY.get("c") !== "open" && QUERY.get("t") !== "open") nameChapter(landedCh);
+   // (3) A link that named a place in another chapter than the kept verse
+   // has landed where it says, above, and offers the way back: the kept verse
+   // as it stood at load (spotKept), by its own label. A tap goes there as
+@@ -23486,7 +23548,7 @@
+     placeBack.addEventListener("click", () => {
+       const target = document.getElementById(byLabel.get(spotKept));
+       placeBack.remove(); placeBack = null;
+-      if (target) landOn(target, 80);
++      if (target) landOnKept(target);
+     });
+     // it stands down while a word's card is open, as the bar does, so only
+     // one thing ever asks for a tap
+@@ -23502,12 +23564,38 @@
+     if (placeBack && backGone()) { placeBack.remove(); placeBack = null; }
+   };
+   let scrollRest = 0;
++  const atRest = () => { clearTimeout(scrollRest); onScrolled(); followChapter(); rememberWord(); };
++  // LEAVING IS A REST TOO (23 December 2026). A swipe into the next chapter and out of the page at once left the kept verse
++  // in one chapter and the address in the one before it, and the address led: the book came back at the top of a
++  // chapter already read. What the rest writes is written as the page is left
++  const leave = () => {
++    const path = location.pathname;   // the address a reload already under way will ask for
++    atRest();
++    // (a page going away is hidden as well, so this runs twice: both runs' addresses are kept for the one verse)
++    try {
++      if (!readerMoved || !spotLast) { sessionStorage.removeItem("fh.left"); return; }
++      const was = JSON.parse(sessionStorage.getItem("fh.left") || "null");
++      const paths = [...new Set([...(was && was.at === spotLast && Array.isArray(was.paths) ? was.paths : []), path, location.pathname])].slice(-4);
++      sessionStorage.setItem("fh.left", JSON.stringify({ at: spotLast, paths }));
++    } catch { /* the kept place still stands */ }
++  };
++  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") leave(); });
++  window.addEventListener("pagehide", leave);
++  // THE PHONE TURNED: the words wrap at another width, and the word at the line stays at the line
++  let wideWas = window.innerWidth;
++  window.addEventListener("resize", () => {
++    if (window.innerWidth === wideWas) return;
++    wideWas = window.innerWidth;
++    const p = restAt; if (!p || !p.el.isConnected) return;
++    keepAt(() => p.el.querySelectorAll(".he-text .wb")[p.word], p.y);
++  });
+   window.addEventListener("scroll", () => {
+     // and once more when the scrolling stops, so where a jump or a fling
+     // comes to rest is what the bar, the kept verse and the address say, even
+     // when the throttle swallowed the event that arrived there; the address
+     // follows only here, once per rest (nameChapter, above)
+-    clearTimeout(scrollRest); scrollRest = setTimeout(() => { onScrolled(); followChapter(); }, 160);
++    restAt = null;   // a page still moving has no word at rest: the phone turned in the middle of a swipe goes by the browser
++    clearTimeout(scrollRest); scrollRest = setTimeout(atRest, 160);
+     const t = performance.now();
+     if (t - lastPaint < 120) return;
+     lastPaint = t; onScrolled();
