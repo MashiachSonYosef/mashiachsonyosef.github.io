@@ -1,0 +1,3169 @@
+{
+ "schema_version": "DEFAULT_PICKS_RECEIPT_V1",
+ "rule_id": "default-picks-rule-v1-each-source-prints-its-own-pick-and-the-source-that-fills-most-of-what-it-leaves-is-its-second",
+ "generated_by": "tools/bake-default-picks-v1.mjs",
+ "what": "each source's own picks at every word place of the books receipt-v1 lists (the corpus lane's default picks v1, with the v1.1 mend of STEP's dictionary picks and the v1.2 mend of STEP's and BDB's picks), laid on the zones' words by WORD_N and counted by one rule: a pick's words are a line pick where they hold a letter or digit and are not NO DATA YET (a sign alone is no pick for any source); STEP has a line where its pick 1 is a line pick or the zone's place pieces all carry words, and where the line as it rests draws one (not at a pair, or a place call 4 writes with « | », where its own words are never drawn, the pieces do not answer and the record of the resting lines holds no line over the word: step_line_rests_bare); MACULA, UBS and BDB have a line where the word is not ketiv/qere and, for MACULA, its pick is a line pick, for UBS some piece's pick 1 is one, for BDB pick 1's record's highlighted words are one; fills[x][y] counts the places where x has no line and y has one, never a place where STEP's line rests bare; STEP's second fills only the places STEP leaves (no pick); where the page's own line is bare and STEP's pick 1 is a line pick of its reading, the line under STEP prints those words, credited to STEP (step_words). The second source is the page's to work out; the one named here is worked out with every source on",
+ "pin": "data/default-picks/PIN.json",
+ "ledger": {
+  "relays": [
+   "v180",
+   "v180.1",
+   "v189",
+   "v195"
+  ],
+  "from": "r2:mishkan/v2/ledgers/all/default-picks/",
+  "book_files": 39,
+  "store_read": {
+   "v1": "a9373b8d30ef",
+   "v1_2": "4d1357b26ca5"
+  },
+  "store_resolved": "2882324f8ff3"
+ },
+ "shape": {
+  "book_file": "data/default-picks/<book>.bin: gzip -9 of minified JSON; places[n - 1] for WORD_N n is null at a mark or where no source picks, else [step, macula, ubs, bdb], each 0 where the source has no pick; step [[kind 0 r | 1 v | 2 a, words | 0, a variant's letter], ...]; macula its words, as given; ubs [line | 0, [[piece (from 0, in the ledger's list of the word's pieces), words], ...]], the picks of a piece in its order, numbered from 1 within the piece by the page; bdb [[sense marker, or \"\" for the entry, one-based index into bdb_words | 0], ...]",
+  "index": "data/default-picks/index.json: sources (id, pill, M ids) and per book file, bytes, sha256, entries, places, kq, has, fills, rest_step (for a first and a second that are not STEP, the places both leave where STEP's line as it rests draws one: STEP fills out last), step_leaves ([n, MACULA's line | 0, UBS's line | 0, [BDB's sense, BDB's words] | 0], one per place STEP leaves that is not ketiv/qere) and step_words ([n, STEP's pick 1 words], one per place that is not ketiv/qere, whose zone place pieces do not answer, where STEP's pick 1 is a line pick of its reading, and not where the corpus lane's call 4 writes STEP's words with « | »: the line under STEP prints them where the page's own line there is bare; and [n, STEP's pick 1 words, 1], one per place where STEP's own reading stands, call 4's category, a pair among them: the line under STEP prints them whatever today's line is, steps_reading_stands); has.step counts the places where the line under STEP as it rests draws a line (step_line_rests_bare); no second source"
+ },
+ "rows": {
+  "named": 154583,
+  "of_v1": 152423,
+  "added_by_v1_1": 225,
+  "added_by_v1_2": 1935,
+  "found_once": 149962,
+  "found_more_than_once": 1,
+  "missing": 0,
+  "found_more_than_once_rows": [
+   {
+    "row": 119921,
+    "m": "M14",
+    "rank": 145,
+    "found": 2,
+    "one_text": true
+   }
+  ],
+  "followed": {
+   "what": "the rows the tables name that are not in the store as named, each where the row-strikes record says it went since the store v1.2 read (tools/row-strikes-follow-v1.mjs): moved to another key and found there, with the picks that name it; struck, and named by no pick (v1.2 re-pointed them); withheld, with the picks that name it, which stand on their other rows or on the source's own words. found_once and found_more_than_once count the rows found as named",
+   "rule_id": "row-strikes-follow-rule-v2-a-name-read-at-an-older-store-is-followed-through-the-rounds-since-and-never-guessed-a-retexted-row-is-followed-to-its-new-words",
+   "record": "reader/data/row-strikes-v1.json",
+   "read_at_store_version": "4d1357b26ca5",
+   "rounds_since": [
+    {
+     "ran_at": "2026-11-15T00:00:01.000Z",
+     "list": "call5-maqaf-keys-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-15T00:00:02.000Z",
+     "list": "land-v188-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-15T00:01:04.000Z",
+     "list": "retext-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:01.000Z",
+     "list": "land-whole-renderings-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:02.000Z",
+     "list": "land-call5-returns-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-20T23:40:03.000Z",
+     "list": "land-bridge-form-rows-v1.jsonl"
+    },
+    {
+     "ran_at": "2026-11-22T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1.jsonl.gz"
+    },
+    {
+     "ran_at": "2026-11-23T10:00:01.000Z",
+     "list": "land-send-back-own-language-v1.1-let-go-v221.jsonl"
+    }
+   ],
+   "lines_whose_row_was_struck": {
+    "call5-maqaf-keys-v1.jsonl": 3895
+   },
+   "lines_whose_row_was_withheld": {},
+   "rows_re_keyed_and_followed": {
+    "call5-maqaf-keys-v1.jsonl": 26
+   },
+   "rows_retexted_and_followed": {
+    "retext-v1.jsonl": 699
+   },
+   "rows_re_keyed_and_found_under_their_new_name": {
+    "rows": 26,
+    "picks_naming_them": 122,
+    "by_source": {
+     "M4": 26
+    }
+   },
+   "rows_retexted_and_found_under_their_new_name": {
+    "rows": 699,
+    "picks_naming_them": 10100,
+    "by_source": {
+     "M46": 699
+    }
+   },
+   "rows_struck_since_that_no_pick_names": 3895,
+   "rows_withheld_since": {
+    "rows": 0,
+    "picks_naming_them": 0,
+    "by_source": {}
+   }
+  }
+ },
+ "mend": {
+  "v1_1": {
+   "places": 1265,
+   "picks_changed": {
+    "v": 298,
+    "a": 1088
+   },
+   "picks_that_fall_together": {
+    "v": 0,
+    "a": 15
+   },
+   "receipt_v1_says": {
+    "variant_picks": 850,
+    "alternative_picks": 5422,
+    "held": false,
+    "why": "receipt-v1's own counts of variants and alternatives are not those of its book files; the counts held are receipt-v1.1's (question 2 to the corpus lane, answered in relay v195: they were counted before the builder joined picks of one entry and words)"
+   }
+  },
+  "v1_2": {
+   "places": 43219,
+   "places_gaining_picks": 266,
+   "picks_gained_by_kind": {
+    "r": 259,
+    "v": 159,
+    "a": 28
+   },
+   "variants_added_behind_a_broken_bar": 1,
+   "bdb": {
+    "places": 165,
+    "picks_before": 0,
+    "picks_after": 175
+   }
+  },
+  "places_with_no_step_pick": {
+   "v1_1": 267,
+   "v1_2": 1
+  },
+  "picks_by_kind": {
+   "v1": {
+    "r": 305222,
+    "v": 748,
+    "a": 5391
+   },
+   "v1_1": {
+    "r": 305222,
+    "v": 748,
+    "a": 5376
+   },
+   "v1_2": {
+    "r": 305481,
+    "v": 908,
+    "a": 5404
+   }
+  }
+ },
+ "picks_per_place_in_v1": {
+  "step": {
+   "0": 267,
+   "1": 299349,
+   "2": 5500,
+   "3+": 315
+  },
+  "macula": {
+   "0": 8965,
+   "1": 296466
+  },
+  "ubs": {
+   "0": 48478,
+   "1": 255427,
+   "2": 1490,
+   "3+": 36
+  },
+  "bdb": {
+   "0": 189731,
+   "1": 110877,
+   "2": 4542,
+   "3+": 281
+  }
+ },
+ "totals": {
+  "what": "summed over the books: has, the places where each source has a line (for STEP, where its line as it rests draws one: step_line_rests_bare); fills and second_fills, as shape.index counts them; shares, has (own) and second_fills (second) over the places",
+  "books": 39,
+  "entries": 334826,
+  "places": 305431,
+  "kq_words": 1062,
+  "has": {
+   "step": 305430,
+   "macula": 295413,
+   "ubs": 245089,
+   "bdb": 103647
+  },
+  "fills": {
+   "step": {
+    "macula": 0,
+    "ubs": 0,
+    "bdb": 0
+   },
+   "macula": {
+    "step": 10017,
+    "ubs": 874,
+    "bdb": 685
+   },
+   "ubs": {
+    "step": 60341,
+    "macula": 51198,
+    "bdb": 6657
+   },
+   "bdb": {
+    "step": 201783,
+    "macula": 192451,
+    "ubs": 148099
+   }
+  },
+  "second_fills": {
+   "step": 0,
+   "macula": 10017,
+   "ubs": 60341,
+   "bdb": 201783
+  },
+  "shares": {
+   "step": {
+    "own": ">99.9%",
+    "second": "0%"
+   },
+   "macula": {
+    "own": "96.7%",
+    "second": "3.2%"
+   },
+   "ubs": {
+    "own": "80.2%",
+    "second": "19.7%"
+   },
+   "bdb": {
+    "own": "33.9%",
+    "second": "66.0%"
+   }
+  }
+ },
+ "second_source": {
+  "step": {
+   "by_source": {},
+   "none": 39,
+   "ties": 0,
+   "tied_books": []
+  },
+  "macula": {
+   "by_source": {
+    "step": 39
+   },
+   "none": 0,
+   "ties": 0,
+   "tied_books": []
+  },
+  "ubs": {
+   "by_source": {
+    "step": 39
+   },
+   "none": 0,
+   "ties": 0,
+   "tied_books": []
+  },
+  "bdb": {
+   "by_source": {
+    "step": 39
+   },
+   "none": 0,
+   "ties": 0,
+   "tied_books": []
+  }
+ },
+ "step_leaves": {
+  "what": "places where STEP has no pick (its pick 1 no line pick, and no place pieces that answer) and the word is not ketiv/qere; the index carries each with the other sources' lines. A place where STEP has a pick and its line as it rests is bare is none of them (step_line_rests_bare): its second does not fill it",
+  "count": 1,
+  "with_a_line": {
+   "macula": 0,
+   "ubs": 0,
+   "bdb": 0
+  },
+  "with_no_line": 1,
+  "with_no_line_places": [
+   {
+    "book": "ii-samuel",
+    "place": "7:22:5",
+    "n": 3044
+   }
+  ]
+ },
+ "rest_fills": {
+  "what": "STEP's leaves its second source (worked out with every source on) fills: the lines the second moves on a first visit",
+  "count": 0,
+  "books": 0,
+  "by_book": {},
+  "places": []
+ },
+ "step_words": {
+  "what": "places that are not ketiv/qere, whose zone place pieces do not answer, where STEP's pick 1 is a line pick of its reading (kind r), and that the corpus lane's call 4 (relay v189) does not write with « | »: the index carries each with its words, and the line under STEP prints them, credited to STEP (M4), where the page's own line there is bare (the owner's question 2 of 14 November, recommendation B); a pick naming no row, or naming a row the entry gate withholds, prints so too (relay v195, sections 2 and 8). Which of them are bare is the page's: today's line is worked out on the page. HELD (held_split): where call 4 writes STEP's words with « | », STEP reads one written word as two TAHOT words and its pick 1 is the first of them only, so the index carries no STEP words there and the line keeps today's until the lane says how STEP's line reads (its open question 1); held counts those places that would else be here, listed the places call 4 writes so; where today's line at one of them is bare, the line under STEP draws nothing there (step_line_rests_bare). The places where STEP's own reading stands (call 4's category, steps_reading_stands) are among them too, each whatever its pieces and at a pair as well, with its words marked as standing",
+  "count": 787,
+  "naming_no_row": 53,
+  "by_waiting_status": {
+   "WAITS_FOR_V188": 15,
+   "UNREAD_LINE_LANDING": 38
+  },
+  "entry_gate": {},
+  "entry_gate_after_call5": 0,
+  "angle_mark_only": 0,
+  "held_split": {
+   "listed": 55,
+   "held": 0,
+   "places": []
+  },
+  "books": 35,
+  "by_book": {
+   "genesis": 19,
+   "exodus": 25,
+   "leviticus": 14,
+   "numbers": 30,
+   "deuteronomy": 39,
+   "joshua": 12,
+   "judges": 32,
+   "ruth": 8,
+   "i-samuel": 24,
+   "ii-samuel": 25,
+   "i-kings": 23,
+   "ii-kings": 30,
+   "i-chronicles": 26,
+   "ii-chronicles": 33,
+   "ezra": 13,
+   "nehemiah": 24,
+   "esther": 16,
+   "job": 39,
+   "psalms": 66,
+   "proverbs": 35,
+   "ecclesiastes": 10,
+   "song-of-songs": 12,
+   "isaiah": 35,
+   "jeremiah": 44,
+   "lamentations": 14,
+   "ezekiel": 48,
+   "daniel": 61,
+   "hosea": 6,
+   "amos": 3,
+   "micah": 3,
+   "nahum": 5,
+   "habakkuk": 2,
+   "zephaniah": 1,
+   "zechariah": 7,
+   "malachi": 3
+  }
+ },
+ "steps_reading_stands": {
+  "rule_id": "steps-reading-stands-rule-v1-where-step-spells-or-parts-the-word-otherwise-its-own-pick-1-is-the-line-credited-to-step",
+  "what": "the places of the corpus lane's call 4 (relay v189: data/audit-calls/calls-v1/, held to data/default-picks/PIN.json's held_split_v189), each by the class the bake reads at the zone word: stands where the list's action is steps_words_are_the_line, STEP's words hold no « | » and the zone word is not a pair whose read form is several words (kq.words_read); there the line under STEP is STEP's own pick 1, credited to STEP, whatever today's line is, and the index carries it as [n, words, 1]. Held by class: held_split (« | »: the owner's question 2, put back to the lane), none (the list's action), read_form_of_several_words (v192's read words carry those places). letters_equal: the zone word carries the list's letters; words_equal: at a place that stands, STEP's pick 1 after the mends is the list's words byte for byte; were_bare_before: the places that stand where the line under STEP rested bare before (pairs whose record draws no line)",
+  "listed": 853,
+  "met": 853,
+  "letters_equal": 853,
+  "by_class": {
+   "stands": 785,
+   "read_form_of_several_words": 14,
+   "held_split": 46,
+   "none": 8
+  },
+  "stands": {
+   "places": 785,
+   "plain_words": 779,
+   "pairs": 6,
+   "whose_place_pieces_answer": 1,
+   "words_equal": 785,
+   "were_bare_before": 0
+  }
+ },
+ "step_line_rests_bare": {
+  "what": "places where STEP has a pick (its pick 1 a line pick) and its line as it rests draws nothing: its own words are never drawn at a pair (ketiv/qere: the pair keeps today's line) or at a place call 4 writes with « | » (held), and where the place pieces do not answer, today's line stands there; where the record of the resting lines holds no line over the word, that line is bare. Such a place is not counted in has.step, is no place STEP leaves (its second does not fill it), and counts in no fill of STEP's or by STEP; the other sources' has and fills count it as anywhere else, as the page prints their lines there. Read off the records as they stand (records); the default sources move nothing at these places, so the record's line there is today's whether or not it was read with them laid",
+  "count": 0,
+  "pair": 0,
+  "held_split": 0,
+  "places": [],
+  "records": {
+   "dir": "data/resting-lines",
+   "read": 39,
+   "of_the_zone_on_disk": 39,
+   "of_another_zone": []
+  }
+ },
+ "picks_printed": {
+  "what": "under each first source, with its second for each book (worked out with every source on), the pills the card prints for the source whose words the line prints: the first's pick 1, and its picks 2..n with words, where it has a line; its second's where the second fills. Under STEP: its pick 1 where its own words print (step_words, where the page's own line is bare: the record of the resting lines draws no line over the word, a record of the page before the default sources were laid, or draws STEP's words as the line draws them under STEP's credit, M4, where no TAHOT row under a key the card asks there is drawn so, which would make the line today's), its picks 2..n said as text and not as pills, and its second's pick 1 at the places STEP leaves; under the others, STEP as the second prints its pick 1, and its picks 2..n as pills, where its own words print. Each pill by the rows its pick names, as the corpus lane names them (its own source's rows that print its words where there are any, else every row under its key that prints them): a row of its own source, another source's row only, or none; how many of them a row they name, standing under a key the card asks at the place (the word's own, or one of its pieces'), prints whole, read as the card reads a pill (a closing stop dropped, case folded, a \"/\" a joint or kept whole, the made spaces closed); and made, the pills no row of the pill's own source that the served store holds under a key the card asks prints whole: the card makes a row of the source's own words for each, credited to it. Made is the least the card makes: where the card's gates (the pointing, the entry, the names) withhold the row that prints a pill, or a ledger's division prints it in parts, the card makes that pill too; those are not judged here. The corpus lane's receipt-v1 counts every pick of v1 by the rows it names (its picks_printed)",
+  "by_first": {
+   "step": {
+    "step": {
+     "pills": 785,
+     "names_a_row_of_its_own_source": 628,
+     "names_another_sources_row_only": 104,
+     "names_no_row": 53,
+     "printed_whole_by_a_row_it_names": 0,
+     "made": 460
+    }
+   },
+   "macula": {
+    "macula": {
+     "pills": 295413,
+     "names_a_row_of_its_own_source": 168993,
+     "names_another_sources_row_only": 115622,
+     "names_no_row": 10798,
+     "printed_whole_by_a_row_it_names": 145200,
+     "made": 212906
+    },
+    "step": {
+     "pills": 15,
+     "names_a_row_of_its_own_source": 7,
+     "names_another_sources_row_only": 8,
+     "names_no_row": 0,
+     "printed_whole_by_a_row_it_names": 0,
+     "made": 14
+    }
+   },
+   "ubs": {
+    "ubs": {
+     "pills": 246570,
+     "names_a_row_of_its_own_source": 245716,
+     "names_another_sources_row_only": 68,
+     "names_no_row": 786,
+     "printed_whole_by_a_row_it_names": 2185,
+     "made": 244254
+    },
+    "step": {
+     "pills": 64,
+     "names_a_row_of_its_own_source": 47,
+     "names_another_sources_row_only": 17,
+     "names_no_row": 0,
+     "printed_whole_by_a_row_it_names": 0,
+     "made": 20
+    }
+   },
+   "bdb": {
+    "bdb": {
+     "pills": 108219,
+     "names_a_row_of_its_own_source": 68008,
+     "names_another_sources_row_only": 34473,
+     "names_no_row": 5738,
+     "printed_whole_by_a_row_it_names": 12809,
+     "made": 101441
+    },
+    "step": {
+     "pills": 410,
+     "names_a_row_of_its_own_source": 316,
+     "names_another_sources_row_only": 71,
+     "names_no_row": 23,
+     "printed_whole_by_a_row_it_names": 1,
+     "made": 224
+    }
+   }
+  }
+ },
+ "runs_read_whole": {
+  "what": "the lines at rest over more than one word (a joined run's one line, as the records of the resting lines keep it), with the words under them, and for each source at how many of those lines it has a line at every word, at some, or at none. A run keeps its joined line at rest only where some word of it has no reading of its own at the place (its place pieces, or STEP's words where STEP's own reading stands; a bridged mark set aside): every other run reads its words one by one, the joined reading a press away (run-reads-its-words-rule-v1, question 8, taken). So these are the runs held so; on the page a source other than STEP takes such a run only where it has a line at every word, and under STEP the run's own line stands",
+  "run_lines": 6,
+  "words": 12,
+  "by_source": {
+   "step": {
+    "every_word": 6,
+    "some_words": 0,
+    "no_word": 0
+   },
+   "macula": {
+    "every_word": 5,
+    "some_words": 1,
+    "no_word": 0
+   },
+   "ubs": {
+    "every_word": 5,
+    "some_words": 1,
+    "no_word": 0
+   },
+   "bdb": {
+    "every_word": 5,
+    "some_words": 0,
+    "no_word": 1
+   }
+  }
+ },
+ "place_reading_answers": {
+  "what": "places where STEP's pick 1 is no line pick, the word is not ketiv/qere, and the zone's place pieces all carry words: STEP has a line there (the place reading), so nothing is filled",
+  "count": 1,
+  "places": [
+   {
+    "book": "deuteronomy",
+    "place": "32:6:1",
+    "n": 14321,
+    "pieces": "tahot",
+    "macula_has_words": false
+   }
+  ]
+ },
+ "signs": {
+  "what": "pick 1s (for UBS, each piece's pick 1) whose words are a sign or a stop alone, by source and text: no pick for the line, printed on the card as given",
+  "sign_only_pick1": {
+   "step": {
+    "¿": 1
+   },
+   "macula": {
+    "?": 3,
+    "`": 1
+   },
+   "ubs": {
+    "-": 10910
+   },
+   "bdb": {}
+  },
+  "ubs_no_data_yet_pick1": 13,
+  "ubs_no_data_yet_picks": 17
+ },
+ "bdb": {
+  "records": 7774,
+  "pick1_without_highlight": 11673,
+  "picks_without_highlight": 12022
+ },
+ "step": {
+  "pick1_not_kind_r": 7,
+  "picks_without_words": 103,
+  "words_empty_string": 0,
+  "readings_naming_no_row": 14782
+ },
+ "lists_beside_v1_2": {
+  "what": "the lists receipt-v1.2 issues beside the picks, each held to v1.2's picks at its places and counted; none moves a line (the line under STEP prints the ledger's words, credited to STEP, whatever a pick's row); the two branches rest off and are not baked",
+  "picks_waiting": {
+   "lines": 14782,
+   "by_status": {
+    "WAITS_FOR_CALL5_REKEY": 1092,
+    "WAITS_FOR_V188": 8528,
+    "UNREAD_LINE_LANDING": 5146,
+    "NO_KEY": 1,
+    "NO_LANDING": 15
+   },
+   "first_picks": 14781,
+   "waits_for_call5_rekey": {
+    "picks": 1092,
+    "rows": 25,
+    "rows_now_under_their_plain_key": 25,
+    "picks_whose_row_now_stands_under_its_plain_key": 1092
+   }
+  },
+  "entry_gate": {
+   "lines": 2291,
+   "active": 2214,
+   "stale": 77,
+   "by_bake": {
+    "skip the withheld row at this place; another named row stays": 1469,
+    "print the ledger's words, credited to STEP": 745,
+    "none: call 5 re-points this pick to a row the gate lets through": 77
+   },
+   "by_class": {
+    "C1": 1172,
+    "C4": 297,
+    "C5": 101,
+    "C6": 713,
+    "C3": 8
+   },
+   "until_row_entries_v1_1_lands": 5
+  },
+  "entry_gate_after_call5": {
+   "lines": 603,
+   "by_cause": {
+    "call 5": 600,
+    "question 1": 3
+   }
+  },
+  "call5_repoints": {
+   "lines": 3921,
+   "by_class": {
+    "SAME_SOURCE_TWIN": 3434,
+    "OTHER_SOURCE_TWIN": 461,
+    "NO_TWIN": 26
+   },
+   "references_by_class": {
+    "SAME_SOURCE_TWIN": 23888,
+    "OTHER_SOURCE_TWIN": 16013,
+    "NO_TWIN": 122
+   },
+   "to_none": 26,
+   "rows_as_v1_2_read_them": 0,
+   "rows_struck_since": 3895,
+   "rows_re_keyed_since": 26
+  },
+  "branches": {
+   "merged": {
+    "lines": 192,
+    "rests": "off"
+   },
+   "small_letter": {
+    "lines": 310,
+    "rests": "off"
+   }
+  }
+ },
+ "line_picks": {
+  "what": "each source's line pick and its named rows. For MACULA, UBS and BDB it is the pick that prints the source's line, at every place the source has one (has). For STEP it is its pick 1 wherever that is a line pick, a pair and a place where its line as it rests is bare among them (step_line_rests_bare); the line under STEP prints its words only where today's line is bare (step_words), and today's line, under its own chip, stands elsewhere. Its named rows: none, or a first named row whose source is not the pick's own (M4 for STEP's reading, M19 for its variants and alternatives, M3, M18, M46)",
+  "step": {
+   "picks": 305429,
+   "naming_no_row": 14783,
+   "first_row_another_sources": 71346,
+   "first_row_by_m": {
+    "M17": 19128,
+    "M5": 25820,
+    "M3": 13307,
+    "M14": 6954,
+    "M1": 1650,
+    "M22": 28,
+    "M42": 14,
+    "M46": 3177,
+    "M110": 1,
+    "M13": 781,
+    "M60": 190,
+    "M19": 200,
+    "M59": 43,
+    "M80": 1,
+    "M21": 12,
+    "M29": 5,
+    "M9": 9,
+    "M18": 3,
+    "M41": 1,
+    "M55": 2,
+    "M27": 2,
+    "M45": 1,
+    "M102": 1,
+    "M10": 2,
+    "M92": 2,
+    "M7": 3,
+    "M132": 1,
+    "M74": 1,
+    "M32": 4,
+    "M28": 1,
+    "M23": 1,
+    "M97": 1
+   }
+  },
+  "macula": {
+   "picks": 295413,
+   "naming_no_row": 10798,
+   "first_row_another_sources": 176312,
+   "first_row_by_m": {
+    "M5": 96329,
+    "M17": 35111,
+    "M46": 26709,
+    "M1": 7239,
+    "M14": 9262,
+    "M79": 1,
+    "M92": 9,
+    "M22": 44,
+    "M9": 472,
+    "M23": 13,
+    "M80": 18,
+    "M110": 1,
+    "M13": 738,
+    "M60": 180,
+    "M37": 119,
+    "M55": 15,
+    "M27": 5,
+    "M90": 5,
+    "M43": 5,
+    "M61": 1,
+    "M93": 2,
+    "M34": 3,
+    "M4": 17,
+    "M154": 1,
+    "M132": 6,
+    "M102": 1,
+    "M97": 1,
+    "M7": 5
+   }
+  },
+  "ubs": {
+   "picks": 245089,
+   "naming_no_row": 706,
+   "first_row_another_sources": 68,
+   "first_row_by_m": {
+    "M42": 19,
+    "M17": 48,
+    "M21": 1
+   }
+  },
+  "bdb": {
+   "picks": 103647,
+   "naming_no_row": 5517,
+   "first_row_another_sources": 33138,
+   "first_row_by_m": {
+    "M17": 11109,
+    "M5": 20053,
+    "M14": 1320,
+    "M22": 91,
+    "M1": 425,
+    "M23": 16,
+    "M45": 9,
+    "M13": 113,
+    "M19": 2
+   }
+  }
+ },
+ "lines_holding_a_slash": {
+  "macula": 2,
+  "ubs": 132665,
+  "bdb": 25700
+ },
+ "lines_over_40_characters": {
+  "macula": {
+   "over": 2,
+   "longest": 47,
+   "longest_at": "deuteronomy 25:5:24"
+  },
+  "ubs": {
+   "over": 33745,
+   "longest": 142,
+   "longest_at": "deuteronomy 13:15:2"
+  },
+  "bdb": {
+   "over": 24907,
+   "longest": 351,
+   "longest_at": "genesis 1:11:17"
+  },
+  "bdb_words": {
+   "over": 15453,
+   "longest": 341,
+   "longest_at": "genesis 1:11:17"
+  }
+ },
+ "line_feeds": {
+  "count": 1,
+  "places": [
+   {
+    "book": "genesis",
+    "place": "30:37:11",
+    "source": "UBS"
+   }
+  ]
+ },
+ "hebrew_in_carried_texts": {
+  "step": 0,
+  "macula": 0,
+  "ubs": 0,
+  "bdb": 0
+ },
+ "spans": {
+  "rule_id": "default-spans-rule-v1-a-default-sources-line-that-reads-several-words-is-one-unit-of-those-words-read-from-the-sources-own-data",
+  "what": "the words each source's line reads, from the corpus lane's spans list (relay v209), laid in each book's file as spans: per source, the units of two or more words its first pick's line reads, each with the words it is filed at, by WORD_N. Every line that lands was proved to be the pick the bake read at its place. filed_with_a_line counts the units some filed place of which has a line of the source, which are the units the page can print; the others are laid and inert",
+  "pin": {
+   "file": "data/default-picks/spans-v1/PIN.json",
+   "sha256": "4803407cbcb187e79bd34bad9fa4a667317610a17ab7b04c9c5c6bdb3c5bbc23",
+   "relay": "v209",
+   "list": {
+    "file": "spans-v1.jsonl",
+    "bytes": 1737216,
+    "sha256": "e700f6e3a479200e7b4567ce74ad3db6df53c3075122116beb939f6656bceb47",
+    "lines": 3675
+   }
+  },
+  "lines_by_class": {
+   "step": {
+    "TAG_COVERS_NEXT_WORD (not landed)": 808,
+    "TAG_COVERED_FROM_WORD_BEFORE (not landed)": 783,
+    "ROW_SPANS_WORDS (not landed)": 78
+   },
+   "ubs": {
+    "LEMMA_SPANS_WORDS": 767,
+    "ONE_WORD_BY_THE_COUNT (not landed)": 298,
+    "LEMMA_SPANS_WORDS (not landed)": 79,
+    "ONE_WORD_FILED_BESIDE (not landed)": 34,
+    "SPAN_NOT_READABLE_NAME_NOT_SPELLED (not landed)": 15,
+    "LEMMA_SPANS_WORDS_FILED_BESIDE": 4,
+    "LEMMA_SPANS_WORDS_FILED_BESIDE (not landed)": 1
+   },
+   "bdb": {
+    "HEADWORD_SPANS_WORDS": 640,
+    "SPAN_NOT_READABLE_HEADWORD_NOT_SPELLED (not landed)": 153,
+    "HEADWORD_SPANS_WORDS (not landed)": 3
+   },
+   "macula": {
+    "MACULA_WORD_SPANS_WORDS": 12
+   }
+  },
+  "by_source": {
+   "macula": {
+    "lines": 12,
+    "units": 6,
+    "words": 12,
+    "nested": 0,
+    "filed_beside": 0,
+    "filed_with_a_line": 6
+   },
+   "ubs": {
+    "lines": 771,
+    "units": 761,
+    "words": 1545,
+    "nested": 3,
+    "filed_beside": 4,
+    "filed_with_a_line": 760
+   },
+   "bdb": {
+    "lines": 640,
+    "units": 313,
+    "words": 643,
+    "nested": 0,
+    "filed_beside": 0,
+    "filed_with_a_line": 135
+   }
+  }
+ },
+ "books": {
+  "genesis": {
+   "work": "Genesis",
+   "entries": 22329,
+   "places": 20612,
+   "kq": 12,
+   "mend_places": {
+    "step_v1_1": 74,
+    "step_v1_2": 2961,
+    "bdb_v1_2": 3
+   },
+   "has": {
+    "step": 20612,
+    "macula": 19835,
+    "ubs": 16112,
+    "bdb": 7409
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 777,
+     "ubs": 81,
+     "bdb": 70
+    },
+    "ubs": {
+     "step": 4500,
+     "macula": 3804,
+     "bdb": 912
+    },
+    "bdb": {
+     "step": 13203,
+     "macula": 12496,
+     "ubs": 9615
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 19,
+   "file": {
+    "name": "genesis.bin",
+    "bytes": 258996,
+    "raw_bytes": 1748789,
+    "sha256": "cdd42dd11a98ed1e50d4615e5bd037c9ee28305a3a799a753235c5eb8b748cc1"
+   }
+  },
+  "exodus": {
+   "work": "Exodus",
+   "entries": 18211,
+   "places": 16713,
+   "kq": 6,
+   "mend_places": {
+    "step_v1_1": 38,
+    "step_v1_2": 2453,
+    "bdb_v1_2": 4
+   },
+   "has": {
+    "step": 16713,
+    "macula": 16040,
+    "ubs": 13099,
+    "bdb": 5500
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 673,
+     "ubs": 14,
+     "bdb": 12
+    },
+    "ubs": {
+     "step": 3614,
+     "macula": 2955,
+     "bdb": 350
+    },
+    "bdb": {
+     "step": 11213,
+     "macula": 10552,
+     "ubs": 7949
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 25,
+   "file": {
+    "name": "exodus.bin",
+    "bytes": 198437,
+    "raw_bytes": 1395769,
+    "sha256": "98d44817550b82ebd45e01c351ec62ac34766b9a6ee0650ad4a2322c6522a314"
+   }
+  },
+  "leviticus": {
+   "work": "Leviticus",
+   "entries": 12962,
+   "places": 11950,
+   "kq": 3,
+   "mend_places": {
+    "step_v1_1": 9,
+    "step_v1_2": 1881,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 11950,
+    "macula": 11482,
+    "ubs": 9116,
+    "bdb": 4219
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 468,
+     "ubs": 1,
+     "bdb": 6
+    },
+    "ubs": {
+     "step": 2834,
+     "macula": 2367,
+     "bdb": 157
+    },
+    "bdb": {
+     "step": 7731,
+     "macula": 7269,
+     "ubs": 5054
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 14,
+   "file": {
+    "name": "leviticus.bin",
+    "bytes": 125376,
+    "raw_bytes": 976635,
+    "sha256": "7ab71785ab6b60bbeca96d34ba5f42d68b518fe3530f57b9192efc371a4e0150"
+   }
+  },
+  "numbers": {
+   "work": "Numbers",
+   "entries": 17937,
+   "places": 16408,
+   "kq": 8,
+   "mend_places": {
+    "step_v1_1": 35,
+    "step_v1_2": 2289,
+    "bdb_v1_2": 2
+   },
+   "has": {
+    "step": 16408,
+    "macula": 15878,
+    "ubs": 13429,
+    "bdb": 4841
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 530,
+     "ubs": 27,
+     "bdb": 25
+    },
+    "ubs": {
+     "step": 2979,
+     "macula": 2476,
+     "bdb": 222
+    },
+    "bdb": {
+     "step": 11567,
+     "macula": 11062,
+     "ubs": 8810
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 30,
+   "file": {
+    "name": "numbers.bin",
+    "bytes": 178819,
+    "raw_bytes": 1375951,
+    "sha256": "5cfbffdcbdd2c3f293baba9e65e7504f88f1ae18f7fe802cb95414162ec8e19f"
+   }
+  },
+  "deuteronomy": {
+   "work": "Deuteronomy",
+   "entries": 15560,
+   "places": 14294,
+   "kq": 7,
+   "mend_places": {
+    "step_v1_1": 24,
+    "step_v1_2": 1938,
+    "bdb_v1_2": 14
+   },
+   "has": {
+    "step": 14294,
+    "macula": 13828,
+    "ubs": 11132,
+    "bdb": 4566
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 466,
+     "ubs": 18,
+     "bdb": 11
+    },
+    "ubs": {
+     "step": 3162,
+     "macula": 2714,
+     "bdb": 297
+    },
+    "bdb": {
+     "step": 9728,
+     "macula": 9273,
+     "ubs": 6863
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 39,
+   "file": {
+    "name": "deuteronomy.bin",
+    "bytes": 195427,
+    "raw_bytes": 1251271,
+    "sha256": "694f623a2991b8c1b43a8f4139bbf869ac5c1f941fa73f02a2d4a647163bae55"
+   }
+  },
+  "joshua": {
+   "work": "Joshua",
+   "entries": 10881,
+   "places": 10031,
+   "kq": 29,
+   "mend_places": {
+    "step_v1_1": 44,
+    "step_v1_2": 1611,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 10031,
+    "macula": 9488,
+    "ubs": 7857,
+    "bdb": 2925
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 543,
+     "ubs": 83,
+     "bdb": 78
+    },
+    "ubs": {
+     "step": 2174,
+     "macula": 1714,
+     "bdb": 196
+    },
+    "bdb": {
+     "step": 7106,
+     "macula": 6641,
+     "ubs": 5128
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 12,
+   "file": {
+    "name": "joshua.bin",
+    "bytes": 121370,
+    "raw_bytes": 839496,
+    "sha256": "382b666252147291276b1faaae6a1c67b03e09791608ba241c92f0e155ad5304"
+   }
+  },
+  "judges": {
+   "work": "Judges",
+   "entries": 10732,
+   "places": 9885,
+   "kq": 20,
+   "mend_places": {
+    "step_v1_1": 46,
+    "step_v1_2": 1465,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 9885,
+    "macula": 9438,
+    "ubs": 7818,
+    "bdb": 2923
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 447,
+     "ubs": 71,
+     "bdb": 59
+    },
+    "ubs": {
+     "step": 2067,
+     "macula": 1691,
+     "bdb": 174
+    },
+    "bdb": {
+     "step": 6962,
+     "macula": 6574,
+     "ubs": 5069
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 32,
+   "file": {
+    "name": "judges.bin",
+    "bytes": 131369,
+    "raw_bytes": 848585,
+    "sha256": "05bc78abbdef1fed426c522ad20c1f87c4e4b66c3b596c5aebab8a23874836e8"
+   }
+  },
+  "ruth": {
+   "work": "Ruth",
+   "entries": 1388,
+   "places": 1296,
+   "kq": 12,
+   "mend_places": {
+    "step_v1_1": 3,
+    "step_v1_2": 188,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 1296,
+    "macula": 1242,
+    "ubs": 1014,
+    "bdb": 411
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 54,
+     "ubs": 4,
+     "bdb": 1
+    },
+    "ubs": {
+     "step": 282,
+     "macula": 232,
+     "bdb": 23
+    },
+    "bdb": {
+     "step": 885,
+     "macula": 832,
+     "ubs": 626
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 8,
+   "file": {
+    "name": "ruth.bin",
+    "bytes": 19893,
+    "raw_bytes": 117770,
+    "sha256": "1fb2e38280f0c02733adc2521e887cc2f806ccb6332fd8dab74f59675891e883"
+   }
+  },
+  "i-samuel": {
+   "work": "I Samuel",
+   "entries": 14363,
+   "places": 13258,
+   "kq": 51,
+   "mend_places": {
+    "step_v1_1": 71,
+    "step_v1_2": 1954,
+    "bdb_v1_2": 14
+   },
+   "has": {
+    "step": 13258,
+    "macula": 12725,
+    "ubs": 10427,
+    "bdb": 3606
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 533,
+     "ubs": 50,
+     "bdb": 33
+    },
+    "ubs": {
+     "step": 2831,
+     "macula": 2348,
+     "bdb": 331
+    },
+    "bdb": {
+     "step": 9652,
+     "macula": 9152,
+     "ubs": 7152
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 24,
+   "file": {
+    "name": "i-samuel.bin",
+    "bytes": 179918,
+    "raw_bytes": 1137898,
+    "sha256": "a64d1e77a1dcee0794d2de88fc751dc66ab541f6df51dd1ee36dad9349f75c52"
+   }
+  },
+  "ii-samuel": {
+   "work": "II Samuel",
+   "entries": 12003,
+   "places": 11032,
+   "kq": 72,
+   "mend_places": {
+    "step_v1_1": 75,
+    "step_v1_2": 1800,
+    "bdb_v1_2": 8
+   },
+   "has": {
+    "step": 11031,
+    "macula": 10527,
+    "ubs": 8706,
+    "bdb": 2727
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 504,
+     "ubs": 65,
+     "bdb": 62
+    },
+    "ubs": {
+     "step": 2325,
+     "macula": 1886,
+     "bdb": 217
+    },
+    "bdb": {
+     "step": 8304,
+     "macula": 7862,
+     "ubs": 6196
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 1,
+   "rest_fills": 0,
+   "step_words": 25,
+   "file": {
+    "name": "ii-samuel.bin",
+    "bytes": 153454,
+    "raw_bytes": 946008,
+    "sha256": "83222d9de654579c98c803275183b3501baa2ae43484a3b8c01fcf53513a3676"
+   }
+  },
+  "i-kings": {
+   "work": "I Kings",
+   "entries": 14174,
+   "places": 13139,
+   "kq": 38,
+   "mend_places": {
+    "step_v1_1": 49,
+    "step_v1_2": 1953,
+    "bdb_v1_2": 4
+   },
+   "has": {
+    "step": 13139,
+    "macula": 12592,
+    "ubs": 10473,
+    "bdb": 3801
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 547,
+     "ubs": 53,
+     "bdb": 23
+    },
+    "ubs": {
+     "step": 2666,
+     "macula": 2172,
+     "bdb": 269
+    },
+    "bdb": {
+     "step": 9338,
+     "macula": 8814,
+     "ubs": 6941
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 23,
+   "file": {
+    "name": "i-kings.bin",
+    "bytes": 163313,
+    "raw_bytes": 1109200,
+    "sha256": "75ae0072dcd24babb66b46b106a52da091725af7e292cb57a1dc27f9fa189756"
+   }
+  },
+  "ii-kings": {
+   "work": "II Kings",
+   "entries": 13158,
+   "places": 12275,
+   "kq": 66,
+   "mend_places": {
+    "step_v1_1": 72,
+    "step_v1_2": 2023,
+    "bdb_v1_2": 7
+   },
+   "has": {
+    "step": 12275,
+    "macula": 11754,
+    "ubs": 9904,
+    "bdb": 3178
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 521,
+     "ubs": 42,
+     "bdb": 37
+    },
+    "ubs": {
+     "step": 2371,
+     "macula": 1892,
+     "bdb": 196
+    },
+    "bdb": {
+     "step": 9097,
+     "macula": 8613,
+     "ubs": 6922
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 30,
+   "file": {
+    "name": "ii-kings.bin",
+    "bytes": 156053,
+    "raw_bytes": 1056653,
+    "sha256": "709c88d6a4c715b25129fa55a76286035ba86d7d1a495bbed06192e69e21e19f"
+   }
+  },
+  "i-chronicles": {
+   "work": "I Chronicles",
+   "entries": 12127,
+   "places": 10740,
+   "kq": 39,
+   "mend_places": {
+    "step_v1_1": 54,
+    "step_v1_2": 1521,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 10740,
+    "macula": 10169,
+    "ubs": 9022,
+    "bdb": 2900
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 571,
+     "ubs": 69,
+     "bdb": 34
+    },
+    "ubs": {
+     "step": 1718,
+     "macula": 1216,
+     "bdb": 122
+    },
+    "bdb": {
+     "step": 7840,
+     "macula": 7303,
+     "ubs": 6244
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 26,
+   "file": {
+    "name": "i-chronicles.bin",
+    "bytes": 142894,
+    "raw_bytes": 875186,
+    "sha256": "fd1444a510d3c2f56db6d423caeb9e815535529005bb7e790b32e4f46bd7bf4d"
+   }
+  },
+  "ii-chronicles": {
+   "work": "II Chronicles",
+   "entries": 14385,
+   "places": 13314,
+   "kq": 39,
+   "mend_places": {
+    "step_v1_1": 74,
+    "step_v1_2": 1942,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 13314,
+    "macula": 12798,
+    "ubs": 10711,
+    "bdb": 3475
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 516,
+     "ubs": 49,
+     "bdb": 23
+    },
+    "ubs": {
+     "step": 2603,
+     "macula": 2136,
+     "bdb": 173
+    },
+    "bdb": {
+     "step": 9839,
+     "macula": 9346,
+     "ubs": 7409
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 33,
+   "file": {
+    "name": "ii-chronicles.bin",
+    "bytes": 184294,
+    "raw_bytes": 1126981,
+    "sha256": "a78703ecc85bfe3ef62af861bdbbadb7f933f1a0c1bcf88b9d3dc61055ffa835"
+   }
+  },
+  "ezra": {
+   "work": "Ezra",
+   "entries": 4221,
+   "places": 3754,
+   "kq": 31,
+   "mend_places": {
+    "step_v1_1": 22,
+    "step_v1_2": 470,
+    "bdb_v1_2": 6
+   },
+   "has": {
+    "step": 3754,
+    "macula": 3671,
+    "ubs": 3147,
+    "bdb": 1489
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 83,
+     "ubs": 13,
+     "bdb": 17
+    },
+    "ubs": {
+     "step": 607,
+     "macula": 537,
+     "bdb": 186
+    },
+    "bdb": {
+     "step": 2265,
+     "macula": 2199,
+     "ubs": 1844
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 13,
+   "file": {
+    "name": "ezra.bin",
+    "bytes": 54702,
+    "raw_bytes": 315358,
+    "sha256": "7ccf7fe9edfddb670f5c549a04f9267a03c6ee964140a2935b7bb34a79e1afdd"
+   }
+  },
+  "nehemiah": {
+   "work": "Nehemiah",
+   "entries": 5881,
+   "places": 5312,
+   "kq": 22,
+   "mend_places": {
+    "step_v1_1": 39,
+    "step_v1_2": 711,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 5312,
+    "macula": 5150,
+    "ubs": 4456,
+    "bdb": 1683
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 162,
+     "ubs": 26,
+     "bdb": 25
+    },
+    "ubs": {
+     "step": 856,
+     "macula": 720,
+     "bdb": 83
+    },
+    "bdb": {
+     "step": 3629,
+     "macula": 3492,
+     "ubs": 2856
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 24,
+   "file": {
+    "name": "nehemiah.bin",
+    "bytes": 79392,
+    "raw_bytes": 464041,
+    "sha256": "8226f03335d021339e9d821bd8383356b4a96eccf1b1878c0bc929d5c10ce614"
+   }
+  },
+  "esther": {
+   "work": "Esther",
+   "entries": 3281,
+   "places": 3045,
+   "kq": 13,
+   "mend_places": {
+    "step_v1_1": 13,
+    "step_v1_2": 455,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 3045,
+    "macula": 2951,
+    "ubs": 2453,
+    "bdb": 994
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 94,
+     "ubs": 2,
+     "bdb": 2
+    },
+    "ubs": {
+     "step": 592,
+     "macula": 500,
+     "bdb": 60
+    },
+    "bdb": {
+     "step": 2051,
+     "macula": 1959,
+     "ubs": 1519
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 16,
+   "file": {
+    "name": "esther.bin",
+    "bytes": 41158,
+    "raw_bytes": 260513,
+    "sha256": "b829f8178e4a39ce450f98564e3086870d433a72d263a6181765d78698cda9df"
+   }
+  },
+  "job": {
+   "work": "Job",
+   "entries": 9545,
+   "places": 8339,
+   "kq": 32,
+   "mend_places": {
+    "step_v1_1": 39,
+    "step_v1_2": 1269,
+    "bdb_v1_2": 14
+   },
+   "has": {
+    "step": 8339,
+    "macula": 8261,
+    "ubs": 6887,
+    "bdb": 3800
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 78,
+     "ubs": 10,
+     "bdb": 5
+    },
+    "ubs": {
+     "step": 1452,
+     "macula": 1384,
+     "bdb": 200
+    },
+    "bdb": {
+     "step": 4539,
+     "macula": 4466,
+     "ubs": 3287
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 39,
+   "file": {
+    "name": "job.bin",
+    "bytes": 166908,
+    "raw_bytes": 780214,
+    "sha256": "62af81f90e0c50dd4f7ceada50a93eb55df8597fc67e08ca8829bd92a4ff2577"
+   }
+  },
+  "psalms": {
+   "work": "Psalms",
+   "entries": 22803,
+   "places": 19583,
+   "kq": 60,
+   "mend_places": {
+    "step_v1_1": 74,
+    "step_v1_2": 2355,
+    "bdb_v1_2": 8
+   },
+   "has": {
+    "step": 19583,
+    "macula": 19371,
+    "ubs": 16612,
+    "bdb": 8634
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 212,
+     "ubs": 17,
+     "bdb": 15
+    },
+    "ubs": {
+     "step": 2971,
+     "macula": 2776,
+     "bdb": 368
+    },
+    "bdb": {
+     "step": 10949,
+     "macula": 10752,
+     "ubs": 8346
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 66,
+   "file": {
+    "name": "psalms.bin",
+    "bytes": 351854,
+    "raw_bytes": 1830931,
+    "sha256": "c3fb7792a326fbfd971ae52a9dc7127964426456e31b3d1a7caf1d7882b4b221"
+   }
+  },
+  "proverbs": {
+   "work": "Proverbs",
+   "entries": 7938,
+   "places": 6914,
+   "kq": 61,
+   "mend_places": {
+    "step_v1_1": 43,
+    "step_v1_2": 960,
+    "bdb_v1_2": 8
+   },
+   "has": {
+    "step": 6914,
+    "macula": 6834,
+    "ubs": 6071,
+    "bdb": 3416
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 80,
+     "ubs": 1,
+     "bdb": 1
+    },
+    "ubs": {
+     "step": 843,
+     "macula": 764,
+     "bdb": 84
+    },
+    "bdb": {
+     "step": 3498,
+     "macula": 3419,
+     "ubs": 2739
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 35,
+   "file": {
+    "name": "proverbs.bin",
+    "bytes": 137799,
+    "raw_bytes": 695620,
+    "sha256": "216f64d4841d1432c1b72cee00dd01ac6695b0e42db2f1dde32cc5ee7dd1e0e9"
+   }
+  },
+  "ecclesiastes": {
+   "work": "Ecclesiastes",
+   "entries": 3250,
+   "places": 2987,
+   "kq": 10,
+   "mend_places": {
+    "step_v1_1": 15,
+    "step_v1_2": 423,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 2987,
+    "macula": 2903,
+    "ubs": 2321,
+    "bdb": 1166
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 84,
+     "ubs": 3,
+     "bdb": 2
+    },
+    "ubs": {
+     "step": 666,
+     "macula": 585,
+     "bdb": 121
+    },
+    "bdb": {
+     "step": 1821,
+     "macula": 1739,
+     "ubs": 1276
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 10,
+   "file": {
+    "name": "ecclesiastes.bin",
+    "bytes": 47884,
+    "raw_bytes": 275832,
+    "sha256": "2c4eb9aa004bdd64258abdc6a79bd0a061aca9233431bc748b7aa0e1b46950cd"
+   }
+  },
+  "song-of-songs": {
+   "work": "Song of Songs",
+   "entries": 1398,
+   "places": 1250,
+   "kq": 3,
+   "mend_places": {
+    "step_v1_1": 3,
+    "step_v1_2": 113,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 1250,
+    "macula": 1218,
+    "ubs": 1064,
+    "bdb": 713
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 32,
+     "ubs": 6,
+     "bdb": 4
+    },
+    "ubs": {
+     "step": 186,
+     "macula": 160,
+     "bdb": 28
+    },
+    "bdb": {
+     "step": 537,
+     "macula": 509,
+     "ubs": 379
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 12,
+   "file": {
+    "name": "song-of-songs.bin",
+    "bytes": 25948,
+    "raw_bytes": 117117,
+    "sha256": "2bc8b71f34ee896a8ea203cf923199023f1feade156cf34ce3beb5287d5a62bb"
+   }
+  },
+  "isaiah": {
+   "work": "Isaiah",
+   "entries": 18550,
+   "places": 16923,
+   "kq": 49,
+   "mend_places": {
+    "step_v1_1": 76,
+    "step_v1_2": 1855,
+    "bdb_v1_2": 5
+   },
+   "has": {
+    "step": 16923,
+    "macula": 16659,
+    "ubs": 14174,
+    "bdb": 7662
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 264,
+     "ubs": 30,
+     "bdb": 40
+    },
+    "ubs": {
+     "step": 2749,
+     "macula": 2515,
+     "bdb": 417
+    },
+    "bdb": {
+     "step": 9261,
+     "macula": 9037,
+     "ubs": 6929
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 35,
+   "file": {
+    "name": "isaiah.bin",
+    "bytes": 309231,
+    "raw_bytes": 1561097,
+    "sha256": "417e0288e91b94fab629e26abe731a734d23b559eced03384c2e02d2a3b3c785"
+   }
+  },
+  "jeremiah": {
+   "work": "Jeremiah",
+   "entries": 23633,
+   "places": 21831,
+   "kq": 129,
+   "mend_places": {
+    "step_v1_1": 120,
+    "step_v1_2": 3556,
+    "bdb_v1_2": 6
+   },
+   "has": {
+    "step": 21831,
+    "macula": 21080,
+    "ubs": 16932,
+    "bdb": 6226
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 751,
+     "ubs": 47,
+     "bdb": 35
+    },
+    "ubs": {
+     "step": 4899,
+     "macula": 4195,
+     "bdb": 366
+    },
+    "bdb": {
+     "step": 15605,
+     "macula": 14889,
+     "ubs": 11072
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 44,
+   "file": {
+    "name": "jeremiah.bin",
+    "bytes": 309863,
+    "raw_bytes": 1870604,
+    "sha256": "ae570e227d3904a570f12f5097a125de6399645dbb061deb39f94935570fe61f"
+   }
+  },
+  "lamentations": {
+   "work": "Lamentations",
+   "entries": 1838,
+   "places": 1540,
+   "kq": 20,
+   "mend_places": {
+    "step_v1_1": 18,
+    "step_v1_2": 183,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 1540,
+    "macula": 1507,
+    "ubs": 1275,
+    "bdb": 640
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 33,
+     "ubs": 3,
+     "bdb": 2
+    },
+    "ubs": {
+     "step": 265,
+     "macula": 235,
+     "bdb": 26
+    },
+    "bdb": {
+     "step": 900,
+     "macula": 869,
+     "ubs": 661
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 14,
+   "file": {
+    "name": "lamentations.bin",
+    "bytes": 33440,
+    "raw_bytes": 147910,
+    "sha256": "ae2c91b97fbfa7b666b52287c057af4b5200ea4082a6e4c2c5d54f4161abf686"
+   }
+  },
+  "ezekiel": {
+   "work": "Ezekiel",
+   "entries": 20322,
+   "places": 18729,
+   "kq": 80,
+   "mend_places": {
+    "step_v1_1": 55,
+    "step_v1_2": 2446,
+    "bdb_v1_2": 45
+   },
+   "has": {
+    "step": 18729,
+    "macula": 18246,
+    "ubs": 14618,
+    "bdb": 6129
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 483,
+     "ubs": 38,
+     "bdb": 24
+    },
+    "ubs": {
+     "step": 4111,
+     "macula": 3666,
+     "bdb": 328
+    },
+    "bdb": {
+     "step": 12600,
+     "macula": 12141,
+     "ubs": 8817
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 48,
+   "file": {
+    "name": "ezekiel.bin",
+    "bytes": 240880,
+    "raw_bytes": 1603157,
+    "sha256": "75523304eeca95813b02b69e44f2c7e8f26fb21443ac7f47cb4fc55187214af5"
+   }
+  },
+  "daniel": {
+   "work": "Daniel",
+   "entries": 6353,
+   "places": 5923,
+   "kq": 125,
+   "mend_places": {
+    "step_v1_1": 23,
+    "step_v1_2": 672,
+    "bdb_v1_2": 3
+   },
+   "has": {
+    "step": 5923,
+    "macula": 5741,
+    "ubs": 4579,
+    "bdb": 2995
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 182,
+     "ubs": 5,
+     "bdb": 5
+    },
+    "ubs": {
+     "step": 1344,
+     "macula": 1167,
+     "bdb": 483
+    },
+    "bdb": {
+     "step": 2928,
+     "macula": 2751,
+     "ubs": 2067
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 61,
+   "file": {
+    "name": "daniel.bin",
+    "bytes": 87288,
+    "raw_bytes": 516701,
+    "sha256": "85509590f0dbcd27e5bf2e9de5aebd55be092ab8434a30df13860dca2f399abf"
+   }
+  },
+  "hosea": {
+   "work": "Hosea",
+   "entries": 2606,
+   "places": 2381,
+   "kq": 6,
+   "mend_places": {
+    "step_v1_1": 12,
+    "step_v1_2": 274,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 2381,
+    "macula": 2318,
+    "ubs": 1907,
+    "bdb": 1064
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 63,
+     "ubs": 17,
+     "bdb": 12
+    },
+    "ubs": {
+     "step": 474,
+     "macula": 428,
+     "bdb": 73
+    },
+    "bdb": {
+     "step": 1317,
+     "macula": 1266,
+     "ubs": 916
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 6,
+   "file": {
+    "name": "hosea.bin",
+    "bytes": 47585,
+    "raw_bytes": 220719,
+    "sha256": "e2a20ad61bf7225da1b067f6be7d9b64313f4a8b5f7fc08c4058f6324ec4b956"
+   }
+  },
+  "joel": {
+   "work": "Joel",
+   "entries": 1036,
+   "places": 957,
+   "kq": 1,
+   "mend_places": {
+    "step_v1_1": 3,
+    "step_v1_2": 105,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 957,
+    "macula": 943,
+    "ubs": 790,
+    "bdb": 390
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 14,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "ubs": {
+     "step": 167,
+     "macula": 153,
+     "bdb": 15
+    },
+    "bdb": {
+     "step": 567,
+     "macula": 553,
+     "ubs": 415
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 0,
+   "file": {
+    "name": "joel.bin",
+    "bytes": 19077,
+    "raw_bytes": 88487,
+    "sha256": "87af55953fc007196da4499d9f5845b0ca1d5c18f83ef517a562d59f11876319"
+   }
+  },
+  "amos": {
+   "work": "Amos",
+   "entries": 2221,
+   "places": 2042,
+   "kq": 2,
+   "mend_places": {
+    "step_v1_1": 12,
+    "step_v1_2": 275,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 2042,
+    "macula": 1976,
+    "ubs": 1685,
+    "bdb": 901
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 66,
+     "ubs": 13,
+     "bdb": 15
+    },
+    "ubs": {
+     "step": 357,
+     "macula": 304,
+     "bdb": 48
+    },
+    "bdb": {
+     "step": 1141,
+     "macula": 1090,
+     "ubs": 832
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 3,
+   "file": {
+    "name": "amos.bin",
+    "bytes": 37550,
+    "raw_bytes": 185204,
+    "sha256": "c1cb659e78a33709810d2a95a62f0fad919eb60422b27a76f1a5c198e3153aab"
+   }
+  },
+  "obadiah": {
+   "work": "Obadiah",
+   "entries": 312,
+   "places": 291,
+   "kq": 0,
+   "mend_places": {
+    "step_v1_1": 1,
+    "step_v1_2": 44,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 291,
+    "macula": 283,
+    "ubs": 236,
+    "bdb": 103
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 8,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "ubs": {
+     "step": 55,
+     "macula": 47,
+     "bdb": 0
+    },
+    "bdb": {
+     "step": 188,
+     "macula": 180,
+     "ubs": 133
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 0,
+   "file": {
+    "name": "obadiah.bin",
+    "bytes": 6745,
+    "raw_bytes": 27664,
+    "sha256": "9d69cd3fb2050ed1afbe2fe01dfd77b748eae40fac7e39c2a7c7092af5215901"
+   }
+  },
+  "jonah": {
+   "work": "Jonah",
+   "entries": 742,
+   "places": 688,
+   "kq": 0,
+   "mend_places": {
+    "step_v1_1": 0,
+    "step_v1_2": 104,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 688,
+    "macula": 675,
+    "ubs": 550,
+    "bdb": 208
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 13,
+     "ubs": 1,
+     "bdb": 0
+    },
+    "ubs": {
+     "step": 138,
+     "macula": 126,
+     "bdb": 7
+    },
+    "bdb": {
+     "step": 480,
+     "macula": 467,
+     "ubs": 349
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 0,
+   "file": {
+    "name": "jonah.bin",
+    "bytes": 12404,
+    "raw_bytes": 61342,
+    "sha256": "ac688864aae9264748a89b7b131a43524ae612add7f5c69cdf540747e29830af"
+   }
+  },
+  "micah": {
+   "work": "Micah",
+   "entries": 1523,
+   "places": 1396,
+   "kq": 4,
+   "mend_places": {
+    "step_v1_1": 11,
+    "step_v1_2": 151,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 1396,
+    "macula": 1370,
+    "ubs": 1162,
+    "bdb": 588
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 26,
+     "ubs": 4,
+     "bdb": 2
+    },
+    "ubs": {
+     "step": 234,
+     "macula": 212,
+     "bdb": 34
+    },
+    "bdb": {
+     "step": 808,
+     "macula": 784,
+     "ubs": 608
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 3,
+   "file": {
+    "name": "micah.bin",
+    "bytes": 31498,
+    "raw_bytes": 135574,
+    "sha256": "83921c784853481f770e905fe9bd14e651f7af23fada3368212b2f2330117dc7"
+   }
+  },
+  "nahum": {
+   "work": "Nahum",
+   "entries": 610,
+   "places": 558,
+   "kq": 4,
+   "mend_places": {
+    "step_v1_1": 1,
+    "step_v1_2": 38,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 558,
+    "macula": 552,
+    "ubs": 469,
+    "bdb": 282
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 6,
+     "ubs": 0,
+     "bdb": 1
+    },
+    "ubs": {
+     "step": 89,
+     "macula": 83,
+     "bdb": 18
+    },
+    "bdb": {
+     "step": 276,
+     "macula": 271,
+     "ubs": 205
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 5,
+   "file": {
+    "name": "nahum.bin",
+    "bytes": 15110,
+    "raw_bytes": 55632,
+    "sha256": "ab4adec5c9bca7bac5d9ddfbd33ffb9a323633005268cd759af0b15d973b2ef5"
+   }
+  },
+  "habakkuk": {
+   "work": "Habakkuk",
+   "entries": 737,
+   "places": 671,
+   "kq": 0,
+   "mend_places": {
+    "step_v1_1": 1,
+    "step_v1_2": 65,
+    "bdb_v1_2": 2
+   },
+   "has": {
+    "step": 671,
+    "macula": 663,
+    "ubs": 572,
+    "bdb": 320
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 8,
+     "ubs": 4,
+     "bdb": 0
+    },
+    "ubs": {
+     "step": 99,
+     "macula": 95,
+     "bdb": 13
+    },
+    "bdb": {
+     "step": 351,
+     "macula": 343,
+     "ubs": 265
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 2,
+   "file": {
+    "name": "habakkuk.bin",
+    "bytes": 17760,
+    "raw_bytes": 68747,
+    "sha256": "8eddd64a1d4da121484dc790ffa5e84dbbd8c3d6130c2e06c7433c0ab59ca5a0"
+   }
+  },
+  "zephaniah": {
+   "work": "Zephaniah",
+   "entries": 831,
+   "places": 767,
+   "kq": 1,
+   "mend_places": {
+    "step_v1_1": 2,
+    "step_v1_2": 106,
+    "bdb_v1_2": 1
+   },
+   "has": {
+    "step": 767,
+    "macula": 751,
+    "ubs": 626,
+    "bdb": 299
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 16,
+     "ubs": 0,
+     "bdb": 1
+    },
+    "ubs": {
+     "step": 141,
+     "macula": 125,
+     "bdb": 9
+    },
+    "bdb": {
+     "step": 468,
+     "macula": 453,
+     "ubs": 336
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 1,
+   "file": {
+    "name": "zephaniah.bin",
+    "bytes": 16644,
+    "raw_bytes": 73128,
+    "sha256": "0256e52f6cd0050312c9896d22cd7d0c0c331060cd08e21e05bfe79ed01ba05c"
+   }
+  },
+  "haggai": {
+   "work": "Haggai",
+   "entries": 650,
+   "places": 600,
+   "kq": 1,
+   "mend_places": {
+    "step_v1_1": 1,
+    "step_v1_2": 109,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 600,
+    "macula": 589,
+    "ubs": 484,
+    "bdb": 182
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 11,
+     "ubs": 1,
+     "bdb": 0
+    },
+    "ubs": {
+     "step": 116,
+     "macula": 106,
+     "bdb": 10
+    },
+    "bdb": {
+     "step": 418,
+     "macula": 407,
+     "ubs": 312
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 0,
+   "file": {
+    "name": "haggai.bin",
+    "bytes": 9529,
+    "raw_bytes": 52075,
+    "sha256": "c3315e8186f267aeb74ac7b1cd03eda0d568c76c5f7ec2742c317d93aeaa6d40"
+   }
+  },
+  "zechariah": {
+   "work": "Zechariah",
+   "entries": 3390,
+   "places": 3127,
+   "kq": 6,
+   "mend_places": {
+    "step_v1_1": 13,
+    "step_v1_2": 404,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 3127,
+    "macula": 3045,
+    "ubs": 2488,
+    "bdb": 966
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 82,
+     "ubs": 5,
+     "bdb": 3
+    },
+    "ubs": {
+     "step": 639,
+     "macula": 562,
+     "bdb": 36
+    },
+    "bdb": {
+     "step": 2161,
+     "macula": 2082,
+     "ubs": 1558
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 7,
+   "file": {
+    "name": "zechariah.bin",
+    "bytes": 47950,
+    "raw_bytes": 275641,
+    "sha256": "53f1267aeaa93eadef44e802a49342cd54a9e055bb2317200bcec766bfac36d3"
+   }
+  },
+  "malachi": {
+   "work": "Malachi",
+   "entries": 945,
+   "places": 876,
+   "kq": 0,
+   "mend_places": {
+    "step_v1_1": 0,
+    "step_v1_2": 97,
+    "bdb_v1_2": 0
+   },
+   "has": {
+    "step": 876,
+    "macula": 860,
+    "ubs": 711,
+    "bdb": 316
+   },
+   "fills": {
+    "step": {
+     "macula": 0,
+     "ubs": 0,
+     "bdb": 0
+    },
+    "macula": {
+     "step": 16,
+     "ubs": 1,
+     "bdb": 0
+    },
+    "ubs": {
+     "step": 165,
+     "macula": 150,
+     "bdb": 5
+    },
+    "bdb": {
+     "step": 560,
+     "macula": 544,
+     "ubs": 400
+    }
+   },
+   "second": {
+    "step": null,
+    "macula": "step",
+    "ubs": "step",
+    "bdb": "step"
+   },
+   "second_tied": {
+    "step": false,
+    "macula": false,
+    "ubs": false,
+    "bdb": false
+   },
+   "step_leaves": 0,
+   "rest_fills": 0,
+   "step_words": 3,
+   "file": {
+    "name": "malachi.bin",
+    "bytes": 17084,
+    "raw_bytes": 84056,
+    "sha256": "8ff25106fecc4424d37da80d7ecb71fa66087954ba4cbaf528f335a2d9b37df6"
+   }
+  }
+ },
+ "index": {
+  "file": "index.json",
+  "bytes": 41589,
+  "sha256": "436a2af8a77b7eebd368dd987c17dfe49a91167496be18b097a4eaeda439dd29"
+ },
+ "sizes": {
+  "book_files_bytes": 4374896,
+  "book_files_raw_bytes": 26573556
+ }
+}

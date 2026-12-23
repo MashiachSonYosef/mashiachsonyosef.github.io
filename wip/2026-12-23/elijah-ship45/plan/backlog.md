@@ -1,0 +1,33 @@
+# Backlog: what is red on the LIVE site's own check run (suite44, ship 43), apart from ship 45
+
+STATUS: being written (first save). Tree read: S/s45/reader (ship 43 + ship 44's source).
+
+## 0. The shape of it (first finding)
+- 49 of 213 checks exit 1 in S/s32w/suite44/run.log. The same 49 were already red, with the same count of FAIL
+  laws each, in every suite since ship 32 (suite32 ... suite44); see the matrix below. None of them is new at 43.
+- The cause for most: ships 23, 24, 26, 32 moved the page's rest. The card at rest is the PLACE card; the spelling
+  card, the divisions, the span cells, the other sources' lines, the menu and the rail are behind the address
+  (?card= ?pieces= ?rail= ?dict= ...). The checks still open the page at rest and look for the old card.
+- The history is written down already and must be read with this plan (both in S/notes-a, the notes branch):
+  - wip/2026-11-27/ship-23/REDS-AT-REST.md: why 38 checks went red when the place card took the rest, by kind.
+  - wip/2026-11-27/fresh-build/H2/laws-of-the-spelling-card.md: law by law, each PASSED with the older card forced
+    (`<meta name="reader-card" content="spelling">` in zone.html's head; zone.html:5381 reads it).
+  - Commit a272878127 (ship 24) adds the pieces (?pieces=on) kind; dcd53f991c (ship 26) and 71218dc602 (ship 32) add
+    "no kept choice is read at rest" (zone.html:3425-3426: KEPT_READ only under ?rail=all).
+- So the job is one job: every check of a tabled feature opens the page with that feature asked for by the address
+  (?card=spelling, ?pieces=on, ?rail=all, ?kinds=open, ?dict=on/?cards=...), instead of finding it at rest.
+
+## Notes as found (raw; to be put in order at the end)
+- REAL FAULT 1 (code-proved, browser to confirm): the masthead title. zone.html:20895 wires a title word with
+  unitId and wordPos null; openHud (13076-13086) finds no section.seg over it, so chapterNo is NaN, PLACE.chapter asks
+  `<book>/NaN.json.gz`, gets a 404 and the card says «What the sources say here did not arrive. Press the word again to
+  ask once more.» every time, on all 39 books. check-front-door-opens-title L6 is red for it ("no readings row", no note).
+  FIX for it: (a) zone.html:20905-20908, after heT2.replaceChildren(...): while placeCardOn(), a press on a title token
+  is taken in capture; places = titlePlacesOf's rule (tools/build-title-cards-v1.mjs:56-67, first section labelled 1:1,
+  every token's k found as a word's k or a tahot core piece's k); with a place, go as a search's hit goes
+  (zone.html:20612: same hash -> dispatch hashchange, else location.hash = `#1:1:<n>`, n = its number, marks not
+  counted), which lands and opens the word's own card (openWordAt 23104); (b) without one, openHud says the home
+  page's own sentence («No card: this title does not stand in its book’s first verse.», build-front-door-v1.mjs:2416)
+  and asks for no file: put it just before `if (placeOn) {` at 13076, on `el.closest("#workTitle")`.
+- masorah-toggle, front-door-opens-title L6, dictionary-toggle, reset-pill, menu-switches, choice-memory,
+  readers-faults-rail, default-picks D4 D6 D15 D17: read; verdicts below.
