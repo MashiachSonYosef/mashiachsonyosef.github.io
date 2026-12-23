@@ -31,3 +31,7 @@
 - FIXED in s45 since: title words read their place's reading (zone.html, look/titles.mjs reads all 39 back); the search looks inside whole entries where nothing else answers (bake-search-index, zone.html, check-search S19; proven in t45). All edits: v45/work/red/zh1-5.json, t1-11.py.
 - Waiting for reader.md and page.md to end (speed of a pressed BDB pill; UBS meanings that share a gloss; Experimental card's UBS definition without its name). Then the round, suite47, commit, push-45.
 - For ship 46: letters.md 3 4 5; source-switch S4; form-of, spelling-bridge, made-spaces M10, rulings U1 U4.
+
+## 19:50 UTC: STEP first for the commentaries BUILT, on a switch
+- tools/language-leads-v1.mjs, bake-step-most-read-v1.mjs, check-language-leads-v1.mjs; data/commentary-lead-v1.json `stands` true. The owner has NOT ruled: to lay the table's order again set `stands` false and run zones (commentary), records, door.
+- Round-v1 zones step runs the count before the commentaries. push-45.sh written. After both reviews hand back: round (all steps), suite47, commit, push.

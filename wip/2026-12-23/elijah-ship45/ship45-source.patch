@@ -1,5 +1,5 @@
 diff --git a/reader/PIPELINE.md b/reader/PIPELINE.md
-index 08a74e11b2..845cc9f977 100644
+index 08a74e11b2..039a1ac100 100644
 --- a/reader/PIPELINE.md
 +++ b/reader/PIPELINE.md
 @@ -104,20 +104,27 @@
@@ -63,7 +63,7 @@ index 08a74e11b2..845cc9f977 100644
  > the zone (`emitted_from.rests_off`, with what each resting entry holds
  > shut on the book) and the sidecar (`rests_off`) name the record by its
  > sha256. Every other zone (the Tikkunei Zohar, a Targum beside a book, a
-@@ -228,6 +235,44 @@
+@@ -228,6 +235,55 @@
  > a whole source stays in it, and the page leaves it out while it rests
  > shut, on the page of any work, since every place the index answers is of
  > a book at rest.
@@ -104,11 +104,22 @@ index 08a74e11b2..845cc9f977 100644
 +> pieces only where the source is STEP's aligned translation. The search index
 +> finds a row by its pills and by their parts at commas and semicolons
 +> (search-parts-rule-v1, `tools/bake-search-index-v1.mjs`), never by a page of
-+> an entry. None of this adds a step to the round.
++> an entry; English that no pill, list or place gives is looked for inside the
++> entries, and the answer says that it stands in one. A meaning of
++> unfoldingWord's whose entry opens with another word (`bdb_word`) stands
++> behind the glosses too. None of this adds a step to the round.
++> A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE
++> (language-lead-rule-v1, 23 December 2026): `tools/bake-step-most-read-v1.mjs`,
++> in the round's zones step before the commentaries' lines are read again,
++> counts what STEP reads for each run of letters at the places of the books,
++> Aramaic apart from Hebrew by STEP's own mark (`data/step-most-read-v1.json.gz`);
++> `tools/regloss-zone.mjs` lays the leads (`tools/language-leads-v1.mjs`) and
++> lists them (`gloss_lead`); `tools/check-language-leads-v1.mjs` counts both
++> again. `data/commentary-lead-v1.json` says whether the rule stands.
  > Ship 5 (calls 7, 4 and 3 of the corpus lane's relay v189 and question 12,
  > as the lead landed them on 15 November 2026) adds no step to the round.
  > On the books the record holds, Strong's sign follows:
-@@ -241,7 +286,7 @@
+@@ -241,7 +297,7 @@
  > carry the stamp `emitted_from.signs_rest_last` (`signsRestLastStamp`); the
  > lattice step refuses a zone whose stamp is not the one it would make. The
  > witnessed bake refuses an entry whose row prints only signed renderings
@@ -117,7 +128,7 @@ index 08a74e11b2..845cc9f977 100644
  > lists the keys, `strongs_sign_refused_keys`), so the line under that order
  > reads the table there. The page carries the same predicate between markers
  > and orders a card so in every position of the signs switch on a zone that
-@@ -359,8 +404,8 @@
+@@ -359,8 +415,8 @@
  > (124 landed with the list; the two it held by their line land since
  > 23 November 2026, below).
  > Only the landings write rows, and
@@ -128,7 +139,7 @@ index 08a74e11b2..845cc9f977 100644
  > The lists of this relay are lists of HOLES (`a_named_rank_is` in the pin):
  > a line's rank is the hole its row left, which the struck-ranks record
  > must hold for that source under that key; the row lands at it, or, where
-@@ -426,6 +471,51 @@
+@@ -426,6 +482,51 @@
  > `held` off the place a run's card stands on, never off the key; a span
  > row is ordered as every row is; and a pointer (a form_of row) leads no
  > joined line. `tools/check-span-grade-v1.mjs` holds the grade and the cards.
