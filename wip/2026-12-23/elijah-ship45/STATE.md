@@ -35,3 +35,8 @@
 ## 19:50 UTC: STEP first for the commentaries BUILT, on a switch
 - tools/language-leads-v1.mjs, bake-step-most-read-v1.mjs, check-language-leads-v1.mjs; data/commentary-lead-v1.json `stands` true. The owner has NOT ruled: to lay the table's order again set `stands` false and run zones (commentary), records, door.
 - Round-v1 zones step runs the count before the commentaries. push-45.sh written. After both reviews hand back: round (all steps), suite47, commit, push.
+
+## 20:2x UTC: both reviews in and dealt with; ROUND RUNNING (v45/round-3.log, all steps)
+- After ROUND EXIT 0: data checks (language-leads, line-is-a-reading, witnessed-order --node --zone all, orders-together, lattice-projection, dictionary-kinds), pipeline manifest, look/titles.mjs, cards.mjs vs cards-live.json, then suite47 (SUITE=suite47 bash suite46.sh), lawdiff vs suite45, commit, push-45.
+- Fixed since: zh8 (UBS definition open), zh9 zh10 (a line read live keeps its words; source-switch S4 green).
+- Ship 46: headword hg "/" (3,950 words), orders sidecar failing silently, "reads first" changed with a card open leaves the old pill, letters.md 3 4 5.
