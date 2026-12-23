@@ -1,0 +1,831 @@
+diff --git a/reader/place.html b/reader/place.html
+index 038ab8cf7b..46f7218790 100644
+--- a/reader/place.html
++++ b/reader/place.html
+@@ -184,6 +184,9 @@ const placeCardOf = (host) => {
+   const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", emsp: "\u2003", nbsp: "\u00a0" };
+   const printable = (s) => String(s).replace(/\\?&(#x[0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos|emsp|nbsp);/g, (all, r) => (r[0] === "#" ? String.fromCodePoint(r[1] === "x" ? parseInt(r.slice(2), 16) : parseInt(r.slice(1), 10)) : NAMED[r]));
+   const tidy = (s) => printable(s).replace(/\s+/g, " ").trim();
++  /** The Lexical Index's gloss without a pointing word whose reference the file does not carry («Joseph. Compare»): the corpus
++   *  lane's `shown` (relay v246). The opened entry keeps the file's gloss as it is. */
++  const indexGloss = (s) => String(s).replace(/\.?\s+(?:Compare|See)(?:\s+also)?\.?\s*$/u, "");
+   const he = (s) => el("span", "he", s);
+   const rd = (s) => el("span", "rd", s);
+   /** A dictionary's running words with the Hebrew among them marked as Hebrew, for a text that arrives after the card is drawn. */
+@@ -252,20 +255,24 @@ const placeCardOf = (host) => {
+   /** Strong's abbreviations that stand in these words, by his own list, letter for letter: no letter before, no letter or point after. */
+   const strongsIn = (t, K) => Object.keys(K.abbreviations).filter((a) => new RegExp(`(?:^|[^\\p{L}\\p{M}])${a.replace(/\./gu, "\\.")}(?![\\p{L}.])`, "u").test(t));
+   /** The key of an entry of Strong's: of his meaning (or the derivation that stands in its place), or, whole, of what the
+-   *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. */
+-  const strongsKey = async (e, part) => {
++   *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. Where the file's
++   *  bytes of the entry are damaged they stay as they are, and his own words stand beside them, quoted from the edition
++   *  that has them (strongs.json own_words, own_list; the corpus lane's relay v246). */
++  const strongsKey = async (e, id, part) => {
+     const K = await getFile(`${KEYS}strongs.json`); const said = (f) => (f ? tidy(f.t) : "");
+     const nodes = (as) => as.map((a) => el("span", "ab", `${a} = ${K.abbreviations[a].join(", ")}`));
+-    const first = strongsIn(said(e.meaning) || said(e.source), K); if (part === "opening") return first.length ? abbrKey(nodes(first)) : null;
++    const first = strongsIn(said(e.meaning) || said(e.source), K); const quoted = (x) => (x ? [el("span", "ab own", `${x.from}: `, ...heRuns(x.t))] : []);
++    if (part === "opening") { const own = quoted((K.own_words || {})[id]); return own.length + first.length ? abbrKey([...own, ...nodes(first)]) : null; }
+     const u = e.usage || {}, r = (u.renderings || []).filter((x) => !x.empty);
+     const more = strongsIn([said(e.source), ...r.map((x) => tidy(x.t)), said(u.after_list)].join("\n"), K).filter((a) => !first.includes(a));
+     const signs = Object.keys(K.signs).filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s));
+-    return more.length + signs.length ? abbrKey([...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
++    const list = quoted((K.own_list || {})[id]); if (list.length && !signs.includes("+")) signs.unshift("+");
++    return list.length + more.length + signs.length ? abbrKey([...list, ...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
+   };
+   /** An entry's key laid into `into` once its files are here; into.dataset.key says «asked», then «here» (a page that reads
+    *  the card waits on it). Every other dictionary states no abbreviation of its own, and has none (data/legends/on-the-cards-v1.json). */
+   const putKey = (into, key, id, e, part) => {
+-    const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, part) : null; if (!ask) return;
++    const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, id, part) : null; if (!ask) return;
+     into.dataset.key = "asked"; ask.then((k) => { if (k) into.append(k); }).catch((err) => fault(err.message)).then(() => { into.dataset.key = "here"; });
+   };
+   const stepsOwn = (tag) => /^H9\d\d\d$/.test(tag);
+@@ -490,7 +497,7 @@ const placeCardOf = (host) => {
+       },
+     },
+     openscriptures_lexical_index: {
+-      first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(e.def)}»`) : el("span", "gap", "(no gloss)")],
++      first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(indexGloss(e.def))}»`) : el("span", "gap", "(no gloss)")],
+       whole: (e) => [kv("word", he(e.w), ` ${e.xlit || ""} ${e.pos || ""}`), e.def !== undefined ? kv("gloss", rd(tidy(e.def))) : null, kv("points to", [e.xref.bdb ? `Brown-Driver-Briggs ${e.xref.bdb}` : "", e.xref.strong ? `Strong's ${e.xref.strong}${e.xref.aug || ""}` : "", e.xref.twot ? `TWOT ${e.xref.twot}` : ""].filter(Boolean).join(" · "))],
+     },
+     openscriptures_bdb_1906: {
+@@ -808,7 +815,7 @@ const placeCardOf = (host) => {
+     if (!e) return [];
+     if (key === "stepbible_tbesh_gloss") return [e.Gloss];
+     if (key === "openscriptures_strongs") return e.meaning && tidy(e.meaning.t) ? [e.meaning.t] : [];
+-    if (key === "openscriptures_lexical_index") return e.def !== undefined ? [e.def] : [];
++    if (key === "openscriptures_lexical_index") return e.def !== undefined ? [indexGloss(e.def)] : [];
+     if (key === "unfoldingword_uhal") return once((e.senses || []).map(uhalLine).filter(Boolean));
+     if (key === "ubs_sdbh_hebrew_v0_9_2") return once((e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).map((m) => ubsLine(ubsMeaning(m).Glosses))).filter(Boolean));
+     if (key === "openscriptures_bdb_1906") return [bdbWhole(e)];
+diff --git a/reader/tools/bake-legend-keys-v1.mjs b/reader/tools/bake-legend-keys-v1.mjs
+index 6ba0b93b88..ede01dcc30 100644
+--- a/reader/tools/bake-legend-keys-v1.mjs
++++ b/reader/tools/bake-legend-keys-v1.mjs
+@@ -9,7 +9,9 @@
+ //   data/legend-keys-v1/bdb.json      the 892 lines as they are shown, and the credit the letter gives them
+ //   data/legend-keys-v1/o/<a>.json    the Open Scriptures BDB, by the first part of an entry's id (a.ab.ab: a)
+ //   data/legend-keys-v1/u/<nnn>.json  the unabridged BDB, filed as its records are (index.json filed.unabridged_records_a_file)
+-//   data/legend-keys-v1/strongs.json  Strong's own list and his words on + and ×, from his page 4 (data/legends/)
++//   data/legend-keys-v1/strongs.json  Strong's own list and his words on + and ×, from his page 4 (data/legends/); and, for
++//                                     the entries whose served text is damaged, his own words as the corpus lane's relay v246
++//                                     quotes them from another edition (the store's strongs_definition and plus)
+ //   data/legend-keys-v1/PIN.json      what each is made from, the counts, and the files' own bytes
+ //
+ // An entry's record is [whole] or [whole, opening]: the items of the whole entry, and of its opening paragraph where that
+@@ -75,8 +77,10 @@ const itemsOf = (pieces, doubts) => {
+ };
+ 
+ // ---- the rows, and the row each entry is
++const strongsNotes = [];   // [the row's text, its facts]: Strong's rows whose words the lane found damaged
+ const rows = new Map(jsonl(FROM.places_in_the_rows[0]).map((r) => [r.slice(0, 4).join("\u0001"), { ps: r[4], ds: r[5], t: null }]));
+ for (const f of readdirSync(join(READER, "data", "route-store", "shards")).sort()) for (const [k, rs] of Object.entries(JSON.parse(text(join(READER, "data", "route-store", "shards", f))))) for (const r of rs) {
++  if (r[3] === "M9" && r[10] && (r[10].strongs_definition || r[10].plus)) strongsNotes.push([r[1], r[10]]);
+   if (r[3] !== "M5" && r[3] !== "M46") continue;
+   const at = [k, r[0], r[3], sha(Buffer.from(r[1], "utf8")).slice(0, 16)].join("\u0001"), row = rows.get(at);
+   if (!row) refuse(`the store's row ${at.split("\u0001").join(" ")} is not in relay v247: this is not the store v247 was made over`); row.t = r[1];
+@@ -142,6 +146,31 @@ const strongs = {
+   signs: Object.fromEntries(S.signs.lines.filter((l) => /^[+\u00d7]/u.test(l)).map((l) => [l[0], l.replace(/\*/gu, "")])),
+ };
+ 
++// HIS OWN WORDS WHERE THE SERVED FILE IS DAMAGED (relay v246, section 3; the owner: Strong's own bytes stay as published, with
++// the notes beside them). own_words: the definition as another edition has it, by the entry's number. own_list: his list as
++// that edition has it, only where the card's own record of the entry notes no lost sign (the rest say it line by line).
++const strongsAt = {}, flatOf = (s) => bare(printable(s)).replace(/\.$/u, "");
++for (const f of readdirSync(join(PAGE, "entries", "t")).sort()) Object.assign(strongsAt, JSON.parse(text(join(PAGE, "entries", "t", f))).entries.openscriptures_strongs || {});
++const byWords = (of) => { const m = new Map(); for (const [id, e] of Object.entries(strongsAt)) { const t = of(e); if (!t) continue; const k = flatOf(t); m.set(k, [...(m.get(k) || []), id]); } return m; };
++const byMeaning = byWords((e) => e.meaning && e.meaning.t), byList = byWords((e) => e.usage && e.usage.t);
++const own = { own_words: {}, own_list: {} }, notOnTheCard = new Set(); let noted = 0;
++for (const [t, f] of strongsNotes) {
++  if (f.strongs_definition) {
++    const ids = byMeaning.get(flatOf(t)) || []; if (ids.length !== 1) refuse(`Strong's «${t.slice(0, 60)}» is the meaning of ${ids.length} entries on the card, not one`);
++    own.own_words[ids[0]] = { t: f.strongs_definition.text, from: f.strongs_definition.quoted_from.replace(/ \(M\d+\)$/u, "") };
++  }
++  if (f.plus) {
++    const ids = byList.get(flatOf(t)) || []; if (!ids.length) { notOnTheCard.add(t); continue; }
++    for (const id of ids) {
++      if ((strongsAt[id].usage.renderings || []).some((x) => x.lost_sign_trace || x.lost_sign_trace_inside)) { noted += 1; continue; }
++      own.own_list[id] = { t: f.plus.strongs_list.trim(), from: f.plus.quoted_from.replace(/ \(M\d+\)$/u, "") };
++    }
++  }
++}
++for (const k of Object.keys(own)) strongs[k] = Object.fromEntries(Object.entries(own[k]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
++counts.strongs_own_words = Object.keys(own.own_words).length; counts.strongs_own_list = Object.keys(own.own_list).length;
++console.log(`Strong's own words beside ${counts.strongs_own_words} definitions and ${counts.strongs_own_list} lists; ${noted} lists note their lost signs already; ${notOnTheCard.size} list of the store is on no entry of the card`);
++
+ rmSync(OUT, { recursive: true, force: true });
+ const made = [];
+ const put = (rel, o) => { const p = join(OUT, rel); mkdirSync(dirname(p), { recursive: true }); const b = Buffer.from(`${JSON.stringify(o)}\n`, "utf8"); writeFileSync(p, b); made.push([rel, b.length, sha(b)]); };
+diff --git a/reader/tools/card-readings-v1.mjs b/reader/tools/card-readings-v1.mjs
+index 02fd71221f..6e815c5dc4 100644
+--- a/reader/tools/card-readings-v1.mjs
++++ b/reader/tools/card-readings-v1.mjs
+@@ -234,7 +234,7 @@ export const cardsInPage = async ([from, to, perCardMs = 15000]) => {
+  *  cards of the stretch of sections asked for. Throws, in words, where a
+  *  card could not be read, where the page did not take the state, where it
+  *  threw while it drew, or where the walk moved a line or ruled a word. */
+-export const readCards = async (browser, base, work, stateName, { from = 0, to = Infinity, batch = 12 } = {}) => {
++export const readCards = async (browser, base, work, stateName, { from = 0, to = Infinity, batch = 12, ask = "" } = {}) => {
+   const state = STATES[stateName];
+   if (!state) throw new Error(`no such state: ${stateName}`);
+   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+@@ -244,7 +244,8 @@ export const readCards = async (browser, base, work, stateName, { from = 0, to =
+     p.on("pageerror", (e) => errors.push(String(e && e.message)));
+     // a kept choice is read only on the rail (?rail=all) since ship 26 (the owner, 29 November 2026: a choice kept on
+     // the device moved the line at Leviticus 1:1 word 3), so the lifted state, which keeps its switches lifted, opens there
+-    await p.goto(`${base}/zone.html?b=${work}${state.keep ? "&rail=all" : ""}`, { waitUntil: "networkidle" });
++    // (ask: a tabled feature asked for by the address, "&pieces=on&card=spelling", for a law that is about one)
++    await p.goto(`${base}/zone.html?b=${work}${state.keep ? "&rail=all" : ""}${ask}`, { waitUntil: "networkidle" });
+     if (state.keep) {
+       await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, state.keep);
+       await p.reload({ waitUntil: "networkidle" });
+diff --git a/reader/tools/check-form-of-v1.mjs b/reader/tools/check-form-of-v1.mjs
+index 62efe70bc5..ea5cd46682 100644
+--- a/reader/tools/check-form-of-v1.mjs
++++ b/reader/tools/check-form-of-v1.mjs
+@@ -123,6 +123,7 @@ import { gunzipSync } from "node:zlib";
+ // has the dictionaries that rest shut opened for the load (?kinds=open), on the older card, where such a pill stands.
+ import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+ import { zoneUrls, zoneIdOf } from "./zones-on-disk-v1.mjs";
++import { asked, OLDER, KEPT } from "./older-card-v1.mjs";
+ import { sha256Of } from "./pinned-v1.mjs";
+ import { rulingsPinned } from "./rulings-v1.mjs";
+ import { pointerMap } from "./pointer-map-v1.mjs";
+@@ -405,7 +406,7 @@ const MAX = 12, MAX_SLASHED = 6, MAX_RULED = 6;
+       seen.add(w.k);
+       const rows = (store.routesFor(w.k) || []).filter((r) => store.index.m_sources[r[3]]);
+       const carried = (x) => x.resolved && store.carriersOf(rows, x.t).some((r) => String(r[3]) === x.m);
+-      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling&kinds=open` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
++      const here = { url: asked(base ? `${base}/zone.html?b=${id}` : u, OLDER, KEPT, { kinds: "open" }), id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
+       const plain = plainOnes.length < MAX ? l.find((x) => !x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
+       const slash = slashed.length < MAX_SLASHED ? l.find((x) => x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
+       const ruled = ruledOnes.length < MAX_RULED ? l.find((x) => carried(x) && x.resolved.ruled) : null;
+@@ -596,7 +597,7 @@ else {
+         if (!pr.some((r) => String(r[3]) === x.m) || pr.some((r) => forbidsCut(r[3]) || !isPointer(r, x.t))) return false;
+         return store.carriersOf(rows, x.resolved.text).some((r) => !forbidsCut(r[3]) && !isPointer(r, x.resolved.text));
+       };
+-      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling&kinds=open` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
++      const here = { url: asked(base ? `${base}/zone.html?b=${id}` : u, OLDER, KEPT, { kinds: "open" }), id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
+       const ef = wantFold ? l.find(folds13) : null;
+       if (ef) { seenF.add(w.k); folds.push({ ...here, e: ef }); }
+       const ea = l.find((x) => lineIs(x) && folds13(x));
+@@ -732,7 +733,7 @@ else {
+       const row = (store.routesFor(w.k) || []).find((r) => !Array.isArray(r[7]) && !Array.isArray(r[8]) && mixedOf.get(w.k).some((l) => l.m_id === String(r[3]) && l.text === String(r[1])));
+       if (!row) continue;
+       seen.add(w.k);
+-      picks.push({ url: base ? `${base}/zone.html?b=${zid}&rail=all&card=spelling&kinds=open` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
++      picks.push({ url: asked(base ? `${base}/zone.html?b=${zid}` : u, OLDER, KEPT, { kinds: "open" }), zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
+     }
+   }
+   const faults = [], judged = [];
+diff --git a/reader/tools/check-legend-keys-v1.mjs b/reader/tools/check-legend-keys-v1.mjs
+index 76afeb3a7e..af9c6c3bfd 100644
+--- a/reader/tools/check-legend-keys-v1.mjs
++++ b/reader/tools/check-legend-keys-v1.mjs
+@@ -20,6 +20,8 @@
+ //   K5  every key held back is one the lane's rule gives, at its place, and the unabridged edition writes the word out as
+ //       the record quotes it; none of them is printed
+ //   K6  strongs.json is his own list and his own two sentences, as his legend quotes his page 4
++//   K8  and his own words stand in it for each entry whose served text the store's facts call damaged (strongs_definition, on
++//       every row of the Open Scriptures file; plus, where the card's record of the entry notes no lost sign), as the fact quotes them
+ //   K7  every source the place card draws is named in data/legends/on-the-cards-v1.json with a legend that is here, and a
+ //       source said to name nothing has the reason beside it
+ //
+@@ -144,6 +146,27 @@ const LIST = json(join(LANE, "bdb-abbreviations-v1.json")).lines, B = JSON.parse
+   if (Object.keys(K.signs).length !== 2) wrong.push("signs beside + and \u00d7");
+   check("K6 Strong's key is his own list and his own sentences on + and \u00d7", wrong.length === 0 && mended === 1, some(wrong) || `${his.length} abbreviations; one the scan lost two letters of («te .») read by its meanings as «tech.»`);
+ }
++// ---- K8
++{
++  const wrong = [], K = JSON.parse(served.get("strongs.json")), E = {}, squeeze = (s) => String(s).split("&quot;").join('"').replace(/\s/gu, "").replace(/\.$/u, "");
++  const zipped = (p) => { const b = readFileSync(p); return JSON.parse((b[0] === 31 ? gunzipSync(b) : b).toString("utf8")); };
++  for (const f of readdirSync(join(PAGE, "entries", "t"))) Object.assign(E, zipped(join(PAGE, "entries", "t", f)).entries.openscriptures_strongs || {});
++  const words = {}, list = {}, dir = join(DATA, "route-store", "shards"); let facts = 0;
++  for (const f of readdirSync(dir)) for (const rs of Object.values(zipped(join(dir, f)))) for (const r of rs) if (r[3] === "M9" && r[10]) {
++    if (r[10].strongs_definition) { facts += 1; words[squeeze(r[1])] = r[10].strongs_definition; }
++    if (r[10].plus) { facts += 1; list[squeeze(r[1])] = r[10].plus; }
++  }
++  const told = (id, kept, from, text) => { if (!kept) wrong.push(`${id} is damaged and nothing is said`); else if (kept.t !== text || !from.startsWith(kept.from)) wrong.push(`${id}: \u00ab${kept.t.slice(0, 60)}\u00bb is not the fact's`); };
++  let w = 0, l = 0;
++  for (const [id, e] of Object.entries(E)) {
++    const a = e.meaning && words[squeeze(e.meaning.t)], b = e.usage && list[squeeze(e.usage.t)], noted = !!(e.usage && (e.usage.renderings || []).some((x) => x.lost_sign_trace || x.lost_sign_trace_inside));
++    if (a) { w += 1; told(id, K.own_words[id], a.quoted_from, a.text); } else if (K.own_words[id]) wrong.push(`${id} has words for no fact`);
++    if (b && !noted) { l += 1; told(id, K.own_list[id], b.quoted_from, b.strongs_list.trim()); } else if (K.own_list[id]) wrong.push(`${id} has a list for no fact`);
++  }
++  if (w !== Object.keys(K.own_words).length || l !== Object.keys(K.own_list).length) wrong.push("an entry that is not on the card");
++  if (new Set(Object.values(words).map((x) => x.text)).size !== w) wrong.push(`${w} entries for ${new Set(Object.values(words).map((x) => x.text)).size} texts`);
++  check("K8 Strong's own words are kept for every entry of the card whose served text is damaged, and for no other", wrong.length === 0 && w > 0 && l > 0, some(wrong) || `${w} definitions and ${l} lists, of ${facts} facts of the store`);
++}
+ // ---- K7
+ {
+   const wrong = [], L = json(join(DATA, "legends", "on-the-cards-v1.json")), of = new Map(L.on_the_place_card.map((x) => [x.source, x]));
+diff --git a/reader/tools/check-made-spaces-v1.mjs b/reader/tools/check-made-spaces-v1.mjs
+index a294756272..68431d8997 100644
+--- a/reader/tools/check-made-spaces-v1.mjs
++++ b/reader/tools/check-made-spaces-v1.mjs
+@@ -790,9 +790,9 @@ else {
+           if (mine) {
+             mine.click();
+             await turn(); await turn();
+-            const d = hud.querySelector(".d-card .d-body .d-text"), att = hud.querySelector(".d-card .d-foot .att");
++            const d = hud.querySelector(".d-card .d-body .d-text"), card = hud.querySelector(".d-card");
+             record = d ? d.textContent : null;
+-            credited = att ? att.textContent : null;
++            credited = card && card.dataset.row ? card.dataset.row.split("|")[1] : null;   // the source id of the row shown (the credit names the work by its title, not the store's label)
+             cut = !!hud.querySelector(".d-card .d-cut");
+           }
+           document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+@@ -804,8 +804,8 @@ else {
+         pills += got.said.length;
+         for (const [text] of got.said) if (pick.was.includes(readingKey(text))) faults.push(`${where}: a pill prints «${text.slice(0, 50)}», a reading as it stood before closing`);
+         if (!got.found) continue;   // the card opened on a division of the word, where the whole form's rows are a press away
+-        // the record shown is the oldest carrier's: judged where the card's own source line names this row's source
+-        if (!String(got.credited || "").startsWith(`${pick.source} · `)) continue;
++        // the record shown is the oldest carrier's: judged where the row the card shows is this source's
++        if (got.credited !== pick.m) continue;
+         seenOn.push(where); judged[pick.kind] += 1;
+         if (got.record !== pick.record) faults.push(`${where}: under «${pick.printed.slice(0, 40)}» the record prints «${String(got.record).slice(0, 60)}», and as printed it is «${pick.record.slice(0, 60)}»`);
+         // the reading is the row's whole route as it prints, so the card calls it a piece of its record only where the store marks the row as one
+diff --git a/reader/tools/check-older-card-says-v1.mjs b/reader/tools/check-older-card-says-v1.mjs
+new file mode 100644
+index 0000000000..98b044639c
+--- /dev/null
++++ b/reader/tools/check-older-card-says-v1.mjs
+@@ -0,0 +1,128 @@
++#!/usr/bin/env node
++// RUN: page
++// TABLED: spelling-card
++// GUARDS: source-switch-rule-v1-a-reading-remembers-who-carried-it
++// LEDGER: -
++//
++// THE OLDER CARD SAYS WHO SAYS A READING, AND FOLLOWS ITS LINE (ship 46, 23 December 2026), on the page:
++//   O1  where the row a pill stands on names other sources that read the same words and have no row of their own (the
++//       corpus lane's `also`, relay v246), the card names each among those that also give the reading, once, and the
++//       count beside them is of works, not of editions
++//   O2  one of those pressed is the reading's credit: the line keeps its words and its chip names that source
++//   O3  «reads first» changed with a card open: the pill pressed is the line's under every order whose line is a reading
++//   O4  a witnessed order whose file does not come says so under the row, the lines and the order pressed stand as they
++//       did, and a second press asks again and clears what was said
++//   O5  a dictionary's own "/" under the headword lookup prints as its source wrote it from the first paint
++// The words are found in the served book and the store, never named here (check-scope-derived S1).
++//
++// Usage: node tools/check-older-card-says-v1.mjs      (about 40 seconds)
++import { readFileSync } from "node:fs";
++import { gunzipSync } from "node:zlib";
++import { join } from "node:path";
++import { openRouteStore, factsOf } from "./gloss-store-v1.mjs";
++import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
++import { serveTree } from "./serve-tree-v1.mjs";
++import { zonesServed } from "./zones-on-disk-v1.mjs";
++import { workOf } from "./gloss-m-v1.mjs";
++let bad = 0;
++const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
++const read = (p) => JSON.parse(gunzipSync(readFileSync(p)).toString("utf8"));
++const store = openRouteStore(join("data", "route-store"), { atRest: true }), M = store.index.m_sources;
++// the smallest served book with words of O5 and enough of O1
++let pick = null;
++for (const b of zonesServed("data/zones").map((b) => [b, readFileSync(join("data", "zones", `${b}.bin`)).length]).sort((a, c) => a[1] - c[1]).map((x) => x[0])) {
++  const z = read(join("data", "zones", `${b}.bin`)), also = [], heads = [], seen = new Set();
++  for (const s of z.sections || []) (s.words || []).filter((w) => w && w.k).forEach((w) => {
++    if (typeof w.hg === "string" && w.hg.includes("/") && w.hm && !/TAHOT|aligned component/u.test(w.hm.m)) heads.push(w.hg);
++    if (seen.has(w.k) || w.w || w.kq) return; seen.add(w.k);
++    const rows = (store.routesFor(w.k) || []).filter((r) => M[r[3]]);
++    for (const r of rows) {
++      const a = (factsOf(r) || {}).also; if (!Array.isArray(a)) continue;
++      const text = String(r[1]).trim(); if (text.includes("/") || text.length > 40) continue;
++      const own = new Set(store.carriersOf(rows, text).map((x) => String(x[3]))), ids = a.map((x) => String(x[0])).filter((id) => M[id] && !own.has(id));
++      if (ids.length && store.carriersOf(rows, text)[0] === r) { also.push({ k: w.k, ref: s.label, w, text, m: String(r[3]), ids, own: [...own] }); break; }
++    }
++  });
++  if (also.length >= 12 && heads.length) { pick = { b, also, heads: [...new Set(heads)] }; break; }
++}
++if (!pick) { check("O1 a served book holds such rows", false); process.exit(1); }
++const srv = await serveTree("."), pw = await loadPlaywright(), browser = await pw.chromium.launch(launchOptions());
++const errors = [];
++const open = async (q, init = null, route = null) => {
++  const c = await browser.newContext({ viewport: { width: 412, height: 915 } }), p = await c.newPage(); p.on("pageerror", (e) => errors.push(String((e && e.message) || e)));
++  if (init) await p.addInitScript(init); if (route) await route(p);
++  await p.goto(`${srv.base}/zone.html?b=${pick.b}&card=spelling${q}`, { waitUntil: "networkidle" }); await p.waitForSelector("section.seg .he-text .wb", { timeout: 60000 }); return p;
++};
++const IN = () => {
++  window.__t = {
++    vis: (e) => !!e && e.getClientRects().length > 0, hud: () => document.getElementById("hud"),
++    line: (g) => { if (!g) return null; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return c.textContent.trim(); },
++    word: (ref, k) => { const i = [...document.querySelectorAll("section.seg")].findIndex((s) => s.__sec && s.__sec.label === ref); if (i < 0) return null; if (window.__materialise) window.__materialise(i, i + 1); const s = document.querySelectorAll("section.seg")[i]; const ws = (s.__sec.words || []).filter((w) => w && w.k); return [...s.querySelectorAll(".he-text .wb:not(.mark)")][ws.findIndex((w) => w.k === k)] || null; },
++    pills: () => [...window.__t.hud().querySelectorAll(".r-pills button")].filter(window.__t.vis),
++    wait: async (f, ms = 15000) => { const t = performance.now(); while (performance.now() - t < ms) { const x = f(); if (x) return x; await new Promise((r) => setTimeout(r, 60)); } return null; },
++  };
++};
++try {
++  { // O1, O2
++    const p = await open(""); await p.evaluate(IN); const wrong = [], off = []; let judged = 0, chips = 0;
++    for (const x of pick.also.slice(0, 40)) {
++      if (judged >= 12) break;
++      const got = await p.evaluate(async ({ ref, k, text }) => {
++        const T = window.__t, wb = T.word(ref, k); if (!wb) return { skip: "not on the page" };
++        wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w") || wb).click();
++        await T.wait(() => T.pills().some((b) => b.getAttribute("aria-pressed") === "true")); await new Promise((r) => setTimeout(r, 500));
++        const b = T.pills().find((y) => y.textContent.trim().toLowerCase() === text.toLowerCase()); if (!b) return { skip: "no pill of it here" };
++        b.click(); await new Promise((r) => setTimeout(r, 300));
++        const l = [...T.hud().querySelectorAll(".d-also")].filter(T.vis).find((y) => /^also (given|in another)/iu.test(y.textContent)); if (!l) return { none: true, row: T.hud().querySelector(".d-card").dataset.row };
++        const ms = [...l.querySelectorAll("button.d-also-m")], more = [...l.querySelectorAll("select option")].filter((o) => o.value !== "").length, said = l.querySelector(".d-also-lab").textContent, row = T.hud().querySelector(".d-card").dataset.row;
++        const last = ms[ms.length - 1], name = last.firstChild.textContent.trim(); last.click(); await new Promise((r) => setTimeout(r, 400));
++        const g = wb.querySelector(":scope > .g") || (wb.closest(".wjoin") || document).querySelector(".g"), chip = g && g.querySelector(".g-lic");
++        return { n: ms.length + more, said, row, name, line: T.line(g), title: chip ? chip.title : "", text: b.textContent.trim() };
++      }, { ref: x.ref, k: x.k, text: x.text });
++      await p.keyboard.press("Escape"); await p.waitForTimeout(80);
++      if (got.skip || (got.row && got.row.split("|")[1] !== x.m)) continue;   // (a row the card's gates hold back, or an older one's words shown)
++      judged += 1; const at = `${pick.b} ${x.ref} ${x.k} «${x.text}»`;
++      if (got.none) { wrong.push(`${at}: no other source is named, and ${x.ids.join(" ")} read it too`); continue; }
++      const works = new Set(x.ids.map((id) => workOf(store.index, id))); works.delete(workOf(store.index, x.m));
++      if (got.n < x.ids.length) wrong.push(`${at}: ${got.n} named, the row names ${x.ids.length}`);
++      const n = Number((/given by (\d+) more/iu.exec(got.said) || [0, 0])[1]); if (n < works.size) wrong.push(`${at}: «${got.said}», and the row names ${works.size} other works`);
++      if (String(got.line || "").toLowerCase() !== got.text.toLowerCase()) off.push(`${at}: ${got.name} pressed, the line reads «${got.line}»`); else if (!got.title) off.push(`${at}: no credit under the line`); else chips += 1;
++    }
++    check("O1  the sources a row names as reading its words are named among those that also give the reading, counted by work", wrong.length === 0 && judged >= 6, wrong.length ? `${wrong.length} · ${wrong.slice(0, 3).join(" · ")}` : `${judged} readings pressed in ${pick.b}`);
++    check("O2  one of them pressed keeps the line's words and is credited", off.length === 0 && chips > 0, off.length ? off.slice(0, 3).join(" · ") : `${chips} pressed`);
++    await p.context().close();
++  }
++  { // O3, O4
++    let held = true;
++    const p = await open("&rail=all", null, (q) => q.route(/\.orders\.bin/u, (r) => (held ? r.fulfill({ status: 404, body: "" }) : r.continue()))); await p.evaluate(IN);
++    const press = (lab) => p.evaluate((lab) => { const b = [...document.querySelectorAll("#defRow button.dfp")].find((x) => x.textContent === lab); if (b) b.click(); return !!b; }, lab);
++    const says = () => p.evaluate(() => { const x = document.getElementById("defSays"); return x && window.__t.vis(x) ? x.textContent : ""; });
++    const lines = () => p.evaluate(() => [...document.querySelectorAll("section.seg .he-text .wb > .g")].map(window.__t.line).join("|"));
++    await press("oldest first"); await p.waitForTimeout(800); const was = await lines(); await press("witnessed here"); await p.waitForTimeout(1500);
++    const first = await says(), same = (await lines()) === was && (await p.evaluate(() => [...document.querySelectorAll("#defRow button.dfp[aria-pressed=true]")].map((b) => b.textContent).join("|"))) === "oldest first"; held = false; await press("witnessed here"); await p.waitForTimeout(2500); const then = await says(), came = await p.evaluate(() => !!window.__ordersStore);
++    check("O4  a witnessed order whose file does not come says so, leaves the lines and the order as they were, and is asked for again at the next press", /did not arrive/u.test(first) && same && then === "" && came, `said «${first}»${same ? "" : " · lines moved"} · then «${then}» · ${came ? "the file came" : "the file was not asked for again"}`);
++    const labs = await p.evaluate(() => [...document.querySelectorAll("#defRow button.dfp:not([disabled])")].map((b) => b.textContent)), apart = []; let n = 0;
++    for (const x of pick.also.slice(0, 3)) {
++      await press("oldest first"); await p.waitForTimeout(400);
++      await p.evaluate(async ({ ref, k }) => { const T = window.__t, wb = T.word(ref, k); window.__at = wb; wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w") || wb).click(); await T.wait(() => T.pills().some((b) => b.getAttribute("aria-pressed") === "true")); }, { ref: x.ref, k: x.k });
++      for (const lab of [...labs, ...[...labs].reverse()].filter((l) => !/^witnessed/u.test(l))) {   // (a witnessed order may open the card on an entry, which is no line: check-witnessed-order W6)
++        await press(lab); await p.waitForTimeout(900);
++        const got = await p.evaluate(() => { const T = window.__t, on = T.pills().filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent.trim()); return { line: T.line(window.__at.querySelector(":scope > .g")), on, has: T.pills().map((b) => b.textContent.trim().toLowerCase()) }; });
++        const low = String(got.line || "").toLowerCase(); if (!got.has.includes(low)) continue;   // (a line of pieces is pressed on its block, not whole)
++        n += 1; if (got.on.length !== 1 || got.on[0].toLowerCase() !== low) apart.push(`${pick.b} ${x.ref} ${x.k}, ${lab}: the line «${got.line}», pressed «${got.on.join(" ; ")}»`);
++      }
++      await p.keyboard.press("Escape");
++    }
++    check("O3  «reads first» changed with a card open leaves the line's own pill pressed", apart.length === 0 && n >= 12, apart.length ? `${apart.length} of ${n} · ${apart.slice(0, 3).join(" · ")}` : `${n} readings of the card over ${labs.length} orders`);
++    await p.context().close();
++  }
++  { // O5
++    const p = await open("&rail=all", () => { try { localStorage.setItem("fh.lookup", "headword"); } catch { /* no memory */ } }); await p.reload({ waitUntil: "networkidle" }); await p.waitForTimeout(1500);
++    const all = await p.evaluate(() => { const n = document.querySelectorAll("section.seg").length; if (window.__materialise) window.__materialise(0, n); const line = (g) => { const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return c.textContent.trim(); }; return [...document.querySelectorAll("section.seg .he-text .wb > .g")].map(line); });
++    const stands = pick.heads.filter((h) => all.includes(h.trim())), broken = pick.heads.filter((h) => all.includes(h.split("/").map((x) => x.trim()).join(" + ")));
++    check("O5  a dictionary's own «/» prints as written under the headword lookup, no card opened", broken.length === 0 && stands.length > 0, broken.length ? `«${broken.slice(0, 3).join("», «")}» printed with a +` : `${stands.length} of ${pick.heads.length} such headwords read on ${pick.b}`);
++    await p.context().close();
++  }
++} finally { await browser.close(); await srv.close(); }
++check("O0  no page error", errors.length === 0, errors.slice(0, 2).join(" · "));
++console.log(bad ? `\n${bad} FAILED` : "\nall checks passed"); process.exit(bad ? 1 : 0);
+diff --git a/reader/tools/check-place-card-one-place-v1.mjs b/reader/tools/check-place-card-one-place-v1.mjs
+index ee1cea48fd..67adc6aab2 100644
+--- a/reader/tools/check-place-card-one-place-v1.mjs
++++ b/reader/tools/check-place-card-one-place-v1.mjs
+@@ -117,7 +117,10 @@
+ //       (which lines an entry meets is held to the lane's own places by tools/check-legend-keys-v1.mjs)
+ //   P24 Strong's abbreviations: under every entry of his the card draws, and at its foot opened, the ones of his own list
+ //       that stand in his words there, letter for letter, with his own meanings; his own sentences on + and × where his
+-//       list of renderings has the sign; no words of ours for either
++//       list of renderings has the sign; no words of ours for either; and where the served bytes of the entry are damaged,
++//       his own words beside them, with the edition they are quoted from (strongs.json own_words, own_list), and only there
++//   P25 the Lexical Index: no pill and no line of a card ends in a pointing word whose reference the file does not carry
++//       («Joseph. Compare»), each says the file's gloss up to it, and a gloss that is itself «see» is left alone
+ //   P15 the language: where a number's records include ones the forms name
+ //       as of the other language (ol), the unabridged row says how many and
+ //       the language STEP's row at this word says (else STEP's lexicon),
+@@ -829,6 +832,26 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
+     wrong.length ? `${wrong.length} found wrong: ${first(wrong, 3)}` : `${defs.toLocaleString("en-US")} definitions of ${seen.size.toLocaleString("en-US")} entries, ${signs.toLocaleString("en-US")} with signs, ${people.toLocaleString("en-US")} of people's names, ${verses} citing a verse, ${works} works named`);
+   check("P22 a pill of unfoldingWord's is one sense's Glosses line, whole", uwJ.bad.length === 0 && uwJ.n > 0, uwJ.bad.length ? `${uwJ.bad.length} found wrong: ${first(uwJ.bad, 2)}` : `${uwJ.n.toLocaleString("en-US")} pills; ${lines.toLocaleString("en-US")} senses give a line`);
+ }
++// ---- P25: the Lexical Index's glosses without a pointing word that lost its reference ----------------------------------
++{
++  const LX = "openscriptures_lexical_index", { readdirSync } = await import("node:fs"); const wrong = []; let cut = 0, all = 0, itself = 0;
++  const POINTS = ["Compare", "See", "Compare also", "See also"];
++  for (const f of readdirSync(join(PAGE_FILES, "entries", "t")).filter((x) => x.endsWith(".json.gz"))) {
++    const T = JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "t", f))).toString("utf8"));
++    for (const [tag, ln] of Object.entries(T.tags)) for (const id of (ln.b[LX] || []).slice(1)) {
++      const e = (T.entries[LX] || {})[id]; if (!e || e.def === undefined) continue; all += 1;
++      const def = oneLine(e.def), by = POINTS.find((w) => def.endsWith(` ${w}`)); if (/^see$/iu.test(def)) itself += 1;
++      if (!by && !/^see$/iu.test(def)) continue;
++      const want = by ? def.slice(0, -by.length - 1).replace(/\.$/u, "") : def; if (by) cut += 1;
++      const body = STAND_IN.createElement("div"); card.draw(body, { verses: [] }, { l: "0:0", e: [] }, { i: 0, s: "", f: [{ ow: [], t: { rows: ["-"], p: [["-", tag, 1, "-"]] } }] }, () => true);
++      for (let spin = 0; spin < 4000; spin += 1) { await settle(); if (body.all((x) => x.dataset.part === "entries").every((b) => b.dataset.ready === "1")) break; }
++      const b = body.all((x) => x.is("open") && x.dataset.src === LX && x.dataset.id === id)[0], said = b ? b.parent.textContent.replace(/\s+/gu, " ") : "";
++      if (!said.includes(`\u00ab${want}\u00bb`)) wrong.push(`${tag} ${id}: \u00ab${def}\u00bb is said \u00ab${said.slice(0, 90)}\u00bb`);
++    }
++  }
++  check("P25 no line of the Lexical Index ends in a pointing word whose reference the file does not carry; a gloss that is \u00absee\u00bb stands", wrong.length === 0 && cut > 0 && itself > 0,
++    wrong.length ? `${wrong.length} found wrong: ${first(wrong, 2)}` : `${cut} of ${all.toLocaleString("en-US")} glosses lose one, ${itself} are the word itself`);
++}
+ // ---- P23, P24: under an entry, the abbreviations that stand in it, by its own dictionary's list ----------------------
+ {
+   const OS = "openscriptures_bdb_1906", UN = "unabridged_bdb_1906", ST = "openscriptures_strongs", KEYS = join(READER, "data", "legend-keys-v1");
+@@ -841,7 +864,7 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
+     const itemText = (x) => (typeof x === "number" ? flatLine(x) : typeof x[0] === "number" ? `${x[1]}: ${flatLine(x[0])}` : `${x[0]}: ${x[1].map(flatLine).join(" or ")}`).replace(/\s+/gu, " ").trim();
+     const CREDIT = "Abbreviations: Brown, Driver and Briggs, 1906. Typed text: English Wikisource, CC BY-SA 4.0.";   // (the letter of relay v247, section 4)
+     const inHis = (t) => Object.keys(K.abbreviations).filter((a) => { for (let i = t.indexOf(a); i >= 0; i = t.indexOf(a, i + 1)) { const before = [...t.slice(0, i)].pop() || "", after = [...t.slice(i + a.length)][0] || ""; if (!/[\p{L}\p{M}]/u.test(before) && !/[\p{L}.]/u.test(after)) return true; } return false; });
+-    const wrong = [], his = []; let keys = 0, none = 0, two = 0, rule = 0, opened = 0, hisKeys = 0, hisSigns = 0; const seen = new Set();
++    const wrong = [], his = []; let keys = 0, none = 0, two = 0, rule = 0, opened = 0, hisKeys = 0, hisSigns = 0, hisOwn = 0; const seen = new Set();
+     const { readdirSync } = await import("node:fs");
+     for (const f of readdirSync(join(PAGE_FILES, "entries", "t")).filter((x) => x.endsWith(".json.gz"))) {
+       const T = JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "t", f))).toString("utf8"));
+@@ -861,8 +884,9 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
+         if (src === ST) {
+           const e = T.entries[ST][id], t = (x) => (x ? oneLine(x.t) : ""); const r = ((e.usage || {}).renderings || []).filter((x) => !x.empty);
+           const first = inHis(t(e.meaning) || t(e.source)), more = inHis([t(e.source), ...r.map(t), t((e.usage || {}).after_list)].join("\n")).filter((a) => !first.includes(a));
+-          const signs = ["+", "\u00d7"].filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s)); const say = (a) => `${a} = ${K.abbreviations[a].join(", ")}`;
+-          const want = [first.map(say), [...signs.map((s) => K.signs[s]), ...more.map(say)]], got = [under, foot].map((xs) => xs.flatMap((x) => x.all((y) => y.is("ab")).map(one)));
++          const ownList = K.own_list[id], ownWords = K.own_words[id], quoted = (x) => (x ? [`${x.from}: ${x.t}`.replace(/\s+/gu, " ")] : []); hisOwn += quoted(ownList).length + quoted(ownWords).length;
++          const signs = ["+", "\u00d7"].filter((s) => (s === "+" && ownList) || r.some((x) => x.sign === s || x.wikisource_sign === s)); const say = (a) => `${a} = ${K.abbreviations[a].join(", ")}`;
++          const want = [[...quoted(ownWords), ...first.map(say)], [...quoted(ownList), ...signs.map((s) => K.signs[s]), ...more.map(say)]], got = [under, foot].map((xs) => xs.flatMap((x) => x.all((y) => y.is("ab")).map(one)));
+           if (JSON.stringify(got.map((x) => x.slice().sort())) !== JSON.stringify(want.map((x) => x.slice().sort()))) his.push(`${where}: said ${JSON.stringify(got).slice(0, 160)}, his list gives ${JSON.stringify(want).slice(0, 160)}`);
+           hisKeys += got[0].length + got[1].length; hisSigns += signs.length; continue;
+         }
+@@ -882,8 +906,8 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
+     }
+     check("P23 under every BDB record the card draws stand the lines of BDB's own list its files name for it and no other, in the list's words and order, both where an abbreviation can be two things, with the letter's credit", wrong.length === 0 && keys > 0 && none > 0 && two > 0 && rule > 0,
+       wrong.length ? `${wrong.length} found wrong: ${first(wrong, 2)}` : `${keys.toLocaleString("en-US")} keys (${two} abbreviations with both lines, ${rule.toLocaleString("en-US")} keys made by the lane's rule); ${none.toLocaleString("en-US")} records with none; ${opened.toLocaleString("en-US")} entries opened`);
+-    check("P24 under every entry of Strong's the card draws stand the abbreviations of his own list that stand in his words, with his own meanings, and his own sentences on + and \u00d7 where his renderings carry them", his.length === 0 && hisKeys > 0 && hisSigns > 0,
+-      his.length ? `${his.length} found wrong: ${first(his, 2)}` : `${hisKeys.toLocaleString("en-US")} said, ${hisSigns.toLocaleString("en-US")} of them signs`);
++    check("P24 under every entry of Strong's the card draws stand the abbreviations of his own list that stand in his words, with his own meanings, and his own sentences on + and \u00d7 where his renderings carry them", his.length === 0 && hisKeys > 0 && hisSigns > 0 && hisOwn === Object.keys(K.own_words).length + Object.keys(K.own_list).length && hisOwn > 0,
++      his.length ? `${his.length} found wrong: ${first(his, 2)}` : `${hisKeys.toLocaleString("en-US")} said, ${hisSigns.toLocaleString("en-US")} of them signs; his own words beside ${hisOwn} damaged entries`);
+     check("P23, P24 no file of the keys failed to come", faults.length === 0, first(faults));
+   }
+ }
+diff --git a/reader/tools/check-rulings-under-sources-v1.mjs b/reader/tools/check-rulings-under-sources-v1.mjs
+index 193736486d..94e8cf7fcc 100644
+--- a/reader/tools/check-rulings-under-sources-v1.mjs
++++ b/reader/tools/check-rulings-under-sources-v1.mjs
+@@ -21,7 +21,8 @@
+ //   U1  a reading pressed on a block of the place's own pieces at rest (the
+ //       card opens on its core block) holds under MACULA when the card of its
+ //       form is opened at another place: both lines read the ruling, the
+-//       card reads it, and the card presses the block's reading
++//       card reads it, and the card presses the block's reading (the same
++//       words: STEP parts a word's pieces with «+», another source does not)
+ //   U2  the same ruling holds with its card standing open while MACULA is
+ //       pressed (the row's pill opens the card again under the source)
+ //   U3  MACULA's own reading at a word, a row the page made for the place,
+@@ -30,9 +31,11 @@
+ //       pill; the chip under every line it reaches names the place the
+ //       reading is MACULA's own, never «at this place» where MACULA reads
+ //       other words, nor «chosen on the row of sources»
+-//   U4  the export of the verse holding that other place cites the ruled
+-//       reading from MACULA, under MACULA and back on STEP: no reading of
+-//       the verse is withheld
++//   U4  the export of the verse holding that other place, under MACULA and
++//       back on STEP: a file cites what a source gives at the word itself
++//       (30 November 2026), so the ruled reading is cited where the card of
++//       that place offers it, and where no source gives it there the file
++//       holds the word and says so of that word, in words, and of no other
+ //   U5  under MACULA, UBS and BDB, every section built, no word of a reading
+ //       the place gives across words (TAHOT's «Beth-» «-lehem») prints its
+ //       half while its other word prints a source's line: the reading stands
+@@ -321,7 +324,7 @@ const cardNow = (p) => p.evaluate(() => {
+   const h = document.getElementById("hud");
+   if (!h || h.hidden) return { open: false };
+   const pills = [...h.querySelectorAll(":scope > .rows .b-read .r-pills button")];
+-  return { open: true, now: ((h.querySelector(".r-now .v") || {}).textContent || "").trim(), pressed: pills.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent.trim()),
++  return { open: true, now: ((h.querySelector(".r-now .v") || {}).textContent || "").trim(), pressed: pills.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent.trim()), pills: pills.map((b) => b.textContent.trim()),
+     made: pills.map((b, i) => (window.__poolPlace || [])[i] && b.getAttribute("aria-pressed") === "true").some(Boolean) };
+ });
+ const still = async (p) => {
+@@ -372,6 +375,8 @@ const drawnAt = (p, ats, over = false) => p.evaluate(({ ats, f, over }) => {
+     return `${txt(g)} [${chip ? chip.dataset.line || "" : ""}]`;
+   });
+ }, { ats, f: findWb.toString(), over });
++/** A reading's words with STEP's «+» between pieces read as the blank it stands for. */
++const blank = (t) => String(t || "").replace(/ \+ /gu, " ").trim();
+ /** The verse holding a place exported (Hebrew and English), and what its file says was withheld. */
+ const exportOf = async (p, label) => {
+   const id = await p.evaluate((label) => { const secs = [...document.querySelectorAll("section.seg")]; const i = secs.findIndex((s) => s.__sec && s.__sec.label === label); if (i < 0) return null; window.__materialise(i, i + 1); const s = secs[i]; s.id = s.id || `rus-sec-${i}`; s.scrollIntoView(); return s.id; }, label);
+@@ -424,7 +429,7 @@ try {
+         : !ruled || !lineReads(ruled.text, pill) ? `pressed ${said(took)}${pill.folded ? ` (it reads ${said(pill.reads)} on the line)` : ""}, the line reads ${said(ruled && ruled.text)}`
+           : la.text !== ruled.text || lb.text !== ruled.text ? `under MACULA, the card at ${B.at} opened: ${A.at} reads ${said(la.text)}, ${B.at} ${said(lb.text)}, ruled ${said(ruled.text)}`
+             : card.now !== ruled.text ? `the card at ${B.at} reads ${said(card.now)}, ruled ${said(ruled.text)}`
+-              : !(card.pressed.length === 1 && card.pressed[0] === took) ? `the card at ${B.at} presses ${card.pressed.map((x) => said(x)).join(", ") || "nothing"}, the block ruled ${said(took)}` : "";
++              : !(card.pressed.length === 1 && blank(card.pressed[0]) === blank(took)) ? `the card at ${B.at} presses ${card.pressed.map((x) => said(x)).join(", ") || "nothing"}, the block ruled ${said(took)}` : "";
+       check("U1  a block of the place's pieces ruled at rest holds under MACULA at its form's card at another place: both lines, the card's reading, its pressed pill", !fault, fault || `${where}: ruled ${said(took)}, both lines ${said(ruled.text)} under MACULA`);
+       await ctx.close();
+     }
+@@ -459,6 +464,7 @@ try {
+       const { b: b3, A: A3, B: B3 } = made;
+       const { ctx, p } = await open(b3);
+       await pressRow(p, "default-macula");
++      const unruled = await openCard(p, B3.at); await shut(p);   // (what the other place offers before anything is ruled: the ruling stands on that card as a pill of its own after)
+       const c0 = await openCard(p, A3.at);
+       const took = await pressPressed(p);
+       await p.waitForTimeout(800); await shut(p);
+@@ -481,8 +487,17 @@ try {
+               : !(card.pressed.length === 1 && card.pressed[0] === took) ? `the card at ${B3.at} presses ${card.pressed.map((x) => said(x)).join(", ") || "nothing"}, ruled ${said(took)}`
+                 : falseTitle ? `a chip under the ruling says ${said(falseTitle.split(" \u2014 ").pop(), 110)}` : "";
+       check("U3  MACULA's own reading ruled under MACULA holds back on STEP at its form's card at another place: the line, the card, its pressed pill, and a chip that names where it is MACULA's own", !fault3, fault3 || `${where3}: ${said(ruled.text)} at both, chip ${said(lb.title.split(" \u2014 ").pop(), 90)}`);
+-      const fault4 = [["under MACULA", exUnder], ["back on STEP", exBack]].map(([k, x]) => (x.fault ? `${k}: ${x.fault}` : x.withheld.length ? `${k}: ${x.withheld.join("; ")}` : "")).filter(Boolean).join(" \u00b7 ");
+-      check("U4  the export of the verse at the other place cites the ruled reading, under MACULA and back on STEP: nothing withheld", !fault4 && !!took, fault4 || `${b3} ${B3.at.split(":").slice(0, 2).join(":")}: every reading exported both times`);
++      // where a source gives the ruled words at the word itself the file cites them; where none does it says so of that
++      // word alone, naming the line as the page prints it (that place's card says which, read before the ruling)
++      const offered = unruled.pills.some((t) => t === took), verse3 = B3.at.split(":").slice(0, 2).join(":");
++      const says4 = (x) => (x.text || "").split("\n").filter((l) => l.includes("is a reading no source gives at this place"));
++      const fault4 = [["under MACULA", exUnder], ["back on STEP", exBack]].map(([k, x]) => {
++        if (x.fault) return `${k}: ${x.fault}`;
++        if (offered) return x.withheld.length ? `${k}: ${x.withheld.join("; ")}` : "";
++        const l = says4(x); return x.withheld.length !== 1 || !/^1 reading was/u.test(x.withheld[0]) ? `${k}: ${x.withheld.join("; ") || "nothing withheld, and no source gives the ruled reading here"}`
++          : l.length !== 1 || !l[0].includes(`\u00ab${ruled.text}\u00bb`) ? `${k}: the file does not say of \u00ab${ruled.text}\u00bb that no source gives it here: ${l.map((y) => said(y, 120)).join("; ") || "nothing said"}` : "";
++      }).filter(Boolean).join(" \u00b7 ");
++      check("U4  the export of the verse at the other place, under MACULA and back on STEP, cites the ruled reading where that place's card offers it, and else says of that word alone that no source gives it here", !fault4 && !!took, fault4 || `${b3} ${verse3}: ${offered ? "every reading exported both times" : `${said(ruled.text)} said to be no source's here, both times, and every other reading exported`}`);
+       await ctx.close();
+     }
+   }
+diff --git a/reader/tools/check-spelling-bridge-v1.mjs b/reader/tools/check-spelling-bridge-v1.mjs
+index 6466df7c02..7b500e4fc6 100644
+--- a/reader/tools/check-spelling-bridge-v1.mjs
++++ b/reader/tools/check-spelling-bridge-v1.mjs
+@@ -358,7 +358,7 @@ if (NODE_ONLY) { console.log(bad ? `\n${bad} FAILED` : "\nall checks passed (the
+         const x = list.find((y) => y.place.place === r.place);
+         if (!x) { faults.push(`${book} ${r.place}: the named place is not laid`); continue; }
+         let cards = null;
+-        try { cards = await readCards(browser, tree.base, book, "rest", { from: x.found.si, to: x.found.si + 1 }); } catch (e) { faults.push(`${book} ${r.place}: ${String(e.message || e).split("\n")[0].slice(0, 160)}`); continue; }
++        try { cards = await readCards(browser, tree.base, book, "rest", { from: x.found.si, to: x.found.si + 1, ask: "&pieces=on&card=spelling" }); } catch (e) { faults.push(`${book} ${r.place}: ${String(e.message || e).split("\n")[0].slice(0, 160)}`); continue; }
+         const card = ((cards.sections[0] || {}).cards || []).find((c) => c.e === x.found.at);
+         if (!card) { faults.push(`${book} ${r.place}: no card was read for the word`); continue; }
+         const want = drawn(x.place), pcs = x.place.pieces, parts = want.split(" + ");
+diff --git a/reader/tools/place-card-v1.mjs b/reader/tools/place-card-v1.mjs
+index af3f524634..9b15faa1b5 100644
+--- a/reader/tools/place-card-v1.mjs
++++ b/reader/tools/place-card-v1.mjs
+@@ -105,6 +105,9 @@ export const placeCardOf = (host) => {
+   const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", emsp: "\u2003", nbsp: "\u00a0" };
+   const printable = (s) => String(s).replace(/\\?&(#x[0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos|emsp|nbsp);/g, (all, r) => (r[0] === "#" ? String.fromCodePoint(r[1] === "x" ? parseInt(r.slice(2), 16) : parseInt(r.slice(1), 10)) : NAMED[r]));
+   const tidy = (s) => printable(s).replace(/\s+/g, " ").trim();
++  /** The Lexical Index's gloss without a pointing word whose reference the file does not carry («Joseph. Compare»): the corpus
++   *  lane's `shown` (relay v246). The opened entry keeps the file's gloss as it is. */
++  const indexGloss = (s) => String(s).replace(/\.?\s+(?:Compare|See)(?:\s+also)?\.?\s*$/u, "");
+   const he = (s) => el("span", "he", s);
+   const rd = (s) => el("span", "rd", s);
+   /** A dictionary's running words with the Hebrew among them marked as Hebrew, for a text that arrives after the card is drawn. */
+@@ -173,20 +176,24 @@ export const placeCardOf = (host) => {
+   /** Strong's abbreviations that stand in these words, by his own list, letter for letter: no letter before, no letter or point after. */
+   const strongsIn = (t, K) => Object.keys(K.abbreviations).filter((a) => new RegExp(`(?:^|[^\\p{L}\\p{M}])${a.replace(/\./gu, "\\.")}(?![\\p{L}.])`, "u").test(t));
+   /** The key of an entry of Strong's: of his meaning (or the derivation that stands in its place), or, whole, of what the
+-   *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. */
+-  const strongsKey = async (e, part) => {
++   *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. Where the file's
++   *  bytes of the entry are damaged they stay as they are, and his own words stand beside them, quoted from the edition
++   *  that has them (strongs.json own_words, own_list; the corpus lane's relay v246). */
++  const strongsKey = async (e, id, part) => {
+     const K = await getFile(`${KEYS}strongs.json`); const said = (f) => (f ? tidy(f.t) : "");
+     const nodes = (as) => as.map((a) => el("span", "ab", `${a} = ${K.abbreviations[a].join(", ")}`));
+-    const first = strongsIn(said(e.meaning) || said(e.source), K); if (part === "opening") return first.length ? abbrKey(nodes(first)) : null;
++    const first = strongsIn(said(e.meaning) || said(e.source), K); const quoted = (x) => (x ? [el("span", "ab own", `${x.from}: `, ...heRuns(x.t))] : []);
++    if (part === "opening") { const own = quoted((K.own_words || {})[id]); return own.length + first.length ? abbrKey([...own, ...nodes(first)]) : null; }
+     const u = e.usage || {}, r = (u.renderings || []).filter((x) => !x.empty);
+     const more = strongsIn([said(e.source), ...r.map((x) => tidy(x.t)), said(u.after_list)].join("\n"), K).filter((a) => !first.includes(a));
+     const signs = Object.keys(K.signs).filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s));
+-    return more.length + signs.length ? abbrKey([...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
++    const list = quoted((K.own_list || {})[id]); if (list.length && !signs.includes("+")) signs.unshift("+");
++    return list.length + more.length + signs.length ? abbrKey([...list, ...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
+   };
+   /** An entry's key laid into `into` once its files are here; into.dataset.key says «asked», then «here» (a page that reads
+    *  the card waits on it). Every other dictionary states no abbreviation of its own, and has none (data/legends/on-the-cards-v1.json). */
+   const putKey = (into, key, id, e, part) => {
+-    const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, part) : null; if (!ask) return;
++    const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, id, part) : null; if (!ask) return;
+     into.dataset.key = "asked"; ask.then((k) => { if (k) into.append(k); }).catch((err) => fault(err.message)).then(() => { into.dataset.key = "here"; });
+   };
+   const stepsOwn = (tag) => /^H9\d\d\d$/.test(tag);
+@@ -411,7 +418,7 @@ export const placeCardOf = (host) => {
+       },
+     },
+     openscriptures_lexical_index: {
+-      first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(e.def)}»`) : el("span", "gap", "(no gloss)")],
++      first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(indexGloss(e.def))}»`) : el("span", "gap", "(no gloss)")],
+       whole: (e) => [kv("word", he(e.w), ` ${e.xlit || ""} ${e.pos || ""}`), e.def !== undefined ? kv("gloss", rd(tidy(e.def))) : null, kv("points to", [e.xref.bdb ? `Brown-Driver-Briggs ${e.xref.bdb}` : "", e.xref.strong ? `Strong's ${e.xref.strong}${e.xref.aug || ""}` : "", e.xref.twot ? `TWOT ${e.xref.twot}` : ""].filter(Boolean).join(" · "))],
+     },
+     openscriptures_bdb_1906: {
+@@ -729,7 +736,7 @@ export const placeCardOf = (host) => {
+     if (!e) return [];
+     if (key === "stepbible_tbesh_gloss") return [e.Gloss];
+     if (key === "openscriptures_strongs") return e.meaning && tidy(e.meaning.t) ? [e.meaning.t] : [];
+-    if (key === "openscriptures_lexical_index") return e.def !== undefined ? [e.def] : [];
++    if (key === "openscriptures_lexical_index") return e.def !== undefined ? [indexGloss(e.def)] : [];
+     if (key === "unfoldingword_uhal") return once((e.senses || []).map(uhalLine).filter(Boolean));
+     if (key === "ubs_sdbh_hebrew_v0_9_2") return once((e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).map((m) => ubsLine(ubsMeaning(m).Glosses))).filter(Boolean));
+     if (key === "openscriptures_bdb_1906") return [bdbWhole(e)];
+diff --git a/reader/zone.html b/reader/zone.html
+index c8c44bfe06..47c7501f72 100644
+--- a/reader/zone.html
++++ b/reader/zone.html
+@@ -3602,7 +3602,8 @@
+   const latticeReady = () => {
+     if (!latticePromise) latticePromise = fetchBin(`${BOOK}.lattice`)
+       .then(unpackLeaders)
+-      .then((s) => { latticeStore = s; window.__latticeStore = s; if (latticeMissed) { latticeMissed = false; setTimeout(() => repaintGlossOrder(), 0); } return s; })
++      .then((s) => { const packed = labelsPacked(); for (const l of (s && s.leads) || []) if (Array.isArray(l) && l[1] && !packed.has(l[1])) sayWhole(l[0]);
++        latticeStore = s; window.__latticeStore = s; if (latticeMissed) { latticeMissed = false; setTimeout(() => repaintGlossOrder(), 0); } return s; })
+       .catch((e) => { if (String((e && e.message) || "").startsWith("REFUSED")) { window.__latticeRefused = e.message; console.error(e.message); } else if (!binAbsent(e)) { latticePromise = null; latticeMissed = true; } return null; });
+     return latticePromise;
+   };
+@@ -3634,11 +3635,14 @@
+   const ordersReady = () => {
+     if (!ordersPromise) ordersPromise = fetchBin(`${BOOK}.orders`)
+       .then((s) => { layOrders(s); ordersStore = s; window.__ordersStore = s; return s; })
+-      .catch((e) => { if (String((e && e.message) || "").startsWith("REFUSED")) { window.__ordersRefused = e.message; console.error(e.message); } else if (!binAbsent(e)) ordersPromise = null; return null; });
++      .catch((e) => { if (String((e && e.message) || "").startsWith("REFUSED")) { window.__ordersRefused = e.message; console.error(e.message); } else ordersPromise = null; return null; });
+     return ordersPromise;
+   };
++  let orderBefore = null;   // the order that stood before a witnessed one was pressed: the lines go back to it where the file does not come
++  /** What became of an order pressed, under its row; nothing where it did what it says. */
++  const orderSays = (t) => { const row = document.getElementById("defRow"); let p = document.getElementById("defSays"); if (!row || (!p && !t)) return; if (!p) { p = Object.assign(document.createElement("p"), { id: "defSays", className: "def-says" }); p.setAttribute("role", "status"); row.after(p); } p.textContent = t; p.hidden = !t; };
+   // the lines, and the card standing open, drawn again under the columns once they are here, while one of the three stands
+-  const ordersThen = () => { if (witnessedStands() && !ordersStore) ordersReady().then((s) => { if (!s || !witnessedStands()) return; applyGlossOrder(defOrder); repaintGlossOrder(); if (!hud.hidden) reopenCardFree(); }); };
++  const ordersThen = () => { if (witnessedStands() && !ordersStore) ordersReady().then((s) => { if (!witnessedStands()) return; if (!s) { if (orderBefore) chooseDefOrder(orderBefore); orderSays(`The witnessed orders did not arrive${orderBefore ? ", and the lines read as they did" : ""}. Press the order again to ask once more.`); return; } applyGlossOrder(defOrder); repaintGlossOrder(); if (!hud.hidden) reopenCardFree(); }); };
+   // the fingerprint a store row and a lattice card share: FNV-1a over the
+   // UTF-16 code units of "text|source label", eight hex digits — the same
+   // function, to the character, as tools/lattice-lib-v1.mjs
+@@ -4257,12 +4261,17 @@
+   };
+   // a file's baked lines (a book's, a commentary's), its order columns and the readings that lead with a source off, each
+   // by the sources it is credited to; the call is made again where more columns are laid on a file (idempotent)
++  const headsSaid = new WeakSet();
++  const labelsPacked = () => new Set(Object.entries((index && index.m_sources) || {}).filter(([id]) => packsPieces(id)).map(([, s]) => s.label));
+   const wholeWordsOf = (bin) => {
+     const say = (t, m) => { if (typeof t === "string" && t.includes("/") && m && Array.isArray(m.by) && m.by.length && !m.by.some(packsPieces)) sayWhole(t); };
+     const table = (col, ms) => { for (const k in col || {}) { const m = ms ? ms[k] : null; say(col[k], m); if (m && m.alt) say(m.alt.text, m.alt); if (m && m.alt_by_work) say(m.alt_by_work.text, m.alt_by_work); } };
+     if (!bin) return;
+     table(bin.gloss, bin.gloss_m);
+     for (const o in bin.gloss_orders || {}) table(bin.gloss_orders[o], (bin.gloss_m_orders || {})[o]);
++    // (and the headword a word is filed under, which names its source by the label alone)
++    if (!headsSaid.has(bin)) { headsSaid.add(bin); const packed = labelsPacked();
++      for (const sec of bin.sections || []) for (const w of sec.words || []) if (w && typeof w.hg === "string" && w.hg.includes("/") && w.hm && !packed.has(w.hm.m)) sayWhole(w.hg); }
+   };
+   const packJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/, "");
+   const spanJoin = (t) => { const s = String(t); return SOURCE_WORDS.has(s) || WHOLE_WORDS.has(s) ? s.trim().replace(/\.$/, "") : packJoin(s); };
+@@ -4637,6 +4646,9 @@
+     const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", emsp: "\u2003", nbsp: "\u00a0" };
+     const printable = (s) => String(s).replace(/\\?&(#x[0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos|emsp|nbsp);/g, (all, r) => (r[0] === "#" ? String.fromCodePoint(r[1] === "x" ? parseInt(r.slice(2), 16) : parseInt(r.slice(1), 10)) : NAMED[r]));
+     const tidy = (s) => printable(s).replace(/\s+/g, " ").trim();
++    /** The Lexical Index's gloss without a pointing word whose reference the file does not carry («Joseph. Compare»): the corpus
++     *  lane's `shown` (relay v246). The opened entry keeps the file's gloss as it is. */
++    const indexGloss = (s) => String(s).replace(/\.?\s+(?:Compare|See)(?:\s+also)?\.?\s*$/u, "");
+     const he = (s) => el("span", "he", s);
+     const rd = (s) => el("span", "rd", s);
+   /** A dictionary's running words with the Hebrew among them marked as Hebrew, for a text that arrives after the card is drawn. */
+@@ -4705,20 +4717,24 @@
+     /** Strong's abbreviations that stand in these words, by his own list, letter for letter: no letter before, no letter or point after. */
+     const strongsIn = (t, K) => Object.keys(K.abbreviations).filter((a) => new RegExp(`(?:^|[^\\p{L}\\p{M}])${a.replace(/\./gu, "\\.")}(?![\\p{L}.])`, "u").test(t));
+     /** The key of an entry of Strong's: of his meaning (or the derivation that stands in its place), or, whole, of what the
+-     *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. */
+-    const strongsKey = async (e, part) => {
++     *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. Where the file's
++     *  bytes of the entry are damaged they stay as they are, and his own words stand beside them, quoted from the edition
++     *  that has them (strongs.json own_words, own_list; the corpus lane's relay v246). */
++    const strongsKey = async (e, id, part) => {
+       const K = await getFile(`${KEYS}strongs.json`); const said = (f) => (f ? tidy(f.t) : "");
+       const nodes = (as) => as.map((a) => el("span", "ab", `${a} = ${K.abbreviations[a].join(", ")}`));
+-      const first = strongsIn(said(e.meaning) || said(e.source), K); if (part === "opening") return first.length ? abbrKey(nodes(first)) : null;
++      const first = strongsIn(said(e.meaning) || said(e.source), K); const quoted = (x) => (x ? [el("span", "ab own", `${x.from}: `, ...heRuns(x.t))] : []);
++      if (part === "opening") { const own = quoted((K.own_words || {})[id]); return own.length + first.length ? abbrKey([...own, ...nodes(first)]) : null; }
+       const u = e.usage || {}, r = (u.renderings || []).filter((x) => !x.empty);
+       const more = strongsIn([said(e.source), ...r.map((x) => tidy(x.t)), said(u.after_list)].join("\n"), K).filter((a) => !first.includes(a));
+       const signs = Object.keys(K.signs).filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s));
+-      return more.length + signs.length ? abbrKey([...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
++      const list = quoted((K.own_list || {})[id]); if (list.length && !signs.includes("+")) signs.unshift("+");
++      return list.length + more.length + signs.length ? abbrKey([...list, ...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
+     };
+     /** An entry's key laid into `into` once its files are here; into.dataset.key says «asked», then «here» (a page that reads
+      *  the card waits on it). Every other dictionary states no abbreviation of its own, and has none (data/legends/on-the-cards-v1.json). */
+     const putKey = (into, key, id, e, part) => {
+-      const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, part) : null; if (!ask) return;
++      const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, id, part) : null; if (!ask) return;
+       into.dataset.key = "asked"; ask.then((k) => { if (k) into.append(k); }).catch((err) => fault(err.message)).then(() => { into.dataset.key = "here"; });
+     };
+     const stepsOwn = (tag) => /^H9\d\d\d$/.test(tag);
+@@ -4943,7 +4959,7 @@
+         },
+       },
+       openscriptures_lexical_index: {
+-        first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(e.def)}»`) : el("span", "gap", "(no gloss)")],
++        first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(indexGloss(e.def))}»`) : el("span", "gap", "(no gloss)")],
+         whole: (e) => [kv("word", he(e.w), ` ${e.xlit || ""} ${e.pos || ""}`), e.def !== undefined ? kv("gloss", rd(tidy(e.def))) : null, kv("points to", [e.xref.bdb ? `Brown-Driver-Briggs ${e.xref.bdb}` : "", e.xref.strong ? `Strong's ${e.xref.strong}${e.xref.aug || ""}` : "", e.xref.twot ? `TWOT ${e.xref.twot}` : ""].filter(Boolean).join(" · "))],
+       },
+       openscriptures_bdb_1906: {
+@@ -5261,7 +5277,7 @@
+       if (!e) return [];
+       if (key === "stepbible_tbesh_gloss") return [e.Gloss];
+       if (key === "openscriptures_strongs") return e.meaning && tidy(e.meaning.t) ? [e.meaning.t] : [];
+-      if (key === "openscriptures_lexical_index") return e.def !== undefined ? [e.def] : [];
++      if (key === "openscriptures_lexical_index") return e.def !== undefined ? [indexGloss(e.def)] : [];
+       if (key === "unfoldingword_uhal") return once((e.senses || []).map(uhalLine).filter(Boolean));
+       if (key === "ubs_sdbh_hebrew_v0_9_2") return once((e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).map((m) => ubsLine(ubsMeaning(m).Glosses))).filter(Boolean));
+       if (key === "openscriptures_bdb_1906") return [bdbWhole(e)];
+@@ -7692,6 +7708,18 @@
+   // by edition). The index names the work of an edition (m_sources[id].work: Strong's two, BDB's two, STEP's two, UBS's
+   // two); a source with none is its key's, the unit its switch turns. tools/gloss-m-v1.mjs carries it under the same name
+   const workOf = (id) => { const s = index && index.m_sources ? index.m_sources[id] : null; return (s && (s.work || s.key)) || String(id); };
++  // THE OTHER SOURCES A ROW NAMES AS READING ITS WORDS (the corpus lane's `also`, relay v246: where STEP, MACULA and
++  // STEP's lexicon gave a key the same words, the equal rows were folded into one, and that row names the others). Each is
++  // a witness with no row of its own: here it stands as the row under its own source, with no year, since the year is the
++  // row's source's. Kept, so one row and one source are always the same object
++  const ALSO_ROWS = new WeakMap();
++  const alsoRowsOf = (row) => {
++    const a = (factsOf(row) || {}).also; if (!Array.isArray(a) || !a.length) return [];
++    if (!ALSO_ROWS.has(row)) ALSO_ROWS.set(row, a.map((x) => String(x[0])).filter((id) => id !== String(row[3])).map((id) => { const c = [...row]; c[3] = id; c[4] = "S_NO_SOURCE_YEAR"; const { also: _, ...f } = c[10]; c[10] = f; return c; }));
++    return ALSO_ROWS.get(row).filter((c) => index && index.m_sources && index.m_sources[c[3]] && !sourcesOff.has(c[3]));
++  };
++  /** The rows of a reading, and after them the sources they name that have no row of their own among them. */
++  const withAlso = (rows) => { const has = new Set(rows.map((x) => String(x[3]))); return [...rows, ...rows.flatMap(alsoRowsOf).filter((c) => !has.has(c[3]) && has.add(c[3]))]; };
+   // THE READING THAT LEADS WITH THE SOURCES OF A BAKED READING OFF (alt), AND WITH EVERY EDITION OF THEIR WORKS OFF
+   // (alt_by_work, baked only where it is another; tools/gloss-m-v1.mjs secondReadings). The one by work wherever every
+   // edition of those works is off: the alternate may still have a source on then, and stand further down for the edition
+@@ -8723,12 +8751,12 @@
+     if (!hits.length) { const h = pool.find((r) => r.text === shownText); if (h) hits.push(h); }
+     if (signsPref === "off") hits.push(...pool.filter((r) => !hits.includes(r) && signsOffLine(spanJoin(r.text)) === shownText));
+     if (!hits.length) return { ok: false, miss: true, why: "the reading on the page does not match any record in the store" };
+-    const own = named ? hits.map((h) => [...h.records].sort(EARLIEST_FIRST).find((r) => r[3] === named.mId)).find(Boolean) : null;
++    const own = named ? hits.map((h) => withAlso([...h.records].sort(EARLIEST_FIRST)).find((r) => r[3] === named.mId)).find(Boolean) : null;
+     if (named && !own) {
+       const who = index.m_sources[named.mId];
+       return { ok: false, miss: true, unnamed: true, why: `the record the line credits for this reading (${who ? who.label : named.mId}) is not among the store's records of it` };
+     }
+-    const hit = own ? hits.find((h) => h.records.includes(own)) : hits[0];
++    const hit = own ? hits.find((h) => withAlso(h.records).includes(own)) : hits[0];
+     const lead = own || leadRecord(hit);
+     const mId = lead[3];
+     // the lead record's own bytes for this reading: the pool groups readings
+@@ -8739,7 +8767,7 @@
+     // the reading's other carriers, those the reader has not switched off
+     // (one a work, and never the work cited: another edition of it is no further witness, workOf)
+     const saidBy = new Set([workOf(mId)]);
+-    const also = [...hit.records].sort(EARLIEST_FIRST).filter((r) => r !== lead && !(everySource && sourcesOff.has(r[3])))
++    const also = withAlso([...hit.records].sort(EARLIEST_FIRST)).filter((r) => r !== lead && !(everySource && sourcesOff.has(r[3])))
+       .filter((r) => { const w = workOf(r[3]); if (saidBy.has(w)) return false; saidBy.add(w); return true; })
+       .map((r) => index.m_sources[r[3]]).filter(Boolean);
+     const m = index.m_sources[mId] || {};
+@@ -12119,8 +12147,7 @@
+       const ms = (index && index.m_sources) || {};
+       // (and the sources a row names beside its own, which read the same words here and have no row of their own: the
+       // corpus lane's `also`, relay v246, where STEP's, MACULA's and STEP's lexicon's equal rows were folded into one)
+-      const also = (g.records || []).flatMap((r) => { const a = (factsOf(r) || {}).also; return Array.isArray(a) ? a.map((x) => String(x[0])) : []; });
+-      const names = [...new Set([...(g.records || []).map((r, i) => (ms[r[3]] ? titleOfM(ms[r[3]]) : "") || rs[i].m), ...also.filter((m) => ms[m] && !sourcesOff.has(m)).map((m) => titleOfM(ms[m]))].filter(Boolean))];
++      const names = [...new Set([...(g.records || []).map((r, i) => (ms[r[3]] ? titleOfM(ms[r[3]]) : "") || rs[i].m), ...(g.records || []).flatMap(alsoRowsOf).map((c) => titleOfM(ms[c[3]]))].filter(Boolean))];
+       if (names.length) li.append(scEl("span", "sc-from", names.join(" \u00b7 ")));
+       const chip = licenseChipFor(rs); if (chip) li.append(chip);
+       // (a meaning of UBS's reads its glosses, and its definition stands whole beneath them; several meanings under one
+@@ -15336,6 +15363,8 @@
+             seen.add(row[3]);
+             alsoCarry.push({ row, group: selected, text: recordPrinted(row) });
+           }
++          // (and the sources those rows name as reading the same words, where no row of the reading is theirs: withAlso)
++          { const own = new Set(selected.records); for (const row of withAlso([...firstGroup, ...selected.records.filter((x) => !firstGroup.includes(x))])) if (!own.has(row) && !seen.has(row[3]) && firstGroup.some((x) => alsoRowsOf(x).includes(row))) { seen.add(row[3]); alsoCarry.push({ row, group: selected, text: recordPrinted(row) }); } }
+           for (const g of pool) {
+             if (g === selected) continue;
+             for (const row of g.records) {
+@@ -19278,13 +19307,14 @@
+     {
+         // (the row the open card's word opened on under a witnessed order, before and after: below)
+         const openKey = hudLayer && hudLayer.word ? hudLayer.word.k : null, rowWas = String(witnessedRow(openKey));
++        if (!witnessedStands()) orderBefore = defOrder;
+         defOrder = pos.id;
+         try { localStorage.setItem(DEF_KEY, pos.id); } catch { /* the choice still stands on this page */ }
+         // the default sources stand only under «the source here»: their pills
+         // and their rows on the rail go dark under any other order and light
+         // again under it
+         rebuildSourceWords(); paintDefaultPills(); dfltRailRows();
+-        const gateWas = masorah;
++        const gateWas = masorah; orderSays("");
+         for (const x of (document.getElementById("defRow") || { children: [] }).children) {
+           const on = x.textContent === pos.lab;
+           x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on));
+@@ -19296,7 +19326,11 @@
+         // word came from the zone's baked column and never moved. It moves now.
+         applyGlossOrder(defOrder);
+         if (settleDefaultPointing() || masorah !== gateWas) { gateMoved(); railSay(); ordersThen(); return; }
++        const openSaid = () => { const g = activeEl && activeEl.querySelector ? activeEl.querySelector(":scope > .g") : null; return g ? g.textContent : null; }, saidWas = openSaid();
+         repaintGlossOrder();
++        // (a card whose word's line moved opens again on the new line: redrawn alone, it kept the pill of the order before
++        // pressed. A line the reader ruled does not move, and its card is only drawn again)
++        const followLine = (was) => { if (activeEl && hudLayer && openSaid() !== was) reopenCard(); else if (redrawReadings) redrawReadings(); };
+         // and the word standing open re-answers without closing; one the
+         // default source answered, or answers now, is built again under the
+         // order, as the card opened there is (its made pills, labels and
+@@ -19304,13 +19338,13 @@
+         // one whose card opened, or opens now, on the entry an old source
+         // witnesses (witnessedRow), which stands behind no line
+         if (activeEl && hudLayer && (((defaultAt(hudLayer.word) || dfltHeldLine(hudLayer.word) || {}).text || null) !== hudLayer.d || String(witnessedRow(openKey)) !== rowWas)) reopenCard();
+-        else if (redrawReadings) redrawReadings();
++        else followLine(saidWas);
+         railSay();
+         // a lattice order fetches its sidecar the first time it is chosen,
+         // then the line and the card move again with what it says
+         // (and a witnessed order its own, the same way: ordersThen)
+         ordersThen();
+-        if (pos.needs === "lattice" && !latticeStore) latticeReady().then((s) => { if (!s || defOrder !== pos.id) return; repaintGlossOrder(); if (redrawReadings) redrawReadings(); });
++        if (pos.needs === "lattice" && !latticeStore) latticeReady().then((s) => { if (!s || defOrder !== pos.id) return; const was = openSaid(); repaintGlossOrder(); followLine(was); });
+     }
+   };
+   // a source pressed under another order sets «the source here» first (chooseDefault)

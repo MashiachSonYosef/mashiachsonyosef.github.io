@@ -1,0 +1,2 @@
+cd /tmp/claude-0/-home-user-mashiachsonyosef-github-io/c72302ec-11e7-5b6d-a5ab-47bb077585fe/scratchpad/s46/reader; python3 -I -m http.server 8931 --bind 127.0.0.1 --directory /tmp/claude-0/-home-user-mashiachsonyosef-github-io/c72302ec-11e7-5b6d-a5ab-47bb077585fe/scratchpad/s46/reader > /dev/null 2>&1 & P=$!; sleep 1
+timeout 500 node tools/check-form-of-v1.mjs http://127.0.0.1:8931 > /tmp/claude-0/-home-user-mashiachsonyosef-github-io/c72302ec-11e7-5b6d-a5ab-47bb077585fe/scratchpad/v46/fo.log 2>&1; kill $P
