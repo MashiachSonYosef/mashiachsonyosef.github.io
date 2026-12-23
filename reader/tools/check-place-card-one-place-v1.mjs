@@ -117,7 +117,10 @@
 //       (which lines an entry meets is held to the lane's own places by tools/check-legend-keys-v1.mjs)
 //   P24 Strong's abbreviations: under every entry of his the card draws, and at its foot opened, the ones of his own list
 //       that stand in his words there, letter for letter, with his own meanings; his own sentences on + and × where his
-//       list of renderings has the sign; no words of ours for either
+//       list of renderings has the sign; no words of ours for either; and where the served bytes of the entry are damaged,
+//       his own words beside them, with the edition they are quoted from (strongs.json own_words, own_list), and only there
+//   P25 the Lexical Index: no pill and no line of a card ends in a pointing word whose reference the file does not carry
+//       («Joseph. Compare»), each says the file's gloss up to it, and a gloss that is itself «see» is left alone
 //   P15 the language: where a number's records include ones the forms name
 //       as of the other language (ol), the unabridged row says how many and
 //       the language STEP's row at this word says (else STEP's lexicon),
@@ -829,6 +832,26 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
     wrong.length ? `${wrong.length} found wrong: ${first(wrong, 3)}` : `${defs.toLocaleString("en-US")} definitions of ${seen.size.toLocaleString("en-US")} entries, ${signs.toLocaleString("en-US")} with signs, ${people.toLocaleString("en-US")} of people's names, ${verses} citing a verse, ${works} works named`);
   check("P22 a pill of unfoldingWord's is one sense's Glosses line, whole", uwJ.bad.length === 0 && uwJ.n > 0, uwJ.bad.length ? `${uwJ.bad.length} found wrong: ${first(uwJ.bad, 2)}` : `${uwJ.n.toLocaleString("en-US")} pills; ${lines.toLocaleString("en-US")} senses give a line`);
 }
+// ---- P25: the Lexical Index's glosses without a pointing word that lost its reference ----------------------------------
+{
+  const LX = "openscriptures_lexical_index", { readdirSync } = await import("node:fs"); const wrong = []; let cut = 0, all = 0, itself = 0;
+  const POINTS = ["Compare", "See", "Compare also", "See also"];
+  for (const f of readdirSync(join(PAGE_FILES, "entries", "t")).filter((x) => x.endsWith(".json.gz"))) {
+    const T = JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "t", f))).toString("utf8"));
+    for (const [tag, ln] of Object.entries(T.tags)) for (const id of (ln.b[LX] || []).slice(1)) {
+      const e = (T.entries[LX] || {})[id]; if (!e || e.def === undefined) continue; all += 1;
+      const def = oneLine(e.def), by = POINTS.find((w) => def.endsWith(` ${w}`)); if (/^see$/iu.test(def)) itself += 1;
+      if (!by && !/^see$/iu.test(def)) continue;
+      const want = by ? def.slice(0, -by.length - 1).replace(/\.$/u, "") : def; if (by) cut += 1;
+      const body = STAND_IN.createElement("div"); card.draw(body, { verses: [] }, { l: "0:0", e: [] }, { i: 0, s: "", f: [{ ow: [], t: { rows: ["-"], p: [["-", tag, 1, "-"]] } }] }, () => true);
+      for (let spin = 0; spin < 4000; spin += 1) { await settle(); if (body.all((x) => x.dataset.part === "entries").every((b) => b.dataset.ready === "1")) break; }
+      const b = body.all((x) => x.is("open") && x.dataset.src === LX && x.dataset.id === id)[0], said = b ? b.parent.textContent.replace(/\s+/gu, " ") : "";
+      if (!said.includes(`\u00ab${want}\u00bb`)) wrong.push(`${tag} ${id}: \u00ab${def}\u00bb is said \u00ab${said.slice(0, 90)}\u00bb`);
+    }
+  }
+  check("P25 no line of the Lexical Index ends in a pointing word whose reference the file does not carry; a gloss that is \u00absee\u00bb stands", wrong.length === 0 && cut > 0 && itself > 0,
+    wrong.length ? `${wrong.length} found wrong: ${first(wrong, 2)}` : `${cut} of ${all.toLocaleString("en-US")} glosses lose one, ${itself} are the word itself`);
+}
 // ---- P23, P24: under an entry, the abbreviations that stand in it, by its own dictionary's list ----------------------
 {
   const OS = "openscriptures_bdb_1906", UN = "unabridged_bdb_1906", ST = "openscriptures_strongs", KEYS = join(READER, "data", "legend-keys-v1");
@@ -841,7 +864,7 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
     const itemText = (x) => (typeof x === "number" ? flatLine(x) : typeof x[0] === "number" ? `${x[1]}: ${flatLine(x[0])}` : `${x[0]}: ${x[1].map(flatLine).join(" or ")}`).replace(/\s+/gu, " ").trim();
     const CREDIT = "Abbreviations: Brown, Driver and Briggs, 1906. Typed text: English Wikisource, CC BY-SA 4.0.";   // (the letter of relay v247, section 4)
     const inHis = (t) => Object.keys(K.abbreviations).filter((a) => { for (let i = t.indexOf(a); i >= 0; i = t.indexOf(a, i + 1)) { const before = [...t.slice(0, i)].pop() || "", after = [...t.slice(i + a.length)][0] || ""; if (!/[\p{L}\p{M}]/u.test(before) && !/[\p{L}.]/u.test(after)) return true; } return false; });
-    const wrong = [], his = []; let keys = 0, none = 0, two = 0, rule = 0, opened = 0, hisKeys = 0, hisSigns = 0; const seen = new Set();
+    const wrong = [], his = []; let keys = 0, none = 0, two = 0, rule = 0, opened = 0, hisKeys = 0, hisSigns = 0, hisOwn = 0; const seen = new Set();
     const { readdirSync } = await import("node:fs");
     for (const f of readdirSync(join(PAGE_FILES, "entries", "t")).filter((x) => x.endsWith(".json.gz"))) {
       const T = JSON.parse(gunzipSync(readFileSync(join(PAGE_FILES, "entries", "t", f))).toString("utf8"));
@@ -861,8 +884,9 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
         if (src === ST) {
           const e = T.entries[ST][id], t = (x) => (x ? oneLine(x.t) : ""); const r = ((e.usage || {}).renderings || []).filter((x) => !x.empty);
           const first = inHis(t(e.meaning) || t(e.source)), more = inHis([t(e.source), ...r.map(t), t((e.usage || {}).after_list)].join("\n")).filter((a) => !first.includes(a));
-          const signs = ["+", "\u00d7"].filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s)); const say = (a) => `${a} = ${K.abbreviations[a].join(", ")}`;
-          const want = [first.map(say), [...signs.map((s) => K.signs[s]), ...more.map(say)]], got = [under, foot].map((xs) => xs.flatMap((x) => x.all((y) => y.is("ab")).map(one)));
+          const ownList = K.own_list[id], ownWords = K.own_words[id], quoted = (x) => (x ? [`${x.from}: ${x.t}`.replace(/\s+/gu, " ")] : []); hisOwn += quoted(ownList).length + quoted(ownWords).length;
+          const signs = ["+", "\u00d7"].filter((s) => (s === "+" && ownList) || r.some((x) => x.sign === s || x.wikisource_sign === s)); const say = (a) => `${a} = ${K.abbreviations[a].join(", ")}`;
+          const want = [[...quoted(ownWords), ...first.map(say)], [...quoted(ownList), ...signs.map((s) => K.signs[s]), ...more.map(say)]], got = [under, foot].map((xs) => xs.flatMap((x) => x.all((y) => y.is("ab")).map(one)));
           if (JSON.stringify(got.map((x) => x.slice().sort())) !== JSON.stringify(want.map((x) => x.slice().sort()))) his.push(`${where}: said ${JSON.stringify(got).slice(0, 160)}, his list gives ${JSON.stringify(want).slice(0, 160)}`);
           hisKeys += got[0].length + got[1].length; hisSigns += signs.length; continue;
         }
@@ -882,8 +906,8 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
     }
     check("P23 under every BDB record the card draws stand the lines of BDB's own list its files name for it and no other, in the list's words and order, both where an abbreviation can be two things, with the letter's credit", wrong.length === 0 && keys > 0 && none > 0 && two > 0 && rule > 0,
       wrong.length ? `${wrong.length} found wrong: ${first(wrong, 2)}` : `${keys.toLocaleString("en-US")} keys (${two} abbreviations with both lines, ${rule.toLocaleString("en-US")} keys made by the lane's rule); ${none.toLocaleString("en-US")} records with none; ${opened.toLocaleString("en-US")} entries opened`);
-    check("P24 under every entry of Strong's the card draws stand the abbreviations of his own list that stand in his words, with his own meanings, and his own sentences on + and \u00d7 where his renderings carry them", his.length === 0 && hisKeys > 0 && hisSigns > 0,
-      his.length ? `${his.length} found wrong: ${first(his, 2)}` : `${hisKeys.toLocaleString("en-US")} said, ${hisSigns.toLocaleString("en-US")} of them signs`);
+    check("P24 under every entry of Strong's the card draws stand the abbreviations of his own list that stand in his words, with his own meanings, and his own sentences on + and \u00d7 where his renderings carry them", his.length === 0 && hisKeys > 0 && hisSigns > 0 && hisOwn === Object.keys(K.own_words).length + Object.keys(K.own_list).length && hisOwn > 0,
+      his.length ? `${his.length} found wrong: ${first(his, 2)}` : `${hisKeys.toLocaleString("en-US")} said, ${hisSigns.toLocaleString("en-US")} of them signs; his own words beside ${hisOwn} damaged entries`);
     check("P23, P24 no file of the keys failed to come", faults.length === 0, first(faults));
   }
 }

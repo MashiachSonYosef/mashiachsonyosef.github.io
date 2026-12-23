@@ -123,6 +123,7 @@ import { gunzipSync } from "node:zlib";
 // has the dictionaries that rest shut opened for the load (?kinds=open), on the older card, where such a pill stands.
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { zoneUrls, zoneIdOf } from "./zones-on-disk-v1.mjs";
+import { asked, OLDER, KEPT } from "./older-card-v1.mjs";
 import { sha256Of } from "./pinned-v1.mjs";
 import { rulingsPinned } from "./rulings-v1.mjs";
 import { pointerMap } from "./pointer-map-v1.mjs";
@@ -405,7 +406,7 @@ const MAX = 12, MAX_SLASHED = 6, MAX_RULED = 6;
       seen.add(w.k);
       const rows = (store.routesFor(w.k) || []).filter((r) => store.index.m_sources[r[3]]);
       const carried = (x) => x.resolved && store.carriersOf(rows, x.t).some((r) => String(r[3]) === x.m);
-      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling&kinds=open` : u, id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
+      const here = { url: asked(base ? `${base}/zone.html?b=${id}` : u, OLDER, KEPT, { kinds: "open" }), id, label: sec.label, section: si, entry: ei, key: w.k, surface: w.s };
       const plain = plainOnes.length < MAX ? l.find((x) => !x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
       const slash = slashed.length < MAX_SLASHED ? l.find((x) => x.t.includes("/") && carried(x) && !x.resolved.ruled) : null;
       const ruled = ruledOnes.length < MAX_RULED ? l.find((x) => carried(x) && x.resolved.ruled) : null;
@@ -596,7 +597,7 @@ else {
         if (!pr.some((r) => String(r[3]) === x.m) || pr.some((r) => forbidsCut(r[3]) || !isPointer(r, x.t))) return false;
         return store.carriersOf(rows, x.resolved.text).some((r) => !forbidsCut(r[3]) && !isPointer(r, x.resolved.text));
       };
-      const here = { url: base ? `${base}/zone.html?b=${id}&rail=all&card=spelling&kinds=open` : u, id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
+      const here = { url: asked(base ? `${base}/zone.html?b=${id}` : u, OLDER, KEPT, { kinds: "open" }), id, label: sec.label, section: si, entry: ei, key: w.k, placed: Array.isArray(w.pg) && w.pg.length > 0 };
       const ef = wantFold ? l.find(folds13) : null;
       if (ef) { seenF.add(w.k); folds.push({ ...here, e: ef }); }
       const ea = l.find((x) => lineIs(x) && folds13(x));
@@ -732,7 +733,7 @@ else {
       const row = (store.routesFor(w.k) || []).find((r) => !Array.isArray(r[7]) && !Array.isArray(r[8]) && mixedOf.get(w.k).some((l) => l.m_id === String(r[3]) && l.text === String(r[1])));
       if (!row) continue;
       seen.add(w.k);
-      picks.push({ url: base ? `${base}/zone.html?b=${zid}&rail=all&card=spelling&kinds=open` : u, zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
+      picks.push({ url: asked(base ? `${base}/zone.html?b=${zid}` : u, OLDER, KEPT, { kinds: "open" }), zone: zid, label: sec.label, section: si, entry: ei, key: w.k, m: String(row[3]), own: printedForm(routePrinted(row).trim()) });
     }
   }
   const faults = [], judged = [];

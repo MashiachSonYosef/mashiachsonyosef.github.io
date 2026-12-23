@@ -184,6 +184,9 @@ const placeCardOf = (host) => {
   const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", emsp: "\u2003", nbsp: "\u00a0" };
   const printable = (s) => String(s).replace(/\\?&(#x[0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos|emsp|nbsp);/g, (all, r) => (r[0] === "#" ? String.fromCodePoint(r[1] === "x" ? parseInt(r.slice(2), 16) : parseInt(r.slice(1), 10)) : NAMED[r]));
   const tidy = (s) => printable(s).replace(/\s+/g, " ").trim();
+  /** The Lexical Index's gloss without a pointing word whose reference the file does not carry («Joseph. Compare»): the corpus
+   *  lane's `shown` (relay v246). The opened entry keeps the file's gloss as it is. */
+  const indexGloss = (s) => String(s).replace(/\.?\s+(?:Compare|See)(?:\s+also)?\.?\s*$/u, "");
   const he = (s) => el("span", "he", s);
   const rd = (s) => el("span", "rd", s);
   /** A dictionary's running words with the Hebrew among them marked as Hebrew, for a text that arrives after the card is drawn. */
@@ -252,20 +255,24 @@ const placeCardOf = (host) => {
   /** Strong's abbreviations that stand in these words, by his own list, letter for letter: no letter before, no letter or point after. */
   const strongsIn = (t, K) => Object.keys(K.abbreviations).filter((a) => new RegExp(`(?:^|[^\\p{L}\\p{M}])${a.replace(/\./gu, "\\.")}(?![\\p{L}.])`, "u").test(t));
   /** The key of an entry of Strong's: of his meaning (or the derivation that stands in its place), or, whole, of what the
-   *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. */
-  const strongsKey = async (e, part) => {
+   *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. Where the file's
+   *  bytes of the entry are damaged they stay as they are, and his own words stand beside them, quoted from the edition
+   *  that has them (strongs.json own_words, own_list; the corpus lane's relay v246). */
+  const strongsKey = async (e, id, part) => {
     const K = await getFile(`${KEYS}strongs.json`); const said = (f) => (f ? tidy(f.t) : "");
     const nodes = (as) => as.map((a) => el("span", "ab", `${a} = ${K.abbreviations[a].join(", ")}`));
-    const first = strongsIn(said(e.meaning) || said(e.source), K); if (part === "opening") return first.length ? abbrKey(nodes(first)) : null;
+    const first = strongsIn(said(e.meaning) || said(e.source), K); const quoted = (x) => (x ? [el("span", "ab own", `${x.from}: `, ...heRuns(x.t))] : []);
+    if (part === "opening") { const own = quoted((K.own_words || {})[id]); return own.length + first.length ? abbrKey([...own, ...nodes(first)]) : null; }
     const u = e.usage || {}, r = (u.renderings || []).filter((x) => !x.empty);
     const more = strongsIn([said(e.source), ...r.map((x) => tidy(x.t)), said(u.after_list)].join("\n"), K).filter((a) => !first.includes(a));
     const signs = Object.keys(K.signs).filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s));
-    return more.length + signs.length ? abbrKey([...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
+    const list = quoted((K.own_list || {})[id]); if (list.length && !signs.includes("+")) signs.unshift("+");
+    return list.length + more.length + signs.length ? abbrKey([...list, ...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
   };
   /** An entry's key laid into `into` once its files are here; into.dataset.key says «asked», then «here» (a page that reads
    *  the card waits on it). Every other dictionary states no abbreviation of its own, and has none (data/legends/on-the-cards-v1.json). */
   const putKey = (into, key, id, e, part) => {
-    const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, part) : null; if (!ask) return;
+    const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, id, part) : null; if (!ask) return;
     into.dataset.key = "asked"; ask.then((k) => { if (k) into.append(k); }).catch((err) => fault(err.message)).then(() => { into.dataset.key = "here"; });
   };
   const stepsOwn = (tag) => /^H9\d\d\d$/.test(tag);
@@ -490,7 +497,7 @@ const placeCardOf = (host) => {
       },
     },
     openscriptures_lexical_index: {
-      first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(e.def)}»`) : el("span", "gap", "(no gloss)")],
+      first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(indexGloss(e.def))}»`) : el("span", "gap", "(no gloss)")],
       whole: (e) => [kv("word", he(e.w), ` ${e.xlit || ""} ${e.pos || ""}`), e.def !== undefined ? kv("gloss", rd(tidy(e.def))) : null, kv("points to", [e.xref.bdb ? `Brown-Driver-Briggs ${e.xref.bdb}` : "", e.xref.strong ? `Strong's ${e.xref.strong}${e.xref.aug || ""}` : "", e.xref.twot ? `TWOT ${e.xref.twot}` : ""].filter(Boolean).join(" · "))],
     },
     openscriptures_bdb_1906: {
@@ -808,7 +815,7 @@ const placeCardOf = (host) => {
     if (!e) return [];
     if (key === "stepbible_tbesh_gloss") return [e.Gloss];
     if (key === "openscriptures_strongs") return e.meaning && tidy(e.meaning.t) ? [e.meaning.t] : [];
-    if (key === "openscriptures_lexical_index") return e.def !== undefined ? [e.def] : [];
+    if (key === "openscriptures_lexical_index") return e.def !== undefined ? [indexGloss(e.def)] : [];
     if (key === "unfoldingword_uhal") return once((e.senses || []).map(uhalLine).filter(Boolean));
     if (key === "ubs_sdbh_hebrew_v0_9_2") return once((e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).map((m) => ubsLine(ubsMeaning(m).Glosses))).filter(Boolean));
     if (key === "openscriptures_bdb_1906") return [bdbWhole(e)];

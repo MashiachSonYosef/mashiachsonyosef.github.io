@@ -9,7 +9,9 @@
 //   data/legend-keys-v1/bdb.json      the 892 lines as they are shown, and the credit the letter gives them
 //   data/legend-keys-v1/o/<a>.json    the Open Scriptures BDB, by the first part of an entry's id (a.ab.ab: a)
 //   data/legend-keys-v1/u/<nnn>.json  the unabridged BDB, filed as its records are (index.json filed.unabridged_records_a_file)
-//   data/legend-keys-v1/strongs.json  Strong's own list and his words on + and ×, from his page 4 (data/legends/)
+//   data/legend-keys-v1/strongs.json  Strong's own list and his words on + and ×, from his page 4 (data/legends/); and, for
+//                                     the entries whose served text is damaged, his own words as the corpus lane's relay v246
+//                                     quotes them from another edition (the store's strongs_definition and plus)
 //   data/legend-keys-v1/PIN.json      what each is made from, the counts, and the files' own bytes
 //
 // An entry's record is [whole] or [whole, opening]: the items of the whole entry, and of its opening paragraph where that
@@ -75,8 +77,10 @@ const itemsOf = (pieces, doubts) => {
 };
 
 // ---- the rows, and the row each entry is
+const strongsNotes = [];   // [the row's text, its facts]: Strong's rows whose words the lane found damaged
 const rows = new Map(jsonl(FROM.places_in_the_rows[0]).map((r) => [r.slice(0, 4).join("\u0001"), { ps: r[4], ds: r[5], t: null }]));
 for (const f of readdirSync(join(READER, "data", "route-store", "shards")).sort()) for (const [k, rs] of Object.entries(JSON.parse(text(join(READER, "data", "route-store", "shards", f))))) for (const r of rs) {
+  if (r[3] === "M9" && r[10] && (r[10].strongs_definition || r[10].plus)) strongsNotes.push([r[1], r[10]]);
   if (r[3] !== "M5" && r[3] !== "M46") continue;
   const at = [k, r[0], r[3], sha(Buffer.from(r[1], "utf8")).slice(0, 16)].join("\u0001"), row = rows.get(at);
   if (!row) refuse(`the store's row ${at.split("\u0001").join(" ")} is not in relay v247: this is not the store v247 was made over`); row.t = r[1];
@@ -141,6 +145,31 @@ const strongs = {
   abbreviations: Object.fromEntries(S.abbreviations.entries.map((e) => [e.abbreviation === "te ." ? "tech." : e.abbreviation, e.meanings])),
   signs: Object.fromEntries(S.signs.lines.filter((l) => /^[+\u00d7]/u.test(l)).map((l) => [l[0], l.replace(/\*/gu, "")])),
 };
+
+// HIS OWN WORDS WHERE THE SERVED FILE IS DAMAGED (relay v246, section 3; the owner: Strong's own bytes stay as published, with
+// the notes beside them). own_words: the definition as another edition has it, by the entry's number. own_list: his list as
+// that edition has it, only where the card's own record of the entry notes no lost sign (the rest say it line by line).
+const strongsAt = {}, flatOf = (s) => bare(printable(s)).replace(/\.$/u, "");
+for (const f of readdirSync(join(PAGE, "entries", "t")).sort()) Object.assign(strongsAt, JSON.parse(text(join(PAGE, "entries", "t", f))).entries.openscriptures_strongs || {});
+const byWords = (of) => { const m = new Map(); for (const [id, e] of Object.entries(strongsAt)) { const t = of(e); if (!t) continue; const k = flatOf(t); m.set(k, [...(m.get(k) || []), id]); } return m; };
+const byMeaning = byWords((e) => e.meaning && e.meaning.t), byList = byWords((e) => e.usage && e.usage.t);
+const own = { own_words: {}, own_list: {} }, notOnTheCard = new Set(); let noted = 0;
+for (const [t, f] of strongsNotes) {
+  if (f.strongs_definition) {
+    const ids = byMeaning.get(flatOf(t)) || []; if (ids.length !== 1) refuse(`Strong's «${t.slice(0, 60)}» is the meaning of ${ids.length} entries on the card, not one`);
+    own.own_words[ids[0]] = { t: f.strongs_definition.text, from: f.strongs_definition.quoted_from.replace(/ \(M\d+\)$/u, "") };
+  }
+  if (f.plus) {
+    const ids = byList.get(flatOf(t)) || []; if (!ids.length) { notOnTheCard.add(t); continue; }
+    for (const id of ids) {
+      if ((strongsAt[id].usage.renderings || []).some((x) => x.lost_sign_trace || x.lost_sign_trace_inside)) { noted += 1; continue; }
+      own.own_list[id] = { t: f.plus.strongs_list.trim(), from: f.plus.quoted_from.replace(/ \(M\d+\)$/u, "") };
+    }
+  }
+}
+for (const k of Object.keys(own)) strongs[k] = Object.fromEntries(Object.entries(own[k]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+counts.strongs_own_words = Object.keys(own.own_words).length; counts.strongs_own_list = Object.keys(own.own_list).length;
+console.log(`Strong's own words beside ${counts.strongs_own_words} definitions and ${counts.strongs_own_list} lists; ${noted} lists note their lost signs already; ${notOnTheCard.size} list of the store is on no entry of the card`);
 
 rmSync(OUT, { recursive: true, force: true });
 const made = [];

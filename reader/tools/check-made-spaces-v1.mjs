@@ -790,9 +790,9 @@ else {
           if (mine) {
             mine.click();
             await turn(); await turn();
-            const d = hud.querySelector(".d-card .d-body .d-text"), att = hud.querySelector(".d-card .d-foot .att");
+            const d = hud.querySelector(".d-card .d-body .d-text"), card = hud.querySelector(".d-card");
             record = d ? d.textContent : null;
-            credited = att ? att.textContent : null;
+            credited = card && card.dataset.row ? card.dataset.row.split("|")[1] : null;   // the source id of the row shown (the credit names the work by its title, not the store's label)
             cut = !!hud.querySelector(".d-card .d-cut");
           }
           document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -804,8 +804,8 @@ else {
         pills += got.said.length;
         for (const [text] of got.said) if (pick.was.includes(readingKey(text))) faults.push(`${where}: a pill prints «${text.slice(0, 50)}», a reading as it stood before closing`);
         if (!got.found) continue;   // the card opened on a division of the word, where the whole form's rows are a press away
-        // the record shown is the oldest carrier's: judged where the card's own source line names this row's source
-        if (!String(got.credited || "").startsWith(`${pick.source} · `)) continue;
+        // the record shown is the oldest carrier's: judged where the row the card shows is this source's
+        if (got.credited !== pick.m) continue;
         seenOn.push(where); judged[pick.kind] += 1;
         if (got.record !== pick.record) faults.push(`${where}: under «${pick.printed.slice(0, 40)}» the record prints «${String(got.record).slice(0, 60)}», and as printed it is «${pick.record.slice(0, 60)}»`);
         // the reading is the row's whole route as it prints, so the card calls it a piece of its record only where the store marks the row as one

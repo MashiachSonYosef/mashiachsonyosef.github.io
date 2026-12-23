@@ -234,7 +234,7 @@ export const cardsInPage = async ([from, to, perCardMs = 15000]) => {
  *  cards of the stretch of sections asked for. Throws, in words, where a
  *  card could not be read, where the page did not take the state, where it
  *  threw while it drew, or where the walk moved a line or ruled a word. */
-export const readCards = async (browser, base, work, stateName, { from = 0, to = Infinity, batch = 12 } = {}) => {
+export const readCards = async (browser, base, work, stateName, { from = 0, to = Infinity, batch = 12, ask = "" } = {}) => {
   const state = STATES[stateName];
   if (!state) throw new Error(`no such state: ${stateName}`);
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
@@ -244,7 +244,8 @@ export const readCards = async (browser, base, work, stateName, { from = 0, to =
     p.on("pageerror", (e) => errors.push(String(e && e.message)));
     // a kept choice is read only on the rail (?rail=all) since ship 26 (the owner, 29 November 2026: a choice kept on
     // the device moved the line at Leviticus 1:1 word 3), so the lifted state, which keeps its switches lifted, opens there
-    await p.goto(`${base}/zone.html?b=${work}${state.keep ? "&rail=all" : ""}`, { waitUntil: "networkidle" });
+    // (ask: a tabled feature asked for by the address, "&pieces=on&card=spelling", for a law that is about one)
+    await p.goto(`${base}/zone.html?b=${work}${state.keep ? "&rail=all" : ""}${ask}`, { waitUntil: "networkidle" });
     if (state.keep) {
       await p.evaluate((kv) => { for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, v); }, state.keep);
       await p.reload({ waitUntil: "networkidle" });

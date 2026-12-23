@@ -3602,7 +3602,8 @@
   const latticeReady = () => {
     if (!latticePromise) latticePromise = fetchBin(`${BOOK}.lattice`)
       .then(unpackLeaders)
-      .then((s) => { latticeStore = s; window.__latticeStore = s; if (latticeMissed) { latticeMissed = false; setTimeout(() => repaintGlossOrder(), 0); } return s; })
+      .then((s) => { const packed = labelsPacked(); for (const l of (s && s.leads) || []) if (Array.isArray(l) && l[1] && !packed.has(l[1])) sayWhole(l[0]);
+        latticeStore = s; window.__latticeStore = s; if (latticeMissed) { latticeMissed = false; setTimeout(() => repaintGlossOrder(), 0); } return s; })
       .catch((e) => { if (String((e && e.message) || "").startsWith("REFUSED")) { window.__latticeRefused = e.message; console.error(e.message); } else if (!binAbsent(e)) { latticePromise = null; latticeMissed = true; } return null; });
     return latticePromise;
   };
@@ -3634,11 +3635,14 @@
   const ordersReady = () => {
     if (!ordersPromise) ordersPromise = fetchBin(`${BOOK}.orders`)
       .then((s) => { layOrders(s); ordersStore = s; window.__ordersStore = s; return s; })
-      .catch((e) => { if (String((e && e.message) || "").startsWith("REFUSED")) { window.__ordersRefused = e.message; console.error(e.message); } else if (!binAbsent(e)) ordersPromise = null; return null; });
+      .catch((e) => { if (String((e && e.message) || "").startsWith("REFUSED")) { window.__ordersRefused = e.message; console.error(e.message); } else ordersPromise = null; return null; });
     return ordersPromise;
   };
+  let orderBefore = null;   // the order that stood before a witnessed one was pressed: the lines go back to it where the file does not come
+  /** What became of an order pressed, under its row; nothing where it did what it says. */
+  const orderSays = (t) => { const row = document.getElementById("defRow"); let p = document.getElementById("defSays"); if (!row || (!p && !t)) return; if (!p) { p = Object.assign(document.createElement("p"), { id: "defSays", className: "def-says" }); p.setAttribute("role", "status"); row.after(p); } p.textContent = t; p.hidden = !t; };
   // the lines, and the card standing open, drawn again under the columns once they are here, while one of the three stands
-  const ordersThen = () => { if (witnessedStands() && !ordersStore) ordersReady().then((s) => { if (!s || !witnessedStands()) return; applyGlossOrder(defOrder); repaintGlossOrder(); if (!hud.hidden) reopenCardFree(); }); };
+  const ordersThen = () => { if (witnessedStands() && !ordersStore) ordersReady().then((s) => { if (!witnessedStands()) return; if (!s) { if (orderBefore) chooseDefOrder(orderBefore); orderSays(`The witnessed orders did not arrive${orderBefore ? ", and the lines read as they did" : ""}. Press the order again to ask once more.`); return; } applyGlossOrder(defOrder); repaintGlossOrder(); if (!hud.hidden) reopenCardFree(); }); };
   // the fingerprint a store row and a lattice card share: FNV-1a over the
   // UTF-16 code units of "text|source label", eight hex digits — the same
   // function, to the character, as tools/lattice-lib-v1.mjs
@@ -4257,12 +4261,17 @@
   };
   // a file's baked lines (a book's, a commentary's), its order columns and the readings that lead with a source off, each
   // by the sources it is credited to; the call is made again where more columns are laid on a file (idempotent)
+  const headsSaid = new WeakSet();
+  const labelsPacked = () => new Set(Object.entries((index && index.m_sources) || {}).filter(([id]) => packsPieces(id)).map(([, s]) => s.label));
   const wholeWordsOf = (bin) => {
     const say = (t, m) => { if (typeof t === "string" && t.includes("/") && m && Array.isArray(m.by) && m.by.length && !m.by.some(packsPieces)) sayWhole(t); };
     const table = (col, ms) => { for (const k in col || {}) { const m = ms ? ms[k] : null; say(col[k], m); if (m && m.alt) say(m.alt.text, m.alt); if (m && m.alt_by_work) say(m.alt_by_work.text, m.alt_by_work); } };
     if (!bin) return;
     table(bin.gloss, bin.gloss_m);
     for (const o in bin.gloss_orders || {}) table(bin.gloss_orders[o], (bin.gloss_m_orders || {})[o]);
+    // (and the headword a word is filed under, which names its source by the label alone)
+    if (!headsSaid.has(bin)) { headsSaid.add(bin); const packed = labelsPacked();
+      for (const sec of bin.sections || []) for (const w of sec.words || []) if (w && typeof w.hg === "string" && w.hg.includes("/") && w.hm && !packed.has(w.hm.m)) sayWhole(w.hg); }
   };
   const packJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/, "");
   const spanJoin = (t) => { const s = String(t); return SOURCE_WORDS.has(s) || WHOLE_WORDS.has(s) ? s.trim().replace(/\.$/, "") : packJoin(s); };
@@ -4637,6 +4646,9 @@
     const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", emsp: "\u2003", nbsp: "\u00a0" };
     const printable = (s) => String(s).replace(/\\?&(#x[0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos|emsp|nbsp);/g, (all, r) => (r[0] === "#" ? String.fromCodePoint(r[1] === "x" ? parseInt(r.slice(2), 16) : parseInt(r.slice(1), 10)) : NAMED[r]));
     const tidy = (s) => printable(s).replace(/\s+/g, " ").trim();
+    /** The Lexical Index's gloss without a pointing word whose reference the file does not carry («Joseph. Compare»): the corpus
+     *  lane's `shown` (relay v246). The opened entry keeps the file's gloss as it is. */
+    const indexGloss = (s) => String(s).replace(/\.?\s+(?:Compare|See)(?:\s+also)?\.?\s*$/u, "");
     const he = (s) => el("span", "he", s);
     const rd = (s) => el("span", "rd", s);
   /** A dictionary's running words with the Hebrew among them marked as Hebrew, for a text that arrives after the card is drawn. */
@@ -4705,20 +4717,24 @@
     /** Strong's abbreviations that stand in these words, by his own list, letter for letter: no letter before, no letter or point after. */
     const strongsIn = (t, K) => Object.keys(K.abbreviations).filter((a) => new RegExp(`(?:^|[^\\p{L}\\p{M}])${a.replace(/\./gu, "\\.")}(?![\\p{L}.])`, "u").test(t));
     /** The key of an entry of Strong's: of his meaning (or the derivation that stands in its place), or, whole, of what the
-     *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. */
-    const strongsKey = async (e, part) => {
+     *  opened entry adds: his other abbreviations, and his own words on the signs + and \u00d7 of his list. Where the file's
+     *  bytes of the entry are damaged they stay as they are, and his own words stand beside them, quoted from the edition
+     *  that has them (strongs.json own_words, own_list; the corpus lane's relay v246). */
+    const strongsKey = async (e, id, part) => {
       const K = await getFile(`${KEYS}strongs.json`); const said = (f) => (f ? tidy(f.t) : "");
       const nodes = (as) => as.map((a) => el("span", "ab", `${a} = ${K.abbreviations[a].join(", ")}`));
-      const first = strongsIn(said(e.meaning) || said(e.source), K); if (part === "opening") return first.length ? abbrKey(nodes(first)) : null;
+      const first = strongsIn(said(e.meaning) || said(e.source), K); const quoted = (x) => (x ? [el("span", "ab own", `${x.from}: `, ...heRuns(x.t))] : []);
+      if (part === "opening") { const own = quoted((K.own_words || {})[id]); return own.length + first.length ? abbrKey([...own, ...nodes(first)]) : null; }
       const u = e.usage || {}, r = (u.renderings || []).filter((x) => !x.empty);
       const more = strongsIn([said(e.source), ...r.map((x) => tidy(x.t)), said(u.after_list)].join("\n"), K).filter((a) => !first.includes(a));
       const signs = Object.keys(K.signs).filter((s) => r.some((x) => x.sign === s || x.wikisource_sign === s));
-      return more.length + signs.length ? abbrKey([...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
+      const list = quoted((K.own_list || {})[id]); if (list.length && !signs.includes("+")) signs.unshift("+");
+      return list.length + more.length + signs.length ? abbrKey([...list, ...signs.map((s) => el("span", "ab", K.signs[s])), ...nodes(more)]) : null;
     };
     /** An entry's key laid into `into` once its files are here; into.dataset.key says «asked», then «here» (a page that reads
      *  the card waits on it). Every other dictionary states no abbreviation of its own, and has none (data/legends/on-the-cards-v1.json). */
     const putKey = (into, key, id, e, part) => {
-      const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, part) : null; if (!ask) return;
+      const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, id, part) : null; if (!ask) return;
       into.dataset.key = "asked"; ask.then((k) => { if (k) into.append(k); }).catch((err) => fault(err.message)).then(() => { into.dataset.key = "here"; });
     };
     const stepsOwn = (tag) => /^H9\d\d\d$/.test(tag);
@@ -4943,7 +4959,7 @@
         },
       },
       openscriptures_lexical_index: {
-        first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(e.def)}»`) : el("span", "gap", "(no gloss)")],
+        first: (e) => [he(e.w), " ", e.def !== undefined ? rd(`«${tidy(indexGloss(e.def))}»`) : el("span", "gap", "(no gloss)")],
         whole: (e) => [kv("word", he(e.w), ` ${e.xlit || ""} ${e.pos || ""}`), e.def !== undefined ? kv("gloss", rd(tidy(e.def))) : null, kv("points to", [e.xref.bdb ? `Brown-Driver-Briggs ${e.xref.bdb}` : "", e.xref.strong ? `Strong's ${e.xref.strong}${e.xref.aug || ""}` : "", e.xref.twot ? `TWOT ${e.xref.twot}` : ""].filter(Boolean).join(" · "))],
       },
       openscriptures_bdb_1906: {
@@ -5261,7 +5277,7 @@
       if (!e) return [];
       if (key === "stepbible_tbesh_gloss") return [e.Gloss];
       if (key === "openscriptures_strongs") return e.meaning && tidy(e.meaning.t) ? [e.meaning.t] : [];
-      if (key === "openscriptures_lexical_index") return e.def !== undefined ? [e.def] : [];
+      if (key === "openscriptures_lexical_index") return e.def !== undefined ? [indexGloss(e.def)] : [];
       if (key === "unfoldingword_uhal") return once((e.senses || []).map(uhalLine).filter(Boolean));
       if (key === "ubs_sdbh_hebrew_v0_9_2") return once((e.BaseForms || []).flatMap((b) => (b.LEXMeanings || []).map((m) => ubsLine(ubsMeaning(m).Glosses))).filter(Boolean));
       if (key === "openscriptures_bdb_1906") return [bdbWhole(e)];
@@ -7692,6 +7708,18 @@
   // by edition). The index names the work of an edition (m_sources[id].work: Strong's two, BDB's two, STEP's two, UBS's
   // two); a source with none is its key's, the unit its switch turns. tools/gloss-m-v1.mjs carries it under the same name
   const workOf = (id) => { const s = index && index.m_sources ? index.m_sources[id] : null; return (s && (s.work || s.key)) || String(id); };
+  // THE OTHER SOURCES A ROW NAMES AS READING ITS WORDS (the corpus lane's `also`, relay v246: where STEP, MACULA and
+  // STEP's lexicon gave a key the same words, the equal rows were folded into one, and that row names the others). Each is
+  // a witness with no row of its own: here it stands as the row under its own source, with no year, since the year is the
+  // row's source's. Kept, so one row and one source are always the same object
+  const ALSO_ROWS = new WeakMap();
+  const alsoRowsOf = (row) => {
+    const a = (factsOf(row) || {}).also; if (!Array.isArray(a) || !a.length) return [];
+    if (!ALSO_ROWS.has(row)) ALSO_ROWS.set(row, a.map((x) => String(x[0])).filter((id) => id !== String(row[3])).map((id) => { const c = [...row]; c[3] = id; c[4] = "S_NO_SOURCE_YEAR"; const { also: _, ...f } = c[10]; c[10] = f; return c; }));
+    return ALSO_ROWS.get(row).filter((c) => index && index.m_sources && index.m_sources[c[3]] && !sourcesOff.has(c[3]));
+  };
+  /** The rows of a reading, and after them the sources they name that have no row of their own among them. */
+  const withAlso = (rows) => { const has = new Set(rows.map((x) => String(x[3]))); return [...rows, ...rows.flatMap(alsoRowsOf).filter((c) => !has.has(c[3]) && has.add(c[3]))]; };
   // THE READING THAT LEADS WITH THE SOURCES OF A BAKED READING OFF (alt), AND WITH EVERY EDITION OF THEIR WORKS OFF
   // (alt_by_work, baked only where it is another; tools/gloss-m-v1.mjs secondReadings). The one by work wherever every
   // edition of those works is off: the alternate may still have a source on then, and stand further down for the edition
@@ -8723,12 +8751,12 @@
     if (!hits.length) { const h = pool.find((r) => r.text === shownText); if (h) hits.push(h); }
     if (signsPref === "off") hits.push(...pool.filter((r) => !hits.includes(r) && signsOffLine(spanJoin(r.text)) === shownText));
     if (!hits.length) return { ok: false, miss: true, why: "the reading on the page does not match any record in the store" };
-    const own = named ? hits.map((h) => [...h.records].sort(EARLIEST_FIRST).find((r) => r[3] === named.mId)).find(Boolean) : null;
+    const own = named ? hits.map((h) => withAlso([...h.records].sort(EARLIEST_FIRST)).find((r) => r[3] === named.mId)).find(Boolean) : null;
     if (named && !own) {
       const who = index.m_sources[named.mId];
       return { ok: false, miss: true, unnamed: true, why: `the record the line credits for this reading (${who ? who.label : named.mId}) is not among the store's records of it` };
     }
-    const hit = own ? hits.find((h) => h.records.includes(own)) : hits[0];
+    const hit = own ? hits.find((h) => withAlso(h.records).includes(own)) : hits[0];
     const lead = own || leadRecord(hit);
     const mId = lead[3];
     // the lead record's own bytes for this reading: the pool groups readings
@@ -8739,7 +8767,7 @@
     // the reading's other carriers, those the reader has not switched off
     // (one a work, and never the work cited: another edition of it is no further witness, workOf)
     const saidBy = new Set([workOf(mId)]);
-    const also = [...hit.records].sort(EARLIEST_FIRST).filter((r) => r !== lead && !(everySource && sourcesOff.has(r[3])))
+    const also = withAlso([...hit.records].sort(EARLIEST_FIRST)).filter((r) => r !== lead && !(everySource && sourcesOff.has(r[3])))
       .filter((r) => { const w = workOf(r[3]); if (saidBy.has(w)) return false; saidBy.add(w); return true; })
       .map((r) => index.m_sources[r[3]]).filter(Boolean);
     const m = index.m_sources[mId] || {};
@@ -12119,8 +12147,7 @@
       const ms = (index && index.m_sources) || {};
       // (and the sources a row names beside its own, which read the same words here and have no row of their own: the
       // corpus lane's `also`, relay v246, where STEP's, MACULA's and STEP's lexicon's equal rows were folded into one)
-      const also = (g.records || []).flatMap((r) => { const a = (factsOf(r) || {}).also; return Array.isArray(a) ? a.map((x) => String(x[0])) : []; });
-      const names = [...new Set([...(g.records || []).map((r, i) => (ms[r[3]] ? titleOfM(ms[r[3]]) : "") || rs[i].m), ...also.filter((m) => ms[m] && !sourcesOff.has(m)).map((m) => titleOfM(ms[m]))].filter(Boolean))];
+      const names = [...new Set([...(g.records || []).map((r, i) => (ms[r[3]] ? titleOfM(ms[r[3]]) : "") || rs[i].m), ...(g.records || []).flatMap(alsoRowsOf).map((c) => titleOfM(ms[c[3]]))].filter(Boolean))];
       if (names.length) li.append(scEl("span", "sc-from", names.join(" \u00b7 ")));
       const chip = licenseChipFor(rs); if (chip) li.append(chip);
       // (a meaning of UBS's reads its glosses, and its definition stands whole beneath them; several meanings under one
@@ -15336,6 +15363,8 @@
             seen.add(row[3]);
             alsoCarry.push({ row, group: selected, text: recordPrinted(row) });
           }
+          // (and the sources those rows name as reading the same words, where no row of the reading is theirs: withAlso)
+          { const own = new Set(selected.records); for (const row of withAlso([...firstGroup, ...selected.records.filter((x) => !firstGroup.includes(x))])) if (!own.has(row) && !seen.has(row[3]) && firstGroup.some((x) => alsoRowsOf(x).includes(row))) { seen.add(row[3]); alsoCarry.push({ row, group: selected, text: recordPrinted(row) }); } }
           for (const g of pool) {
             if (g === selected) continue;
             for (const row of g.records) {
@@ -19278,13 +19307,14 @@
     {
         // (the row the open card's word opened on under a witnessed order, before and after: below)
         const openKey = hudLayer && hudLayer.word ? hudLayer.word.k : null, rowWas = String(witnessedRow(openKey));
+        if (!witnessedStands()) orderBefore = defOrder;
         defOrder = pos.id;
         try { localStorage.setItem(DEF_KEY, pos.id); } catch { /* the choice still stands on this page */ }
         // the default sources stand only under «the source here»: their pills
         // and their rows on the rail go dark under any other order and light
         // again under it
         rebuildSourceWords(); paintDefaultPills(); dfltRailRows();
-        const gateWas = masorah;
+        const gateWas = masorah; orderSays("");
         for (const x of (document.getElementById("defRow") || { children: [] }).children) {
           const on = x.textContent === pos.lab;
           x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on));
@@ -19296,7 +19326,11 @@
         // word came from the zone's baked column and never moved. It moves now.
         applyGlossOrder(defOrder);
         if (settleDefaultPointing() || masorah !== gateWas) { gateMoved(); railSay(); ordersThen(); return; }
+        const openSaid = () => { const g = activeEl && activeEl.querySelector ? activeEl.querySelector(":scope > .g") : null; return g ? g.textContent : null; }, saidWas = openSaid();
         repaintGlossOrder();
+        // (a card whose word's line moved opens again on the new line: redrawn alone, it kept the pill of the order before
+        // pressed. A line the reader ruled does not move, and its card is only drawn again)
+        const followLine = (was) => { if (activeEl && hudLayer && openSaid() !== was) reopenCard(); else if (redrawReadings) redrawReadings(); };
         // and the word standing open re-answers without closing; one the
         // default source answered, or answers now, is built again under the
         // order, as the card opened there is (its made pills, labels and
@@ -19304,13 +19338,13 @@
         // one whose card opened, or opens now, on the entry an old source
         // witnesses (witnessedRow), which stands behind no line
         if (activeEl && hudLayer && (((defaultAt(hudLayer.word) || dfltHeldLine(hudLayer.word) || {}).text || null) !== hudLayer.d || String(witnessedRow(openKey)) !== rowWas)) reopenCard();
-        else if (redrawReadings) redrawReadings();
+        else followLine(saidWas);
         railSay();
         // a lattice order fetches its sidecar the first time it is chosen,
         // then the line and the card move again with what it says
         // (and a witnessed order its own, the same way: ordersThen)
         ordersThen();
-        if (pos.needs === "lattice" && !latticeStore) latticeReady().then((s) => { if (!s || defOrder !== pos.id) return; repaintGlossOrder(); if (redrawReadings) redrawReadings(); });
+        if (pos.needs === "lattice" && !latticeStore) latticeReady().then((s) => { if (!s || defOrder !== pos.id) return; const was = openSaid(); repaintGlossOrder(); followLine(was); });
     }
   };
   // a source pressed under another order sets «the source here» first (chooseDefault)

@@ -358,7 +358,7 @@ if (NODE_ONLY) { console.log(bad ? `\n${bad} FAILED` : "\nall checks passed (the
         const x = list.find((y) => y.place.place === r.place);
         if (!x) { faults.push(`${book} ${r.place}: the named place is not laid`); continue; }
         let cards = null;
-        try { cards = await readCards(browser, tree.base, book, "rest", { from: x.found.si, to: x.found.si + 1 }); } catch (e) { faults.push(`${book} ${r.place}: ${String(e.message || e).split("\n")[0].slice(0, 160)}`); continue; }
+        try { cards = await readCards(browser, tree.base, book, "rest", { from: x.found.si, to: x.found.si + 1, ask: "&pieces=on&card=spelling" }); } catch (e) { faults.push(`${book} ${r.place}: ${String(e.message || e).split("\n")[0].slice(0, 160)}`); continue; }
         const card = ((cards.sections[0] || {}).cards || []).find((c) => c.e === x.found.at);
         if (!card) { faults.push(`${book} ${r.place}: no card was read for the word`); continue; }
         const want = drawn(x.place), pcs = x.place.pieces, parts = want.split(" + ");

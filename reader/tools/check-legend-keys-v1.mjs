@@ -20,6 +20,8 @@
 //   K5  every key held back is one the lane's rule gives, at its place, and the unabridged edition writes the word out as
 //       the record quotes it; none of them is printed
 //   K6  strongs.json is his own list and his own two sentences, as his legend quotes his page 4
+//   K8  and his own words stand in it for each entry whose served text the store's facts call damaged (strongs_definition, on
+//       every row of the Open Scriptures file; plus, where the card's record of the entry notes no lost sign), as the fact quotes them
 //   K7  every source the place card draws is named in data/legends/on-the-cards-v1.json with a legend that is here, and a
 //       source said to name nothing has the reason beside it
 //
@@ -143,6 +145,27 @@ const LIST = json(join(LANE, "bdb-abbreviations-v1.json")).lines, B = JSON.parse
   for (const s of ["+", "\u00d7"]) if (!F.signs.lines.some((l) => l.startsWith(`${s} `) && l.split("*").join("") === K.signs[s])) wrong.push(`${s} is not said by his own sentence`);
   if (Object.keys(K.signs).length !== 2) wrong.push("signs beside + and \u00d7");
   check("K6 Strong's key is his own list and his own sentences on + and \u00d7", wrong.length === 0 && mended === 1, some(wrong) || `${his.length} abbreviations; one the scan lost two letters of («te .») read by its meanings as «tech.»`);
+}
+// ---- K8
+{
+  const wrong = [], K = JSON.parse(served.get("strongs.json")), E = {}, squeeze = (s) => String(s).split("&quot;").join('"').replace(/\s/gu, "").replace(/\.$/u, "");
+  const zipped = (p) => { const b = readFileSync(p); return JSON.parse((b[0] === 31 ? gunzipSync(b) : b).toString("utf8")); };
+  for (const f of readdirSync(join(PAGE, "entries", "t"))) Object.assign(E, zipped(join(PAGE, "entries", "t", f)).entries.openscriptures_strongs || {});
+  const words = {}, list = {}, dir = join(DATA, "route-store", "shards"); let facts = 0;
+  for (const f of readdirSync(dir)) for (const rs of Object.values(zipped(join(dir, f)))) for (const r of rs) if (r[3] === "M9" && r[10]) {
+    if (r[10].strongs_definition) { facts += 1; words[squeeze(r[1])] = r[10].strongs_definition; }
+    if (r[10].plus) { facts += 1; list[squeeze(r[1])] = r[10].plus; }
+  }
+  const told = (id, kept, from, text) => { if (!kept) wrong.push(`${id} is damaged and nothing is said`); else if (kept.t !== text || !from.startsWith(kept.from)) wrong.push(`${id}: \u00ab${kept.t.slice(0, 60)}\u00bb is not the fact's`); };
+  let w = 0, l = 0;
+  for (const [id, e] of Object.entries(E)) {
+    const a = e.meaning && words[squeeze(e.meaning.t)], b = e.usage && list[squeeze(e.usage.t)], noted = !!(e.usage && (e.usage.renderings || []).some((x) => x.lost_sign_trace || x.lost_sign_trace_inside));
+    if (a) { w += 1; told(id, K.own_words[id], a.quoted_from, a.text); } else if (K.own_words[id]) wrong.push(`${id} has words for no fact`);
+    if (b && !noted) { l += 1; told(id, K.own_list[id], b.quoted_from, b.strongs_list.trim()); } else if (K.own_list[id]) wrong.push(`${id} has a list for no fact`);
+  }
+  if (w !== Object.keys(K.own_words).length || l !== Object.keys(K.own_list).length) wrong.push("an entry that is not on the card");
+  if (new Set(Object.values(words).map((x) => x.text)).size !== w) wrong.push(`${w} entries for ${new Set(Object.values(words).map((x) => x.text)).size} texts`);
+  check("K8 Strong's own words are kept for every entry of the card whose served text is damaged, and for no other", wrong.length === 0 && w > 0 && l > 0, some(wrong) || `${w} definitions and ${l} lists, of ${facts} facts of the store`);
 }
 // ---- K7
 {
