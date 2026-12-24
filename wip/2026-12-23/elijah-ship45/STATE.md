@@ -50,3 +50,11 @@
 - 23 Dec ~23:1x UTC: all code of ship 46 is on branch ship46 (wip commits). v46/both46.sh: round46.sh translit,lines,chain,titles,door then suite48.sh (three lanes; state v46/suite.state; RESUME=1 bash v46/suite48.sh). Then lawdiff suite47 vs suite48, squash to one commit, push-46. New check: check-older-card-says-v1. For ship 47: BDB's key on the older card and the run card.
 - Ship 46 PUSHED 23:51 UTC 23 Dec: main 310dcbee6f; suite48 217 checks, all green but nothing-unlanded (true until the push) and a header line since fixed. NEXT ship 47: BDB key on the older card and the run card.
 - Ship 47 (01:xx UTC 24 Dec): code done on branch ship47 in S/s47 (wip commits on 310dcbee6f); v47/both47.sh running (round, then suite49 in three lanes; state v47/suite.state; RESUME=1 bash v47/suite49.sh). Then lawdiff suite48 vs suite49, cards.mjs, squash onto 310dcbee6f, push script as v46/push-46.sh.
+
+## Ship 47 LIVE 24 Dec: main 6c9acac6ab, gh-pages bd313bfca1; Pages and live check passed
+- suite49: 216 of 217, the one red (nothing-unlanded) green after the push. S/s47 is now the live tree; live card record S/v47/cards-47.json.
+- "the record, whole" comes and goes by 3 px between loads, on ship 46 as on 47 (S/v47/foot.mjs). Leftover: a key that arrives after the clip check can overflow the box with no button until the next press (it still scrolls); redo the clip check in keyUnder when the key lands.
+- The owner on wording: we keep flipping verbiage. Say «legend» for the abbreviation key; «the English under the words» of the commentaries for the lines. Never «commentary lines» or «key».
+- The owner wants an opened R pill to show only its own dictionary's legend: that is how it stands.
+- Still open: STEP first for the English under the words in the commentaries (switch is on).
+- Next: Masoretic card waits on a source from Moses.
