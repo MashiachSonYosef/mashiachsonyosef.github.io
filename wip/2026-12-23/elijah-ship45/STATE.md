@@ -120,3 +120,12 @@
 - 10:4x: SHIP 51 in s51 (branch ship51 on f8bfcf80f0): place kept (heard-at.<book>), Save link; v51/both51.sh running as a tool background task (suite53; RESUME=1 bash v51/suite53.sh). Then compare suite52 vs suite53, squash, push.
 - 12:3x: publish.py drops chapter .webm of whole books (Pages 1 GB). suite53: compspan-coverage timed out at 1500 s under load, rerun alone at the end.
 - SHIP 51 pushed a993693c9e97fb0485fd79edcd004ffc767aa350, gh-pages fed27b4ab08625891238f5e232009f798dcbd090
+- 13:5x: publish.py keeps chapter files 4 h after a book is whole (open pages). Workflow wf_df2e587a-979 'before-the-drive' (3 looks + 3 checks, read-only) running; ultracode was on for that turn, the owner: dont go crazy.
+- 14:1x UTC, after the review (full findings: tasks/wmylfwwqy.output; workflow wf_df2e587a-979): texts of the 26 books not begun rewritten (questions, «In deed», breaths; old in voice/text-old), read_all.py aloud() for the ear alone (Jobe, masc/fem, plurals, sp→so; takes effect when workers restart), publish.py (no gaps, chapter files 7 h), push.sh (real exit code, retried), upload.sh (flock, a second waits). RELAUNCH RULE: start a standby keep.sh and upload.sh about 100 min after the last start; no pkill. The Aramaic «peoples the» is the page's own order: left. When the last book is up: touch voice/stop.
+- NEXT ship 52 (tree s52 on a993693c9e): player-1..8 + the list asked for again.
+- 14:2x: ship 52 code committed as wip in s52 (check-hear H1-H15 pass; real Genesis with the signal cut comes back by itself). A single reader is over the diff (task wd45oxti2). THEN: bash v52/both52.sh as a tool background task (suite54; RESUME=1 bash v52/suite54.sh), lawdiff suite53/suite54, the slow check press-paints alone (22 min), commit-52, push (BASE a993693c9e97fb0485fd79edcd004ffc767aa350).
+- keep.sh started 14:05:35, upload.sh 14:10: standby of both at ~15:45.
+- 14:3x: second reader's six fixed (a3.py), H16; both52.sh started.
+- 15:30: standby keep.sh and upload.sh started (limit 17:30); the first pair ends 16:05/16:10. 32 h up, 14 whole.
+- SHIP 52 pushed ce6bf9f2a9ace8ea8ef37a0339c4d8cf638e838c, gh-pages e37cf5ee74b4741afd92fc4359897d59eac41a72
+- 16:45: standby pair started (limit ~18:45); running pair ends 17:30.
