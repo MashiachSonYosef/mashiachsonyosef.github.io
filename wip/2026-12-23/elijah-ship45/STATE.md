@@ -58,3 +58,9 @@
 - The owner wants an opened R pill to show only its own dictionary's legend: that is how it stands.
 - Still open: STEP first for the English under the words in the commentaries (switch is on).
 - Next: Masoretic card waits on a source from Moses.
+
+## Ship 48 (24 Dec ~02:4x UTC): tree S/s48, branch ship48 on 6c9acac6ab, work in S/v48
+- The owner said yes to both: (1) the stand-alone [the] (the handwritten table's) in SILVER (bronze weighed, then «actually silver does look fine to me»); [the one], [is] stay blue. (2) Targum words that read a Hebrew homograph («I beg you» for I): STEP's Aramaic word of the Bible by its brief lexicon answers before STEP's Hebrew one where it has as many places. 70 readings, 990 words. (3) leftover of 47: the whole-record button asked again when the legend lands.
+- v48/both48.sh running: commentaries, round (records,translit,lines,chain,titles,door), suite50. Then lawdiff suite49 vs suite50, cards.mjs vs v47/cards-47.json, squash onto 6c9acac6ab, push script from v47/push-47.sh, tell the owner.
+- STEP's reader, found in github.com/STEPBible/step: under the Hebrew it prints a chosen Bible (ESV) word by word, gaps filled with [its lexicon's gloss] in gray; its guide animation of Genesis 1 shows «[the] | the heavens». stepbible.org itself is blocked here.
+- The site serves behind ?commentary=on the Targum on 20 books and Ibn Ezra on Zechariah; no Rashi. The owner thinks the next book after the 39 may be a commentary rather than Tikkunei Zohar («its like a bridge almost, new hebrew about old»). Measured: 83% of Ibn Ezra on Zechariah's 6,441 words are spelled as a word of the Tanakh; the Targums 43% (27% as Bible Aramaic).
