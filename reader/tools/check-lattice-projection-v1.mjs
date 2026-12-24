@@ -424,10 +424,14 @@ for (const { slug, z, t } of layered) {
       }
       if (!Array.isArray(r.f)) { notTheRow += 1; continue; }   // counted over another store than the one served: no row can be told its card
       const fps = rows.map((row) => fnv1a(`${row[1]}|${labelOfRow(row)}`));
-      const at = new Map(fps.map((fp, n) => [fp, rows[n]])), has = new Set(r.f);
+      // two rows of one source may say the same words (Kaikki's two nouns «hole» under one spelling, pointed two ways): the
+      // print they share names both, so the first card of it is held to the first of them and the next to the next
+      const at = new Map(), nth = new Map(), has = new Set(r.f);
+      fps.forEach((fp, n) => { if (!at.has(fp)) at.set(fp, []); at.get(fp).push(rows[n]); });
+      const rowOf = (fp) => { const same = at.get(fp); if (!same) return null; const k = nth.get(fp) || 0; nth.set(fp, k + 1); return same[Math.min(k, same.length - 1)]; };
       if (r.f.some((fp) => fp && !at.has(fp))) notTheRow += 1;
       noRow += r.f.filter((fp) => !fp).length; left += fps.filter((fp) => !has.has(fp)).length; joinHits += fps.filter((fp) => has.has(fp)).length;
-      rowOfCard.set(k, r.f.map((fp) => at.get(fp) || null));
+      rowOfCard.set(k, r.f.map(rowOf));
     }
     rowsLeft += left;
     if (notTheRow) note(l5, `${slug}: the cards under ${notTheRow} key(s) are not the store's rows${sameStore ? ", in their order" : ""}`);

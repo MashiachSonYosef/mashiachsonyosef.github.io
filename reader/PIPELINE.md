@@ -276,6 +276,13 @@
 > entries, and the answer says that it stands in one. A meaning of
 > unfoldingWord's whose entry opens with another word (`bdb_word`) stands
 > behind the glosses too. None of this adds a step to the round.
+> THE MASORETIC CARD (ship 49, 24 December 2026; masoretic-card-rule-v1):
+> `tools/bake-masoretic-card-v1.mjs --marks <relay v234 marks-v1.2>` writes
+> `data/masoretic-card-v1/`: for every mark on every word, its entry in Gesenius'
+> Hebrew Grammar (relay v254, kept in `data/masoretic-names/`), picked by the
+> book, the mark's class and its place. It reads the zones' words and is run
+> again only when those move; no step of the round runs it.
+> `tools/check-masoretic-card-v1.mjs` holds it.
 > A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE
 > (language-lead-rule-v1, 23 December 2026): `tools/bake-step-most-read-v1.mjs`,
 > in the round's zones step before the commentaries' lines are read again,

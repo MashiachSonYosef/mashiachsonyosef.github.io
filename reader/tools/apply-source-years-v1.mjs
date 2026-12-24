@@ -200,7 +200,9 @@ index.source_years = {
   totals: recount ? priorSY.totals : totals,
 };
 index.counts = { ...(index.counts || {}), shard_bytes_total: shardBytes };
-if (now !== was) { index.store_version = now; index.store_version_history = [...(index.store_version_history || []), { was, now, why: RULE_ID, on }]; }
+if (now !== was) { index.store_version = now; index.store_version_history = [...(index.store_version_history || []), { was, now, why: RULE_ID, on }];
+  // a year moves no row and no word, so the count of the whole units the index held of the store before is of this one too
+  const u = (index.ledgers || {}).whole_units; if (u && u.counted_at_store_version === was) u.counted_at_store_version = now; }
 writeFileSync(join(STORE, "index.json"), JSON.stringify(index, null, 1));
 if (spanIndex) {
   const priorSpan = spanIndex.source_years || null;

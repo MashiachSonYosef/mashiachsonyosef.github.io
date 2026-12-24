@@ -24,7 +24,7 @@
 //       books elsewhere, STEP's English where the owner quoted it, and the other
 //       book's place where he named it, as the index has them
 //   B1  the box: four checkboxes in one box of the row, Word, Concordance,
-//       Experimental, Masoretic, in that order; Masoretic not pressable; the
+//       Experimental, Masoretic, in that order, Word alone checked; the
 //       Menu holds the same four
 //   B2  a fresh visit: Word alone checked, nothing kept on the device; a word
 //       pressed opens its card alone, no other sheet, and the index is not
@@ -196,8 +196,8 @@ const box = await v1.p.evaluate(() => ({
   kept: Object.keys(localStorage).filter((k) => /card/u.test(k)),
 }));
 const FOUR = [["cardsWord", "Word"], ["cardsConc", "Concordance"], ["cardsExp", "Experimental"], ["cardsMas", "Masoretic"]];
-check("B1  the box: four checkboxes in one box of the row, Word, Concordance, Experimental, Masoretic, in that order; Masoretic not pressable; the Menu holds the four",
-  box.row.length === 4 && FOUR.every(([id, name], i) => box.row[i].id === id && box.row[i].name === name && box.row[i].box) && box.row[3].disabled && FOUR.every(([id]) => box.menu.includes(id)),
+check("B1  the box: four checkboxes in one box of the row, Word, Concordance, Experimental, Masoretic, in that order, the last three unchecked and pressable; the Menu holds the four",
+  box.row.length === 4 && FOUR.every(([id, name], i) => box.row[i].id === id && box.row[i].name === name && box.row[i].box) && [1, 2, 3].every((i) => !box.row[i].on && !box.row[i].disabled) && FOUR.every(([id]) => box.menu.includes(id)),
   `row: ${box.row.map((x) => `${x.name}${x.disabled ? " (not pressable)" : ""}`).join(" · ")} · Menu ${FOUR.filter(([id]) => box.menu.includes(id)).length} of 4`);
 await v1.p.evaluate(() => { const m = document.getElementById("menuPick"); if (m && !m.hidden) document.getElementById("navMenu").click(); window.scrollTo(0, 0); }); await v1.p.waitForTimeout(400);
 await pressThird(v1.p);
