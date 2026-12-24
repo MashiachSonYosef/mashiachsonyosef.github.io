@@ -9,7 +9,8 @@
 //   L3  each lead is the zone's line, a reading a store row under its key gives, credited to a source that gives it, and
 //       never a whole entry
 //   L4  each lead is the rule's: in an Aramaic work the first of STEP's Aramaic readings the store has, else a dictionary of
-//       Aramaic's, else STEP's Hebrew one; in a Hebrew work STEP's Hebrew one; and a key with such a reading leads with it
+//       Aramaic's, else STEP's for the Aramaic word its brief lexicon spells so where that word has as many places as the
+//       letters have in Hebrew, else STEP's Hebrew one; in a Hebrew work STEP's Hebrew one; and a key with such a reading leads with it
 // Run: node tools/check-language-leads-v1.mjs [--zones <dir>]
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -25,11 +26,13 @@ const stands = existsSync("data/commentary-lead-v1.json") && JSON.parse(readFile
 const files = readdirSync(ZONES).filter((f) => f.endsWith(".commentary.bin") && !f.startsWith("fixture-")).sort(), Z = new Map(files.map((f) => [f, gz(join(ZONES, f))]));
 const keys = new Set([...Z.values()].flatMap((z) => Object.keys(z.gloss || {})));
 // L1
-const tally = { a: {}, h: {} };
+const tally = { a: {}, h: {} }, byNumber = { a: {}, h: {} };
+const bare = (n) => { const d = String(n).replace(/^H0*/u, "").replace(/[A-Za-z]$/u, ""); return /^\d+$/u.test(d) && Number(d) < 9000 ? `H${d}` : null; };
 for (const b of zonesServed("data/zones")) {
   const dir = `data/place-answers-v1/page/${b}`; if (!existsSync(dir)) continue;
   const secs = Object.fromEntries((gz(`data/zones/${b}.bin`).sections || []).map((s) => [s.label, s.words]));
   for (const f of readdirSync(dir)) for (const v of Object.values(gz(join(dir, f)).verses)) for (const e of v.e || []) for (const x of e.f || []) {
+    if (x.t && x.t.p && x.t.w === 1) for (const [p, n, main] of x.t.p) if (main === 1 && bare(n)) { const m = (byNumber[x.t.lg === "a" ? "a" : "h"][bare(n)] ||= {}); m[p.trim()] = (m[p.trim()] || 0) + 1; }
     const t = x.t, k = t && t.p && t.w === 1 && ((secs[v.l] || [])[e.i] || {}).k; if (!k || !keys.has(k)) continue;
     const say = t.p.map(([p]) => p).join("/"), at = (tally[t.lg === "a" ? "a" : "h"][k] ||= {}); at[say] = (at[say] || 0) + 1;
   }
@@ -37,7 +40,10 @@ for (const b of zonesServed("data/zones")) {
 const best = (o) => Object.keys(o).sort((a, b) => o[b] - o[a] || (a < b ? -1 : 1)).slice(0, 4);
 const kept = gz("data/step-most-read-v1.json.gz"), off = [];
 for (const [mine, theirs] of [[tally.a, kept.aramaic], [tally.h, kept.hebrew]]) for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) if (JSON.stringify(best(mine[k] || {})) !== JSON.stringify(theirs[k] || [])) off.push(k);
-check("L1  the counts are what the places say, Aramaic apart from Hebrew, most often first", !off.length, off.length ? few(off) : `${nf(Object.keys(tally.a).length)} Aramaic keys and ${nf(Object.keys(tally.h).length)} Hebrew`);
+const all = (o) => Object.values(o || {}).reduce((x, y) => x + y, 0), aramaicWords = Object.keys(byNumber.a).filter((n) => all(byNumber.a[n]) > all(byNumber.h[n]));
+for (const n of new Set([...aramaicWords, ...Object.keys(kept.aramaic_words)])) { const w = kept.aramaic_words[n]; if (!w || !aramaicWords.includes(n) || w.places !== all(byNumber.a[n]) || JSON.stringify(w.reads) !== JSON.stringify(best(byNumber.a[n]))) off.push(n); }
+for (const k of new Set([...Object.keys(tally.h), ...Object.keys(kept.hebrew_places)])) if (all(tally.h[k]) !== kept.hebrew_places[k]) off.push(`${k}'s Hebrew places`);
+check("L1  the counts are what the places say, Aramaic apart from Hebrew, most often first", !off.length, off.length ? few(off) : `${nf(Object.keys(tally.a).length)} Aramaic keys and ${nf(Object.keys(tally.h).length)} Hebrew, ${nf(aramaicWords.length)} Aramaic words`);
 // L2
 const l2 = files.filter((f) => !!Z.get(f).gloss_lead !== stands).map((f) => `${f} ${Z.get(f).gloss_lead ? "carries leads" : "carries none"}`);
 for (const f of readdirSync(ZONES).filter((x) => x.endsWith(".bin") && !isSidecar(x) && !x.startsWith("fixture-"))) if (gz(join(ZONES, f)).gloss_lead) l2.push(`${f}, a book, carries leads`);
@@ -59,12 +65,16 @@ if (stands) {
       if (z.gloss[k] !== t) l3.push(`${f} ${k}: the lead is «${t}» and the line «${z.gloss[k]}»`);
       else if (!by.length || !(m.by || []).length || !m.by.every((id) => by.some((r) => String(r[3]) === id))) l3.push(`${f} ${k}: «${t}» is credited to ${(m.by || []).join(" ") || "nobody"}, and ${[...new Set(by.map((r) => r[3]))].join(" ") || "no row"} gives it`);
       else if (by.every(isEntryRow)) l3.push(`${f} ${k}: «${t.slice(0, 40)}» is a whole entry`);
+      // STEP's Aramaic word of the Bible for these letters, by its brief lexicon, counted here again
+      const nums = (r) => ((r[10] || {}).n || []).map(bare), words2 = aramaic ? rows.filter((r) => (S[r[3]] || {}).key === "stepbible_tbesh_gloss" && !isEntryRow(r)).flatMap(nums).filter((x) => aramaicWords.includes(x)) : [];
+      const word = words2.sort((x, y) => all(byNumber.a[y]) - all(byNumber.a[x]) || (x < y ? -1 : 1))[0], wins = word && all(byNumber.a[word]) >= all(tally.h[k]);
+      const w = !!wins && by.some((r) => nums(r).includes(word)) && (best(byNumber.a[word]).some((x) => readingKey(x) === readingKey(t)) || by.some((r) => (S[r[3]] || {}).key === "stepbible_tbesh_gloss"));
       const dict = aramaic && by.some((r) => aram.includes(String(r[3])));
-      if (a ? readingKey(t) !== readingKey(a) : !(dict || (h && readingKey(t) === readingKey(h)))) l4.push(`${f} ${k}: the line leads with «${t}», and the rule with «${a || h || "none"}»`);
+      if (a ? readingKey(t) !== readingKey(a) : !(dict || (wins ? w : h && readingKey(t) === readingKey(h)))) l4.push(`${f} ${k}: the line leads with «${t}», and the rule with «${a || h || "none"}»`);
     }
     for (const u of Object.values(z.units || {})) for (const e of Object.values(u).flat()) for (const w of e.words || []) if (w.k && lead[w.k]) words += 1;
   }
   check("L3  each lead is the line, a gloss a store row gives under its key, credited to who gives it", n > 0 && !l3.length, l3.length ? few(l3) : `${nf(n)} leads over ${nf(words)} words`);
-  check("L4  each lead is the rule's: STEP's reading in the work's own language, a dictionary of Aramaic's, or STEP's Hebrew one", !l4.length, l4.length ? few(l4) : "every key asked");
+  check("L4  each lead is the rule's: STEP's reading in the work's own language, a dictionary of Aramaic's, its Aramaic word of the Bible, or STEP's Hebrew one", !l4.length, l4.length ? few(l4) : "every key asked");
 }
 console.log(bad ? `\n${bad} FAILED` : "\nall checks passed"); process.exit(bad ? 1 : 0);

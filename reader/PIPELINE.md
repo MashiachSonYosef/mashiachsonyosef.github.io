@@ -283,7 +283,10 @@
 > Aramaic apart from Hebrew by STEP's own mark (step-most-read-v1, gzipped, in `data`);
 > `tools/regloss-zone.mjs` lays the leads (`tools/language-leads-v1.mjs`) and
 > lists them (`gloss_lead`); `tools/check-language-leads-v1.mjs` counts both
-> again. `data/commentary-lead-v1.json` says whether the rule stands.
+> again. Where neither STEP nor a dictionary of Aramaic reads a Targum's letters,
+> the Aramaic word of the Bible that STEP's brief lexicon spells so answers before
+> STEP's Hebrew reading of them, if it has as many places (24 December 2026).
+> `data/commentary-lead-v1.json` says whether the rule stands.
 > Ship 5 (calls 7, 4 and 3 of the corpus lane's relay v189 and question 12,
 > as the lead landed them on 15 November 2026) adds no step to the round.
 > On the books the record holds, Strong's sign follows:

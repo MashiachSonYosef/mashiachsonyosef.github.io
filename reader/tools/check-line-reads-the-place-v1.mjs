@@ -34,6 +34,7 @@
 //       line): no line reads the place any more where oldest
 //       first reads otherwise, and every such line is the baked one
 //   P6  back at "oldest first", every such line is the baked one again
+//   P7  «[the]», the handwritten table's reading at an object marker, is in the silver, and no other English is
 //
 // Run: node tools/check-line-reads-the-place-v1.mjs [url]
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -119,6 +120,12 @@ const ready = async (p, url = URL) => {
   const off = out.filter((x) => x.line !== x.place && x.line !== handed(x.place));
   check("P2  every single word carrying the pieces prints exactly them on its line", out.length > 0 && off.length === 0,
     `${out.length.toLocaleString()} words in ${judged} sections (${skipped} not lined up)${off.length ? ` · ${off.length} differ, e.g. ${off.slice(0, 3).map((x) => `${x.k}: "${x.line}" not "${x.place}"`).join(" | ")}` : ""}`);
+
+  // P7 · the table's reading wears the silver, and no other English does (the owner, 24 December 2026)
+  const ink = await p.evaluate(() => { const i = document.createElement("i"); document.body.append(i); const as = (v) => { i.style.color = v; return getComputedStyle(i).color; }; const silver = as("var(--silver)"), r = { silver: 0, other: 0, off: [] };
+    for (const e of document.querySelectorAll("section.seg .he-text .wb > .g, section.seg .he-text .g-pc, section.seg .he-text .g-part")) { const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").trim(); if (!t) continue; const is = getComputedStyle(e).color === silver;
+      if (is === (t === "[the]")) r[is ? "silver" : "other"] += 1; else r.off.push(`«${t}» ${is ? "in silver" : "not in silver"}`); } i.remove(); return r; });
+  check("P7  «[the]» at an object marker is in silver wherever it is laid, and no other English is", licensedOnly || (ink.silver > 0 && ink.other > 0 && !ink.off.length), ink.off.length ? `${ink.off.length} · ${ink.off.slice(0, 3).join(" | ")}` : `${ink.silver} in silver, ${ink.other.toLocaleString()} in the reading's blue`);
 
   // P3 · the cards, on the first glossed words
   const wbs = await p.$$("section.seg .he-text .wb:has(.g:not(.bare))");
