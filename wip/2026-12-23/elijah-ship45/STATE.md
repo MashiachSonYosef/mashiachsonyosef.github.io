@@ -117,3 +117,6 @@
 - 08:05: container restarts when only DETACHED jobs run (07:46-08:04 lost). Run keep.sh, upload.sh, both50.sh as TOOL background tasks (2 h limit, then start again). first=joshua. both50 waits until Joshua is up.
 - 10:3x UTC SHIP 50 PUSHED (commit f8bfcf80f0); wait Pages + live check.
 - SHIP 50 LIVE main f8bfcf80f0, gh-pages e105c3fb01 (see task output). Next: rest of recordings; then Hebrew (Michael), fingerprints on the chain, her voice for changed words.
+- 10:4x: SHIP 51 in s51 (branch ship51 on f8bfcf80f0): place kept (heard-at.<book>), Save link; v51/both51.sh running as a tool background task (suite53; RESUME=1 bash v51/suite53.sh). Then compare suite52 vs suite53, squash, push.
+- 12:3x: publish.py drops chapter .webm of whole books (Pages 1 GB). suite53: compspan-coverage timed out at 1500 s under load, rerun alone at the end.
+- SHIP 51 pushed a993693c9e97fb0485fd79edcd004ffc767aa350, gh-pages fed27b4ab08625891238f5e232009f798dcbd090
