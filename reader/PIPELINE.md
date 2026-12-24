@@ -514,6 +514,11 @@
 > another, so a round that retexts a BDB row needs the lane's list again
 > (`tools/check-legend-keys-v1.mjs`). `data/legends/on-the-cards-v1.json` says
 > which source names what, and why the others name nothing.
+> The older card, which commentary words open, prints a row of the store whole and
+> has the same keys (ship 47): BDB's from `data/legend-keys-v1/r/`, by the row's
+> number under its key; Strong's by the letters in his words; UBS's where one
+> meaning of the card's file has the row's very definition and glosses, never by
+> UBS's number, since the two releases number their meanings apart.
 > The witnessed orders ride beside the zone (ship 45, 23 December 2026).
 > `data/witnessed-orders-whole-v1.3/` holds the corpus lane's orders v1.3
 > (relay v249), each entry by the row of the store it names
