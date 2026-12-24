@@ -1,0 +1,55 @@
+<title>Reading voices</title>
+<meta name="claude:search" content="Audition page for an audiobook reader: Genesis 1:1–3 read aloud in English and in Hebrew by several synthetic female voices. Tap a name to play, drag the bar to move through the reading, tap another to compare. Warm linen page with blue English and red Hebrew.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Frank+Ruhl+Libre:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8dcc2,#1b1711);--cell:light-dark(#dccdab,#2a241a);--ink:light-dark(#3a2d1d,#e8dcc2);--soft:light-dark(#5f4c35,#bba988);--en:light-dark(#1f4f82,#8fbbe8);--he:light-dark(#a01c2c,#f08a90);--line:light-dark(#7f6044,#8e7252)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 'Source Serif 4',Georgia,serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding-block:28px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px}h2{margin:0 0 12px;font-size:24px}
+p{margin:0 0 12px;max-width:65ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px;margin-top:28px}
+.en h2,.en .txt{color:var(--en)}.he h2,.he .txt{color:var(--he)}
+.txt{font-size:18px}.he .txt{font:500 23px/1.6 'Frank Ruhl Libre','Times New Roman',serif}
+.v{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 14px;align-items:center;background:var(--cell);border:1.5px solid transparent;border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.v.on{border-color:var(--line)}
+.v button{grid-row:span 2;width:52px;height:52px;border-radius:50%;border:0;background:var(--c);color:var(--bg);cursor:pointer;display:grid;place-items:center}
+.en .v{--c:var(--en)}.he .v{--c:var(--he)}
+.v b{font-size:19px}.v span{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.v input{grid-column:2/4;width:100%;height:28px;margin:0;accent-color:var(--c);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.note{font-size:15px;color:var(--soft);margin-top:24px}
+</style>
+<main>
+<h1>Pick a voice</h1>
+<p>Your pick is at the top, then Bella and Jessica on their own. Each one reads Genesis 1:1–3, all at the same loudness.</p>
+<div class="cols">
+<section class="en"><h2>English</h2><p class="txt">In beginning he created God the heavens and the earth…</p><div id="en"></div></section>
+<section class="he"><h2>Hebrew</h2><p class="txt" lang="he" dir="rtl">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ…</p><div id="he"></div></section>
+</div>
+<p class="note">All of these are computer voices. None was trained on Hebrew: they are reading Hebrew sounds spelled out for them, so expect an accent.</p>
+<p class="note" id="err" role="status"></p>
+</main>
+<script>{
+const list={en:[['Heart and Bella','heart-bella',15.5],['Bella','bella',15.6],['Jessica','jessica',14.4],['Heart','af_heart',15.5],['Nova','af_nova',16.5]],
+he:[['Heart and Bella','heart-bella',14.2],['Bella','af_bella',14.3],['Jessica','af_jessica',13.2]]};
+const play='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',stop='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const t=s=>`0:${String(Math.floor(s)).padStart(2,'0')}`,all=[];
+for(const lang of ['en','he'])for(const [name,id,len] of list[lang]){
+ const row=document.createElement('div');row.className='v';
+ row.innerHTML=`<button type="button" id="${lang}-${id}" aria-label="Play ${name}">${play}</button><b>${name}</b><span>${t(len)}</span><input type="range" id="${lang}-${id}-at" min="0" max="${len}" step="0.1" value="0" aria-label="Place in ${name}'s reading">`;
+ document.getElementById(lang).append(row);
+ const [btn,,time,bar]=row.children,a=new Audio();a.preload='none';a.src=`a/${lang}-${id}.mp3`;let held=false;
+ const go=()=>a.play().catch(()=>{document.getElementById('err').textContent=`${name} did not load. Try again in a moment.`});
+ const me={a,row};all.push(me);
+ btn.onclick=()=>{if(a.paused)go();else a.pause()};
+ a.onplay=()=>{for(const o of all)if(o!==me){o.a.pause();o.row.classList.remove('on')}row.classList.add('on');btn.innerHTML=stop;btn.setAttribute('aria-label',`Pause ${name}`);document.getElementById('err').textContent=''};
+ a.onpause=()=>{btn.innerHTML=play;btn.setAttribute('aria-label',`Play ${name}`)};
+ a.ontimeupdate=()=>{if(!held){bar.value=a.currentTime;time.textContent=t(a.ended?len:a.currentTime||len)}};
+ a.onended=()=>{bar.value=0;time.textContent=t(len)};
+ bar.oninput=()=>{held=true;time.textContent=t(+bar.value)};
+ bar.onchange=()=>{held=false;const to=+bar.value;const set=()=>{a.currentTime=to};if(a.readyState>0)set();else{a.addEventListener('loadedmetadata',set,{once:true});a.load()}if(a.paused)go()};
+}
+}</script>

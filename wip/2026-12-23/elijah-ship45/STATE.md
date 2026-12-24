@@ -64,3 +64,11 @@
 - v48/both48.sh running: commentaries, round (records,translit,lines,chain,titles,door), suite50. Then lawdiff suite49 vs suite50, cards.mjs vs v47/cards-47.json, squash onto 6c9acac6ab, push script from v47/push-47.sh, tell the owner.
 - STEP's reader, found in github.com/STEPBible/step: under the Hebrew it prints a chosen Bible (ESV) word by word, gaps filled with [its lexicon's gloss] in gray; its guide animation of Genesis 1 shows «[the] | the heavens». stepbible.org itself is blocked here.
 - The site serves behind ?commentary=on the Targum on 20 books and Ibn Ezra on Zechariah; no Rashi. The owner thinks the next book after the 39 may be a commentary rather than Tikkunei Zohar («its like a bridge almost, new hebrew about old»). Measured: 83% of Ibn Ezra on Zechariah's 6,441 words are spelled as a word of the Tanakh; the Targums 43% (27% as Bible Aramaic).
+
+## Audiobook, brainstorm only (24 Dec): the owner wants one perky young female AI voice, English and Hebrew; play for the whole book, the chapter, the verse; a bar to drag. «just brainstorming»
+- Tried: Kokoro v1.0 (Apache 2.0, kokoro-onnx on PyPI, model from its GitHub release), in S/voice (say.py). Hebrew by phonikud from the pointed text (accents stripped), stresses fixed by hand in the sample; the accents of the text could place them. About real time on one core.
+- Estimate from the samples: about 49 h English, 41 h Hebrew for the 39 books, about 2.6 GB at 64 kbit/s. Two sets by chapter with a list of verse times serve book, chapter and verse alike.
+- To decide when it comes: how the divine Name is read aloud; the stand-alone [the] skipped in the sample.
+- The owner on the voices: Heart and Nova «are ok», they «flow nice», easy to hear, not that perky. Second page: blends of them (say2.py), S/voice/page, artifact DuSCThTqtF4RojBBZZdNYm.
+- The owner's pick: Heart and Bella (60/40). Asked to hear Jessica and Bella alone.
+- VOICE CHOSEN by the owner (24 Dec): «im sold somehow it comes together perfectly to not be annoying heart and bella». Kokoro v1.0, af_heart*0.6 + af_bella*0.4; English speed 1.08, Hebrew 1.0; 64 kbit/s mono, loudness -18 LUFS (S/voice/say2.py).
