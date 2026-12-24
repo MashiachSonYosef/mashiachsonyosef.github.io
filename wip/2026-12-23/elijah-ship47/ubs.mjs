@@ -1,0 +1,8 @@
+import fs from "node:fs"; import z from "node:zlib"; import { pathToFileURL } from "node:url"; const R=process.argv[2];
+const { placeCardOf } = await import(pathToFileURL(R+"/tools/place-card-v1.mjs").href); const { ubsReadings } = await import(pathToFileURL(R+"/tools/gloss-store-v1.mjs").href);
+class N { constructor(t){this.t=t;this.c=[];this.dataset={};this.classList={add(){}};this.style={}} append(...x){for(const y of x)if(y!==""&&y!=null)this.c.push(y)} get textContent(){return this.c.map(x=>typeof x==="string"?x:x.textContent).join("")} set textContent(v){this.c=[String(v)]} replaceChildren(...x){this.c=x} setAttribute(){} addEventListener(){} get childElementCount(){return this.c.length} }
+globalThis.document={createElement:(t)=>new N(t)}; 
+const base=R+"/data/place-answers-v1/page/"; globalThis.fetch=async(u)=>{const p=new URL(u,"file://"+base).pathname; const b=fs.readFileSync(p); return new Response(b)};
+const card=placeCardOf({data:"file://"+base,fault:(w)=>console.log("FAULT",w)}); let n=0,signed=0,got=0; const miss=[],c={};
+for(const f of fs.readdirSync(R+"/data/route-store/shards")){const b=fs.readFileSync(R+"/data/route-store/shards/"+f);const o=JSON.parse(b[0]===31?z.gunzipSync(b):b);for(const [k,rs] of Object.entries(o))for(const r of rs)if(r[3]==="M18"){n++;const has=/[=►◄≈]/.test(r[1]);if(!has)continue;signed++;const x={text:r[1],n:(r[10].n||[])[0],glosses:r[10].ubs.length===1?(ubsReadings(r)||[])[0]||null:null};const q=await card.rowKey("ubs_sdbh_hebrew_v0_9_2",x);if(q){got++;c[q.textContent]=(c[q.textContent]||0)+1}else if(miss.length<6)miss.push([r[1].slice(0,120),x.n,x.glosses])}}
+console.log({n,signed,got},c,miss);
