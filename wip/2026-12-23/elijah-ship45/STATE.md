@@ -129,3 +129,11 @@
 - 15:30: standby keep.sh and upload.sh started (limit 17:30); the first pair ends 16:05/16:10. 32 h up, 14 whole.
 - SHIP 52 pushed ce6bf9f2a9ace8ea8ef37a0339c4d8cf638e838c, gh-pages e37cf5ee74b4741afd92fc4359897d59eac41a72
 - 16:45: standby pair started (limit ~18:45); running pair ends 17:30.
+- 17:31: the 15:30 pair ended, the 16:37 pair took over (limit 18:37). Next standby due about 18:05.
+- standby pair started at this check (18:29)
+- 18:31: chapter files held 3 h, not 7 (she records 5 h an hour now; 7 h would pass 1 GB; ship 52's page asks for the list again by itself).
+- 18:38: the 18:29 pair took over (limit 20:29); next standby at the 19:29 check.
+- 19:30: standby pair started (limit 21:30); running pair ends 20:29. 81 percent done, 29 whole.
+- 20:31: standby pair started (limit 22:31); running pair (19:29) ends 21:29. 34 whole; left daniel, ezra, nehemiah, chronicles.
+- container restarted; new pair started 20:35 (limit 2 h)
+- ALL 39 RECORDED AND UP 22:21 UTC (see task b8jd5iham). Next: Hebrew by Michael, fingerprints on the chain, her voice for changed words.
