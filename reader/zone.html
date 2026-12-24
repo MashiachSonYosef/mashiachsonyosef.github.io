@@ -1662,6 +1662,45 @@
      scrolls inside it, so an entry opened or shut moves nothing. The look of
      what stands inside the body travels with the code that draws it. */
   #hud.place { height: min(84vh, 50rem); }
+  /* THE BOOK READ ALOUD: a media player's shape in this page's own materials: linen, the frame's bronze, the reading's
+     blue for the words. It takes most of a phone's screen while it reads, and the big button or the words stop it. */
+  .hear-at { flex: none; align-self: center; display: inline-grid; place-items: center; width: 2.15rem; height: 2.15rem; padding: 0; color: var(--bronze); background: var(--press-wash); border: 1px solid var(--bronze-dim); border-radius: 50%; cursor: pointer; }
+  .hear-at[hidden] { display: none; }
+  .hear-at svg { width: 0.95rem; height: 0.95rem; fill: currentColor; }
+  .hear-at[aria-pressed="true"] { background: var(--bronze); color: var(--bg); }
+  #hear { position: fixed; z-index: 90; inset: auto 0 0 0; margin: auto; width: min(30rem, 100vw); height: min(86dvh, 46rem); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--bronze-dim); border-radius: 1rem 1rem 0 0; box-shadow: var(--shadow-card); padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
+  #hear[hidden] { display: none; }
+  #hear button { font: inherit; cursor: pointer; }
+  #hear .hr-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+  #hear .hr-at { font-size: 1.15rem; font-weight: 600; color: var(--argaman); min-height: 2.75rem; padding: 0; border: 1px solid transparent; border-radius: 1.4rem; background: none; }
+  #hear .hr-at.away { padding: 0 0.9rem; border-color: var(--bronze-dim); background: var(--press-wash); }
+  #hear .hr-shut { border: 0; background: none; color: var(--argaman-dim); min-width: 2.75rem; min-height: 2.75rem; font-size: 1.3rem; }
+  #hear .hr-say { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; width: 100%; margin: 0.4rem 0 0.7rem; padding: 1rem; border: 1px solid var(--bronze-dim); border-radius: 0.7rem; background: var(--press-wash); color: var(--tekhelet-ink); text-align: start; font-size: clamp(1.35rem, 6vw, 1.9rem); line-height: 1.42; }
+  #hear .hr-say i { font-style: normal; opacity: 0.55; }
+  #hear .hr-say i.on { opacity: 1; }
+  #hear .hr-bar { -webkit-appearance: none; appearance: none; width: 100%; height: 2.2rem; margin: 0; background: none; cursor: pointer; }
+  #hear .hr-bar::-webkit-slider-runnable-track { height: 0.5rem; border: 1px solid var(--bronze-dim); border-radius: 1rem; background: linear-gradient(90deg, var(--bronze) var(--at, 0%), var(--press-wash) var(--at, 0%)); }
+  #hear .hr-bar::-moz-range-track { height: 0.5rem; border: 1px solid var(--bronze-dim); border-radius: 1rem; background: linear-gradient(90deg, var(--bronze) var(--at, 0%), var(--press-wash) var(--at, 0%)); }
+  #hear .hr-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5rem; height: 1.5rem; margin-top: -0.55rem; border-radius: 50%; border: 2px solid var(--bronze); background: var(--bg); }
+  #hear .hr-bar::-moz-range-thumb { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--bronze); background: var(--bg); }
+  #hear .hr-time { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--argaman-dim); font-variant-numeric: tabular-nums; }
+  #hear .hr-keys { display: flex; align-items: center; justify-content: center; gap: clamp(0.4rem, 2.4vw, 1.1rem); margin: 0.3rem 0 0.6rem; }
+  #hear .hr-keys button { flex: none; display: grid; place-items: center; width: clamp(2.75rem, 12vw, 3.4rem); aspect-ratio: 1; padding: 0; border: 1px solid var(--bronze-dim); border-radius: 50%; background: var(--press-wash); color: var(--bronze); }
+  #hear .hr-keys .hr-play { width: clamp(5.4rem, 24vw, 6.6rem); border: 2px solid var(--bronze); background: var(--bronze); color: var(--bg); }
+  #hear .hr-keys svg { width: 48%; height: 48%; fill: currentColor; }
+  #hear .hr-span { display: flex; justify-content: center; gap: 0.4rem; }
+  #hear .hr-pace { font: inherit; font-size: 0.9rem; min-height: 2.4rem; padding: 0 0.5rem; border: 1px solid var(--bronze-dim); border-radius: 999px; background: none; color: var(--bronze); }
+  #hear .hr-span button { min-height: 2.4rem; padding: 0 0.95rem; border: 1px solid var(--bronze-dim); border-radius: 999px; background: none; color: var(--bronze); font-size: 0.9rem; }
+  #hear .hr-span button[aria-pressed="true"] { background: var(--press-wash); color: var(--argaman); font-weight: 700; }
+  #hear .hr-lang { display: flex; border: 1px solid var(--bronze-dim); border-radius: 999px; overflow: hidden; }
+  #hear .hr-lang[hidden] { display: none; }
+  #hear .hr-lang button { min-height: 2.4rem; padding: 0 0.95rem; border: 0; background: none; color: var(--bronze); font-size: 0.9rem; }
+  #hear .hr-lang button[aria-pressed="true"] { background: var(--press-wash); font-weight: 700; color: var(--tekhelet-ink); }
+  #hear .hr-lang button[data-k="he"][aria-pressed="true"], #hear .hr-say[lang="he"] { color: var(--shani-ink); }
+  #hear .hr-note { min-height: 1.3em; margin: 0.45rem 0 0; text-align: center; font-size: 0.8rem; color: var(--argaman-dim); }
+  #hear .hr-note a { color: var(--link); }
+  section.seg { scroll-margin-top: 0.6rem; }
+  .he-text .wb.heard { background-color: var(--press-wash); box-shadow: 0 0 0 2px var(--bronze-dim); border-radius: 0.5rem; }
   /* THE CARDS OF A WORD (the owner, 20 December 2026: Word · Concordance · Experimental · Masoretic, each behind its
      own checkbox). The checked cards after the word's own stand in one slot (.cards-slot). On a wide screen the slot
      is a sheet of its own (#cardsHud) beside the word's card, the same sheet in bronze, in the box's order; on a
@@ -2046,6 +2085,8 @@
   #hud .head.has-tr > button { grid-column: 3; grid-row: 1; }
   #hud .head.has-tr > .tr-head { grid-column: 2; grid-row: 2; justify-self: center; }
   #hud .head.has-tr > :not(.wn):not(b):not(button):not(.tr-head) { grid-column: 1 / -1; margin-top: 0.45rem; }
+  #hud .head .tr-head { cursor: pointer; }
+  #hud .head .tr-head[data-credit]::after { content: attr(data-credit); display: block; font-size: 0.72rem; font-style: normal; color: var(--argaman-dim); }
   #hud .head .tr-head { direction: ltr; unicode-bidi: isolate; text-align: center; color: var(--silver);
     font-family: 'reading', system-ui, sans-serif; font-size: 0.78rem; line-height: 1.2; letter-spacing: 0.01em;
     margin: -0.35rem 0 0; overflow-wrap: anywhere; }
@@ -2750,6 +2791,10 @@
        or an English reading; a hit opens the word's card where it stands. -->
   <div id="searchBox"><input id="searchIn" type="search" dir="auto" autocomplete="off" spellcheck="false" aria-label="search the books: Hebrew letters or an English reading" aria-controls="searchOut" placeholder="Hebrew letters or English"><div id="searchOut" role="region" aria-live="polite" hidden></div></div>
   <div id="modeRow">
+    <!-- THE BOOK READ ALOUD (the owner, 24 December 2026): the audio button, first beside the toggles for the whole book, and
+         the same button beside every chapter's title and every verse, where it starts at that point; with the player open a
+         press of another jumps it there. Shown where the audio's own index has this book; nothing sounds before a press. -->
+    <button type="button" id="hearBook" class="hear-at" hidden></button>
     <!-- THE THREE LINES OF A WORD (the owner, 12 December 2026: «make all 3 toggleable: hebrew on/off, english on/off,
          transliteration on/off, but default to hebrew english each time you open the website so no cache because i dont
          want people stuck on a stupid UI. that way you can read raw english too»). Each word's Hebrew, STEP's
@@ -8928,6 +8973,136 @@
   const kqFormsOf = (w) => ["QERE", "KETIV"].map((role) => (w.w || []).filter((r) => r && r.role === role && r.k))
     .filter((rs) => rs.length === 1).map(([r]) => ({ k: r.k, reading: r.role.toLowerCase() }));
 
+  // THE BOOK READ ALOUD (the owner, 24 December 2026). The recordings are files of their own beside the site (/audio/, their
+  // own repository): a chapter a file, with the time of each verse and phrase and the words read there. One player, whose
+  // reach is the book, the chapter or the verse; the words being read are lit where they stand on the page. Where the reader
+  // chose other words for a line, that phrase is read as the line now stands, in the device's own voice, never as recorded.
+  // Nothing is asked for but the audio's index, once the page is at rest, and nothing sounds before a press.
+  // RULE: hear-rule-v1-the-voice-says-the-words-the-page-shows
+  const HEAR = (() => {
+    const ROOT_A = META("audio-root") || QUERY.get("audio") || "/audio/", au = new Audio(); au.preload = "auto";
+    // A BOOK RECORDED TO ITS END IS ONE SOUND FILE (/audio/<book>/book.ogg, the index says where each chapter begins), so that nothing has
+    // to start again between its chapters: a phone with its screen locked takes the change from one file to another for the end of the
+    // sound and puts the page to sleep (the owner, 24 December 2026). a is the chapter being read, wherever in a file it stands: its
+    // time counts from its own beginning
+    const a = { get currentTime() { return Math.max(0, au.currentTime - S.base); }, set currentTime(x) { au.currentTime = x + S.base; }, get duration() { return S.key === "book" && S.cur ? S.cur.seconds : au.duration; },
+      get paused() { return au.paused; }, get error() { return au.error; }, get readyState() { return au.readyState; }, set volume(x) { au.volume = x; }, get volume() { return au.volume; }, set src(x) { au.src = x; }, get src() { return au.src; },
+      play: () => au.play(), pause: () => au.pause(), addEventListener: (k, f, o) => au.addEventListener(k, f, o) };
+    const S = { base: 0, key: null, book: null, cur: null, doc: null, span: "book", verse: null, drag: false, turn: 0, own: null, lit: [], buttons: [] };
+    const file = (c, e) => `${ROOT_A}${S.book.id}/${String(c.n).padStart(3, "0")}.${e}`;
+    const clock = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`; };
+    const POSS = /^(my|your|his|her|its|our|their)$/iu;
+    // a line's words as the voice says them: the order the English reader draws, no sign, no bracket, no stand-alone «[the]»
+    const spoken = (line) => { const p = String(line).split(" + ").map((x) => x.trim()); for (let i = 1; i < p.length; i += 1) if (POSS.test(p[i])) [p[i - 1], p[i]] = [p[i], p[i - 1]];
+      return p.filter((x) => x !== "[the]" && x !== "<obj.>").join(" ").replace(/<[^>]*>|[[\]\u200b~\u00bf]/gu, "").replace(/\s+/gu, " ").trim(); };
+    const letters = (t) => t.toLowerCase().replace(/[^a-z]/gu, "");
+    const wordsOf = (label) => { const el = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === label); return el ? [...el.querySelectorAll(".he-text .wb")] : []; };
+    const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return spoken(c.textContent); };
+    // the phrase as the page shows it now, where that is not what was recorded; null where it is, or the page has not drawn it
+    const chosen = (v, p) => { const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && letters(now) !== letters(p[2]) ? now : null; };
+    // the words the player shows are the page's own lines as they stand now, never the recording's copy of them: the recording
+    // gives the times alone (the owner: «it should be pulling them in from the runner right?»); null where the page has no such line
+    const shown = (v, p) => { const wbs = wordsOf(v.l); return wbs.length && p[3].every((i) => wbs[i]) ? p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" ") : null; };
+    let box = null, $ = null;
+    const PATH = { play: "M7 3.500v17L21 12z", pause: "M6 4h4.400v16H6zM13.600 4H18v16h-4.400z", back: "M5 5h2.600v14H5zM20 5v14L9 12z", b30: "M12 5v14L2.500 12zM21.500 5v14L12 12z", f30: "M12 5v14l9.500-7zM2.500 5v14L12 12z", next: "M16.400 5H19v14h-2.600zM4 5v14l11-7z" };
+    const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[k]}"/></svg>`;
+    const unlight = () => { S.lit.forEach((x) => x.classList.remove("heard")); S.lit = []; };
+    const say = (t) => { $.note.textContent = t; };
+    const quiet = () => { if (S.own) { S.own = null; try { speechSynthesis.cancel(); } catch { /* it had none */ } } a.pause(); };
+    const face = () => { const on = !a.paused || !!S.own; $.play.innerHTML = icon(on ? "pause" : "play"); $.play.setAttribute("aria-label", on ? "Pause" : "Play"); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = on ? "playing" : "paused"; };
+    const load = async (c, at, play = true) => {
+      const my = S.turn += 1; quiet(); S.cur = c; S.doc = null; S.line = null; S.done = null; unlight(); say(""); $.at.textContent = `${S.book.title} ${c.n}`; $.say.replaceChildren(); $.bar.max = Math.round(S.book.seconds);
+      const docs = fetch(file(c, "json")).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      const one = !!S.book.whole, there = one && S.key === "book" && a.readyState > 0 && !a.error; S.base = one ? c.from : 0; S.ahead = null;
+      if (!there) { S.key = one ? "book" : "chapter"; a.src = one ? `${ROOT_A}${S.book.id}/book.ogg` : file(c, "webm"); a.volume = 0.25; }
+      const start = typeof at === "string" ? null : at; if (there && start !== null) a.currentTime = start; else if (start || (one && start !== null)) a.addEventListener("loadedmetadata", () => { if (my === S.turn) a.currentTime = start; }, { once: true });
+      if (play && start !== null) a.play().catch(() => {});
+      let d = null; try { d = await docs; } catch { if (my === S.turn) say("This chapter did not load. Press play to try again."); return; }
+      if (my !== S.turn) return; S.doc = d;
+      if (start === null) { const v = d.verses.find((x) => x.l === at); S.verse = v || null; const go = () => { if (my !== S.turn) return; a.currentTime = v ? v.t : 0; if (play) a.play().catch(() => say("Press play to start.")); else a.addEventListener("seeked", paint, { once: true }); }; if (a.readyState > 0) go(); else a.addEventListener("loadedmetadata", go, { once: true }); }
+      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${c.n}`, artist: "The Tabernacle, read aloud", album: S.book.title });
+      paint();
+    };
+    const rise = () => { if (S.whole) { S.whole = false; return; } const up = setInterval(() => { a.volume = Math.min(1, a.volume + 0.08); if (a.volume >= 1) clearInterval(up); }, 90); };
+    // THE NEXT CHAPTER IS IN HAND BEFORE THIS ONE ENDS and takes over in the same breath: with the screen locked a phone lets a page go on
+    // sounding, and lets nothing start again after a silence in which the page went to look for a file (the owner, 24 December 2026:
+    // «she stopped after chapter 1»)
+    const after = () => S.book.list[S.book.list.indexOf(S.cur) + 1];
+    const fetchNext = async () => { const c = after(); if (!c || (S.ahead && S.ahead.c === c)) return; const mine = S.ahead = { c, src: null, doc: null }, get = async (e) => { const x = await fetch(file(c, e)); if (!x.ok) throw new Error(x.status); return x; };
+      try { const [w, d] = await Promise.all([S.key === "book" ? null : get("webm").then((x) => x.blob()), get("json").then((x) => x.json())]); if (S.ahead === mine) { mine.src = w && URL.createObjectURL(w); mine.doc = d; } } catch { setTimeout(() => { if (S.ahead === mine) S.ahead = null; }, 4000); } };
+    const over = () => { const x = S.ahead; if (!x || !x.src || x.c !== after()) return false; S.turn += 1; S.ahead = null; const old = S.blob; S.blob = x.src; S.cur = x.c; S.doc = x.doc; S.line = null; S.done = null; unlight(); a.volume = 1; S.whole = true; a.src = x.src;
+      a.play().catch(() => say("Press play to go on.")); if (old) URL.revokeObjectURL(old); if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${S.cur.n}`, artist: "The Tabernacle, read aloud", album: S.book.title }); paint(); return true; };
+    // within a book's one file the next chapter is only the next words: the sound goes on by itself
+    const cross = () => { const c = after(); if (!c) return false; S.turn += 1; const my = S.turn, x = S.ahead; S.ahead = null; S.cur = c; S.base = c.from; S.line = null; S.done = null; unlight(); S.doc = x && x.c === c ? x.doc : null;
+      if (!S.doc) fetch(file(c, "json")).then((y) => y.json()).then((d) => { if (my === S.turn) { S.doc = d; paint(); } }).catch(() => {});
+      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${c.n}`, artist: "The Tabernacle, read aloud", album: S.book.title }); paint(); return true; };
+    const step = (n) => { const c = S.book.list[S.book.list.indexOf(S.cur) + n]; if (c) load(c, 0); else { quiet(); say(n > 0 ? (S.book.list.length < S.book.of ? "That is the last chapter recorded so far." : "The end of the book.") : ""); } };
+    // a phrase the reader changed: the recording waits while the device's voice says the line as it stands
+    const other = (v, p, text) => { if (!("speechSynthesis" in window) || document.hidden) return; const my = S.turn, u = new SpeechSynthesisUtterance(text), mine = S.own = {}; u.lang = "en-US"; a.pause(); say("Your own words here, in this device\u2019s voice");
+      u.onend = u.onerror = () => { if (S.own !== mine || my !== S.turn) return; S.own = null; say(""); a.currentTime = p[1] + 0.02; a.play().catch(() => {}); }; speechSynthesis.speak(u); face(); };
+    // THE PAGE FOLLOWS UNDER THE PLAYER (the owner: «it should follow on the page underneath too probably if it doesn't eat up too much
+    // memory/battery, or have a way to know where its reading from … jump there now»): it moves once a verse, and within a long verse
+    // only when the words read stand out of sight; never while the screen is off. A reader who scrolls the page is left where they
+    // went, and the place at the player's head becomes the way back to the words being read
+    const near = (y) => (Math.abs(y) < 1.5 * innerHeight && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto");
+    const follow = (el) => el.scrollIntoView({ block: "start", behavior: near(el.getBoundingClientRect().top) });
+    const keep = () => { const w = S.lit[0]; if (!w || !S.line) return; const at = w.getBoundingClientRect(), wide = box.offsetWidth < innerWidth * 0.9, floor = wide ? innerHeight : box.getBoundingClientRect().top;
+      if (at.bottom > floor - 4 || at.bottom < 40) scrollBy({ top: at.top - Math.min(120, floor * 0.35), behavior: near(at.top) }); };
+    const away = (on) => { if (S.away === on || !$) return; S.away = on; $.at.classList.toggle("away", on); $.at.title = on ? "go to the words being read" : ""; };
+    const left = (e) => { if (box && !box.hidden && S.line && !box.contains(e.target)) away(true); };
+    addEventListener("wheel", left, { passive: true }); addEventListener("touchmove", left, { passive: true });
+    const back = () => { away(false); const sec = S.line && [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === S.line.l); if (sec) { materialise(sec); follow(sec); S.done = null; paint(); } };
+    const paint = () => {
+      if (!S.cur || !box || box.hidden) return;
+      if (S.key === "book" && !a.paused && !au.seeking && a.currentTime >= a.duration) { if (S.span === "chapter") { quiet(); a.currentTime = a.duration - 0.05; say("The end of the chapter."); face(); return; } if (cross()) return; }
+      const t = a.currentTime || 0, at = S.cur.from + t;
+      if (!S.drag) { $.bar.value = at; $.now.textContent = clock(at); } $.bar.style.setProperty("--at", `${100 * $.bar.value / $.bar.max}%`); $.left.textContent = `${clock((S.book.seconds - at) / au.playbackRate)} left in ${S.book.title}`;
+      if (S.span === "book" && !a.paused && a.duration - t < 150) fetchNext();
+      if (S.span === "book" && !a.paused && a.duration - t < 0.3 && over()) return;
+      if (!S.doc) return; const V = S.doc.verses; let i = V.length - 1; while (i > 0 && V[i].t > t + 0.05) i -= 1; const v = V[i], after = V[i + 1];
+      if (S.span === "verse" && S.verse && S.verse !== v && t > S.verse.t) { quiet(); a.currentTime = S.verse.t; return; }
+      if (S.span === "verse" && !S.verse) S.verse = v;
+      if (S.line !== v) { S.line = v; const sec = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === v.l); if (sec) { materialise(sec); if (!document.hidden && !S.away) follow(sec); } $.at.textContent = `${S.book.title} ${v.l}`; $.say.replaceChildren(Object.assign(document.createElement("span"), {})); for (const p of v.p) { const x = document.createElement("i"); x.textContent = `${shown(v, p) ?? ""} `; $.say.firstChild.append(x); } $.say.scrollTop = 0; }
+      let k = -1; v.p.forEach((p, j) => { if (t >= p[0] - 0.05) k = j; }); [...$.say.querySelectorAll("i")].forEach((x, j) => x.classList.toggle("on", j === k));
+      [...$.say.querySelectorAll("i")].forEach((x, j) => { const w = `${shown(v, v.p[j]) ?? ""} `; if (x.textContent !== w) x.textContent = w; });
+      const p = v.p[k], id = p ? `${v.l} ${k}` : null; if (!p || S.done === id) return; S.done = id;
+      const wbs = wordsOf(v.l); unlight(); S.lit = p[3].map((j) => wbs[j]).filter(Boolean); S.lit.forEach((x) => x.classList.add("heard")); if (!document.hidden && !S.away) keep();
+      const text = chosen(v, p); if (text && !a.paused) other(v, p, text); void after;
+    };
+    const build = () => {
+      box = document.createElement("div"); box.id = "hear"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Read aloud");
+      box.innerHTML = `<div class="hr-head"><button type="button" class="hr-at"></button><span class="hr-lang" role="group" aria-label="The language read" hidden><button type="button" data-k="en" aria-pressed="true">English</button><button type="button" data-k="he" aria-pressed="false">Hebrew</button></span><button type="button" class="hr-shut" aria-label="Close the player">\u00d7</button></div><button type="button" class="hr-say" aria-label="The words being read; press to pause or play"></button><input class="hr-bar" type="range" min="0" max="1" step="1" value="0" aria-label="Place in the book"><div class="hr-time"><span></span><span></span></div><div class="hr-keys"><button type="button" aria-label="Chapter back">${icon("back")}</button><button type="button" aria-label="Back 30 seconds">${icon("b30")}</button><button type="button" class="hr-play"></button><button type="button" aria-label="Forward 30 seconds">${icon("f30")}</button><button type="button" aria-label="Next chapter">${icon("next")}</button></div><div class="hr-span" role="group" aria-label="How far it reads"></div><p class="hr-note" role="status"></p>`;
+      document.body.append(box); const q = (s) => box.querySelector(s), keys = box.querySelectorAll(".hr-keys button"), tm = box.querySelectorAll(".hr-time span");
+      $ = { at: q(".hr-at"), say: q(".hr-say"), bar: q(".hr-bar"), now: tm[0], left: tm[1], play: q(".hr-play"), note: q(".hr-note"), span: q(".hr-span") };
+      const jump = (n) => { S.done = null; const x = S.cur.from + a.currentTime + n; if (S.key === "book" && n > -1e5 && (x < S.cur.from || x > S.cur.from + a.duration)) { const y = Math.max(0, Math.min(S.book.seconds - 1, x)), c = [...S.book.list].reverse().find((z) => z.from <= y); if (c !== S.cur) { load(c, y - c.from, !a.paused); return; } } a.currentTime = Math.min((a.duration || 1) - 0.3, Math.max(0, a.currentTime + n)); };
+      keys[0].onclick = () => (a.currentTime > 8 ? jump(-1e6) : step(-1)); keys[1].onclick = () => jump(-30); keys[3].onclick = () => jump(30); keys[4].onclick = () => step(1);
+      $.play.onclick = $.say.onclick = () => { if (!a.paused || S.own) { quiet(); say(""); face(); } else if (a.error || !S.doc) load(S.cur, a.currentTime || 0); else { S.done = null; a.play().catch(() => {}); } };
+      $.at.onclick = back; q(".hr-shut").onclick = shut; for (const [k, name] of [["book", "Book"], ["chapter", "Chapter"], ["verse", "Verse"]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.onclick = () => { S.span = k; S.verse = k === "verse" ? S.line : null; reach(); }; b.dataset.k = k; $.span.append(b); }
+      // how fast she reads, her pitch as it is (the owner: «we should offer a 0.5x to 3x»); a new file begins at the default rate, so both are set
+      const pace = document.createElement("select"); pace.className = "hr-pace"; pace.setAttribute("aria-label", "How fast it reads"); for (const v of [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]) pace.append(new Option(`${v}\u00d7`, v, v === 1, v === 1)); $.span.append(pace);
+      pace.onchange = () => { au.preservesPitch = true; au.defaultPlaybackRate = au.playbackRate = Number(pace.value); paint(); };
+      $.bar.oninput = () => { S.drag = true; $.now.textContent = clock(+$.bar.value); $.bar.style.setProperty("--at", `${100 * $.bar.value / $.bar.max}%`); };
+      $.bar.onchange = () => { S.drag = false; if (S.span === "verse") { S.span = "book"; reach(); } const x = +$.bar.value, c = [...S.book.list].reverse().find((y) => y.from <= x); S.done = null; if (c === S.cur) a.currentTime = x - c.from; else load(c, x - c.from); };
+      a.addEventListener("timeupdate", paint); a.addEventListener("play", () => { rise(); face(); }); a.addEventListener("pause", face); a.addEventListener("ended", () => { if (S.span === "book") { if (!over()) step(1); } else say(S.span === "chapter" ? "The end of the chapter." : ""); });
+      a.addEventListener("error", () => say("The sound did not load. Press play to try again."));
+      if ("mediaSession" in navigator) for (const [k, f] of [["play", () => a.play()], ["pause", quiet], ["stop", quiet], ["previoustrack", () => step(-1)], ["nexttrack", () => step(1)], ["seekbackward", () => jump(-30)], ["seekforward", () => jump(30)]]) { try { navigator.mediaSession.setActionHandler(k, f); } catch { /* a key this browser does not know */ } }
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) { e.stopPropagation(); shut(); } }, true);
+    };
+    const reach = () => { for (const b of $.span.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.k === S.span)); };
+    const shut = () => { quiet(); unlight(); box.hidden = true; };
+    // at: nothing for the book from its first word, a chapter («5»), or a verse («5:8»)
+    // the button opens the player and nothing sounds: play starts it (the owner: «make them push play to start reading. so its 2 clicks
+    // away»). Where it is reading already it goes on reading from the place pressed
+    const open = (at) => { if (!box) build(); const reading = !box.hidden && (!a.paused || !!S.own); box.hidden = false; away(false); S.span = "book"; S.verse = null; reach(); const [ch, vs] = String(at || "").split(":"), c = ch ? S.book.list.find((x) => x.n === Number(ch)) : S.book.list[0];
+      if (!c) { quiet(); S.turn += 1; S.cur = null; S.doc = null; unlight(); $.at.textContent = `${S.book.title} ${at}`; $.say.replaceChildren(); say("This chapter is still being recorded."); face(); return; }
+      if (c === S.cur && S.doc) { const v = vs ? S.doc.verses.find((x) => x.l === at) : S.doc.verses[0]; quiet(); S.done = null; a.currentTime = vs && v ? v.t : 0; if (reading) a.play().catch(() => {}); else paint(); } else load(c, vs ? String(at) : 0, reading); face(); };
+    const dress = (b, name, at) => { b.type = "button"; b.innerHTML = icon("play"); b.title = `listen from ${name}`; b.setAttribute("aria-label", b.title); b.onclick = (e) => { e.stopPropagation(); open(at); }; };
+    const ready = fetch(`${ROOT_A}index.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { const b = d && d.books.find((x) => x.id === BOOK); if (!b) return; let s = 0; b.list = b.chapters.map((c) => { const x = { ...c, from: s }; s += c.seconds; return x; }); if (b.whole) { b.list.forEach((x, n) => { x.from = b.whole.from[n]; }); b.list.forEach((x, n) => { x.seconds = (b.list[n + 1] ? b.list[n + 1].from : b.whole.seconds) - x.from; }); s = b.whole.seconds; } b.seconds = s; S.book = b;
+      const top = document.getElementById("hearBook"); dress(top, `the start of ${b.title}`, null); top.title = `listen to ${b.title}: ${b.list.length === b.of ? `${b.of} chapters` : `${b.list.length} of ${b.of} chapters recorded so far`}`; top.hidden = false; S.buttons.forEach((x) => { x.hidden = false; }); }).catch(() => {});
+    const button = (row, at) => { const b = document.createElement("button"); b.className = "hear-at"; b.hidden = !S.book; dress(b, String(at).includes(":") ? at : `chapter ${at}`, at); S.buttons.push(b); row.append(b); };
+    window.__hear = { S, a, ready };
+    return { button };
+  })();
   const EXPORT_RULE = "export-rule-v2-numbered-citation-per-reading-hebrew-on-the-work";
   // The border is where a hash does its work. On the page a word carries its
   // ids and the seal stays in the colophon — a hash on a card was asked for
@@ -13266,6 +13441,8 @@
     // the first time a card opens (or the line is turned on), and the first card holds the line's room while it comes
     if (headWords.length && headWords.every((w) => w.__entry != null)) {
       const line = document.createElement("span"); line.className = "tr-head"; line.lang = "he-Latn";
+      // a phone has no pointer to rest on the line: pressing it says whose it is, and pressing again puts the credit away
+      line.onclick = () => { if (line.dataset.said !== "0" && line.title) { if (line.dataset.credit) delete line.dataset.credit; else line.dataset.credit = line.title; } };
       const fill = () => {
         const sec = headWords[0].closest("section.seg"), at = sec && sec.__sec ? TR.get(String(sec.__sec.label)) : null;
         const said = headWords.map((w) => (at ? at[w.__entry] : null) || null);
@@ -22174,6 +22351,7 @@
         { className: "nh-en", textContent: n.name_en || `${MAJOR_C} ${n.num || sec.node + 1}` }));
       if (n.sections) r2.append(Object.assign(document.createElement("span"),
         { className: "nh-of", textContent: `${n.sections} ${n.sections === 1 ? MINOR : MINOR + "s"}` }));
+      if (!NAMED_SHAPE && String(sec.label).includes(":")) HEAR.button(r2, sec.label.split(":")[0]);
       if (named) nh.append(r1);
       nh.append(r2);
       frag.append(nh); openedNode = true; nodeHeads.push({ node: sec.node, el: nh });
@@ -22265,6 +22443,7 @@
     // says what would leave and under which licenses, the second writes it).
     // The rows of three under every section and the box after the last
     // section are gone; nothing a reader could export before is lost.
+    if (sec.label && !NAMED_SHAPE) HEAR.button(row, sec.label);
     {
       const xo = document.createElement("button"); xo.type = "button"; xo.className = "xp-open";
       xo.textContent = "export"; xo.setAttribute("aria-expanded", "false");
