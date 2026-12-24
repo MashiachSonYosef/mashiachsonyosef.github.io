@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-12-24.
 
-**210 rules declared · 197 named by a check · 13 unguarded.**
+**211 rules declared · 198 named by a check · 13 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -70,6 +70,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `gap-blob-rule-v1-a-hidden-signs-letters-wear-a-blob-of-their-own-ink-and-tie-to-nothing` | zone.html | check-sign-gap-joiner-v1 |
 | `gloss-m-rule-v1-a-reading-shown-is-a-reading-licensed` | tools/enrich-gloss-m-v1.mjs, tools/gloss-m-v1.mjs, tools/language-leads-v1.mjs, tools/proper-name-v1.mjs, tools/regloss-zone.mjs | check-english-license-v1, check-every-reading-licensed-v1, check-proper-name-v1 |
 | `hand-typing-rule-v1-plain-english-descriptors-and-nothing-else` | tools/check-nothing-hand-typed-v1.mjs | check-nothing-hand-typed-v1 |
+| `hear-rule-v1-the-voice-says-the-words-the-page-shows` | zone.html | check-hear-v1 |
 | `hebrew-is-red-rule-v1-every-hebrew-letter-the-site-prints-is-the-corpuss-red` | tools/build-front-door-v1.mjs, zone.html | check-hebrew-is-red-v1 |
 | `hoh-fixture-rule-v1-a-real-chapter-with-entries-made-only-of-its-own-verses` | tools/make-hoh-fixture-v1.mjs | check-hoh-sidecar-v1 |
 | `hoh-sidecar-rule-v1-a-hebrew-definition-is-served-by-volume-and-quotes-only-from-the-floor` | tools/build-hoh-sidecar-v1.mjs, zone.html | check-hoh-in-card-v1, check-hoh-sidecar-v1 |

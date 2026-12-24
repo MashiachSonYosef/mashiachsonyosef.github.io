@@ -283,6 +283,17 @@
 > book, the mark's class and its place. It reads the zones' words and is run
 > again only when those move; no step of the round runs it.
 > `tools/check-masoretic-card-v1.mjs` holds it.
+> THE BOOK READ ALOUD (ship 50, 24 December 2026; hear-rule-v1): the player on
+> a book's page reads recordings that stand beside the site at `/audio/`, a
+> repository of their own (the site and thirty-nine books of sound together are
+> past what one site may hold). `/audio/index.json` names each chapter with its
+> length and sha256, and for a book recorded to its end the one sound file it is
+> (`book.ogg`) and where each chapter begins in it; the chapter's own file says when each verse and phrase is
+> read and which words of the page it reads. The page shows its own lines, never
+> the recording's copy, and a line the reader changed is not read as recorded.
+> Where the index does not answer there is no button. No step of the round makes
+> or reads a recording; `tools/check-hear-v1.mjs` holds the player with sound of
+> its own.
 > A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE
 > (language-lead-rule-v1, 23 December 2026): `tools/bake-step-most-read-v1.mjs`,
 > in the round's zones step before the commentaries' lines are read again,
