@@ -14,6 +14,9 @@
 //   O4  a witnessed order whose file does not come says so under the row, the lines and the order pressed stand as they
 //       did, and a second press asks again and clears what was said
 //   O5  a dictionary's own "/" under the headword lookup prints as its source wrote it from the first paint
+//   O6  under a record of either BDB, of Strong's or of UBS stand the abbreviations and signs that stand in it, by that
+//       source's own list: BDB's the lines data/legend-keys-v1/r/ names for the row, with the list's credit; Strong's and
+//       UBS's each one that stands in the words shown, and nothing under a record with none (24 December 2026)
 // The words are found in the served book and the store, never named here (check-scope-derived S1).
 //
 // Usage: node tools/check-older-card-says-v1.mjs      (about 40 seconds)
@@ -91,6 +94,47 @@ try {
     }
     check("O1  the sources a row names as reading its words are named among those that also give the reading, counted by work", wrong.length === 0 && judged >= 6, wrong.length ? `${wrong.length} · ${wrong.slice(0, 3).join(" · ")}` : `${judged} readings pressed in ${pick.b}`);
     check("O2  one of them pressed keeps the line's words and is credited", off.length === 0 && chips > 0, off.length ? off.slice(0, 3).join(" · ") : `${chips} pressed`);
+    await p.context().close();
+  }
+  { // O6
+    const p = await open("&kinds=open"); await p.evaluate(IN); const wrong = [], n = { bdb: 0, strongs: 0, ubs: 0, none: 0 };
+    const lists = JSON.parse(readFileSync("data/legend-keys-v1/strongs.json", "utf8")), { createHash } = await import("node:crypto");
+    const LABELS = { "=": ["Description"], "\u25ba": ["Function", "Social role/status"], "\u25c4": ["Source", "Lineage/ancestry"], "\u2248": ["Association"] };
+    for (const x of pick.also.slice(0, 8)) {
+      const got = await p.evaluate(async ({ ref, k }) => {
+        const T = window.__t, wb = T.word(ref, k); if (!wb) return []; wb.scrollIntoView({ block: "center" }); (wb.querySelector(".w span") || wb.querySelector(".w") || wb).click();
+        await T.wait(() => T.pills().some((b) => b.getAttribute("aria-pressed") === "true")); await new Promise((r) => setTimeout(r, 400)); const out = [];
+        for (let i = 0; i < T.pills().length; i += 1) {
+          T.pills()[i].click(); await new Promise((r) => setTimeout(r, 40)); const card = T.hud().querySelector(".d-card"), key = card.querySelector(".d-body > .d-key"), text = (card.querySelector(".d-body > .d-text") || {}).textContent || "";
+          if (key) await T.wait(() => key.dataset.key !== "asked", 8000);
+          out.push({ row: card.dataset.row, key: card.dataset.key, text, state: key ? key.dataset.key : null, ab: key ? [...key.querySelectorAll(".ab")].map((y) => [y.dataset.n || "", y.textContent, y.classList.contains("own")]) : [], signs: key ? (key.querySelector(".signs") || {}).textContent || "" : "", credit: key ? (key.querySelector(".ab-credit") || {}).textContent || "" : "" });
+        }
+        return out;
+      }, { ref: x.ref, k: x.k });
+      await p.keyboard.press("Escape"); await p.waitForTimeout(80);
+      for (const g of got) {
+        if (!g.row) continue; const [rank, m] = g.row.split("|"), src = (M[m] || {}).key, at = `${x.ref} ${g.key} ${m} «${g.text.slice(0, 40)}»`;
+        if (g.state === "failed" || g.state === "asked") { wrong.push(`${at}: the key did not come`); continue; }
+        if (src === "openscriptures_bdb_1906" || src === "unabridged_bdb_1906") {
+          // (the row's number is its number in the shard itself: a store opened at rest leaves rows out)
+          const hex = createHash("sha256").update(g.key).digest("hex").slice(0, 2), raw = readFileSync(join("data", "route-store", "shards", `${hex}.bin`)), rows = JSON.parse((raw[0] === 31 ? gunzipSync(raw) : raw).toString("utf8"))[g.key] || [];
+          const F = JSON.parse(readFileSync(join("data", "legend-keys-v1", "r", `${hex}.json`), "utf8"))[g.key] || {};
+          const may = rows.map((r, i) => [r, i]).filter(([r]) => String(r[0]) === rank && String(r[3]) === m).map(([, i]) => (F[i] || []).map((y) => (typeof y === "number" ? `${y}` : Array.isArray(y[1]) ? y[1].join(" ") : `${y[0]}`)).join("|"));
+          if (!may.includes(g.ab.map((y) => y[0]).join("|"))) wrong.push(`${at}: lines ${g.ab.map((y) => y[0]).join(" ")}, the files name ${may.join(" or ")}`);
+          else if (g.ab.length && !/^Abbreviations: Brown, Driver and Briggs, 1906/u.test(g.credit)) wrong.push(`${at}: no credit for the list`); else n[g.ab.length ? "bdb" : "none"] += 1;
+        } else if (src === "openscriptures_strongs") {
+          const said = g.ab.filter((y) => !y[2]).map((y) => y[1]), abbr = said.filter((s) => / = /u.test(s)).map((s) => s.slice(0, s.indexOf(" = ")));
+          const lone = (a) => { for (let i = g.text.indexOf(a); i >= 0; i = g.text.indexOf(a, i + 1)) if (!/[\p{L}\p{M}]/u.test([...g.text.slice(0, i)].pop() || "") && !/[\p{L}.]/u.test([...g.text.slice(i + a.length)][0] || "")) return true; return false; };
+          const want = Object.keys(lists.abbreviations).filter(lone);
+          if (abbr.slice().sort().join("|") !== want.slice().sort().join("|")) wrong.push(`${at}: says ${abbr.join(" ") || "nothing"}, his words hold ${want.join(" ") || "none"}`);
+          else if (g.text.includes("\u00d7") !== said.includes(lists.signs["\u00d7"])) wrong.push(`${at}: his sentence on \u00d7`); else n[said.length ? "strongs" : "none"] += 1;
+        } else if (src === "ubs_sdbh_hebrew_v0_9_2") {
+          const signs = g.signs ? g.signs.split(" \u00b7 ").filter((s) => LABELS[s[0]]) : []; const bad = signs.filter((s) => !g.text.includes(s[0]) || !LABELS[s[0]].includes(s.slice(2)));
+          if (bad.length || (signs.length && Object.keys(LABELS).some((s) => g.text.includes(s) && !signs.some((y) => y[0] === s)))) wrong.push(`${at}: «${g.signs}»`); else n[signs.length ? "ubs" : "none"] += 1;
+        } else if (g.state !== null) wrong.push(`${at}: a key under a source that names nothing`);
+      }
+    }
+    check("O6  under a record stand the abbreviations and signs that stand in it, by its own source's list, and no other", wrong.length === 0 && n.bdb > 0 && n.strongs > 0 && n.ubs > 0 && n.none > 0, wrong.length ? `${wrong.length} · ${wrong.slice(0, 3).join(" · ")}` : `${n.bdb} of BDB, ${n.strongs} of Strong's, ${n.ubs} of UBS; ${n.none} records with none`);
     await p.context().close();
   }
   { // O3, O4

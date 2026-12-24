@@ -2078,6 +2078,12 @@
   /* the owner's legend under a Jastrow record the corpus lane says it holds
      on: the page's purple, a size down, under the record it explains */
   #hud .d-card .sense-legend { margin: 0 0 0.3rem; font-size: 0.74rem; color: var(--argaman); }
+  /* the abbreviations and signs in a record, by its own source's list, as under an entry on the place card (.abbr there) */
+  #hud .d-key .abbr { margin: 0.1rem 0 0.35rem; font-size: 0.72rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+  #hud .d-key .abbr sup { font-size: 0.82em; line-height: 0; }
+  #hud .d-key .ab-credit { display: block; margin-top: 0.1rem; font-size: 0.66rem; color: var(--faint); }
+  #hud .d-key .ab-credit a { color: var(--argaman-dim); }
+  #hud .d-key .he { color: var(--shani-ink); direction: rtl; unicode-bidi: isolate; }
   #hud .r-overflow { margin-top: 0.45rem; }
   #hud .r-overflow select { width: 100%; font: inherit; font-size: 0.78rem; color: var(--tekhelet-ink);
     background: var(--bg); border: 1px solid var(--line); border-radius: 0.45rem;
@@ -4675,8 +4681,9 @@
     return n;
   };
   /** The definition under a meaning's glosses, and the legend of the signs in it. */
-  const ubsDefinition = (m) => {
-    const t = ubsSays(ubsMeaning(m).DefinitionShort); if (!t) return [];
+  // (as: the definition as another card prints it, whose signs are then asked)
+  const ubsDefinition = (m, as = null) => {
+    const t = as === null ? ubsSays(ubsMeaning(m).DefinitionShort) : as; if (!t) return [];
     const ds = m.LEXDomains || []; const names = ds.length === 1 && ds[0].Domain === "Names of People" ? UBS_SIGNS_PEOPLE : UBS_SIGNS;
     const here = Object.keys(names).filter((k) => t.includes(k));
     const signs = el("span", "signs", here.map((k) => `${k} ${names[k]}`).join(" \u00b7 "));
@@ -4699,20 +4706,25 @@
     /** A line of the printed list, what the print raises (kept as ^{\u2026}) raised. */
     const listLine = (s) => String(s).split(/\^\{([^}]*)\}/u).flatMap((x, i) => (i % 2 ? [el("sup", "", x)] : heRuns(x)));
     const abbrKey = (nodes) => { const k = el("div", "abbr"); nodes.forEach((n, i) => { if (i) k.append(" \u00b7 "); k.append(n); }); return k; };
+    /** The lines of BDB's list these items name, and the credit the typed list asks wherever it is shown. */
+    const bdbLines = (items, B) => {
+      const k = abbrKey(items.map((x) => {
+        const [as, ns] = typeof x === "number" ? ["", [x]] : Array.isArray(x[1]) ? x : [x[1], [x[0]]];
+        const one = el("span", "ab", as ? `${as}: ` : "", ...ns.flatMap((n, i) => [i ? " or " : "", ...listLine(B.lines[n])])); one.dataset.n = ns.join(" "); return one;
+      }));
+      // the credit the typed list asks wherever it is shown, its license's name the license's own address
+      const [before, after] = B.credit.words.split(B.credit.license); const deed = el("a", "", B.credit.license); deed.href = B.credit.license_href; deed.target = "_blank"; deed.rel = "license noopener";
+      k.append(" ", el("span", "ab-credit", before, deed, after)); return k;
+    };
     /** The key of a BDB entry: whole, or of its opening alone; null where nothing of the list stands in it (or, asked
      *  whole, where its opening holds all of it, whose key stands above the opened entry). */
     const bdbKey = async (key, id, part) => {
       const [F, B] = await Promise.all([getFile(`${KEYS}${key === "unabridged_bdb_1906" ? unFile(id).slice("entries/".length).replace(".gz", "") : `o/${id.split(".")[0]}.json`}`), getFile(`${KEYS}bdb.json`)]);
       const [whole, opening] = F.keys[id] || [[]]; const items = part === "opening" ? opening || whole : opening ? whole : [];
       if (!items.length) return null;
-      const k = abbrKey(items.map((x) => {
-        const [as, ns] = typeof x === "number" ? ["", [x]] : Array.isArray(x[1]) ? x : [x[1], [x[0]]];
-        const one = el("span", "ab", as ? `${as}: ` : "", ...ns.flatMap((n, i) => [i ? " or " : "", ...listLine(B.lines[n])])); one.dataset.n = ns.join(" "); return one;
-      }));
+      const k = bdbLines(items, B);
       if (F.by_the_rule.includes(id)) k.dataset.by = "rule";   // (an entry the lane's ship had no row of: its key is made here by the lane's rule)
-      // the credit the typed list asks wherever it is shown, its license's name the license's own address
-      const [before, after] = B.credit.words.split(B.credit.license); const deed = el("a", "", B.credit.license); deed.href = B.credit.license_href; deed.target = "_blank"; deed.rel = "license noopener";
-      k.append(" ", el("span", "ab-credit", before, deed, after)); return k;
+      return k;
     };
     /** Strong's abbreviations that stand in these words, by his own list, letter for letter: no letter before, no letter or point after. */
     const strongsIn = (t, K) => Object.keys(K.abbreviations).filter((a) => new RegExp(`(?:^|[^\\p{L}\\p{M}])${a.replace(/\./gu, "\\.")}(?![\\p{L}.])`, "u").test(t));
@@ -4736,6 +4748,30 @@
     const putKey = (into, key, id, e, part) => {
       const ask = key === "openscriptures_bdb_1906" || key === "unabridged_bdb_1906" ? bdbKey(key, id, part) : key === "openscriptures_strongs" ? strongsKey(e, id, part) : null; if (!ask) return;
       into.dataset.key = "asked"; ask.then((k) => { if (k) into.append(k); }).catch((err) => fault(err.message)).then(() => { into.dataset.key = "here"; });
+    };
+    /** THE SAME KEYS FOR A ROW OF THE STORE, WHICH THE PAGE'S OLDER CARD PRINTS WHOLE (24 December 2026): null where nothing
+     *  in it has a name of its source's own. src: the source's key; x: { shard, key, i } where the row stands, { text } as it
+     *  prints, { own } his own words beside a damaged row of Strong's ([{ t, from }]), { n, glosses } the number and the glosses of a meaning of UBS's. */
+    const rowKey = async (src, x) => {
+      if (src === "openscriptures_bdb_1906" || src === "unabridged_bdb_1906") {
+        const [F, B] = await Promise.all([getFile(`${KEYS}r/${x.shard}.json`), getFile(`${KEYS}bdb.json`)]); const items = (F[x.key] || {})[x.i];
+        return items ? bdbLines(items, B) : null;
+      }
+      if (src === "openscriptures_strongs") {
+        const K = await getFile(`${KEYS}strongs.json`), all = [x.text, ...(x.own || []).map((o) => o.t)].join("\n");
+        const k = [...(x.own || []).map((o) => el("span", "ab own", `${o.from}: `, ...heRuns(o.t))), ...Object.keys(K.signs).filter((s) => all.includes(s)).map((s) => el("span", "ab", K.signs[s])), ...strongsIn(tidy(x.text), K).map((a) => el("span", "ab", `${a} = ${K.abbreviations[a].join(", ")}`))];
+        return k.length ? abbrKey(k) : null;
+      }
+      // (UBS: the meaning is found by its words, never by its number: the numbers of the store's release and of this card's are
+      // not the same numbers. The definition and the glosses are both the row's, letter for letter, or nothing is said)
+      if (src === "ubs_sdbh_hebrew_v0_9_2" && x.n && x.glosses) {
+        await index(); const F = await getFile(tagFile(`H${String(Number(x.n.slice(1))).padStart(4, "0")}`)), bare = (t) => tidy(t).replace(/^=\s*/u, "");
+        const ms = Object.values(F.entries[src] || {}).filter((e) => (e.StrongCodes || []).some((c) => Number(/\d+/.exec(c)) === Number(x.n.slice(1)))).flatMap((e) => (e.BaseForms || []).flatMap((b) => b.LEXMeanings || []))
+          .filter((m) => ubsLine(ubsMeaning(m).Glosses) === x.glosses && bare(ubsSays(ubsMeaning(m).DefinitionShort)) === bare(x.text));
+        const signs = ms.length ? ubsDefinition(ms[0], tidy(x.text))[1] : ""; if (!signs || ms.some((m) => String((ubsDefinition(m, tidy(x.text))[1] || {}).textContent || "") !== signs.textContent)) return null;
+        return abbrKey([signs]);
+      }
+      return null;
     };
     const stepsOwn = (tag) => /^H9\d\d\d$/.test(tag);
     /** The number in a tag as STEP writes it (a written form's tag can come with its brackets and a blank). */
@@ -5561,7 +5597,7 @@
     ];
     const style = (scope) => RULES.map(([sel, decl]) => `${sel.split(", ").map((s) => (s === "&" ? scope : `${scope} ${s}`)).join(", ")} { ${decl} }`).join("\n");
 
-    return { index, chapter, entryAt, draw, kindWords, credits, style, pillsAt };
+    return { index, chapter, entryAt, draw, kindWords, credits, style, pillsAt, rowKey };
   };
   // end of the place card (tools/place-card-v1.mjs)
   const CARD_KEY = "fh.card", CARDS = ["place", "spelling"];
@@ -7555,9 +7591,9 @@
       // into 7 and 8 here, where readingsOfRow reads every row's
       .map((row) => { const r = row.slice(0, 7); if (row.length > 8) { r[7] = Array.isArray(row[8]) ? row[8] : null; r[8] = Array.isArray(row[9]) ? row[9] : null; } OVERLAY_ROWS.set(r, o.id); if (senses && senses.some(([rk, m]) => rk === r[0] && m === r[3])) SENSE_ROWS.add(r); if (legendOn && legendOn.some(([rk, m]) => rk === r[0] && m === r[3])) LEGEND_ROWS.add(r); return r; });
   };
+  const shardOf = async (key) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key)))[0].toString(16).padStart(2, "0");
   const routesFor = async (key) => {
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
-    const shard = new Uint8Array(digest)[0].toString(16).padStart(2, "0");
+    const shard = await shardOf(key);
     if (!shardCache.has(shard)) {
       const url = `${ROOT}data/route-store/shards/${shard}.bin${storeVersion ? `?v=${storeVersion}` : ""}`;
       // A SHARD THAT DID NOT ARRIVE IS NOT AN EMPTY SHARD. A failed fetch was
@@ -15136,6 +15172,17 @@
         // the record as the source packs it: senses divided by ";", cells by
         // "/" — cells join the way they join everywhere else, and the sense
         // the reader picked is lit where it sits inside the record
+        // UNDER A RECORD, THE ABBREVIATIONS AND SIGNS THAT STAND IN IT, BY ITS OWN SOURCE'S LIST, as the place card has them
+        // (PLACE.rowKey; 24 December 2026): asked for once the record is drawn, and laid under it when it comes
+        const keyUnder = (row, at, text) => {
+          const src = ((index.m_sources || {})[row[3]] || {}).key, stand = ROW_PLACE.get(row), f = factsOf(row) || {};
+          if (!["openscriptures_bdb_1906", "unabridged_bdb_1906", "openscriptures_strongs", "ubs_sdbh_hebrew_v0_9_2"].includes(src) || (/bdb/u.test(src) && !stand)) return;
+          const own = [f.strongs_definition && { t: f.strongs_definition.text, from: f.strongs_definition.quoted_from }, f.plus && { t: f.plus.strongs_list.trim(), from: f.plus.quoted_from }].filter(Boolean).map((x) => ({ ...x, from: x.from.replace(/ \(M\d+\)$/u, "") }));
+          const under = document.createElement("div"); under.className = "d-key"; under.dataset.key = "asked"; under.dataset.src = src; at.after(under);
+          (async () => PLACE.rowKey(src, { ...(/bdb/u.test(src) ? { shard: await shardOf(stand.k), key: stand.k, i: stand.i } : {}), text, own, n: (f.n || [])[0], glosses: src === "ubs_sdbh_hebrew_v0_9_2" && (f.ubs || []).length === 1 ? (ubsReadings(row) || [])[0] || null : null }))()
+            .then((k) => { under.dataset.key = "here"; if (k && under.isConnected) { under.append(k); clampHud(); } })
+            .catch((e) => { under.dataset.key = "failed"; console.warn(`the key under a record of ${src} did not come: ${(e && e.message) || e}`); });
+        };
         const dText = (text, verbatim = false, row = null) => {
           const d = document.createElement("p"); d.className = "d-text";
           // dir=auto reads the first strong character, and a record that
@@ -15230,6 +15277,7 @@
         const firstText = first.text;
         const firstGroup = first.rows;
         body.append(dText(firstText, isNoDerivs((index.m_sources[firstGroup[0][3]] || {}).licensePosture), firstGroup[0]));
+        const recordEnds = body.lastChild;
         // THE LEGEND, IN PURPLE (word-senses-rule-v1). Jastrow's record keeps
         // its brackets here, as the owner asked ("in the D+M card we would
         // leave it bracketed"), and the owner's legend says what they mean,
@@ -15269,6 +15317,7 @@
           line.dataset.notes = "1";
           body.append(line);
         }
+        keyUnder(firstGroup[0], recordEnds, firstText);
         const hedgesAt = body.lastChild;
         const putHedges = () => {
           const hs = hedgesOf(selected.records, index.m_sources);
@@ -15494,7 +15543,7 @@
           if (drawer.hidden || drawer.childNodes.length) return;
           let last = null;
           for (const [text, row] of rest) {
-            if (text !== last) { drawer.append(dText(text, false, row)); last = text; }
+            if (text !== last) { drawer.append(dText(text, false, row)); keyUnder(row, drawer.lastChild, text); last = text; }
             drawer.append(mLine(row));
           }
         };

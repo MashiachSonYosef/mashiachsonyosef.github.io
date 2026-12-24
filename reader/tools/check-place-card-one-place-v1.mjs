@@ -17,7 +17,7 @@
 //   P1  the module holds the block once, opened and closed once, and the
 //       block runs on its own: lifted out of its source and handed nothing
 //       but a stand-in for the browser's document and a fetch that reads the
-//       card's files from this disk, it gives its eight functions. So it
+//       card's files from this disk, it gives its nine functions. So it
 //       names nothing of a page that carries it
 //   P2  reader/place.html carries the block once, line for line as the
 //       module holds it (the page's own indent apart, "export" apart)
@@ -215,8 +215,8 @@ try {
   const placeCardOf = new Function("document", "fetch", `"use strict";\n${own.body}\nreturn placeCardOf;`)(STAND_IN, fetchFromDisk);
   card = placeCardOf({ data: DATA_AT, fault: (words) => faults.push(words) });
 } catch (e) { card = null; check("P1  the block runs on its own, lifted out of its source", false, e.message); }
-const GIVES = ["index", "chapter", "entryAt", "draw", "kindWords", "credits", "style", "pillsAt"];
-if (card) check("P1  the block runs on its own, lifted out of its source, and gives its eight functions", GIVES.every((k) => typeof card[k] === "function") && Object.keys(card).length === GIVES.length, Object.keys(card).join(", "));
+const GIVES = ["index", "chapter", "entryAt", "draw", "kindWords", "credits", "style", "pillsAt", "rowKey"];
+if (card) check("P1  the block runs on its own, lifted out of its source, and gives its nine functions", GIVES.every((k) => typeof card[k] === "function") && Object.keys(card).length === GIVES.length, Object.keys(card).join(", "));
 
 const copies = [];
 for (const [name, path, as] of PAGES) {

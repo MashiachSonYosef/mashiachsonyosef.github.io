@@ -9,6 +9,8 @@
 //   data/legend-keys-v1/bdb.json      the 892 lines as they are shown, and the credit the letter gives them
 //   data/legend-keys-v1/o/<a>.json    the Open Scriptures BDB, by the first part of an entry's id (a.ab.ab: a)
 //   data/legend-keys-v1/u/<nnn>.json  the unabridged BDB, filed as its records are (index.json filed.unabridged_records_a_file)
+//   data/legend-keys-v1/r/<xx>.json   the rows of the store in either BDB, for the older card, which prints a row whole:
+//                                     { key: { the row's number among the key's rows: its lines } }, filed as the store's shards are
 //   data/legend-keys-v1/strongs.json  Strong's own list and his words on + and ×, from his page 4 (data/legends/); and, for
 //                                     the entries whose served text is damaged, his own words as the corpus lane's relay v246
 //                                     quotes them from another edition (the store's strongs_definition and plus)
@@ -79,11 +81,11 @@ const itemsOf = (pieces, doubts) => {
 // ---- the rows, and the row each entry is
 const strongsNotes = [];   // [the row's text, its facts]: Strong's rows whose words the lane found damaged
 const rows = new Map(jsonl(FROM.places_in_the_rows[0]).map((r) => [r.slice(0, 4).join("\u0001"), { ps: r[4], ds: r[5], t: null }]));
-for (const f of readdirSync(join(READER, "data", "route-store", "shards")).sort()) for (const [k, rs] of Object.entries(JSON.parse(text(join(READER, "data", "route-store", "shards", f))))) for (const r of rs) {
+for (const f of readdirSync(join(READER, "data", "route-store", "shards")).sort()) for (const [k, rs] of Object.entries(JSON.parse(text(join(READER, "data", "route-store", "shards", f))))) for (const [i, r] of rs.entries()) {
   if (r[3] === "M9" && r[10] && (r[10].strongs_definition || r[10].plus)) strongsNotes.push([r[1], r[10]]);
   if (r[3] !== "M5" && r[3] !== "M46") continue;
   const at = [k, r[0], r[3], sha(Buffer.from(r[1], "utf8")).slice(0, 16)].join("\u0001"), row = rows.get(at);
-  if (!row) refuse(`the store's row ${at.split("\u0001").join(" ")} is not in relay v247: this is not the store v247 was made over`); row.t = r[1];
+  if (!row) refuse(`the store's row ${at.split("\u0001").join(" ")} is not in relay v247: this is not the store v247 was made over`); row.t = r[1]; (row.at = row.at || []).push([f.slice(0, 2), k, i]);
 }
 if ([...rows.values()].some((r) => r.t === null)) refuse("relay v247 names a row the store does not hold");
 const rowOf = new Map();
@@ -109,7 +111,7 @@ const keyOf = (id, whole, end, c) => {
   const place = (start) => W.length - T.length + bare(from.t.slice(0, start)).length;
   for (const p of from.ps) { const w = bare(p[1]); if (W.slice(place(p[2]), place(p[2]) + w.length) !== w) refuse(`${id}: «${p[1]}» does not stand at its place on the card`); }
   const mine = held.filter((h) => h.entry === id);
-  const ps = from.ps.filter((p) => { const h = mine.find((x) => x.line === p[0] && x.as === p[1] && x.start === p[2]); if (h) heldSeen.add(h); return !h; });
+  const ps = from.ps.filter((p) => { const h = mine.find((x) => x.line === p[0] && x.as === p[1] && x.start === p[2]); if (h) { heldSeen.add(h); (from.held = from.held || new Set()).add(p); } return !h; });
   c.pieces += ps.length; c.doubts += from.ds.length;
   const all = itemsOf(ps, from.ds); if (!all.length) return null;
   c.with_a_key += 1; if (!rowOf.has(id)) c.by_the_rule_with_a_key += 1;
@@ -129,6 +131,13 @@ for (const f of readdirSync(join(PAGE, "entries", "u")).sort()) { file(`u/${f.sl
   const parts = e.k.map(runText), hk = ((e.blocks || [])[0] || {}).head; unText.set(id, parts.join(""));
   lay(`u/${String(Math.floor(Number(id.slice(3)) / a_file)).padStart(3, "0")}.json`, id, keyOf(id, bare(parts.join("")), hk && hk.k ? bare(parts.slice(0, hk.k[1] + 1).join("")).length : 0, counts.unabridged_bdb_1906));
 } }
+// ---- the rows themselves, for the older card: a row's lines whole, less a line held back from the entry it is (after the
+//      entries, which name those)
+counts.rows = { rows: 0, with_a_key: 0 };
+for (const row of rows.values()) {
+  const all = itemsOf(row.held ? row.ps.filter((p) => !row.held.has(p)) : row.ps, row.ds);
+  for (const [shard, k, i] of row.at) { counts.rows.rows += 1; if (!all.length) continue; counts.rows.with_a_key += 1; const F = file(`r/${shard}.json`).keys; (F[k] = F[k] || {})[i] = all; }
+}
 const one = (s) => String(s || "").replace(/\s+/gu, " ");
 for (const h of held) {
   if (!heldSeen.has(h)) refuse(`held-keys-v1.json: ${h.entry} has no «${h.as}» led to line ${h.line} at ${h.start}`);
@@ -180,7 +189,7 @@ put("bdb.json", { schema: "LEGEND_KEY_BDB_V1", what: D.what,
     changed: "Changed here: \u00abId.\u00bb gives way to the name it stands for, twenty-nine slips of the typing are read as the print or the sense has them, and the comma or semicolon between one line and the next is left off." },
   pages: D.pages, lines });
 put("strongs.json", strongs);
-for (const rel of [...files.keys()].sort()) { const F = files.get(rel); put(rel, { keys: Object.fromEntries(Object.keys(F.keys).sort().map((k) => [k, F.keys[k]])), by_the_rule: F.by_the_rule.sort() }); }
+for (const rel of [...files.keys()].sort()) { const F = files.get(rel); if (rel.startsWith("r/")) { put(rel, Object.fromEntries(Object.keys(F.keys).sort().map((k) => [k, F.keys[k]]))); continue; } put(rel, { keys: Object.fromEntries(Object.keys(F.keys).sort().map((k) => [k, F.keys[k]])), by_the_rule: F.by_the_rule.sort() }); }
 const list = made.slice().sort((a, b) => (a[0] < b[0] ? -1 : 1));
 writeFileSync(join(OUT, "PIN.json"), `${JSON.stringify({ schema: "LEGEND_KEYS_PIN_V1", rule_id: "legend-keys-rule-v1-an-entry-shows-the-abbreviations-that-stand-in-it-by-its-own-dictionarys-list",
   made_by: "tools/bake-legend-keys-v1.mjs; held by tools/check-legend-keys-v1.mjs", relay: "v247", letter: "r2:mishkan/v2/letters/moses-legends-v1/FOR-ELIJAH-v247.md",

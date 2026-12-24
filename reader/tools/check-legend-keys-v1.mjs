@@ -22,6 +22,8 @@
 //   K6  strongs.json is his own list and his own two sentences, as his legend quotes his page 4
 //   K8  and his own words stand in it for each entry whose served text the store's facts call damaged (strongs_definition, on
 //       every row of the Open Scriptures file; plus, where the card's record of the entry notes no lost sign), as the fact quotes them
+//   K9  every row of the store in either BDB has in r/ the lines the lane's list gives that row and no other, under its key
+//       and its number among the key's rows; a line short is one the record of held keys holds back
 //   K7  every source the place card draws is named in data/legends/on-the-cards-v1.json with a legend that is here, and a
 //       source said to name nothing has the reason beside it
 //
@@ -166,6 +168,25 @@ const LIST = json(join(LANE, "bdb-abbreviations-v1.json")).lines, B = JSON.parse
   if (w !== Object.keys(K.own_words).length || l !== Object.keys(K.own_list).length) wrong.push("an entry that is not on the card");
   if (new Set(Object.values(words).map((x) => x.text)).size !== w) wrong.push(`${w} entries for ${new Set(Object.values(words).map((x) => x.text)).size} texts`);
   check("K8 Strong's own words are kept for every entry of the card whose served text is damaged, and for no other", wrong.length === 0 && w > 0 && l > 0, some(wrong) || `${w} definitions and ${l} lists, of ${facts} facts of the store`);
+}
+// ---- K9
+{
+  const wrong = [], dir = join(DATA, "route-store", "shards"), z = (p) => { const b = readFileSync(p); return (b[0] === 31 ? gunzipSync(b) : b).toString("utf8"); };
+  const gives = new Map(z(join(LANE, "bdb-abbreviations-in-the-rows-v1.jsonl.gz")).split("\n").filter(Boolean).map((l) => JSON.parse(l)).map((r) => [r.slice(0, 4).join("|"), r]));
+  const heldLines = new Set(json(join(DATA, "bdb-abbreviations", "held-keys-v1.json")).held.map((h) => `${h.line}|${h.as}`)); let n = 0, withKey = 0, short = 0;
+  for (const f of readdirSync(dir)) {
+    const store = JSON.parse(z(join(dir, f))), F = served.has(`r/${f.slice(0, 2)}.json`) ? JSON.parse(served.get(`r/${f.slice(0, 2)}.json`)) : {}; const left = new Set(Object.entries(F).flatMap(([k, o]) => Object.keys(o).map((i) => `${k}|${i}`)));
+    for (const [k, rs] of Object.entries(store)) rs.forEach((r, i) => {
+      if (r[3] !== "M5" && r[3] !== "M46") return; n += 1; left.delete(`${k}|${i}`);
+      const g = gives.get([k, r[0], r[3], sha(Buffer.from(r[1], "utf8")).slice(0, 16)].join("|")); if (!g) { wrong.push(`${k} ${i}: the lane has no line for the row`); return; }
+      const want = new Set([...g[4].map((p) => p[0]), ...g[5].flatMap((d) => d[3])]), got = new Set(((F[k] || {})[i] || []).flatMap((x) => (typeof x === "number" ? [x] : Array.isArray(x[1]) ? x[1] : [x[0]])));
+      if (got.size) withKey += 1;
+      for (const x of got) if (!want.has(x)) wrong.push(`${k} ${i}: line ${x} stands and is not the lane's`);
+      for (const x of want) if (!got.has(x)) { if (g[4].filter((p) => p[0] === x).every((p) => heldLines.has(`${x}|${p[1]}`))) short += 1; else wrong.push(`${k} ${i}: line ${x} is missing`); }
+    });
+    for (const x of left) wrong.push(`${x}: a key for a row that is no BDB row`);
+  }
+  check("K9 every BDB row of the store has the lines the lane's list gives it and no other, for the older card", wrong.length === 0 && n === gives.size && withKey > 0, some(wrong) || `${nf(n)} rows, ${nf(withKey)} with a key; ${short} lines held back`);
 }
 // ---- K7
 {
