@@ -1231,6 +1231,12 @@
   Object.defineProperty(window, "__licensedOnly", { get: () => licensedOnly });
   const handOf = (piece) => HANDWRITTEN.find((h) => String(piece).trim() === h.data) || null;
   const handShown = (text) => (licensedOnly ? String(text) : String(text).split(" + ").map((x) => { const h = handOf(x); return h ? x.replace(h.data, h.shown) : x; }).join(" + "));
+  // the table's reading, a piece whole of a line as drawn, wears its own ink (.hand, above); asked wherever a line is laid, so
+  // a line that changes loses it. STEP's data has no such piece of its own (check-line-reads-the-place-v1 P7 reads every line)
+  const handInk = (el) => {
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").trim();
+    el.classList.toggle("hand", !licensedOnly && HANDWRITTEN.some((h) => h.shown === own));
+  };
   // a line as a reader's own pick prints it: the signs switch only, the pill's words as pressed
   const signsOffRaw = (text) => (signsPref === "off" ? joinDrawn(trimSigns(String(text).split(" + "))) : String(text));
   // a line as the page draws it at rest: the handwritten table's reading, then the signs switch
@@ -11197,6 +11203,7 @@
       const was = (chip ? box.textContent.replace(chip.textContent, "") : box.textContent).trim();
       if (!String(line).trim()) { box.textContent = " "; box.title = ""; box.classList.add("bare"); }
       else { box.textContent = line; box.title = line; box.classList.remove("bare"); }
+      handInk(box);
       // a changed reading wears the chip of the record it was chosen from
       // (ruledChip); the same words back keep the chip they had
       if (chipIn && String(line).trim()) box.append(chipIn);
@@ -12258,13 +12265,14 @@
         // the reader picked is lit where it sits inside the record
         // UNDER A RECORD, THE ABBREVIATIONS AND SIGNS THAT STAND IN IT, BY ITS OWN SOURCE'S LIST, as the place card has them
         // (PLACE.rowKey; 24 December 2026): asked for once the record is drawn, and laid under it when it comes
+        let onKey = () => {};
         const keyUnder = (row, at, text) => {
           const src = ((index.m_sources || {})[row[3]] || {}).key, stand = ROW_PLACE.get(row), f = factsOf(row) || {};
           if (!["openscriptures_bdb_1906", "unabridged_bdb_1906", "openscriptures_strongs", "ubs_sdbh_hebrew_v0_9_2"].includes(src) || (/bdb/u.test(src) && !stand)) return;
           const own = [f.strongs_definition && { t: f.strongs_definition.text, from: f.strongs_definition.quoted_from }, f.plus && { t: f.plus.strongs_list.trim(), from: f.plus.quoted_from }].filter(Boolean).map((x) => ({ ...x, from: x.from.replace(/ \(M\d+\)$/u, "") }));
           const under = document.createElement("div"); under.className = "d-key"; under.dataset.key = "asked"; under.dataset.src = src; at.after(under);
           (async () => PLACE.rowKey(src, { ...(/bdb/u.test(src) ? { shard: await shardOf(stand.k), key: stand.k, i: stand.i } : {}), text, own, n: (f.n || [])[0], glosses: src === "ubs_sdbh_hebrew_v0_9_2" && (f.ubs || []).length === 1 ? (ubsReadings(row) || [])[0] || null : null }))()
-            .then((k) => { under.dataset.key = "here"; if (k && under.isConnected) { under.append(k); clampHud(); } })
+            .then((k) => { under.dataset.key = "here"; if (k && under.isConnected) { under.append(k); clampHud(); onKey(); } })
             .catch((e) => { under.dataset.key = "failed"; console.warn(`the key under a record of ${src} did not come: ${(e && e.message) || e}`); });
         };
         const dText = (text, verbatim = false, row = null) => {
@@ -12444,9 +12452,9 @@
         // the D, the foot offers the whole record; pressing again folds it.
         // The check is made after layout, because clipping is a fact about
         // the laid-out card, not about the text.
-        requestAnimationFrame(() => {
+        const offerWhole = () => {
           const slot = dCard.closest(".d-slot");
-          if (!slot) return;
+          if (!slot || !foot.isConnected || foot.querySelector(".d-grow")) return;
           const clipped = body.scrollHeight > body.clientHeight + 2 || slot.scrollHeight > slot.clientHeight + 2;
           if (!clipped && !slot.classList.contains("whole")) return;
           const grow = document.createElement("button");
@@ -12462,7 +12470,11 @@
           // the control just made the foot a row taller, after the card was
           // fitted — refit, or the row it took comes out of the record
           clampHud();
-        });
+        };
+        requestAnimationFrame(offerWhole);
+        // asked again once the legend under the record has come, which can fill the box a record alone did not
+        // (24 December 2026)
+        onKey = () => requestAnimationFrame(offerWhole);
         // P · the grouper for M, when two M report the exact same D.
         //
         // The pool is grouped by reading, so two sources that report the same
@@ -13689,8 +13701,8 @@
       cell.dataset.wi = String(part.wi);   // the word of the run this part reads, for the tie
       if (part.wn > 1) cell.dataset.wn = String(part.wn);   // and the words after it a unit's part reads with it
       if (part.t === SIGN_GAP) cell.classList.add("gap");
-      cell.append(document.createTextNode(part.t || "\u2014"));
-      pieceLine(cell, (run.__words || [])[part.wi]);
+      cell.append(document.createTextNode(part.t || "\u2014")); handInk(cell);
+      if (pieceLine(cell, (run.__words || [])[part.wi])) cell.classList.remove("hand");
       if (part.lic) cell.append(part.lic.cloneNode(true));
       line.append(cell);
     });
@@ -14020,7 +14032,7 @@
     row.dataset.counts = counts.join(",");
     raw.forEach((t, i) => {
       if (i) { const sep = document.createElement("span"); const j = joinerBefore(raw, i); sep.className = j ? "g-pp" : "g-pp at-gap"; sep.textContent = j ? " + " : ""; row.append(sep); }
-      const pc = document.createElement("span"); pc.className = "g-pc" + (t.trim() === SIGN_GAP ? " gap" : ""); pc.textContent = t; row.append(pc);
+      const pc = document.createElement("span"); pc.className = "g-pc" + (t.trim() === SIGN_GAP ? " gap" : ""); pc.textContent = t; handInk(pc); row.append(pc);
     });
     // the piece that wraps when the row is wider than the text's column
     // (the stylesheet's cap at the column): the longest, so a short piece
@@ -15644,6 +15656,7 @@
     if (word.kq && kqShown >= 0 && line) ge.classList.add("backs-en");
     if (line) { ge.textContent = line; ge.title = line; }
     else { ge.textContent = " "; ge.classList.add("bare"); }
+    handInk(ge);
     // The English and license reader — the owner's ruling, 2026-08-30:
     // "never let them separate even by a display degree." Where the baked
     // gloss table backs this line, the M that carries it rides it: one chip
@@ -16163,7 +16176,7 @@
         delete st.ge.dataset.src; delete st.ge.dataset.layer;   // a ruling is no source's default
         if (held && lineStands(st.ge, held, chip)) continue;
         st.ge.replaceChildren(); delete st.ge.dataset.off; delete st.ge.dataset.live;
-        st.ge.textContent = held; st.ge.title = held; st.ge.classList.remove("bare");
+        st.ge.textContent = held; st.ge.title = held; st.ge.classList.remove("bare"); handInk(st.ge);
         if (chip) st.ge.append(chip);
         if (!run0) tieAgain(st.ge);
         continue;
@@ -16188,6 +16201,7 @@
       delete st.ge.dataset.off; delete st.ge.dataset.live;   // a repaint from the table is a fresh answer
       if (line) { st.ge.textContent = line; st.ge.title = line; st.ge.classList.remove("bare"); }
       else { st.ge.textContent = " "; st.ge.classList.add("bare"); }
+      handInk(st.ge);
       if (chip) st.ge.append(chip);
       if (!run) tieAgain(st.ge);
     }
@@ -16372,6 +16386,7 @@
       st.ge.replaceChildren();
       if (line) { st.ge.textContent = line; st.ge.title = line; st.ge.classList.remove("bare"); delete st.ge.dataset.off; }
       else { st.ge.textContent = " "; st.ge.classList.add("bare"); st.ge.dataset.off = "sources"; st.ge.title = "no source that is switched on answers this word"; }
+      handInk(st.ge);
       const shown = ms.filter((m, i) => m && parts[i] !== "\u2014").flat();
       if (line && shown.length) { const chip = licenseChipFor(shown); if (chip) st.ge.append(chip); }
       st.ge.dataset.live = "sources";
