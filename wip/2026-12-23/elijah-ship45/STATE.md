@@ -72,3 +72,11 @@
 - The owner on the voices: Heart and Nova «are ok», they «flow nice», easy to hear, not that perky. Second page: blends of them (say2.py), S/voice/page, artifact DuSCThTqtF4RojBBZZdNYm.
 - The owner's pick: Heart and Bella (60/40). Asked to hear Jessica and Bella alone.
 - VOICE CHOSEN by the owner (24 Dec): «im sold somehow it comes together perfectly to not be annoying heart and bella». Kokoro v1.0, af_heart*0.6 + af_bella*0.4; English speed 1.08, Hebrew 1.0; 64 kbit/s mono, loudness -18 LUFS (S/voice/say2.py).
+- VOICE FINAL (24 Dec): Heart and Bella 80/20, no Jessica, read «clear» (say5.py with phrases.py: normal speed 1.0, pauses by the text's own accents). The owner: dont change single words («i dont want that level of me choosing»). The pauses' ranks want Moses' v254 source.
+- The owner on ship 48: «you can do the ship i trust you». Then Moses' v254 (Masoretic names: Gesenius 1910; print a rank only where a number, never print tell_lane, U+0598's entry not in the 21 books) and v253 (Davidson 1848: 43 shards or lift the hold on M97; store version must be 9e67ce37dba9; import the witnessed orders again).
+
+## Ship 48 LIVE 24 Dec: main 0cf09323b1, gh-pages fb28459a01; Pages, live check, nothing-unlanded passed. S/s48 is the live tree, cards S/v48/cards-48.json, suite50 the baseline.
+## Ship 49 started: tree S/s49 (branch ship49), work in S/v49. Two things: Davidson 1848 (v253) and the Masoretic card (v254, S/mo/moses-v254; plan backlog section 8).
+- Ship 49 code done 24 Dec ~04:0x UTC (branch ship49, wip commits on 0cf09323b1): the hold on M97 lifted, store 9e67ce37dba9 (43 of 43 shards the bytes of v253), orders imported from v253 over v249 (v49/orders.src); the Masoretic card: data/masoretic-names/, data/masoretic-card-v1/, tools/bake- and check-masoretic-card-v1.mjs, zone.html drawMasCard, ?cards=masoretic. check passes alone; check-study-card B1 restated.
+- v49/both49.sh running (background): round a (zones,stamps), form-of pills, round b (the rest), suite51. Then: lawdiff suite50 vs suite51, cards.mjs vs v48/cards-48.json, squash onto 0cf09323b1, push script from v48/push-48.sh, tell the owner.
+- After it: the audiobook waits on nothing now but the owner's word: the pauses' ranks have their source (v254).

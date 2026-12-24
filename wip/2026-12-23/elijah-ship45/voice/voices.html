@@ -1,5 +1,5 @@
 <title>Reading voices</title>
-<meta name="claude:search" content="Audition page for an audiobook reader: Genesis 1:1–3 read aloud in English and in Hebrew by several synthetic female voices. Tap a name to play, drag the bar to move through the reading, tap another to compare. Warm linen page with blue English and red Hebrew.">
+<meta name="claude:search" content="Audition page for an audiobook reader: Genesis 1:1–5 read aloud in English and in Hebrew by several synthetic female voices. Tap a name to play, drag the bar to move through the reading, tap another to compare. Warm linen page with blue English and red Hebrew.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Frank+Ruhl+Libre:wght@500&display=swap">
 <style>
@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--line);outline-o
 </style>
 <main>
 <h1>Pick a voice</h1>
-<p>Your pick is at the top, then Bella and Jessica on their own. Each one reads Genesis 1:1–3, all at the same loudness.</p>
+<p>The whole first day, Genesis 1:1–5, read clear. The Hebrew is 1:1–3. Each one reads Genesis 1:1–3, all at the same loudness.</p>
 <div class="cols">
 <section class="en"><h2>English</h2><p class="txt">In beginning he created God the heavens and the earth…</p><div id="en"></div></section>
 <section class="he"><h2>Hebrew</h2><p class="txt" lang="he" dir="rtl">בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ…</p><div id="he"></div></section>
@@ -33,10 +33,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--line);outline-o
 <p class="note" id="err" role="status"></p>
 </main>
 <script>{
-const list={en:[['Heart and Bella','heart-bella',15.5],['Bella','bella',15.6],['Jessica','jessica',14.4],['Heart','af_heart',15.5],['Nova','af_nova',16.5]],
-he:[['Heart and Bella','heart-bella',14.2],['Bella','af_bella',14.3],['Jessica','af_jessica',13.2]]};
+const list={en:[['Heart and Bella, 80/20','day-h80b20',32.8],['A touch of Jessica','day-hbj15',32.4],['Halfway between them','day-half',32.5]],
+he:[['Clear: Heart and Bella, 60/40','clear-h60b40',17]]};
 const play='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',stop='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
-const t=s=>`0:${String(Math.floor(s)).padStart(2,'0')}`,all=[];
+const t=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`,all=[];
 for(const lang of ['en','he'])for(const [name,id,len] of list[lang]){
  const row=document.createElement('div');row.className='v';
  row.innerHTML=`<button type="button" id="${lang}-${id}" aria-label="Play ${name}">${play}</button><b>${name}</b><span>${t(len)}</span><input type="range" id="${lang}-${id}-at" min="0" max="${len}" step="0.1" value="0" aria-label="Place in ${name}'s reading">`;
