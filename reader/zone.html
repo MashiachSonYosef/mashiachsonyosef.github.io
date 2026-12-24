@@ -1690,6 +1690,7 @@
   #hear .hr-keys svg { width: 48%; height: 48%; fill: currentColor; }
   #hear .hr-span { display: flex; justify-content: center; gap: 0.4rem; }
   #hear .hr-pace { font: inherit; font-size: 0.9rem; min-height: 2.4rem; padding: 0 0.5rem; border: 1px solid var(--bronze-dim); border-radius: 999px; background: none; color: var(--bronze); }
+  #hear .hr-save { align-self: center; min-height: 2.4rem; display: inline-flex; align-items: center; color: var(--argaman-dim); font-size: 0.85rem; }
   #hear .hr-span button { min-height: 2.4rem; padding: 0 0.95rem; border: 1px solid var(--bronze-dim); border-radius: 999px; background: none; color: var(--bronze); font-size: 0.9rem; }
   #hear .hr-span button[aria-pressed="true"] { background: var(--press-wash); color: var(--argaman); font-weight: 700; }
   #hear .hr-lang { display: flex; border: 1px solid var(--bronze-dim); border-radius: 999px; overflow: hidden; }
@@ -9006,6 +9007,11 @@
     let box = null, $ = null;
     const PATH = { play: "M7 3.500v17L21 12z", pause: "M6 4h4.400v16H6zM13.600 4H18v16h-4.400z", back: "M5 5h2.600v14H5zM20 5v14L9 12z", b30: "M12 5v14L2.500 12zM21.500 5v14L12 12z", f30: "M12 5v14l9.500-7zM2.500 5v14L12 12z", next: "M16.400 5H19v14h-2.600zM4 5v14l11-7z" };
     const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[k]}"/></svg>`;
+    // WHERE SHE STOPPED IN THIS BOOK, kept on the device as a convenience (the owner: «oh no i closed it and lost my spot»): the book's own
+    // button opens there; a chapter's or a verse's opens where it stands; a book heard to its end begins again
+    const SPOT = `heard-at.${BOOK}`, spot = () => { try { const m = /^(\d+):(\d+)$/u.exec(keptForEase(SPOT) || ""), c = m && S.book.list.find((x) => x.n === Number(m[1])); return c && Number(m[2]) < c.seconds ? { c, t: Number(m[2]) } : null; } catch { return null; } };
+    const mark = () => { if (!S.cur || !S.doc || S.drag || a.readyState < 1 || (S.cur === S.book.list[0] && a.currentTime < 5)) return; const v = `${S.cur.n}:${Math.floor(a.currentTime)}`; if (v !== S.spot) { S.spot = v; try { localStorage.setItem(SPOT, v); } catch { /* a device that remembers nothing still reads */ } } };
+    const unmark = () => { S.spot = null; try { localStorage.removeItem(SPOT); } catch { /* the same */ } };
     const unlight = () => { S.lit.forEach((x) => x.classList.remove("heard")); S.lit = []; };
     const say = (t) => { $.note.textContent = t; };
     const quiet = () => { if (S.own) { S.own = null; try { speechSynthesis.cancel(); } catch { /* it had none */ } } a.pause(); };
@@ -9081,9 +9087,11 @@
       // how fast she reads, her pitch as it is (the owner: «we should offer a 0.5x to 3x»); a new file begins at the default rate, so both are set
       const pace = document.createElement("select"); pace.className = "hr-pace"; pace.setAttribute("aria-label", "How fast it reads"); for (const v of [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]) pace.append(new Option(`${v}\u00d7`, v, v === 1, v === 1)); $.span.append(pace);
       pace.onchange = () => { au.preservesPitch = true; au.defaultPlaybackRate = au.playbackRate = Number(pace.value); paint(); };
+      // the whole book in one file, for the phone's own player where there is no signal
+      if (S.book.whole) { const l = document.createElement("a"); l.className = "hr-save"; l.href = `${ROOT_A}${S.book.id}/book.ogg`; l.download = `${S.book.title}.ogg`; l.textContent = `Save ${S.book.title} to this device`; $.note.after(l); }
       $.bar.oninput = () => { S.drag = true; $.now.textContent = clock(+$.bar.value); $.bar.style.setProperty("--at", `${100 * $.bar.value / $.bar.max}%`); };
       $.bar.onchange = () => { S.drag = false; if (S.span === "verse") { S.span = "book"; reach(); } const x = +$.bar.value, c = [...S.book.list].reverse().find((y) => y.from <= x); S.done = null; if (c === S.cur) a.currentTime = x - c.from; else load(c, x - c.from); };
-      a.addEventListener("timeupdate", paint); a.addEventListener("play", () => { rise(); face(); }); a.addEventListener("pause", face); a.addEventListener("ended", () => { if (S.span === "book") { if (!over()) step(1); } else say(S.span === "chapter" ? "The end of the chapter." : ""); });
+      a.addEventListener("timeupdate", () => { paint(); if (!a.paused && Math.floor(a.currentTime) % 3 === 0) mark(); }); a.addEventListener("pause", () => { if (!au.ended) mark(); }); a.addEventListener("ended", () => { if (S.key === "book") unmark(); }); a.addEventListener("play", () => { rise(); face(); }); a.addEventListener("pause", face); a.addEventListener("ended", () => { if (S.span === "book") { if (!over()) step(1); } else say(S.span === "chapter" ? "The end of the chapter." : ""); });
       a.addEventListener("error", () => say("The sound did not load. Press play to try again."));
       if ("mediaSession" in navigator) for (const [k, f] of [["play", () => a.play()], ["pause", quiet], ["stop", quiet], ["previoustrack", () => step(-1)], ["nexttrack", () => step(1)], ["seekbackward", () => jump(-30)], ["seekforward", () => jump(30)]]) { try { navigator.mediaSession.setActionHandler(k, f); } catch { /* a key this browser does not know */ } }
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) { e.stopPropagation(); shut(); } }, true);
@@ -9093,12 +9101,14 @@
     // at: nothing for the book from its first word, a chapter («5»), or a verse («5:8»)
     // the button opens the player and nothing sounds: play starts it (the owner: «make them push play to start reading. so its 2 clicks
     // away»). Where it is reading already it goes on reading from the place pressed
-    const open = (at) => { if (!box) build(); const reading = !box.hidden && (!a.paused || !!S.own); box.hidden = false; away(false); S.span = "book"; S.verse = null; reach(); const [ch, vs] = String(at || "").split(":"), c = ch ? S.book.list.find((x) => x.n === Number(ch)) : S.book.list[0];
+    const open = (at) => { if (!box) build();
+      if (!at && S.cur && S.doc && !au.ended) { const hidden = box.hidden; box.hidden = false; if (hidden) { away(false); S.done = null; paint(); face(); } return; }
+      const last = at ? null : spot(), reading = !box.hidden && (!a.paused || !!S.own); box.hidden = false; away(false); S.span = "book"; S.verse = null; reach(); const [ch, vs] = String(at || "").split(":"), c = ch ? S.book.list.find((x) => x.n === Number(ch)) : last ? last.c : S.book.list[0];
       if (!c) { quiet(); S.turn += 1; S.cur = null; S.doc = null; unlight(); $.at.textContent = `${S.book.title} ${at}`; $.say.replaceChildren(); say("This chapter is still being recorded."); face(); return; }
-      if (c === S.cur && S.doc) { const v = vs ? S.doc.verses.find((x) => x.l === at) : S.doc.verses[0]; quiet(); S.done = null; a.currentTime = vs && v ? v.t : 0; if (reading) a.play().catch(() => {}); else paint(); } else load(c, vs ? String(at) : 0, reading); face(); };
+      if (c === S.cur && S.doc) { const v = vs ? S.doc.verses.find((x) => x.l === at) : S.doc.verses[0]; quiet(); S.done = null; a.currentTime = vs && v ? v.t : 0; if (reading) a.play().catch(() => {}); else paint(); } else load(c, vs ? String(at) : last ? last.t : 0, reading); face(); };
     const dress = (b, name, at) => { b.type = "button"; b.innerHTML = icon("play"); b.title = `listen from ${name}`; b.setAttribute("aria-label", b.title); b.onclick = (e) => { e.stopPropagation(); open(at); }; };
     const ready = fetch(`${ROOT_A}index.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { const b = d && d.books.find((x) => x.id === BOOK); if (!b) return; let s = 0; b.list = b.chapters.map((c) => { const x = { ...c, from: s }; s += c.seconds; return x; }); if (b.whole) { b.list.forEach((x, n) => { x.from = b.whole.from[n]; }); b.list.forEach((x, n) => { x.seconds = (b.list[n + 1] ? b.list[n + 1].from : b.whole.seconds) - x.from; }); s = b.whole.seconds; } b.seconds = s; S.book = b;
-      const top = document.getElementById("hearBook"); dress(top, `the start of ${b.title}`, null); top.title = `listen to ${b.title}: ${b.list.length === b.of ? `${b.of} chapters` : `${b.list.length} of ${b.of} chapters recorded so far`}`; top.hidden = false; S.buttons.forEach((x) => { x.hidden = false; }); }).catch(() => {});
+      const top = document.getElementById("hearBook"); dress(top, b.title, null); top.title = `listen to ${b.title}: ${b.list.length === b.of ? `${b.of} chapters` : `${b.list.length} of ${b.of} chapters recorded so far`}`; top.hidden = false; S.buttons.forEach((x) => { x.hidden = false; }); }).catch(() => {});
     const button = (row, at) => { const b = document.createElement("button"); b.className = "hear-at"; b.hidden = !S.book; dress(b, String(at).includes(":") ? at : `chapter ${at}`, at); S.buttons.push(b); row.append(b); };
     window.__hear = { S, a, ready };
     return { button };

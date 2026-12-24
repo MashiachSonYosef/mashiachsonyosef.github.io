@@ -13,6 +13,8 @@
 //   H4  the words in the player are the lines of the page as they stand, in a verse the check has changed too, and the words
 //       being read are marked on the page and in sight above the player
 //   H5  a reader who scrolls the page is left where they went, and the place at the player's head is the way back
+//   H10 closed and opened again, the player stands where it stopped, silent; H11 so does the page opened anew, by the place kept on
+//       the device, and a whole book can be saved as its one file
 //   H9  the pace goes from half to three times, and the reading keeps to it
 //   H8  a book still being recorded, a chapter a file, runs on too
 //   H7  a line that is not as recorded is read as it stands, in the device's voice, the recording held while it is
@@ -70,10 +72,16 @@ const until = (p, f, arg, ms = 15000) => p.waitForFunction(f, arg, { timeout: ms
   check("H5  a reader who scrolls is left where they went, and the place at the player's head is the way back", gone.away && stays.away && Math.abs(stays.y - gone.y) < 4 && stays.on !== "1:1" && !back.away && back.sight, `${gone.y} · ${stays.y} at ${stays.at} · back ${back.y} ${back.sight}`);
   await p.evaluate(() => { const a = window.__hear.a; a.currentTime = a.duration - 1.2; }); await p.waitForTimeout(300); const files = await p.evaluate(() => window.__files); const next = await until(p, (T) => document.querySelector(".hr-at").textContent === `${T} 2:1` && !window.__hear.a.paused, TITLE), one = await p.evaluate((n) => window.__files === n, files);
   await p.evaluate(() => [...document.querySelectorAll(".hear-at")].find((x) => x.title === "listen from 1:3").click()); const jump = await until(p, (T) => document.querySelector(".hr-at").textContent === `${T} 1:3` && !window.__hear.a.paused && window.__hear.a.currentTime >= 16, TITLE);
+  const kept = await p.evaluate(async () => { const a = window.__hear.a, h = document.getElementById("hear"), top = document.getElementById("hearBook"), at = () => document.querySelector(".hr-at").textContent, wait = (n) => new Promise((r) => setTimeout(r, n));
+    a.currentTime = 9.5; await wait(700); document.querySelector(".hr-shut").click(); await wait(200); const was = at(), key = Object.keys(localStorage).find((k) => k.startsWith("heard-at.")), v = key && localStorage.getItem(key); top.click(); await wait(500); const back = { at: at(), t: a.currentTime, quiet: a.paused }; document.querySelector(".hr-play").click(); await wait(600); return { was, v, back, on: !a.paused, open: !h.hidden }; });
+  check("H10 closed and opened again, the player stands where it stopped, silent, and play goes on from there; the place is kept on the device", kept.was === kept.back.at && kept.back.t > 9 && kept.back.quiet && kept.on && /^\d+:\d+$/u.test(kept.v || ""), JSON.stringify(kept));
   const paced = await p.evaluate(async () => { const s = document.querySelector(".hr-pace"), a = window.__hear.a, left = () => document.querySelectorAll(".hr-time span")[1].textContent, set = async (v) => { s.value = v; s.onchange(); const t = a.currentTime, n = performance.now(); await new Promise((r) => setTimeout(r, 1200)); return (a.currentTime - t) / ((performance.now() - n) / 1000); };
     const all = [...s.options].map((o) => o.value).join(" "), slow = await set("0.5"), fast = await set("3"); s.value = "1"; s.onchange(); return { all, slow: Number(slow.toFixed(2)), fast: Number(fast.toFixed(2)), left: left() }; });
   check("H9  the pace goes from half to three times, and the reading keeps to it", paced.all === "0.5 0.75 1 1.25 1.5 2 2.5 3" && Math.abs(paced.slow - 0.5) < 0.3 && Math.abs(paced.fast - 3) < 0.9, JSON.stringify(paced));
   await p.click(".hr-shut"); await p.waitForTimeout(300); const shut = await seen(p);
+  { const v = await p.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith("heard-at.")))); await p.reload({ waitUntil: "domcontentloaded" }); await p.waitForFunction(() => window.__hear && document.querySelectorAll("section.seg .he-text .wb .g").length > 20, null, { timeout: 60000 }); await p.evaluate(() => window.__hear.ready); await p.click("#hearBook"); await p.waitForTimeout(1500);
+    const got = await p.evaluate(() => ({ n: window.__hear.S.cur.n, t: window.__hear.a.currentTime, quiet: window.__hear.a.paused, says: document.querySelector(".hr-say").textContent.length, save: (document.querySelector(".hr-save") || {}).download })); const [n, t] = String(v).split(":").map(Number);
+    check("H11 the page opened anew stands at the place kept; a whole book can be saved as its one file", got.n === n && Math.abs(got.t - t) < 1.5 && got.quiet && got.save === `${TITLE}.ogg`, `${v} · ${JSON.stringify(got)}`); }
   check("H6  a chapter runs on into the next within the book's one file; a press at a verse goes there and reads on; closing it is silence", next && one && jump && shut.paused && !shut.open && !shut.lit && !errs.length, `next ${next}, in one file ${one} · jump ${jump} · closed ${JSON.stringify(shut)}${errs.length ? ` · ${errs[0]}` : ""}`);
 }
 {
