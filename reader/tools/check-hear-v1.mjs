@@ -13,6 +13,14 @@
 //   H4  the words in the player are the lines of the page as they stand, in a verse the check has changed too, and the words
 //       being read are marked on the page and in sight above the player
 //   H5  a reader who scrolls the page is left where they went, and the place at the player's head is the way back
+//   H12 a sound asked for with no signal is asked for again by itself and read from the place asked for; a chapter whose words did not
+//       come while the sound went on gets them when they can be had
+//   H13 closed and still reading, the chapters pass and the place kept is the right one; after a book's end play begins at its beginning;
+//       Verse holds at a chapter's last verse
+//   H14 with the screen off the page is not drawn, and when it is on again it stands at the words being read
+//   H16 a line held open with nothing coming down it is let go and asked for again; pause stops the asking, and nothing starts after it; a
+//       key pressed while no sound is in hand moves from the place asked for; a chapter heard to its end is heard again by play
+//   H15 a page left open on a book still being recorded goes on into the chapter that came since
 //   H10 closed and opened again, the player stands where it stopped, silent; H11 so does the page opened anew, by the place kept on
 //       the device, and a whole book can be saved as its one file
 //   H9  the pace goes from half to three times, and the reading keeps to it
@@ -34,15 +42,16 @@ const pw = await loadPlaywright(); if (!pw) { console.log("SKIPPED — no browse
 const srv = await serveTree(new URL("..", import.meta.url).pathname), opts = launchOptions(), b = await pw.chromium.launch({ ...opts, args: [...(opts.args || []), "--autoplay-policy=no-user-gesture-required"] });
 const SECONDS = 24, RATE = 8000, sound = (n) => { const w = Buffer.alloc(44 + n * RATE, 128); w.write("RIFF", 0); w.writeUInt32LE(36 + n * RATE, 4); w.write("WAVEfmt ", 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22);
   w.writeUInt32LE(RATE, 24); w.writeUInt32LE(RATE, 28); w.writeUInt16LE(1, 32); w.writeUInt16LE(8, 34); w.write("data", 36); w.writeUInt32LE(n * RATE, 40); return w; }, CHAPTER = sound(SECONDS), BOOK = sound(2 * SECONDS);
-const index = (whole) => ({ books: [{ id: WORK, title: TITLE, of: 4, chapters: [1, 2].map((n) => ({ n, seconds: SECONDS })), ...(whole ? { whole: { seconds: 2 * SECONDS, from: [0, SECONDS] } } : {}) }] });
+const index = (whole) => ({ books: [{ id: WORK, title: TITLE, of: whole ? 2 : 4, chapters: [1, 2].map((n) => ({ n, seconds: SECONDS })), ...(whole ? { whole: { seconds: 2 * SECONDS, from: [0, SECONDS] } } : {}) }] });
 // a chapter of the check's: three verses, eight seconds each, two phrases of two words
 const doc = (n) => ({ verses: [1, 2, 3].map((v, i) => ({ l: `${n}:${v}`, t: i * 8, p: [[i * 8, i * 8 + 4, "", [0, 1]], [i * 8 + 4, i * 8 + 8, "", [2, 3]]] })) });
-const open = async (there, voice = false, whole = true) => { const p = await (await b.newContext({ viewport: { width: 412, height: 915 } })).newPage(), errs = [], asked = []; p.on("pageerror", (e) => errs.push(String(e.message)));
+const net = { sound: true, words: true, chapters: 2, hang: false, held: [] };   // what the check's network gives at this moment
+const open = async (there, voice = false, whole = true) => { Object.assign(net, { sound: true, words: true, chapters: 2, hang: false, held: [] }); const p = await (await b.newContext({ viewport: { width: 412, height: 915 } })).newPage(), errs = [], asked = []; p.on("pageerror", (e) => errs.push(String(e.message)));
   // the device's voice, where the page is to have one, is the check's: it keeps what it was given and is done at once
   await p.addInitScript((has) => { window.__spoke = []; delete window.speechSynthesis; if (has) { window.speechSynthesis = { cancel() {}, speak(u) { window.__spoke.push([u.text, window.__hear.a.paused]); setTimeout(() => u.onend && u.onend(), 150); } }; } }, voice);
   await p.route("**/audio/**", (r) => { const u = new URL(r.request().url()).pathname; asked.push(u.split("/audio/")[1]); if (!there) return r.fulfill({ status: 404, body: "" });
-    if (u.endsWith("index.json")) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(index(whole)) });
-    const m = /(\d+|book)\.(json|webm|ogg)$/u.exec(u); if (!m) return r.fulfill({ status: 404, body: "" });
+    if (u.endsWith("index.json")) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(((d) => { d.books[0].chapters.length = net.chapters; return d; })(index(whole))) });
+    const m = /(\d+|book)\.(json|webm|ogg)$/u.exec(u); if (!m) return r.fulfill({ status: 404, body: "" }); if (m[2] === "json" ? !net.words : !net.sound) return r.abort(); if (net.hang && m[2] !== "json") { net.held.push(r); return undefined; }
     if (m[2] === "json") return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(doc(Number(m[1]))) });
     const wav = m[1] === "book" ? BOOK : CHAPTER, g = /bytes=(\d+)-(\d*)/u.exec(r.request().headers().range || ""), s = g ? Number(g[1]) : 0, e = g && g[2] ? Number(g[2]) : wav.length - 1;
     return r.fulfill({ status: g ? 206 : 200, contentType: "audio/wav", body: wav.subarray(s, e + 1), headers: { "accept-ranges": "bytes", ...(g ? { "content-range": `bytes ${s}-${e}/${wav.length}` } : {}) } }); });
@@ -95,6 +104,42 @@ const until = (p, f, arg, ms = 15000) => p.waitForFunction(f, arg, { timeout: ms
   const { p, errs } = await open(true, false, false); await p.click("#hearBook"); await p.waitForTimeout(900); await p.click(".hr-play"); await until(p, () => !window.__hear.a.paused); await p.evaluate(() => { const a = window.__hear.a; a.currentTime = a.duration - 3; });
   const next = await until(p, (T) => document.querySelector(".hr-at").textContent === `${T} 2:1` && !window.__hear.a.paused && window.__hear.a.currentTime > 0.4, TITLE);
   check("H8  a book still being recorded, a chapter a file, runs on too", next && !errs.length, `${await p.evaluate(() => document.querySelector(".hr-at").textContent)}${errs.length ? ` · ${errs[0]}` : ""}`); await p.context().close();
+}
+const at = () => document.querySelector(".hr-at").textContent;
+{
+  const { p, errs } = await open(true); net.sound = false; await p.click("#hearBook"); await p.waitForTimeout(600); await p.click(".hr-shut"); await p.evaluate(() => [...document.querySelectorAll(".hear-at")].find((x) => x.title === "listen from 1:3").click()); await p.waitForTimeout(500); await p.click(".hr-play"); await p.waitForTimeout(1500);
+  const dead = await p.evaluate(() => ({ error: !!window.__hear.a.error, note: document.querySelector(".hr-note").textContent, key: document.querySelector(".hr-play").getAttribute("aria-label") })); net.sound = true; const came = await until(p, () => !window.__hear.a.paused && !window.__hear.a.error && window.__hear.a.currentTime > 16.3, null, 14000), place = await p.evaluate(at);
+  net.words = false; await p.evaluate(() => { const a = window.__hear.a; window.__hear.S.ahead = null; a.currentTime = a.duration - 1.5; }); const crossed = await until(p, () => window.__hear.S.cur.n === 2 && !window.__hear.a.paused), bare = await p.evaluate(at); net.words = true; const words = await until(p, () => document.querySelector(".hr-at").textContent.endsWith(" 2:1") || document.querySelector(".hr-at").textContent.endsWith(" 2:2"), null, 12000);
+  check("H12 a sound asked for with no signal comes by itself when it can, at the place asked for; so do a chapter's words", dead.error && /Trying again/u.test(dead.note) && dead.key === "Pause" && came && place === `${TITLE} 1:3` && crossed && words && !errs.length, `${JSON.stringify(dead)} · came ${came} at ${place} · crossed ${crossed} still «${bare}», then its words ${words}${errs.length ? ` · ${errs[0]}` : ""}`);
+  await p.context().close();
+}
+{
+  const { p, errs } = await open(true); await p.click("#hearBook"); await p.waitForTimeout(700); await p.click(".hr-play"); await until(p, () => !window.__hear.a.paused); await p.evaluate(() => { window.__hear.a.currentTime = 21.5; }); await p.waitForTimeout(500); await p.click(".hr-shut"); await p.evaluate(() => window.__hear.a.play());
+  const on = await until(p, () => window.__hear.S.cur.n === 2 && window.__hear.a.currentTime > 3.2); await p.waitForTimeout(400); const kept = await p.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith("heard-at."))));
+  await p.click("#hearBook"); await p.evaluate(() => { const a = window.__hear.a; a.currentTime = a.duration - 1; }); const ended = await until(p, () => /end of the book/u.test(document.querySelector(".hr-note").textContent)); await p.click(".hr-play"); const anew = await until(p, () => !window.__hear.a.paused && window.__hear.S.cur.n === 1 && window.__hear.a.currentTime > 0.3), head = await p.evaluate(at);
+  await p.evaluate(() => { window.__hear.a.currentTime = 20; }); await until(p, () => document.querySelector(".hr-at").textContent.endsWith(" 1:3")); await p.click('.hr-span button[data-k="verse"]'); await p.waitForTimeout(6000); const verse = await p.evaluate(() => ({ paused: window.__hear.a.paused, t: window.__hear.a.currentTime, n: window.__hear.S.cur.n }));
+  check("H13 closed and still reading the place kept is right; after the end play begins the book; Verse holds at a chapter's last verse", on && /^2:[2-6]$/u.test(kept || "") && ended && anew && head === `${TITLE} 1:1` && verse.paused && verse.n === 1 && Math.abs(verse.t - 16) < 0.4 && !errs.length, `closed ${on} kept ${kept} · ended ${ended}, then ${head} · verse ${JSON.stringify(verse)}${errs.length ? ` · ${errs[0]}` : ""}`);
+  await p.context().close();
+}
+{
+  const { p, errs } = await open(true); await p.click("#hearBook"); await p.waitForTimeout(700); await p.click(".hr-play"); await until(p, () => !window.__hear.a.paused); const drawn = () => [...document.querySelectorAll("section.seg")].filter((x) => x.querySelector(".he-text .wb")).length;
+  await p.evaluate(() => { window.__off = true; Object.defineProperty(document, "hidden", { get: () => window.__off, configurable: true }); }); const before = await p.evaluate(drawn); await p.evaluate(() => { window.__hear.a.currentTime = 21.5; }); const went = await until(p, () => window.__hear.S.cur.n === 2 && window.__hear.a.currentTime > 1), dark = await p.evaluate(drawn);
+  await p.evaluate(() => { window.__off = false; document.dispatchEvent(new Event("visibilitychange")); }); await p.waitForTimeout(1200); const lit = await seen(p);
+  check("H14 with the screen off nothing is drawn, and with it on again the page stands at the words being read", went && dark === before && lit.on === "2:1" && lit.lit > 0 && lit.sight && !errs.length, `${before} verses drawn, ${dark} after a chapter in the dark · ${JSON.stringify(lit)}${errs.length ? ` · ${errs[0]}` : ""}`);
+  await p.context().close();
+}
+{
+  const { p, errs } = await open(false); await p.context().close(); const q = await open(true, false, false); net.chapters = 1; await q.p.reload({ waitUntil: "domcontentloaded" }); await q.p.waitForFunction(() => window.__hear && document.querySelectorAll("section.seg .he-text .wb .g").length > 20, null, { timeout: 60000 }); await q.p.evaluate(() => window.__hear.ready); const had = await q.p.evaluate(() => window.__hear.S.book.list.length);
+  await q.p.click("#hearBook"); await q.p.waitForTimeout(700); await q.p.click(".hr-play"); await until(q.p, () => !window.__hear.a.paused); net.chapters = 2; await q.p.evaluate(() => { window.__hear.S.asked = 0; const a = window.__hear.a; a.currentTime = a.duration - 3; }); const next = await until(q.p, () => document.querySelector(".hr-at").textContent.endsWith(" 2:1") && !window.__hear.a.paused);
+  check("H15 a page left open on a book still being recorded goes on into the chapter that came since", had === 1 && next && !errs.length && !q.errs.length, `${had} chapter when it opened · went on ${next}${q.errs.length ? ` · ${q.errs[0]}` : ""}`); await q.p.context().close();
+}
+{
+  const { p, errs } = await open(true); net.hang = true; await p.click("#hearBook"); await p.waitForTimeout(500); await p.click(".hr-play"); await p.waitForTimeout(1200); const first = net.held.length, silent = await p.evaluate(() => ({ error: !!window.__hear.a.error, ready: window.__hear.a.readyState }));
+  await p.evaluate(() => { document.querySelectorAll(".hr-keys button")[3].click(); }); const moved = await p.evaluate(() => window.__hear.a.currentTime); await p.evaluate(() => { window.__hear.a.currentTime = 9; }); net.hang = false; const came = await until(p, () => !window.__hear.a.paused && window.__hear.a.currentTime > 9.3 && window.__hear.a.readyState > 2, null, 25000), place = await p.evaluate(at);
+  net.sound = false; await p.evaluate(() => { window.__hear.a.src = "/audio/none.ogg"; window.__hear.a.play().catch(() => {}); }); await until(p, () => !!window.__hear.a.error); await p.waitForTimeout(300); await p.click(".hr-play"); net.sound = true; await p.evaluate(() => dispatchEvent(new Event("online"))); await p.waitForTimeout(9000); const still = await p.evaluate(() => window.__hear.a.paused && !window.__hear.S.meant);
+  await p.click(".hr-play"); await until(p, () => !window.__hear.a.paused && window.__hear.a.readyState > 2); await p.click('.hr-span button[data-k="chapter"]'); await p.evaluate(() => { const a = window.__hear.a; a.currentTime = a.duration - 1; }); const end = await until(p, () => /end of the chapter/u.test(document.querySelector(".hr-note").textContent) && window.__hear.a.paused); await p.click(".hr-play"); const anew = await until(p, () => !window.__hear.a.paused && window.__hear.a.currentTime > 0.4 && window.__hear.a.currentTime < 6);
+  check("H16 a line held open with nothing coming is let go and asked for again; pause ends the asking; the place asked for stands; a chapter heard is heard again", first > 0 && !silent.error && Math.abs(moved - (30 - SECONDS)) < 0.6 && came && place === `${TITLE} 2:2` && still && end && anew && !errs.length, `held ${first} ${JSON.stringify(silent)} · +30 s from the beginning stood ${moved} s into the next chapter · came ${came} at ${place} · paused stays so ${still} · chapter's end ${end}, again ${anew}${errs.length ? ` · ${errs[0]}` : ""}`);
+  await p.context().close();
 }
 await b.close(); await srv.close();
 console.log(bad ? `\n${bad} FAILED` : "\nall passed"); process.exit(bad ? 1 : 0);
