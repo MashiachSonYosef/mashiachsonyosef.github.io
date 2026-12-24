@@ -105,3 +105,15 @@
 - HEBREW VOICE FINAL: Michael (Kokoro am_michael, Apache 2.0), speed .9, STEP's sounds (voice/he/say.py; unmarked stress to come from the accents). No more need of Phonikud's voices. Record Hebrew after the English 39.
 - 24 Dec 06:2x UTC: suite51 done, two reds fixed (lattice twins; whole_units stamp), round c, ship 49 = one commit 682b147964 in s49; v49/again.sh re-running 18 checks (v49/again/verdicts); then bash v49/push-49.sh. Ship 50 rebased on 682b147964 (s50), check-hear-v1 written and passing; NEXT v50/both50.sh (round + suite52) in background, then lawdiff suite51 vs suite52, squash, push.
 - 24 Dec 06:13 UTC: SHIP 49 PUSHED main 682b147964, gh-pages b0b1e6bd9a; waiting on Pages + live check. v50/both50.sh running detached (v50/both.log, round.log, suite.state).
+- 06:2x SHIP 49 LIVE, live check read above.
+- 06:49 UTC: the container restarted (recording, round 50 and all stopped at 06:16); recording restarted (keep.sh). Owner listens at work NOW and wants LEVITICUS: waiter pushes it when its 27 chapters are done, then starts v50/both50.sh. Tokens are fine again.
+- 07:0x: audio page: next chapter prefetched and taken over without a gap (owner: she stopped after chapter 1; screen lock suspected, unconfirmed); same in s50 (a6.py), committed.
+- voice/upload.sh detached: pushes audio every 20 new chapters. Leviticus whole is up. both50 restarted.
+- 07:26: books are now ONE ogg each (voice/whole.sh -> bk/<book>.ogg, index whole:{from}); page plays it, chapter files stay for books in progress; upload.sh builds and pushes. SHIP 50's HUD must use book.ogg too. When the audio repo nears 900 MB drop chapter webm of whole books (HUD first).
+- 07:4x: s50 HUD plays book.ogg (a7.py; check-hear H1-H8 pass), committed, both50 restarted.
+- 07:32: voice/first = lamentations (books named there go first; the owner asks by name). read_all picks the next chapter anew each time.
+- 07:4x: pace 0.5-3x in both players (a8.py), audio page live; s50 committed; both50 must be STARTED AGAIN once Lamentations is up.
+- 07:4x Lamentations live; both50 started again.
+- 08:05: container restarts when only DETACHED jobs run (07:46-08:04 lost). Run keep.sh, upload.sh, both50.sh as TOOL background tasks (2 h limit, then start again). first=joshua. both50 waits until Joshua is up.
+- 10:3x UTC SHIP 50 PUSHED (commit f8bfcf80f0); wait Pages + live check.
+- SHIP 50 LIVE main f8bfcf80f0, gh-pages e105c3fb01 (see task output). Next: rest of recordings; then Hebrew (Michael), fingerprints on the chain, her voice for changed words.
