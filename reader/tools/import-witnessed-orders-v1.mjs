@@ -23,7 +23,7 @@ if (!DIR || !RELAY || !STAMP) { console.error("usage: --dir <the lane's folder> 
 const refuse = (msg) => { console.log(`REFUSED — ${msg}`); process.exit(1); };
 const store = openRouteStore(STORE), theirsBytes = readFileSync(join(DIR, "index.json")), theirs = JSON.parse(theirsBytes.toString("utf8"));
 mkdirSync(OUT, { recursive: true });
-const books = {}; let entries = 0;
+const books = {}, standing = new Set(); let entries = 0;
 for (const [book, b] of Object.entries(theirs.books)) {
   const raw = readFileSync(join(DIR, b.file));
   if (sha256(raw) !== b.sha256) refuse(`${b.file} is ${sha256(raw).slice(0, 12)}…, the lane's index says ${String(b.sha256).slice(0, 12)}…`);
@@ -31,10 +31,12 @@ for (const [book, b] of Object.entries(theirs.books)) {
   if (z.book !== book) refuse(`${b.file} is ${z.book}'s`);
   for (const [o] of WITNESSED_COLUMNS) {
     const { entries: E, m_entries: ME, ...h } = columns[o];
-    if (h.store_version_rows_and_years !== store.index.store_version) refuse(`${book} ${o} names the rows of store ${h.store_version_rows_and_years}, and this is ${store.index.store_version}`);
     if (sha256(JSON.stringify(E)) !== h.order_sha256 || sha256(JSON.stringify(ME)) !== h.m_sha256) refuse(`${book} ${o}: the entries or the credits are not the sums the column's head gives`);
     if (Object.keys(E).join("\n") !== Object.keys(ME).join("\n")) refuse(`${book} ${o}: the entries and the credits are not of the same keys`);
-    out.columns[o] = { ...h, rows: Object.fromEntries(Object.entries(ME).map(([k, M]) => [k, slimOf(M)])) };
+    // a column can name the store it was first made over and stand on this one (relay v253 moved the years of 112 rows and no
+    // row's place): it is taken where every entry reads over this store as the lane wrote it, which openShipped asks below
+    const earlier = h.store_version_rows_and_years !== store.index.store_version; if (earlier) standing.add(book);
+    out.columns[o] = { ...h, ...(earlier ? { read_back_over: store.index.store_version } : {}), rows: Object.fromEntries(Object.entries(ME).map(([k, M]) => [k, slimOf(M)])) };
     ix[o] = { order_sha256: h.order_sha256, m_sha256: h.m_sha256, entries: Object.keys(E).length }; entries += Object.keys(E).length;
   }
   const bytes = gzipSync(Buffer.from(JSON.stringify(out)), { level: 9 });
@@ -49,4 +51,4 @@ writeFileSync(join(OUT, "index.json"), JSON.stringify({
   relay: RELAY, version: theirs.version, their_rule: theirs.rule, their_rule_file: { file: "RULE.md", sha256: sha256(ruleText) }, their_index_sha256: sha256(theirsBytes), store: store.index.store_version,
   counts: { books: Object.keys(books).length, columns: Object.keys(books).length * WITNESSED_COLUMNS.length, entries }, books,
 }, null, 1));
-console.log(`imported ${Object.keys(books).length} books · ${entries.toLocaleString("en-US")} entries by their rows, every column read back as the lane wrote it · store ${store.index.store_version} · ${OUT}`);
+console.log(`imported ${Object.keys(books).length} books · ${entries.toLocaleString("en-US")} entries by their rows, every column read back as the lane wrote it${standing.size ? `, ${standing.size} books named over the store before and read back over this one` : ""} · store ${store.index.store_version} · ${OUT}`);

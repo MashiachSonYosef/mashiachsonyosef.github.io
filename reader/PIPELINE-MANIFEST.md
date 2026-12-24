@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-12-24.
 
-**209 rules declared · 196 named by a check · 13 unguarded.**
+**210 rules declared · 197 named by a check · 13 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -104,6 +104,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `maqaf-rule-v2-one-c0-per-word` | tools/zone-lib-v1.mjs, tools/regloss-zone.mjs | check-k-maqaf-preserved-v2, check-maqaf-pair-drawn-v1, check-dictionary-kinds-v1, check-run-card-forms-v1 |
 | `mark-inventory-rule-v1-closed-set-over-route-text` | tools/mark-inventory-v1.mjs | check-mark-inventory-closed-v1 |
 | `masorah-toggle-rule-v1-the-pointing-is-kept-the-gate-or-lifted-and-the-page-never-changes` | zone.html | check-masorah-toggle-v1 |
+| `masoretic-card-rule-v1-each-mark-of-a-word-by-the-grammars-own-entry-for-its-book-class-and-place` | tools/bake-masoretic-card-v1.mjs, zone.html | check-masoretic-card-v1 |
 | `masoretic-marks-rule-v1-every-mark-is-gold-by-its-class-never-by-a-code-point-range` | tools/project-masoretic-marks-v1.mjs, zone.html | check-masoretic-gold-v1, check-color-channels-v1 |
 | `megacompspan-rule-v1-one-maqaf-run-one-card` | tools/check-maqaf-pair-drawn-v1.mjs | check-maqaf-pair-drawn-v1, check-run-card-forms-v1, check-choice-memory-v1 |
 | `mishkan-serve-rule-v1-verify-once-serve-many-oracle-checked` | tools/mishkan-serve-v1.mjs | check-serve-oracle-checked-v1 |
@@ -242,7 +243,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 51 of the 205 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 51 of the 206 tools that are not checks.
 
 Not called by any build stage:
 
@@ -264,6 +265,7 @@ Not called by any build stage:
 - `tools/bake-dictionary-store-v1.mjs`
 - `tools/bake-form-of-pills-v1.mjs`
 - `tools/bake-legend-keys-v1.mjs`
+- `tools/bake-masoretic-card-v1.mjs`
 - `tools/bake-piece-store-v1.mjs`
 - `tools/bake-read-form-offsets-v1.mjs`
 - `tools/bake-span-store-v1.mjs`

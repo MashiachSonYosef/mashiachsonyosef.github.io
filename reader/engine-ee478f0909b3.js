@@ -9121,16 +9121,18 @@
   //   Experimental the readings matched by letters, not definitions: the spelling pool the older card stood on
   //                (?card=spelling), every reading any dictionary files under the word's letters, each with its
   //                source; labeled as the owner labels it.
-  //   Masoretic    waits on the corpus lane's source; its checkbox stands, unpressable.
+  //   Masoretic    the marks on the word: each accent and each point by its entry in Gesenius' Hebrew Grammar (Kautzsch and
+  //                Cowley, 1910), its name, whether it joins or divides, its rank where the book gives one, and what the
+  //                book says it does, quoted by section (relay v254; data/masoretic-card-v1/, loaded only when the card opens).
   // RULE: cards-rule-v1-a-words-cards-are-checked-in-one-box-and-the-concordance-is-only-what-a-source-ties-together
-  const CARD_KINDS = ["word", "conc", "exp"];
-  const CARDS_REST = { word: true, conc: false, exp: false };
+  const CARD_KINDS = ["word", "conc", "exp", "mas"];
+  const CARDS_REST = { word: true, conc: false, exp: false, mas: false };
   const CARDS_ON = (() => {
     // the address asks for one load: ?cards=word,concordance,experimental (the checks ask it); the retired
     // concordance's own address, ?dict=on, checks the Concordance as well
     const q = QUERY.get("cards"), on = { ...CARDS_REST };
     if (q !== null) {
-      const ks = q.split(",").map((x) => ({ word: "word", concordance: "conc", conc: "conc", experimental: "exp", exp: "exp" })[x.trim()]).filter(Boolean);
+      const ks = q.split(",").map((x) => ({ word: "word", concordance: "conc", conc: "conc", experimental: "exp", exp: "exp", masoretic: "mas", mas: "mas" })[x.trim()]).filter(Boolean);
       if (ks.length) for (const k of CARD_KINDS) on[k] = ks.includes(k);
     }
     if (QUERY.get("dict") === "on") on.conc = true;
@@ -9141,7 +9143,7 @@
   const WIDE_CARDS = window.matchMedia("(min-width: 50rem)");
   let cardsSlot = null;       // the open word's slot: its cards, drawn once per open
   let cardsFor = null;        // what the slot was drawn for: { gen, key, site, bin }
-  window.__cards = { on: { ...CARDS_ON }, layout: null, conc: null, exp: null, faults: [] };
+  window.__cards = { on: { ...CARDS_ON }, layout: null, conc: null, exp: null, mas: null, faults: [] };
   const STP = { ixP: null, shards: new Map() };
   const STP_DIR = `${ROOT}data/step-tag-places-v1/`;
   const stpGz = (rel) => fetch(STP_DIR + rel).then((r) => { if (!r.ok) throw new Error(`${rel}: ${r.status}`); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json(); });
@@ -9285,17 +9287,85 @@
     }
     card.append(ul);
   };
+  // THE MASORETIC CARD (the owner, 20 December 2026: each word's accent, how the accents group the words, «the masoretic
+  // vowel pointings on each word and what they mean»). Every name and every sentence is the grammar's own, with its section;
+  // which of its entries stands at this word is picked by book, class and place (tools/bake-masoretic-card-v1.mjs), and the
+  // card says so. Where the marks alone do not settle it, both entries stand and neither is chosen.
+  // RULE: masoretic-card-rule-v1-each-mark-of-a-word-by-the-grammars-own-entry-for-its-book-class-and-place
+  const MAS = { names: null, books: new Map() };
+  const MAS_DIR = `${ROOT}data/masoretic-card-v1/`;
+  const masNames = () => MAS.names || (MAS.names = fetch(`${MAS_DIR}names.json`).then((r) => { if (!r.ok) throw new Error(`names.json: ${r.status}`); return r.json(); }).catch((e) => { MAS.names = null; throw e; }));
+  const masBook = (b) => { if (!MAS.books.has(b)) MAS.books.set(b, fetch(`${MAS_DIR}${b}.json.gz`).then((r) => { if (!r.ok) throw new Error(`${b}.json.gz: ${r.status}`); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json(); }).catch((e) => { MAS.books.delete(b); throw e; })); return MAS.books.get(b); };
+  /** the grammar's words, each run of Hebrew in them set apart in its own direction */
+  const masRuns = (t) => String(t).split(/([\u0591-\u05ea]+(?:[ \u05be][\u0591-\u05ea]+)*)/u).filter(Boolean).map((x) => { if (!/[\u0591-\u05ea]/u.test(x)) return x; const b = scEl("bdi", "mc-he", x); b.lang = "he"; return b; });
+  const drawMasCard = async (card, gen, site) => {
+    card.append(scEl("h3", null, "Masoretic"), scEl("p", "sc-says", "The marks on this word"));
+    const say = scEl("p", "sc-note", "asking for the marks\u2026"); card.append(say);
+    if (!site) { say.textContent = "the marks are read at the words of the thirty-nine books, and this word is not one of them"; window.__cards.mas = { ref: null, w: 0, rows: [] }; return; }
+    let N = null, B = null;
+    try { [N, B] = await Promise.all([masNames(), masBook(BOOK)]); } catch (err) { if (gen === hudGen) { say.textContent = "the marks did not answer; close the card and open it again"; window.__cards.faults.push(String((err && err.message) || err)); } return; }
+    if (gen !== hudGen) return;
+    const n = site.numberOf(site.wordOf), word = site.wordOf, codes = ((B.verses[site.ref] || "").split(" ")[n - 1] || "").split("+");
+    // the marks in the order they stand in the word, each with the letter it stands on; the signs after the word last
+    const chars = [...word.s], signs = []; let on = "";
+    for (const c of chars) { if (/[\u05d0-\u05ea]/u.test(c)) on = c; else if (/[\u0591-\u05c7]/u.test(c)) signs.push({ c, on }); }
+    const said = codes[0] === "-" ? [] : [...codes[0]];
+    if (!n || said.length !== signs.length || said.some((x, i) => !N.codes[x] || parseInt(N.codes[x].cp.slice(2), 16) !== signs[i].c.codePointAt(0))) { say.textContent = "the marks kept for this word are not the marks it shows, so none are said"; window.__cards.faults.push(`marks of ${BOOK} ${site.ref} word ${n}`); return; }
+    signs.forEach((x, i) => { x.code = said[i]; });
+    for (const x of codes[1] || "") if (N.codes[x]) signs.push({ c: String.fromCodePoint(parseInt(N.codes[x].cp.slice(2), 16)), on: "", code: x, after: true });
+    // one row an entry, however many of its signs stand here: two signs that make one accent stand in one row
+    const rows = new Map();
+    for (const x of signs) { const e = N.codes[x.code], id = e.entries.length ? e.entries.join("|") : e.cp; if (!rows.has(id)) rows.set(id, { ids: e.entries, cp: e.cp, signs: [] }); rows.get(id).signs.push(x); }
+    say.remove(); if (!rows.size) { card.append(scEl("p", "sc-note", "no mark stands on this word")); window.__cards.mas = { ref: site.ref, w: n, rows: [] }; return; }
+    const isAccent = (cp) => { const v = parseInt(cp.slice(2), 16); return v <= 0x05ae; };
+    const all = [...rows.values()], accent = (r) => isAccent(r.cp) || r.ids.some((id) => (N.entries[id] || {}).way);
+    const quote = (d, cls = "mc-say") => { const p = scEl("p", cls); p.append(...masRuns(d.text), " ", scEl("span", "mc-at", d.section)); return p; };
+    const drawEntry = (id, r) => {
+      const e = N.entries[id], box = scEl("div", "mc-entry"), head = scEl("p", "mc-name");
+      const names = e.names.length || e.names_he.length ? e.names : [N.unicode[r.cp]];
+      head.append(scEl("b", null, names.join(" or "))); e.names_he.forEach((h, i) => { const b = scEl("bdi", "mc-he", h); b.lang = "he"; head.append(i ? " or " : " ", b); });
+      if (e.means) head.append(" ", scEl("span", "mc-means", `(${e.means})`));
+      box.append(head);
+      if (e.way) { const p = scEl("p", "mc-way"); p.append(scEl("b", null, e.way)); if (e.rank) p.append(` \u00b7 rank ${e.rank}`); box.append(p); }
+      for (const d of e.does) box.append(quote(d));
+      if (e.sent_to) for (const d of e.sent_to.does) box.append(quote(d));
+      if (e.rank_words) box.append(quote(e.rank_words));
+      if (e.way && !e.does.length && !e.sent_to) { const c = N.classes[e.way].at(-1); const p = quote(c); p.prepend(scEl("span", "mc-of", `of all that ${e.way === "joins" ? "join" : "divide"}: `)); box.append(p); }
+      return box;
+    };
+    for (const [title, part] of [["The accent", all.filter(accent)], ["The points", all.filter((r) => !accent(r))]]) {
+      if (!part.length) continue;
+      card.append(scEl("h4", "mc-part", title === "The accent" && part.length > 1 ? "The accents" : title));
+      for (const r of part) {
+        const row = scEl("div", "mc-row"), sign = scEl("div", "mc-sign"); row.dataset.entries = r.ids.join("|") || r.cp;
+        const cps = [...new Set(r.signs.map((x) => x.c))]; const g = scEl("bdi", "mc-mark"); g.lang = "he";
+        for (const c of cps) g.append(/[\u05be\u05c0\u05c3\u05c6]/u.test(c) ? c : `\u25cc${c}`); sign.append(g);
+        const ls = [...new Set(r.signs.filter((x) => !x.after && x.on && x.c !== "\u05be").map((x) => x.on))]; if (ls.length) { const l = scEl("bdi", "mc-on", ls.join(" ")); l.lang = "he"; sign.append(l); }
+        const body = scEl("div", "mc-body");
+        if (!r.ids.length) { const p = scEl("p", "mc-name"); p.append(scEl("b", null, N.unicode[r.cp])); body.append(p, scEl("p", "mc-none", "Unicode's name; the grammar has no entry for it here")); }
+        r.ids.forEach((id, i) => { if (i) body.append(scEl("p", "mc-or", "or")); body.append(drawEntry(id, r)); });
+        row.append(sign, body); card.append(row);
+      }
+    }
+    const c = N.credit, foot = scEl("p", "sc-credit"), link = (t, h) => { const a = scEl("a", null, t); a.href = h; a.target = "_blank"; a.rel = "noopener"; return a; };
+    foot.append(`Names and words: ${c.book}, ${c.book_license}; the typed text: ${c.text}, `, link(c.text_license, c.text_license_href), `, ${c.cleaned} (`, link("en.wikisource.org", c.text_href), "). ");
+    if (all.some((r) => !r.ids.length || r.ids.some((id) => !N.entries[id].names.length))) foot.append(`Unicode's names: ${c.unicode}, `, link(c.unicode_license, `${ROOT}${c.unicode_license_file}`), ". ");
+    foot.append("Which entry stands at this word is picked by its book, its marks and its place.");
+    card.append(foot);
+    window.__cards.mas = { ref: site.ref, w: n, rows: all.map((r) => ({ ids: r.ids, cp: r.cp, signs: r.signs.length })) };
+  };
   // the slot for the open word, drawn once per open (gen) with the cards checked now
   const drawCardsSlot = () => {
     if (!cardsFor || cardsFor.gen !== hudGen) return null;
     const slot = scEl("div", "cards-slot"); slot.setAttribute("role", "group"); slot.setAttribute("aria-label", "the other cards of this word");
     if (CARDS_ON.conc) { const c = scEl("section", "study-card conc-card"); slot.append(c); drawConcCard(c, hudGen, cardsFor.site); }
     if (CARDS_ON.exp) { const c = scEl("section", "study-card exp-card"); slot.append(c); drawExpCard(c, hudGen, cardsFor.key, cardsFor.bin); }
+    if (CARDS_ON.mas) { const c = scEl("section", "study-card mas-card"); slot.append(c); drawMasCard(c, hudGen, cardsFor.site); }
     return slot;
   };
   // where the slot stands: beside the word's card (wide), under it (phone), or as the card (Word unchecked)
   const mountCards = () => {
-    const extra = CARDS_ON.conc || CARDS_ON.exp;
+    const extra = CARDS_ON.conc || CARDS_ON.exp || CARDS_ON.mas;
     const live = !!cardsFor && cardsFor.gen === hudGen;
     if (!live || !extra) {
       if (cardsSlot) cardsSlot.remove();
@@ -9305,11 +9375,11 @@
       window.__cards.layout = live ? "word" : null;
       return;
     }
-    if (!cardsSlot || cardsSlot.dataset.made !== `${hudGen}:${CARDS_ON.conc}:${CARDS_ON.exp}`) {
+    if (!cardsSlot || cardsSlot.dataset.made !== `${hudGen}:${CARDS_ON.conc}:${CARDS_ON.exp}:${CARDS_ON.mas}`) {
       if (cardsSlot) cardsSlot.remove();
       cardsSlot = drawCardsSlot();
       if (!cardsSlot) return;
-      cardsSlot.dataset.made = `${hudGen}:${CARDS_ON.conc}:${CARDS_ON.exp}`;
+      cardsSlot.dataset.made = `${hudGen}:${CARDS_ON.conc}:${CARDS_ON.exp}:${CARDS_ON.mas}`;
     }
     const layout = !CARDS_ON.word ? "alone" : WIDE_CARDS.matches ? "side" : "stacked";
     hud.classList.toggle("word-off", layout === "alone");
@@ -9363,8 +9433,8 @@
     if (!cardsFor) { mountCards(); return; }
     mountCards();
   };
-  // THE BOX: any of the three checked, at least one; Masoretic waits
-  const cardsBtns = { word: document.getElementById("cardsWord"), conc: document.getElementById("cardsConc"), exp: document.getElementById("cardsExp") };
+  // THE BOX: any of the four checked, at least one
+  const cardsBtns = { word: document.getElementById("cardsWord"), conc: document.getElementById("cardsConc"), exp: document.getElementById("cardsExp"), mas: document.getElementById("cardsMas") };
   let paintCardsBox = () => {};
   const chooseCards = (k, on) => {
     if (!CARD_KINDS.includes(k) || CARDS_ON[k] === on) return;
@@ -17933,7 +18003,7 @@
     if (licensedOnly) { licensedOnly = false; paintLicensed(); repaintGlossOrder(); if (redrawReadings) redrawReadings(); }
     if (numsPref !== SWITCHES_DEFAULT.nums) { numsPref = SWITCHES_DEFAULT.nums; try { localStorage.setItem(NUMS_KEY, numsPref); } catch { /* the choice still stands on this page */ } paintNums(true); }
     // the cards of a word go back to Word alone, as a fresh visit opens
-    if (!cardsAtRest()) { for (const k of ["conc", "exp", "word"]) { if (CARDS_ON[k] !== CARDS_REST[k]) { CARDS_ON[k] = CARDS_REST[k]; } } window.__cards.on = { ...CARDS_ON }; paintCardsBox(); if (!hud.hidden) mountCards(); paintDict(); }
+    if (!cardsAtRest()) { for (const k of ["conc", "exp", "mas", "word"]) { if (CARDS_ON[k] !== CARDS_REST[k]) { CARDS_ON[k] = CARDS_REST[k]; } } window.__cards.on = { ...CARDS_ON }; paintCardsBox(); if (!hud.hidden) mountCards(); paintDict(); }
     if (signsPref !== SWITCHES_DEFAULT.signs) chooseBlanks(SWITCHES_DEFAULT.signs);
     if (nonamesPref !== SWITCHES_DEFAULT.namelead) chooseNames(SWITCHES_DEFAULT.namelead);
     if (sensesPref !== SWITCHES_DEFAULT.senses) chooseSenses(SWITCHES_DEFAULT.senses);

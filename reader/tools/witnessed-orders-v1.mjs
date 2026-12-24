@@ -69,7 +69,7 @@ export const openShipped = (dir, book, store) => {
     const c = z.columns[o];
     if (!c) throw new Error(`${path} has no ${o}`);
     const { rows, ...head } = c, entry = (k) => wholeOf(store.index, store.routesWhole(k), rows[k]);
-    if (head.store_version_rows_and_years === store.index.store_version) {
+    if ([head.store_version_rows_and_years, head.read_back_over].includes(store.index.store_version)) {
       const E = {}, ME = {};
       for (const k of Object.keys(rows)) { const x = entry(k); if (!x) throw new Error(`${book} ${o} ${k}: the row it names does not stand in store ${store.index.store_version}`); E[k] = x.text; ME[k] = x.M; }
       if (sha256(JSON.stringify(E)) !== head.order_sha256 || sha256(JSON.stringify(ME)) !== head.m_sha256) throw new Error(`${book} ${o}: read back over store ${store.index.store_version} it is not what the lane shipped`);
