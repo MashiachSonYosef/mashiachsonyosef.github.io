@@ -137,3 +137,20 @@
 - 20:31: standby pair started (limit 22:31); running pair (19:29) ends 21:29. 34 whole; left daniel, ezra, nehemiah, chronicles.
 - container restarted; new pair started 20:35 (limit 2 h)
 - ALL 39 RECORDED AND UP 22:21 UTC (see task b8jd5iham). Next: Hebrew by Michael, fingerprints on the chain, her voice for changed words.
+- 25 Dec 01:4x UTC: MICHAEL: he/sounds.py (STEP's sounds, accents for stress), he/texts.py -> he/text/<book>.json; read_he.py records into voice/ah/<book>/NNN; he/keep.sh as tool background task (2 h; a standby waits on its lock); he/stop halts. ~45 h; needs a SECOND repo (site of its own) for size: ask the owner.
+
+25 Dec 03:36 UTC: first Hebrew task ended at its 2 h limit; Genesis, Exodus, Leviticus recorded; started again from Numbers (background task; start again each time the limit ends it). Waiting on the owner: yes for repo audio-hebrew.
+
+25 Dec 03:55 UTC: audio-hebrew exists (PRIVATE by mistake; I may not change settings: owner switches to public, then Pages from main). /home/user/audio-hebrew main 071566f holds Genesis, Exodus, Leviticus. he/push.sh = whole + publish + push; run it at each wake.
+
+25 Dec: the repo is now audiohebrew (public, no hyphen; the owner made it so). he/push.sh points at it; served at fireandhail.com/audiohebrew/ once Pages is on. The old private audio-hebrew: owner deletes, or not; unused. Owner STOPPED my start on ship 53 (player): ask once before going on.
+
+25 Dec 04:15 UTC, SHIP 53 (owner said go on): s53 (branch ship53, wip 0810f8113e on ce6bf9f2a9) = English | Hebrew in the player; check-hear H1-H17 all pass. both53.sh running (task; 2 h limit; then RESUME=1 bash v53/suite55.sh). After: node tools/check of lawdiff suite54 vs suite55, squash onto ce6bf9f2a9 with v53/commit-53.txt, push-53.sh, Pages + live check. audiohebrew Pages is ON; he/push.sh at each wake.
+
+25 Dec 05:35 UTC: recorder hit its 2 h limit (Numbers and Deuteronomy whole; Joshua begun); started again, task b60kbxhbz (ends ~07:35). he/push.sh running for Numbers + Deuteronomy (task bioh9smcg). suite55 at 175 logs; task basardt0c ends by ~06:12, then RESUME=1 if killed.
+
+25 Dec 06:10 UTC: suite55 whole (219); no new red laws; one check (press-paints-before-seen) ran out of 1500 s with no verdict (1494 s last ship): running again alone, limit 4000 s, log v53/press-again.log. PASS -> squash (reset --soft ce6bf9f2a9, commit -F v53/commit-53.txt), push-53.sh, Pages + live check. audiohebrew a958605 = 5 books.
+
+25 Dec 06:36 UTC: SHIP 53 PUSHED main 214fc24d05c7073308846e1b1340306df1efb2bd gh-pages 44ff85e44ad8fd7312f19e3e7cdbb3b166418a36; press-paints passed alone (1516 s; suite limit raised to 2400). Pages + live check to confirm.
+
+25 Dec 06:40 UTC: SHIP 53 LIVE (Pages 51740478813 and live check 51740662322 passed). audiohebrew 33ef395 = 6 books (Joshua). Recorder at Judges, task b60kbxhbz until ~07:35: restart keep.sh then he/push.sh.
