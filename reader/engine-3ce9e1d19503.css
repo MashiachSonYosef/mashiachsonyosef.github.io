@@ -1678,8 +1678,22 @@
   #hear .hr-lang button { min-height: 2.4rem; padding: 0 0.95rem; border: 0; background: none; color: var(--bronze); font-size: 0.9rem; }
   #hear .hr-lang button[aria-pressed="true"] { background: var(--press-wash); font-weight: 700; color: var(--tekhelet-ink); }
   #hear .hr-lang button[data-k="he"][aria-pressed="true"], #hear .hr-say[lang="he"] { color: var(--shani-ink); }
+  #hear .hr-lang button[data-k="mix"][aria-pressed="true"] { color: var(--argaman); }
   #hear .hr-say[lang="he"] { font-family: "Frank Ruehl CLM", "Frank Ruehl", "David Libre", "SBL Hebrew", Georgia, serif; font-size: clamp(1.7rem, 7.4vw, 2.3rem); line-height: 1.6; }
-  @media (max-width: 400px) { #hear .hr-head { gap: 0.4rem; } #hear .hr-lang button { padding: 0 0.6rem; } }
+  /* the Hebrew read: its letters, STEP's transliteration (in the line's own silver) and its English, each checked or not, in the page's own
+     box of three checkboxes; with more than one line each word is a column of its own, in the page's order */
+  #hear .hr-show { align-self: center; flex: none; margin-top: 0.45rem; gap: 0 1.1rem; padding: 0 1.1rem; font-size: 0.9rem; border-color: var(--bronze-dim); background: none; }
+  #hear .hr-show[hidden] { display: none; }
+  #hear .hr-show button { min-height: 2.4rem; }
+  #hear .hr-lang.three button { padding: 0 0.7rem; }
+  #hear .hr-say[lang="he-Latn"] { color: var(--silver); }
+  #hear .hr-say[lang="he-Latn"] i:not(.on), #hear .hr-say.cols i:not(.on) { opacity: 0.6; }
+  #hear .hr-say .col { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; margin-block-end: 0.55rem; margin-inline-end: 0.55rem; max-width: 100%; }
+  #hear .hr-say.cols { font-size: clamp(1.5rem, 6.6vw, 2.05rem); line-height: 1.4; }
+  #hear .hr-say .col small { direction: ltr; unicode-bidi: isolate; text-align: center; font-family: inherit; font-size: 1.05rem; line-height: 1.3; }
+  #hear .hr-say .col .tr { color: var(--silver); }
+  #hear .hr-say .col .en { color: var(--tekhelet-ink); max-width: 11rem; }
+  @media (max-width: 400px) { #hear .hr-head { gap: 0.4rem; } #hear .hr-lang button { padding: 0 0.6rem; } #hear .hr-lang.three button { padding: 0 0.5rem; font-size: 0.85rem; } #hear .hr-show { gap: 0 0.8rem; padding: 0 0.8rem; } }
   #hear .hr-note { min-height: 1.3em; margin: 0.45rem 0 0; text-align: center; font-size: 0.8rem; color: var(--argaman-dim); }
   #hear .hr-note a { color: var(--link); }
   section.seg { scroll-margin-top: 0.6rem; }

@@ -294,6 +294,11 @@
 > The Hebrew is a second reading beside it at `/audiohebrew/`, the same shape and
 > always whole books, over STEP's transliteration; the player offers it where it
 > answers, shows the page's own Hebrew, and goes on in the other at the same verse.
+> The Hebrew's letters, STEP's transliteration (`data/transliteration/`) and the
+> English under each word are each shown or not, as the reader checks them. A third
+> reading stands at `/audiomix/`, whole books too: he reads a word in Hebrew, then she
+> its English; the player offers it as Mixed. A book that stands in another
+> repository names its place in the index (`at`).
 > Where the index does not answer there is no button. No step of the round makes
 > or reads a recording; `tools/check-hear-v1.mjs` holds the player with sound of
 > its own.
