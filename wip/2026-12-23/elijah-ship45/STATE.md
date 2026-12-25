@@ -189,3 +189,14 @@ Isaiah going up: task b895b77lo (he/push, verses, push verse).
 
 25 Dec 14:36 UTC: SHIP 55 (new top + three mixes) PUSHED main 86c2aadf68002b9a3c646ea609525bc8a69d07ea, gh-pages 19e973c980. Suite58 219 run; Pages + live check to confirm.
 25 Dec 14:38 UTC: SHIP 55 LIVE (Pages 51800722642, live check 51800897227 passed). Task: recorder bqzz4fq0w until ~16:02.
+25 Dec 14:51 UTC: Jeremiah up, 14 books in audiohebrew and audiomix-verse.
+25 Dec 15:23 UTC: Ezekiel whole, going up. Disk 11 GB free: look at space before the word mix.
+25 Dec 15:30 UTC: dropped the finished work trees s50, s55 (branches kept). Word mix: free the chapter flacs of a book (voice/am) as soon as the book is whole and up; ~215 h would be ~13 GB otherwise.
+25 Dec 15:35 UTC: Ezekiel up (see audiohebrew log); recorder till ~16:02.
+25 Dec 16:01 UTC: recorder restarted (ends ~18:03); small books going up.
+
+25 Dec 16:13 UTC: OWNER: «i would hard cache the hebrew toggle on or off. its still messing up the page location» (reads English, opens again, Hebrew comes back, wrong spot). SHIP 56 in tree s57 (branch ship57, off 86c2aadf68): fh.he kept on the device (lines-rule-v2), the other two lines not kept; L5 rewritten; v57/e1.py, v57/spot.mjs (TREE=s57 node v57/spot.mjs 4 leviticus 7: the owner's steps). both57.sh: round + suite59 -> lawdiff suite58 vs suite59 -> squash onto 86c2aadf68 -> push. The five dropped work trees: s50, s54, s55.
+27 books up in audiohebrew + audiomix-verse 9662f54 (16:09).
+25 Dec 18:05 UTC: suite59 211/219, only check-nothing-unlanded red (expected). commit-57.txt, push-57.sh written. Psalms done, going up; Proverbs recording (task bj18t0xy3, ends ~20:01).
+25 Dec 18:08 UTC: SHIP 56 PUSHED, main 246c65490ff9fcbe19f1cac8e751e196447b6354, gh-pages 5199b87ed5abb1768b0e5d256683aef2408c68ce. s57 = live; watch Pages + live check.
+25 Dec 18:10 UTC: ship 56 LIVE (Pages 51826810402, live check 51826955225 passed). Hebrew Psalms up (28 of 39, 0a93e4d); verse mix of Psalms being made (task bnsmfvlsn). Recorder task bj18t0xy3 on Proverbs.
