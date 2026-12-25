@@ -216,3 +216,8 @@ new tree: copy reader/build and reader/deploy-root from the tree before it. 18:3
 25 Dec 20:47 UTC: suite60 resumed.
 25 Dec 20:50 UTC: SHIP 57 PUSHED, main 7dd9b4ce0260ca852fe5c5d227125bd8cd7866a3, gh-pages c03a7c08409e4fd15d05e0cb0842bd83be61b126.
 25 Dec 20:52 UTC: ship 57 LIVE (Pages 51846166782, live check 51846310607 passed). s58 = live. s57 can go.
+25 Dec 20:59 UTC: Ezra, Nehemiah up both ways (37).
+25 Dec 20:59 UTC: whole-book mix needs no voice: mix/books.sh makes them now (mb/), mix/push.sh book puts them up. When all 39 of verse AND book are made: au/*.flac and ah/*.flac are no longer needed (21 GB).
+25 Dec 22:01 UTC: recorder restarted, he/keep.sh then mix/keep.sh in one task (ends ~+2 h; restart the same).
+25 Dec 22:13 UTC: whole-book mix LIVE, 38 books (9e7f1d6, 891 MB). II Chronicles last (29 of 36).
+25 Dec 22:38 UTC: ALL 39 in Hebrew (8480b89), verse mix (867b140), whole-book mix (e97657e), verified. Word mix recording (keep task bwiyu30qs till ~00:02; restart: bash he/keep.sh; bash mix/keep.sh). mix/words.sh watches and puts up whole books (restart at its 2 h limit). Overflow past 985 MB still to build (publish.py asserts).
