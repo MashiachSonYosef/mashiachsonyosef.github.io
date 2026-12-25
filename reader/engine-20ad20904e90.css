@@ -1655,67 +1655,90 @@
   #hearTop .ht-k { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--argaman); }
   #hearTop .ht-name { font-size: 1.5rem; line-height: 1.2; color: var(--argaman); }
   #hearTop .ht-long { min-height: 1.2em; font-size: 0.95rem; color: var(--argaman-dim); }
-  #hearTop .ht-lang { display: flex; border: 1px solid var(--bronze-dim); border-radius: 999px; overflow: hidden; background: var(--bg); }
-  #hearTop .ht-lang button { flex: 1; font: inherit; font-size: 0.95rem; min-height: 2.75rem; padding: 0 0.9rem; border: 0; background: none; color: var(--bronze); cursor: pointer; }
-  #hearTop .ht-lang button:not([hidden]) ~ button { border-inline-start: 1px solid var(--bronze-dim); }
-  #hearTop .ht-lang button[aria-pressed="true"] { background: var(--press-wash); color: var(--argaman); font-weight: 700; }
-  @media (min-width: 46rem) { #hearTop { flex-direction: row; align-items: center; justify-content: space-between; } #hearTop .ht-lang button { padding: 0 1.3rem; } }
+  #hearTop .ht-lang { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  #hearTop .ht-lang button { display: flex; align-items: center; justify-content: center; gap: 0.45em; min-height: 2.9rem; padding: 0 0.9rem; font: inherit; font-size: 1.05rem; color: var(--argaman-dim); background: none; border: 0; box-shadow: inset 0 0 0 1px var(--bronze-dim); border-radius: 0.9rem; cursor: pointer; }
+  #hearTop .ht-lang button::before { content: ""; display: grid; place-items: center; box-sizing: border-box; width: 0.95em; height: 0.95em; border: 1px solid var(--bronze-dim); border-radius: 0.2em; background: var(--bg); line-height: 1; font-weight: 700; }
+  #hearTop .ht-lang button[aria-checked="true"] { color: var(--argaman); background: var(--bg); box-shadow: inset 0 0 0 2px var(--bronze); }
+  #hearTop .ht-lang button[aria-checked="true"]::before { content: "\2713"; border-color: currentColor; }
+  #hearTop .ht-lang button[data-k="he"][aria-checked="true"] { color: var(--shani-ink); }
+  #hearTop .ht-lang button[data-k="en"][aria-checked="true"] { color: var(--tekhelet-ink); }
+  @media (min-width: 46rem) { #hearTop { flex-direction: row; align-items: center; justify-content: space-between; } #hearTop .ht-lang { flex: none; width: 19rem; } }
   .hear-at svg { width: 0.95rem; height: 0.95rem; fill: currentColor; }
   .hear-at[aria-pressed="true"] { background: var(--bronze); color: var(--bg); }
-  #hear { position: fixed; z-index: 90; inset: auto 0 0 0; margin: auto; width: min(30rem, 100vw); height: min(86dvh, 46rem); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--bronze-dim); border-radius: 1rem 1rem 0 0; box-shadow: var(--shadow-card); padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
-  #hear[hidden] { display: none; }
+  /* THE PLAYER'S LOOK (the owner, 25 December 2026: «you might want to retouch the sizings looks colors professional design … you do it
+     however you want now»): every row stands on the same two edges, every box has one roundness, each language is in the ink its words have
+     on the page, and the words stand on the bare linen, the largest thing after the play button */
+  #hear { --round: 0.9rem; position: fixed; z-index: 90; inset: auto 0 0 0; margin: auto; box-sizing: border-box; width: min(30rem, 100vw); height: min(88dvh, 47rem); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--bronze-dim); border-bottom: 0; border-radius: 1.4rem 1.4rem 0 0; box-shadow: var(--shadow-card); padding: 0.6rem 1.15rem calc(0.7rem + env(safe-area-inset-bottom)); }
   #hear button { font: inherit; cursor: pointer; }
-  #hear .hr-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
-  #hear .hr-at { font-size: 1.15rem; font-weight: 600; color: var(--argaman); min-height: 2.75rem; padding: 0; border: 1px solid transparent; border-radius: 1.4rem; background: none; }
+  #hear .hr-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  #hear .hr-at { min-height: 2.75rem; padding: 0; border: 1px solid transparent; border-radius: 1.4rem; background: none; text-align: start; font-size: 1.3rem; line-height: 1.2; font-weight: 600; color: var(--argaman); }
   #hear .hr-at.away { padding: 0 0.9rem; border-color: var(--bronze-dim); background: var(--press-wash); }
-  #hear .hr-shut { border: 0; background: none; color: var(--argaman-dim); min-width: 2.75rem; min-height: 2.75rem; font-size: 1.3rem; }
-  #hear .hr-say { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; width: 100%; margin: 0.4rem 0 0.7rem; padding: 1rem; border: 1px solid var(--bronze-dim); border-radius: 0.7rem; background: var(--press-wash); color: var(--tekhelet-ink); text-align: start; font-size: clamp(1.35rem, 6vw, 1.9rem); line-height: 1.42; }
-  #hear .hr-say i { font-style: normal; opacity: 0.55; }
-  #hear .hr-say i.on { opacity: 1; }
-  #hear .hr-bar { -webkit-appearance: none; appearance: none; width: 100%; height: 2.2rem; margin: 0; background: none; cursor: pointer; }
-  #hear .hr-bar::-webkit-slider-runnable-track { height: 0.5rem; border: 1px solid var(--bronze-dim); border-radius: 1rem; background: linear-gradient(90deg, var(--bronze) var(--at, 0%), var(--press-wash) var(--at, 0%)); }
-  #hear .hr-bar::-moz-range-track { height: 0.5rem; border: 1px solid var(--bronze-dim); border-radius: 1rem; background: linear-gradient(90deg, var(--bronze) var(--at, 0%), var(--press-wash) var(--at, 0%)); }
-  #hear .hr-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5rem; height: 1.5rem; margin-top: -0.55rem; border-radius: 50%; border: 2px solid var(--bronze); background: var(--bg); }
-  #hear .hr-bar::-moz-range-thumb { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--bronze); background: var(--bg); }
-  #hear .hr-time { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--argaman-dim); font-variant-numeric: tabular-nums; }
-  #hear .hr-keys { display: flex; align-items: center; justify-content: center; gap: clamp(0.4rem, 2.4vw, 1.1rem); margin: 0.3rem 0 0.6rem; }
-  #hear .hr-keys button { flex: none; display: grid; place-items: center; width: clamp(2.75rem, 12vw, 3.4rem); aspect-ratio: 1; padding: 0; border: 1px solid var(--bronze-dim); border-radius: 50%; background: var(--press-wash); color: var(--bronze); }
-  #hear .hr-keys .hr-play { width: clamp(5.4rem, 24vw, 6.6rem); border: 2px solid var(--bronze); background: var(--bronze); color: var(--bg); }
-  #hear .hr-keys svg { width: 48%; height: 48%; fill: currentColor; }
-  #hear .hr-span { display: flex; justify-content: center; gap: 0.4rem; }
-  #hear .hr-pace { font: inherit; font-size: 0.9rem; min-height: 2.4rem; padding: 0 0.5rem; border: 1px solid var(--bronze-dim); border-radius: 999px; background: none; color: var(--bronze); }
-  #hear .hr-save { align-self: center; min-height: 2.4rem; display: inline-flex; align-items: center; color: var(--argaman-dim); font-size: 0.85rem; }
-  #hear .hr-save[hidden] { display: none; }
-  #hear .hr-span button { min-height: 2.4rem; padding: 0 0.95rem; border: 1px solid var(--bronze-dim); border-radius: 999px; background: none; color: var(--bronze); font-size: 0.9rem; }
-  #hear .hr-span button[aria-pressed="true"] { background: var(--press-wash); color: var(--argaman); font-weight: 700; }
-  #hear .hr-lang { flex: none; display: flex; border: 1px solid var(--bronze-dim); border-radius: 999px; overflow: hidden; }
-  #hear .hr-lang[hidden] { display: none; }
-  #hear .hr-at { text-align: start; line-height: 1.25; }
-  #hear .hr-lang button { min-height: 2.4rem; padding: 0 0.95rem; border: 0; background: none; color: var(--bronze); font-size: 0.9rem; }
-  #hear .hr-lang button[aria-pressed="true"] { background: var(--press-wash); font-weight: 700; color: var(--tekhelet-ink); }
-  #hear .hr-lang button[data-k="he"][aria-pressed="true"], #hear .hr-say[lang="he"] { color: var(--shani-ink); }
-  #hear .hr-lang button[data-k="mixed"][aria-pressed="true"] { color: var(--argaman); }
-  #hear .hr-mix { align-self: center; flex: none; display: flex; margin-top: 0.45rem; border: 1px solid var(--bronze-dim); border-radius: 999px; overflow: hidden; }
-  #hear .hr-mix[hidden] { display: none; }
-  #hear .hr-mix button { min-height: 2.2rem; padding: 0 0.8rem; border: 0; background: none; color: var(--bronze); font-size: 0.85rem; white-space: nowrap; }
+  #hear .hr-side { flex: none; display: flex; align-items: center; margin-inline-end: -0.8rem; }
+  #hear .hr-fold, #hear .hr-shut { min-height: 2.75rem; border: 0; background: none; color: var(--bronze); }
+  #hear .hr-fold { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.7rem; font-size: 1rem; }
+  #hear .hr-fold::after { content: ""; width: 0.42rem; height: 0.42rem; margin-top: -0.2rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  #hear .hr-fold[aria-expanded="true"]::after { margin-top: 0.2rem; transform: rotate(225deg); }
+  #hear .hr-shut { min-width: 2.75rem; padding: 0; font-size: 1.6rem; line-height: 1; }
+  /* folded away: the speed, where it stops, the file to save; a line each, the name at one edge and the choice at the other */
+  #hear .hr-more { flex: none; display: flex; flex-direction: column; margin-bottom: 0.7rem; border-block: 1px solid var(--bronze-dim); font-size: 0.95rem; color: var(--argaman-dim); }
+  #hear .hr-more label, #hear .hr-span { display: flex; align-items: center; gap: 0.35rem; min-height: 3.1rem; }
+  #hear .hr-more label { justify-content: space-between; }
+  #hear .hr-span > span { margin-inline-end: auto; }
+  #hear .hr-pace, #hear .hr-span button { min-height: 2.4rem; padding: 0 0.8rem; border: 1px solid var(--bronze-dim); border-radius: var(--round); background: none; color: var(--bronze); font: inherit; }
+  #hear .hr-span button[aria-pressed="true"] { background: var(--press-wash); border-color: var(--bronze); color: var(--argaman); }
+  #hear .hr-save { min-height: 2.9rem; display: flex; align-items: center; color: var(--argaman-dim); }
+  /* what is read and shown: a box a voice, as wide and as tall as the other (the owner, 25 December 2026: «3 switches 2 of which control the
+     same voice so maybe should be grouped somehow sizing wise»): his, the Hebrew and under it, smaller, STEP's transliteration of it, in the
+     line's own silver; hers, the English */
+  #hear .hr-show { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.15rem; }
+  #hear .hr-voice { display: flex; flex-direction: column; justify-content: center; padding: 0.2rem 0; box-shadow: inset 0 0 0 1px var(--bronze-dim); border-radius: var(--round); }
+  #hear .hr-voice:has([aria-checked="true"]) { background: var(--press-wash); box-shadow: inset 0 0 0 2px var(--bronze); }
+  #hear .hr-voice button { justify-content: center; min-height: 2.45rem; font-size: 1.12rem; font-weight: 400; color: var(--argaman-dim); }
+  #hear .hr-voice button[data-k="tr"] { min-height: 2.4rem; font-size: 0.92rem; padding-bottom: 0.3rem; }
+  #hear .hr-voice:last-child button { flex: 1; }
+  #hear .hr-voice button:disabled { opacity: 1; }
+  #hear .hr-voice button::before { color: currentColor; }
+  #hear .hr-voice button[aria-checked="true"]::before { background: var(--bg); border-color: currentColor; }
+  #hear .hr-voice button[data-k="he"][aria-checked="true"], #hear .hr-say, #hear .hr-say[lang="he"] { color: var(--shani-ink); }
+  #hear .hr-voice button[data-k="tr"][aria-checked="true"], #hear .hr-say[lang="he-Latn"], #hear .hr-say .col .tr { color: var(--silver); }
+  #hear .hr-voice button[data-k="en"][aria-checked="true"], #hear .hr-say[lang="en"], #hear .hr-say .col .en { color: var(--tekhelet-ink); }
+  /* both on: how they take turns */
+  #hear .hr-mix { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 0.6rem; border: 1px solid var(--bronze-dim); border-radius: var(--round); overflow: hidden; }
+  #hear .hr-mix button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--bronze); font-size: 0.95rem; line-height: 1.15; white-space: nowrap; }
+  #hear .hr-mix button + button { border-inline-start: 1px solid var(--bronze-dim); }
   #hear .hr-mix button[aria-pressed="true"] { background: var(--press-wash); color: var(--argaman); font-weight: 700; }
-  #hear .hr-say[lang="he"] { font-family: "Frank Ruehl CLM", "Frank Ruehl", "David Libre", "SBL Hebrew", Georgia, serif; font-size: clamp(1.7rem, 7.4vw, 2.3rem); line-height: 1.6; }
-  /* the Hebrew read: its letters, STEP's transliteration (in the line's own silver) and its English, each checked or not, in the page's own
-     box of three checkboxes; with more than one line each word is a column of its own, in the page's order */
-  #hear .hr-show { align-self: center; flex: none; margin-top: 0.45rem; gap: 0 1.1rem; padding: 0 1.1rem; font-size: 0.9rem; border-color: var(--bronze-dim); background: none; }
-  #hear .hr-show[hidden] { display: none; }
-  #hear .hr-show button { min-height: 2.4rem; }
-  #hear .hr-lang.three button { padding: 0 0.7rem; }
-  #hear .hr-say[lang="he-Latn"] { color: var(--silver); }
-  #hear .hr-say[lang="he-Latn"] i:not(.on), #hear .hr-say.cols i:not(.on) { opacity: 0.6; }
-  #hear .hr-say .col { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; margin-block-end: 0.55rem; margin-inline-end: 0.55rem; max-width: 100%; }
-  #hear .hr-say.cols { font-size: clamp(1.5rem, 6.6vw, 2.05rem); line-height: 1.4; }
-  #hear .hr-say .col small { direction: ltr; unicode-bidi: isolate; text-align: center; font-family: inherit; font-size: 1.05rem; line-height: 1.3; }
-  #hear .hr-say .col .tr { color: var(--silver); }
-  #hear .hr-say .col .en { color: var(--tekhelet-ink); max-width: 11rem; }
-  @media (max-width: 400px) { #hear .hr-head { gap: 0.4rem; } #hear .hr-lang button { padding: 0 0.6rem; } #hear .hr-lang.three button { padding: 0 0.5rem; font-size: 0.85rem; } #hear .hr-mix button { padding: 0 0.6rem; } #hear .hr-show { gap: 0 0.8rem; padding: 0 0.8rem; } }
-  #hear .hr-note { min-height: 1.3em; margin: 0.45rem 0 0; text-align: center; font-size: 0.8rem; color: var(--argaman-dim); }
+  #hear .hr-mix button:disabled { color: var(--argaman-dim); cursor: default; }
+  #hear .hr-mix button small { display: block; font-size: 0.78rem; font-style: italic; }
+  /* the words: one language runs as a paragraph does; with more than one on, each word is a column of its own, in the page's order, and the
+     line of the one who is reading stands out */
+  #hear .hr-say { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; width: 100%; margin: 0.35rem 0; padding: 0.9rem 0.1rem; border: 0; background: none; text-align: start; font-size: clamp(1.45rem, 6.4vw, 1.95rem); line-height: 1.42; -webkit-mask-image: linear-gradient(transparent, #000 0.8rem, #000 calc(100% - 0.8rem), transparent); mask-image: linear-gradient(transparent, #000 0.8rem, #000 calc(100% - 0.8rem), transparent); }
+  #hear .hr-say[lang="he"] { font-family: "Frank Ruehl CLM", "Frank Ruehl", "David Libre", "SBL Hebrew", Georgia, serif; font-size: clamp(1.8rem, 7.8vw, 2.4rem); line-height: 1.6; }
+  #hear .hr-say.cols { font-size: clamp(1.55rem, 6.8vw, 2.1rem); line-height: 1.35; text-align: center; }
+  #hear .hr-say .col { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; margin: 0 0.3rem 0.6rem; max-width: 100%; }
+  #hear .hr-say .col small { direction: ltr; unicode-bidi: isolate; text-align: center; font-family: inherit; font-size: 1.08rem; line-height: 1.3; }
+  #hear .hr-say .col .en { max-width: 11rem; }
+  #hear .hr-say i { font-style: normal; opacity: 0.6; }
+  #hear .hr-say i.on, #hear .hr-say:is([data-who="he"], [data-who="en"]).cols i { opacity: 1; }
+  #hear .hr-say[data-who="he"] i:not(.on) .col :is(.he, .tr), #hear .hr-say[data-who="en"] i:not(.on) .col .en { opacity: 0.6; }
+  #hear .hr-say[data-who="he"] .col .en, #hear .hr-say[data-who="en"] .col :is(.he, .tr) { opacity: 0.5; }
+  #hear .hr-bar { --rail: linear-gradient(90deg, var(--bronze) var(--at, 0%), var(--press-wash) var(--at, 0%)); -webkit-appearance: none; appearance: none; flex: none; width: 100%; height: 2.2rem; margin: 0; background: none; cursor: pointer; }
+  #hear .hr-bar::-webkit-slider-runnable-track { box-sizing: border-box; height: 0.45rem; border: 1px solid var(--bronze-dim); border-radius: 1rem; background: var(--rail); }
+  #hear .hr-bar::-moz-range-track { box-sizing: border-box; height: 0.45rem; border: 1px solid var(--bronze-dim); border-radius: 1rem; background: var(--rail); }
+  #hear .hr-bar::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 1.3rem; height: 1.3rem; margin-top: calc(-0.425rem - 1px); border-radius: 50%; border: 0.3rem solid var(--bronze); background: var(--bg); }
+  #hear .hr-bar::-moz-range-thumb { box-sizing: border-box; width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 0.3rem solid var(--bronze); background: var(--bg); }
+  #hear .hr-time { flex: none; display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--argaman-dim); font-variant-numeric: tabular-nums; }
+  #hear .hr-keys { flex: none; display: flex; align-items: center; justify-content: space-between; max-width: 23rem; width: 100%; margin: 0.35rem auto 0; }
+  #hear .hr-keys button { flex: none; display: grid; place-items: center; width: clamp(3.1rem, 14vw, 3.6rem); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--bronze); }
+  #hear .hr-keys button:active { background: var(--press-wash); }
+  #hear .hr-keys .hr-play, #hear .hr-keys .hr-play:active { width: clamp(5.2rem, 23vw, 6.2rem); background: var(--bronze); color: var(--bg); }
+  #hear .hr-keys svg { width: 46%; height: 46%; fill: currentColor; }
+  #hear .hr-keys svg.turn { width: 74%; height: 74%; }
+  #hear .hr-keys svg.turn .ring { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+  #hear .hr-keys svg.turn text { font: 700 7.4px Georgia, serif; text-anchor: middle; }
+  #hear .hr-note { flex: none; min-height: 1.3em; margin: 0.4rem 0 0; text-align: center; font-size: 0.88rem; color: var(--argaman-dim); }
   #hear .hr-note a { color: var(--link); }
+  #hear[hidden], #hear .hr-more[hidden], #hear .hr-show[hidden], #hear .hr-mix[hidden], #hear .hr-save[hidden] { display: none; }
+  @media (max-width: 400px) { #hear { padding-inline: 0.95rem; } #hear .hr-mix button { font-size: 0.88rem; } }
   section.seg { scroll-margin-top: 0.6rem; }
   .he-text .wb.heard { background-color: var(--press-wash); box-shadow: 0 0 0 2px var(--bronze-dim); border-radius: 0.5rem; }
   /* THE CARDS OF A WORD (the owner, 20 December 2026: Word · Concordance · Experimental · Masoretic, each behind its
