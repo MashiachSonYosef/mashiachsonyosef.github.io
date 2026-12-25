@@ -329,3 +329,4 @@ never a reading»: v1.1's joining/dividing was withdrawn «because the held sour
 3. Lead: may the laws of tabled features run only when that code or the store moves, so a ship's suite is the laws of the page at rest?
 4. Moses: the source for 8.3.5; the Unicode file and its license text; whether v234 was ever copied to the store.
 5. U1's pressed pill (4.4).
+- reading place: just after opening, a scroll can go ~50 px too far (seen on ship 54 too, 1 of 3 runs; check-reading-place P7).
