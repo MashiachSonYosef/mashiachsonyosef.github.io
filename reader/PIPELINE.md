@@ -294,10 +294,12 @@
 > The Hebrew is a second reading beside it at `/audiohebrew/`, the same shape and
 > always whole books, over STEP's transliteration; the player offers it where it
 > answers, shows the page's own Hebrew, and goes on in the other at the same verse.
-> The Hebrew's letters, STEP's transliteration (`data/transliteration/`) and the
-> English under each word are each shown or not, as the reader checks them. A third
-> reading stands at `/audiomix/`, whole books too: he reads a word in Hebrew, then she
-> its English; the player offers it as Mixed. Beside it, cut from the two readings and
+> What is on is what is heard and shown (25 December 2026): the Hebrew, STEP's
+> transliteration (`data/transliteration/`) and the English are three switches, one at
+> least on; he reads the first two, she the third, and both on they take turns, in one
+> of three ways, each named whether recorded yet or not. The speed, where it stops and
+> the file to save are folded under More. The first way stands at `/audiomix/`, whole
+> books too: he reads a word in Hebrew, then she its English. Beside it, cut from the two readings and
 > not read anew, stand the same two verse by verse (`/audiomix-verse/`) and the whole
 > book in one and then the other (`/audiomix-book/`). A book that stands in another
 > repository names its place in the index (`at`).
