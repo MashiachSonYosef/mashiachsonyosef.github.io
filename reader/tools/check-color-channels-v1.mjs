@@ -439,7 +439,7 @@ if (commentaryHere) {
       const alpha = m.length > 3 ? Number(m[3]) : 1;
       if (alpha < 0.02) continue;                       // transparent is no ground
       const r = Number(m[0]), g = Number(m[1]), b = Number(m[2]);
-      out.push({ bg, r, g, b, where: e.tagName.toLowerCase() + (e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/u).join(".") : "") });
+      out.push({ bg, r, g, b, id: e.id, where: e.tagName.toLowerCase() + (e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/u).join(".") : "") });
     }
     return out;
   });
@@ -453,9 +453,12 @@ if (commentaryHere) {
   check("no gold is laid down as a ground \u2014 it is thread, and thread has no surface",
     golden.length === 0, golden.length ? `${golden.length} filled: ${golden.slice(0, 4).map((x) => x.where + " " + x.bg).join(" · ")}` : "checked every element on the page");
   // nor bronze nor silver: Exodus makes sockets, hooks, bands and pegs of
-  // them, the fittings that hold the cloth, and the cloth is the ground
-  const metal = grounds.filter((x) => inFamily(`rgb(${x.r}, ${x.g}, ${x.b})`, "bronze").ok || inFamily(`rgb(${x.r}, ${x.g}, ${x.b})`, "silver").ok);
-  check("nor is bronze or silver: they are fittings, and the linen is the only ground",
+  // them, the fittings that hold the cloth, and the cloth is the ground. One
+  // thing alone is excepted, by its own name: the play button of the audiobook
+  // at the head of a book, drawn filled in the picture the owner picked
+  // (25 December 2026)
+  const metal = grounds.filter((x) => x.id !== "hearBook").filter((x) => inFamily(`rgb(${x.r}, ${x.g}, ${x.b})`, "bronze").ok || inFamily(`rgb(${x.r}, ${x.g}, ${x.b})`, "silver").ok);
+  check("nor is bronze or silver, but the audiobook's play button: they are fittings, and the linen is the only ground",
     metal.length === 0, metal.length ? `${metal.length} filled: ${metal.slice(0, 4).map((x) => x.where + " " + x.bg).join(" · ")}` : "checked every element on the page");
 
   // AND GOLD IS NEVER INK AT REST. Ruled 2026-09-10 with the field: gold is
