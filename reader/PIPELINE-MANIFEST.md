@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-12-25.
 
-**211 rules declared · 198 named by a check · 13 unguarded.**
+**212 rules declared · 198 named by a check · 14 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -98,7 +98,8 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `licence-posture-name-rule-v1-the-record-names-the-licence` | tools/emit-license-postures-v1.mjs | check-posture-names-from-record-v1 |
 | `licence-wording-rule-v1-the-summary-is-ours-and-the-licence-governs` | zone.html | check-licence-leaves-v1 |
 | `line-rule-v1-a-line-under-a-word-is-a-reading-never-an-entry` | tools/line-rule-v1.mjs, tools/project-lattice-v13-v1.mjs, tools/bake-witnessed-order-v1.mjs, tools/gloss-m-v1.mjs, tools/gloss-store-v1.mjs, tools/language-leads-v1.mjs, tools/regloss-zone.mjs, tools/zone-orders-v1.mjs, zone.html | check-lattice-projection-v1, check-line-is-a-reading-v1, check-antiquity-tier-v1, check-first-reading-is-sorted-v1, check-front-door-opens-title-v1, check-language-leads-v1, check-lattice-orders-v1, check-sign-does-not-lead-v1, check-span-grade-v1, check-span-store-v1, check-witnessed-order-v1 |
-| `lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english` | zone.html | check-lines-of-a-word-v1 |
+| `lines-rule-v1` | zone.html | **UNGUARDED** |
+| `lines-rule-v2-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-the-hebrew-stays-as-the-reader-left-it` | zone.html | check-lines-of-a-word-v1 |
 | `lone-letter-rule-v1-a-letter-the-print-leaves-standing-alone-is-printed-as-printed-and-marked-by-the-record-that-names-it` | tools/apply-lone-letters-v1.mjs | check-lone-letters-v1 |
 | `made-spaces-rule-v1-a-space-our-build-put-where-a-tag-stood-closes-at-print-as-the-corpus-lanes-list-names-it` | tools/apply-made-spaces-v1.mjs, tools/gloss-store-v1.mjs, tools/bake-search-index-v1.mjs, zone.html | check-made-spaces-v1, check-ledger-divisions-v1, check-provider-characters-v1, check-search-v1 |
 | `mam-restore-v5-rights-rule-v1-one-record-for-the-edition-the-credit-on-every-page` | tools/emit-mam-restore-v5-rights-v1.mjs | check-restore-serve-v1 |

@@ -114,10 +114,11 @@
   } }
   const unpack = async (res) =>
     JSON.parse(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text());
-  // THE THREE LINES OF A WORD (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english,
-  // at the pills below): which of a word's lines show, from the address alone, never from the device; and STEP's
+  // THE THREE LINES OF A WORD (lines-rule-v2-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-the-hebrew-stays-as-the-reader-left-it,
+  // at the pills below): which of a word's lines show, from the address, and the Hebrew from the device where the address does not say; and STEP's
   // transliteration, asked for the first time it is shown and laid on each word the page builds
-  const LINES = (() => { const l = { he: QUERY.get("he") !== "off", en: QUERY.get("en") !== "off", tr: QUERY.get("tr") === "on" }; if (!l.he && !l.en && !l.tr) l.he = true; return l; })();
+  const HE_KEY = "fh.he", heKept = () => { try { return localStorage.getItem(HE_KEY) !== "off"; } catch { return true; } };
+  const LINES = (() => { const q = QUERY.get("he"), l = { he: q === "off" ? false : q === "on" ? true : heKept(), en: QUERY.get("en") !== "off", tr: QUERY.get("tr") === "on" }; if (!l.he && !l.en && !l.tr) l.he = true; return l; })();
   let TR = null, TR_FAILED = false, trWait = null;
   const trLoad = () => {
     if (TR) return Promise.resolve(TR);
@@ -549,7 +550,8 @@
   // was in each book, the card numbering, the way back from a dictionary's page and the strip's shelving. None of
   // them changes what a line or a card reads. The English reader was the fifth, for a day: the owner, 12 December,
   // of the lines of a word, «default to hebrew english each time you open the website so no cache because i dont
-  // want people stuck on a stupid UI», and the reader the words run in is read under ?rail=all alone again. Every kept choice that does (the sources off, the
+  // want people stuck on a stupid UI», and the reader the words run in is read under ?rail=all alone again. The Hebrew off is kept
+  // since 25 December 2026 (HE_KEY, at the lines of a word), the owner's word of that day. Every kept choice that does (the sources off, the
   // pointing, the signs, the defaults, the dictionaries that rest shut, framed and the rest) is still read under
   // ?rail=all alone, as above
   const keptForEase = (key) => localStorage.getItem(key);
@@ -17666,11 +17668,14 @@
   };
   // the one pill flips the reader: English on, or off, the Hebrew reader
   btnEn.addEventListener("click", () => holdPlace(() => setMode(document.body.classList.contains("en") ? "he" : "en")));
-  // THE THREE LINES OF A WORD (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english; the owner,
-  // 12 December 2026). The Hebrew, STEP's transliteration and the English, each on or off. Nothing is kept on the
-  // device (the owner: «default to hebrew english each time you open the website so no cache because i dont want
-  // people stuck on a stupid UI»): every visit opens on the Hebrew and the English, the transliteration off; an
-  // address may ask otherwise (?he=off, ?en=off, ?tr=on) and is not kept either. One line at least stays on: the
+  // THE THREE LINES OF A WORD (lines-rule-v2-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-the-hebrew-stays-as-the-reader-left-it; the owner,
+  // 12 December 2026). The Hebrew, STEP's transliteration and the English, each on or off. THE HEBREW STAYS AS THE
+  // READER LEFT IT (the owner, 25 December 2026: «i would hard cache the hebrew toggle on or off. its still messing up
+  // the page location», of a book read in English that opened again on the Hebrew, every line at another height): a
+  // press on it is kept on this device and read before the first verse is laid. The other two are not kept (the owner,
+  // 12 December: «default to hebrew english each time you open the website so no cache because i dont want people stuck
+  // on a stupid UI»): a first visit opens on the Hebrew and the English, the transliteration off; an address may ask
+  // otherwise (?he=off, ?en=off, ?tr=on) and is not kept either. One line at least stays on: the
   // last one on cannot be pressed off. THE HEBREW OFF RUNS LEFT TO RIGHT (the owner: «if hebrew is off dont even allow
   // right to left as a selection just "grey it out"/unclickable»): the words are laid as the English reader lays
   // them, the English reader's pill stands pressed and cannot be pressed, and the Hebrew on again gives back the
@@ -17771,6 +17776,7 @@
   const chooseLineNow = (k, on) => {
     LINES[k] = on;
     if (k === "he") {
+      try { localStorage.setItem(HE_KEY, on ? "on" : "off"); } catch { /* the choice still stands on this page */ }
       if (!on) { readerBeforeHe = document.body.classList.contains("en") ? "en" : "he"; if (readerBeforeHe !== "en") setMode("en", false); }
       else if (readerBeforeHe && readerBeforeHe !== (document.body.classList.contains("en") ? "en" : "he")) setMode(readerBeforeHe, false);
       if (on) readerBeforeHe = null;
@@ -18204,7 +18210,7 @@
       repaintGlossOrder();
     }
     if (!hud.hidden) closeHud();
-    // the three lines of a word back to the Hebrew and the English (lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english)
+    // the three lines of a word back to the Hebrew and the English (lines-rule-v2-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-the-hebrew-stays-as-the-reader-left-it)
     if (!LINES.he) chooseLine("he", true);
     if (!LINES.en) chooseLine("en", true);
     if (LINES.tr) chooseLine("tr", false);
