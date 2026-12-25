@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // RUN: page
-// GUARDS: lines-rule-v1-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-every-visit-opens-on-the-hebrew-and-the-english, transliteration-rule-v1-a-words-transliteration-is-steps-own-at-its-place-laid-only-where-steps-letters-are-the-words
+// GUARDS: lines-rule-v2-a-words-hebrew-its-transliteration-and-its-english-each-on-or-off-and-the-hebrew-stays-as-the-reader-left-it, transliteration-rule-v1-a-words-transliteration-is-steps-own-at-its-place-laid-only-where-steps-letters-are-the-words
 // LEDGER: -
 // no frame letter. A check reads the page and judges it; it is not the
 // ledger for one.
@@ -30,9 +30,12 @@
 //       on a word's English opens its card; the Hebrew on again gives back the
 //       reader that stood before, its pill pressable
 //   L4  one line at least stays on: the last one on cannot be pressed off
-//   L5  nothing is kept: the same page opened again stands on the Hebrew and
-//       the English, the transliteration off; ?he=off&tr=on asks for a visit
-//       of its own and is not kept either
+//   L5  the Hebrew stays as it was left (the owner, 25 December 2026: «i would
+//       hard cache the hebrew toggle on or off. its still messing up the page
+//       location»): turned off, the page opened again never shows a letter,
+//       from its first verse on, and turned on again it opens on it; the other
+//       two are not kept, and ?he=off&tr=on asks for a visit of its own, not
+//       kept either
 //   L6  the reset pill puts the three lines back
 //   L8  every card carries STEP's transliteration under its Hebrew, whatever
 //       the three lines show (the owner, 13 December 2026: «id add
@@ -175,8 +178,12 @@ check("L6  the reset pill puts the three lines back: the Hebrew and the English 
 // L5: nothing kept, on this device's next visit; and the address asks for its own visit alone
 await v1.p.click("#lineTr"); await v1.p.waitForTimeout(800);
 await v1.p.click("#lineHe"); await v1.p.waitForTimeout(800);
-await v1.p.reload({ waitUntil: "networkidle" }); await v1.p.waitForSelector("section.seg .he-text .wb"); await v1.p.waitForTimeout(1000);
-const s5 = await said(v1.p);
+// every frame of the page's opening is asked whether a letter shows on it
+await v1.p.addInitScript(() => { window.__letters = 0; const look = () => { if ([...document.querySelectorAll("section.seg .he-text .wb:not(.mark) > .w")].slice(0, 40).some((w) => w.getClientRects().length && getComputedStyle(w).visibility !== "hidden")) window.__letters += 1; requestAnimationFrame(look); }; requestAnimationFrame(look); });
+const again = async () => { await v1.p.reload({ waitUntil: "networkidle" }); await v1.p.waitForSelector("section.seg .he-text .wb"); await v1.p.waitForTimeout(1000); return { ...(await said(v1.p)), flashed: await v1.p.evaluate(() => window.__letters) }; };
+const s5 = await again();
+await v1.p.click("#lineHe"); await v1.p.waitForTimeout(800);
+const s5on = await again();
 await v1.ctx.close();
 const v5 = await visit("&he=off&tr=on");
 await v5.p.waitForFunction(() => document.querySelectorAll("section.seg .he-text .wb > .tr").length > 0, null, { timeout: 30000 }).catch(() => {});
@@ -184,9 +191,9 @@ const s5b = await said(v5.p);
 await v5.p.goto(`${BASE}?b=${BOOK}`, { waitUntil: "networkidle" }); await v5.p.waitForSelector("section.seg .he-text .wb"); await v5.p.waitForTimeout(1000);
 const s5c = await said(v5.p);
 await v5.ctx.close();
-check("L5  nothing kept: opened again, the Hebrew and the English, the transliteration off; ?he=off&tr=on asks for a visit of its own, not kept",
-  s5.lines.he && s5.lines.en && !s5.lines.tr && !s5.en && !s5.kept.length && !s5b.lines.he && s5b.lines.tr && s5b.en && s5b.trShown > 0 && s5c.lines.he && !s5c.lines.tr && !s5c.en,
-  `opened again: ${JSON.stringify(s5.lines)}${s5.kept.length ? ` · KEPT ${s5.kept.join(", ")}` : ""} · ?he=off&tr=on: ${JSON.stringify(s5b.lines)}, ${s5b.en ? "left to right" : "RIGHT TO LEFT"} · after it: ${JSON.stringify(s5c.lines)}`);
+check("L5  the Hebrew stays as it was left: off, opened again with no letter in any frame; on, opened again on it; the other two not kept; ?he=off&tr=on asks for a visit of its own, not kept",
+  !s5.lines.he && s5.lines.en && !s5.lines.tr && s5.en && s5.letters === 0 && s5.flashed === 0 && s5on.lines.he && !s5on.en && s5on.letters > 0 && s5.kept.join() === "fh.he" && !s5b.lines.he && s5b.lines.tr && s5b.en && s5b.trShown > 0 && s5c.lines.he && !s5c.lines.tr && !s5c.en,
+  `left off: ${JSON.stringify(s5.lines)}, letters in ${s5.flashed} frame(s) · left on: ${JSON.stringify(s5on.lines)} · kept ${s5.kept.join(", ") || "NOTHING"} · ?he=off&tr=on: ${JSON.stringify(s5b.lines)}, ${s5b.en ? "left to right" : "RIGHT TO LEFT"} · after it: ${JSON.stringify(s5c.lines)}`);
 
 // L8: the card's own transliteration, under its Hebrew, whatever the lines show
 const v8 = await visit();
