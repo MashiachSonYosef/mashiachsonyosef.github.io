@@ -297,8 +297,14 @@
 > The Hebrew's letters, STEP's transliteration (`data/transliteration/`) and the
 > English under each word are each shown or not, as the reader checks them. A third
 > reading stands at `/audiomix/`, whole books too: he reads a word in Hebrew, then she
-> its English; the player offers it as Mixed. A book that stands in another
+> its English; the player offers it as Mixed. Beside it, cut from the two readings and
+> not read anew, stand the same two verse by verse (`/audiomix-verse/`) and the whole
+> book in one and then the other (`/audiomix-book/`). A book that stands in another
 > repository names its place in the index (`at`).
+> The audiobook stands first under the book's title, with its length and who reads
+> (25 December 2026), then the contents, the search, the switches, and the count and
+> the source, a line each; its place is kept while the index is asked for.
+> Its play button is the one thing on the page filled with bronze, as the owner picked it.
 > Where the index does not answer there is no button. No step of the round makes
 > or reads a recording; `tools/check-hear-v1.mjs` holds the player with sound of
 > its own.

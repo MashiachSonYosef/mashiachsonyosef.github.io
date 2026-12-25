@@ -29,7 +29,7 @@
   try { if (new URLSearchParams(location.search).get("rail") === "all") localStorage.removeItem("scheme"); } catch { /* a device that remembers nothing still reads */ }
 })();
 </script>
-<link rel="stylesheet" href="/reader/engine-3ce9e1d19503.css">
+<link rel="stylesheet" href="/reader/engine-8ccb1fc4c6c3.css">
 </head>
 <body>
 <header class="top">
@@ -49,28 +49,6 @@
        from the door, out of the owner's ruling file, and the count is this
        zone's own; nothing on this line is typed into this page. -->
   <p id="statusLine" hidden></p>
-  <!-- THE STAMP: the count of the book on every named axis, beside the figures
-       other men reached for it, each with its difference. Filled from the
-       zone's own count_stamp, written by the builder in the same pass as the
-       text; the page measures the sections it draws and says so if the two
-       disagree. Nothing here is typed.
-       IT COMES FIRST NOW. The owner, 2026-09-07: the counts we care about,
-       first thing. A reader who opens a book of the Tanakh here is looking at
-       a counted text; the count is the thing this shelf offers that nothing
-       else does, and it stood below a nine-line credit block. -->
-  <div id="stamp" hidden><button type="button" id="stampHead" aria-expanded="false" aria-controls="stampBody"><span class="toc-t">The count</span><span class="toc-n"></span></button><div id="stampBody" hidden></div></div>
-  <!-- THE SOURCE, AND HOW THIS BOOK WAS MADE FROM IT, in one fold near the
-       top (the owner, 2026-10-03: at the end of the book "itll probably get
-       lost there"): the credit, how the chapters are numbered, what waits to
-       be added, and the build's receipts folded under one more press. -->
-  <details class="byline-fold" id="bylineFold" hidden>
-    <summary id="bylineSum"></summary>
-    <p class="byline" id="byline"></p>
-    <p id="basisLine" hidden></p>
-    <p id="holdsLine" hidden></p>
-    <p id="rightsLine" hidden></p>
-    <details id="receiptsFold" class="receipts-fold"><summary>receipts</summary><p class="receipts-full" id="receiptsFull"></p><footer id="prov"></footer></details>
-  </details>
   <p id="meta">Loading…</p>
   <!-- What this build stands on, and which slots stand open. A sealed work
        and a typed-basis work used to wear the same face here, and Y's held
@@ -92,15 +70,22 @@
        a copy I typed: it matched, but a copy is not a source, and a copy is the
        one thing on the page nothing stands behind. -->
 
+  <!-- THE AUDIOBOOK, FIRST UNDER THE TITLE (the owner, 25 December 2026: «we should redesign the top of each book page
+       toward this new audio book. its really 2 major products we offer now»; this design is the one they picked of
+       three): play, the book's name, its length, and who reads. The same button stands beside every chapter's title and
+       every verse, where it starts at that point; with the player open a press of another jumps it there. Shown where
+       the audio's own index has this book, its place kept on a book of the Tanakh while the index is asked for, so that
+       the page does not move; nothing sounds before a press. Under it the book: its contents, the search, the switches. -->
+  <section id="hearTop" aria-label="Audiobook" hidden>
+    <div class="ht-row"><button type="button" id="hearBook" class="hear-at" hidden></button><div class="ht-txt"><span class="ht-k">Audiobook</span><span class="ht-name"></span><span class="ht-long"></span></div></div>
+    <div class="ht-lang" role="group" aria-label="Who reads"><button type="button" data-k="en" aria-pressed="true">English</button><button type="button" data-k="he" aria-pressed="false">Hebrew</button><button type="button" data-k="mixed" aria-pressed="false" title="the mixed multitude: he reads in Hebrew, then she in English">Mixed</button></div>
+  </section>
+  <div id="toc" hidden><button type="button" id="tocHead" aria-expanded="false" aria-controls="tocBody"><span class="toc-t">Contents</span><span class="toc-n"></span></button><div id="tocBody" hidden></div><div id="secPanel" hidden></div></div>
   <!-- THE SEARCH (the owner, 2026-10-18: "hebrew by character ... and any
        english hits like create or be created or cut down"). Hebrew letters,
        or an English reading; a hit opens the word's card where it stands. -->
   <div id="searchBox"><input id="searchIn" type="search" dir="auto" autocomplete="off" spellcheck="false" aria-label="search the books: Hebrew letters or an English reading" aria-controls="searchOut" placeholder="Hebrew letters or English"><div id="searchOut" role="region" aria-live="polite" hidden></div></div>
   <div id="modeRow">
-    <!-- THE BOOK READ ALOUD (the owner, 24 December 2026): the audio button, first beside the toggles for the whole book, and
-         the same button beside every chapter's title and every verse, where it starts at that point; with the player open a
-         press of another jumps it there. Shown where the audio's own index has this book; nothing sounds before a press. -->
-    <button type="button" id="hearBook" class="hear-at" hidden></button>
     <!-- THE THREE LINES OF A WORD (the owner, 12 December 2026: «make all 3 toggleable: hebrew on/off, english on/off,
          transliteration on/off, but default to hebrew english each time you open the website so no cache because i dont
          want people stuck on a stupid UI. that way you can read raw english too»). Each word's Hebrew, STEP's
@@ -234,6 +219,31 @@
          so the Menu mirrors only the four pills). Hidden at rest. -->
     <div class="tabled" hidden><p class="default-note" id="default-note" aria-live="polite" hidden></p></div>
   </div>
+  <!-- THE STAMP: the count of the book on every named axis, beside the figures
+       other men reached for it, each with its difference. Filled from the
+       zone's own count_stamp, written by the builder in the same pass as the
+       text; the page measures the sections it draws and says so if the two
+       disagree. Nothing here is typed.
+       IT CAME FIRST from 2026-09-07 («the counts we care about, first
+       thing») to 25 December 2026, when the owner put the audiobook and the
+       book itself before it: the counts stay, «but maybe not bigger and more
+       visible than say our audio book which is a major product». It is a line
+       under the switches now, and opens as it did. A reader who opens a book of the Tanakh here is looking at
+       a counted text; the count is the thing this shelf offers that nothing
+       else does, and it stood below a nine-line credit block. -->
+  <div id="stamp" hidden><button type="button" id="stampHead" aria-expanded="false" aria-controls="stampBody"><span class="toc-t">The count</span><span class="toc-n"></span></button><div id="stampBody" hidden></div></div>
+  <!-- THE SOURCE, AND HOW THIS BOOK WAS MADE FROM IT, in one fold near the
+       top (the owner, 2026-10-03: at the end of the book "itll probably get
+       lost there"): the credit, how the chapters are numbered, what waits to
+       be added, and the build's receipts folded under one more press. -->
+  <details class="byline-fold" id="bylineFold" hidden>
+    <summary id="bylineSum"></summary>
+    <p class="byline" id="byline"></p>
+    <p id="basisLine" hidden></p>
+    <p id="holdsLine" hidden></p>
+    <p id="rightsLine" hidden></p>
+    <details id="receiptsFold" class="receipts-fold"><summary>receipts</summary><p class="receipts-full" id="receiptsFull"></p><footer id="prov"></footer></details>
+  </details>
   <!-- THE RAIL · every toggle the page has, one row each, drawn from the
        TOGGLES registry below. Closed, it is one line saying how the page is
        answering right now; open, each row is a set of positions with the one
@@ -245,7 +255,6 @@
     <div id="railRows"></div>
   </details>
 </header>
-<div id="toc" hidden><button type="button" id="tocHead" aria-expanded="false" aria-controls="tocBody"><span class="toc-t">Contents</span><span class="toc-n"></span></button><div id="tocBody" hidden></div><div id="secPanel" hidden></div></div>
 <!-- HOME AND THE READER AT THE BAR'S LEFT (the owner, 2026-10-14: "what if we
      put the logo/return to splash page to select a book right here [the
      empty left of the bottom bar] instead of stuck in the top right corner";
@@ -332,6 +341,6 @@
 <section id="bookEnd">
   <p id="cc0Line" class="open-claim">Noncommercial: nothing sold, no advertising, no payment taken — declared 2026-08-30, standing as long as this page serves. That is how the records here released on noncommercial terms are honored. Every carried text and reading keeps its own license, named with it; nothing here relicenses it. What this site adds of its own — its code, layout, receipts and the words it writes — is <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a>. Where it adapts a share-alike record (the Hebrew as laid out here, a reading cut or joined for display), the adaptation stays under that record’s license.</p>
 </section>
-<script src="/reader/engine-a2a559b532b6.js"></script>
+<script src="/reader/engine-6bec432ccd6a.js"></script>
 </body>
 </html>
