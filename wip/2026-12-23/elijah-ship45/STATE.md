@@ -210,3 +210,9 @@ new tree: copy reader/build and reader/deploy-root from the tree before it. 18:3
 25 Dec 18:42 UTC: e3.py in (two boxes, a voice each), pictures sent; near3 + both58 started again. OWNER also: «dont read hebrew and transliteration twice i thought they were identical voices» -> told: one recording, read once, the switch only shows letters.
 25 Dec 18:44 UTC: OWNER: «looks fine», then «you might want to retouch the sizings looks colors professional design. i got you approximate. you do it however you want now» -> e4.py (visual polish); test stopped for it.
 25 Dec 18:47 UTC: e4.py (the look) in s58, pictures sent, near4 + both58 started (if near4 red: fix, start again; then RESUME=1 bash v58/suite60.sh after the 2 h limit). commit-58/push-58 still to write (BASE 246c65490f).
+25 Dec 19:19 UTC: Job, Song of Songs, Lamentations, Ecclesiastes up in Hebrew (33 of 39) and in the verse mix (33, 800 MB). near4 + round passed; suite60 59 of 219. Next push at the recorder's restart ~20:01.
+25 Dec 20:02 UTC: recorder restarted (ends ~22:02), books going up; commit-58, push-58 written.
+25 Dec 20:07 UTC: Esther, Daniel up both ways (35).
+25 Dec 20:47 UTC: suite60 resumed.
+25 Dec 20:50 UTC: SHIP 57 PUSHED, main 7dd9b4ce0260ca852fe5c5d227125bd8cd7866a3, gh-pages c03a7c08409e4fd15d05e0cb0842bd83be61b126.
+25 Dec 20:52 UTC: ship 57 LIVE (Pages 51846166782, live check 51846310607 passed). s58 = live. s57 can go.
