@@ -200,3 +200,13 @@ Isaiah going up: task b895b77lo (he/push, verses, push verse).
 25 Dec 18:05 UTC: suite59 211/219, only check-nothing-unlanded red (expected). commit-57.txt, push-57.sh written. Psalms done, going up; Proverbs recording (task bj18t0xy3, ends ~20:01).
 25 Dec 18:08 UTC: SHIP 56 PUSHED, main 246c65490ff9fcbe19f1cac8e751e196447b6354, gh-pages 5199b87ed5abb1768b0e5d256683aef2408c68ce. s57 = live; watch Pages + live check.
 25 Dec 18:10 UTC: ship 56 LIVE (Pages 51826810402, live check 51826955225 passed). Hebrew Psalms up (28 of 39, 0a93e4d); verse mix of Psalms being made (task bnsmfvlsn). Recorder task bj18t0xy3 on Proverbs.
+25 Dec 18:17 UTC: verse mix of Psalms up (28 books).
+25 Dec 18:21 UTC: owner turned Pages ON for all three mix repos. Proverbs up in Hebrew (29).
+25 Dec 18:22 UTC: OWNER: «your audio reader is getting a bit convoluted btw lets square it away». SHIP 57 = the player simplified, tree s58 off 246c65490f, scripts v58.
+25 Dec 18:30 UTC: OWNER: «we dont even need an english side if english has a toggle on the other side right … we need an option for all 3». e1.py, e2.py applied in s58 (three switches, More fold, three ways always named, verse kept through a switch before the sound). check-hear running to v58/hear.log; then round58, suite60.
+25 Dec 18:33 UTC: check-hear all passed; near + both58 running in background (near.txt, round.log, suite60; ends within 2 h, RESUME=1 bash v58/suite60.sh). Then squash onto 246c65490f, push-58. Pictures sent to the owner.
+new tree: copy reader/build and reader/deploy-root from the tree before it. 18:36: both58 started again.
+25 Dec 18:42 UTC: OWNER: «3 switches 2 of which control the same voice so maybe should be grouped somehow sizing wise» -> two boxes, his (Hebrew + smaller transliteration) and hers (English); test stopped for it, e3.py.
+25 Dec 18:42 UTC: e3.py in (two boxes, a voice each), pictures sent; near3 + both58 started again. OWNER also: «dont read hebrew and transliteration twice i thought they were identical voices» -> told: one recording, read once, the switch only shows letters.
+25 Dec 18:44 UTC: OWNER: «looks fine», then «you might want to retouch the sizings looks colors professional design. i got you approximate. you do it however you want now» -> e4.py (visual polish); test stopped for it.
+25 Dec 18:47 UTC: e4.py (the look) in s58, pictures sent, near4 + both58 started (if near4 red: fix, start again; then RESUME=1 bash v58/suite60.sh after the 2 h limit). commit-58/push-58 still to write (BASE 246c65490f).
