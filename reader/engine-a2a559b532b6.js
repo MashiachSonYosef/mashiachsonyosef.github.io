@@ -5996,11 +5996,12 @@
   // reach is the book, the chapter or the verse; the words being read are lit where they stand on the page. Where the reader
   // chose other words for a line, that phrase is read as the line now stands, in the device's own voice, never as recorded.
   // The Hebrew is a reading of its own (/audiohebrew/, the same shape, a book a file): it reads STEP's transliteration, and the player shows
-  // the Hebrew as the page writes it. The reader chooses English or Hebrew in the player's head, and the other goes on at the same verse.
+  // the Hebrew's letters, the transliteration and the English as the page has them, each checked or not. The mix (/audiomix/) is a third: he
+  // reads a word in Hebrew, she reads its English. The reader chooses who reads in the player's head, and the other goes on at the same verse.
   // Nothing is asked for but the audio's index, once the page is at rest, and nothing sounds before a press.
   // RULE: hear-rule-v1-the-voice-says-the-words-the-page-shows
   const HEAR = (() => {
-    const ROOTS = { en: META("audio-root") || QUERY.get("audio") || "/audio/", he: META("audio-hebrew-root") || QUERY.get("audiohebrew") || "/audiohebrew/" }, au = new Audio(); au.preload = "auto";
+    const ROOTS = { en: META("audio-root") || QUERY.get("audio") || "/audio/", he: META("audio-hebrew-root") || QUERY.get("audiohebrew") || "/audiohebrew/", mix: META("audio-mix-root") || QUERY.get("audiomix") || "/audiomix/" }, au = new Audio(); au.preload = "auto";
     // A BOOK RECORDED TO ITS END IS ONE SOUND FILE (/audio/<book>/book.ogg, the index says where each chapter begins), so that nothing has
     // to start again between its chapters: a phone with its screen locked takes the change from one file to another for the end of the
     // sound and puts the page to sleep (the owner, 24 December 2026). a is the chapter being read, wherever in a file it stands: its
@@ -6008,7 +6009,7 @@
     const a = { get currentTime() { return au.readyState ? Math.max(0, au.currentTime - S.base) : typeof S.want === "number" ? S.want : 0; }, set currentTime(x) { S.want = x; au.currentTime = x + S.base; }, get duration() { return S.key === "book" && S.cur ? S.cur.seconds : au.duration; },
       get paused() { return au.paused; }, get error() { return au.error; }, get readyState() { return au.readyState; }, set volume(x) { au.volume = x; }, get volume() { return au.volume; }, set src(x) { au.src = x; }, get src() { return au.src; },
       play: () => au.play(), pause: () => au.pause(), addEventListener: (k, f, o) => au.addEventListener(k, f, o) };
-    const S = { lang: "en", sides: {}, base: 0, key: null, book: null, cur: null, doc: null, span: "book", verse: null, drag: false, turn: 0, own: null, lit: [], buttons: [] };
+    const S = { lang: "en", show: { he: true, tr: false, en: false }, sides: {}, base: 0, key: null, book: null, cur: null, doc: null, span: "book", verse: null, drag: false, turn: 0, own: null, lit: [], buttons: [] };
     const file = (c, e) => `${S.book.root}${S.book.id}/${String(c.n).padStart(3, "0")}.${e}`;
     const clock = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`; };
     const POSS = /^(my|your|his|her|its|our|their)$/iu;
@@ -6019,20 +6020,29 @@
     const wordsOf = (label) => { const el = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === label); return el ? [...el.querySelectorAll(".he-text .wb")] : []; };
     const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return spoken(c.textContent); };
     // the phrase as the page shows it now, where that is not what was recorded; null where it is, or the page has not drawn it
-    const chosen = (v, p) => { if (S.lang === "he") return null; const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && letters(now) !== letters(p[2]) ? now : null; };
+    const chosen = (v, p) => { if (S.lang !== "en") return null; const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && letters(now) !== letters(p[2]) ? now : null; };
     // the words the player shows are the page's own lines as they stand now, never the recording's copy of them: the recording
     // gives the times alone (the owner: «it should be pulling them in from the runner right?»); null where the page has no such line
-    // the Hebrew: the words as the page writes them, with the marks it shows, from the phrase's first word to the next phrase's
-    const hebrew = (v, p) => { const wbs = wordsOf(v.l), j = v.p.indexOf(p); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; let out = "";
-      for (const wb of wbs.slice(j ? p[3][0] : 0, v.p[j + 1] ? v.p[j + 1][3][0] : wbs.length)) { const w = wb.querySelector(":scope > .w"), x = w ? w.textContent.trim() : ""; if (!x || (wb.classList.contains("mark") && getComputedStyle(wb).display === "none")) continue; out += (!out || out.endsWith("\u05be") || wb.dataset.mark === "SOF_PASUQ" ? "" : " ") + x; }
+    // the Hebrew: the words as the page writes them, with the marks it shows, from the phrase's first word to the next phrase's; beside each
+    // STEP's transliteration of it, which is what the voice reads, and the English under it as it stands
+    const columns = (v, p) => { const wbs = wordsOf(v.l), j = v.p.indexOf(p), at = TR && TR.get(String(v.l)); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const out = [];
+      for (const wb of wbs.slice(j ? p[3][0] : 0, v.p[j + 1] ? v.p[j + 1][3][0] : wbs.length)) { const w = wb.querySelector(":scope > .w"), x = w ? w.textContent.trim() : "", m = wb.classList.contains("mark"); if (!x || (m && getComputedStyle(wb).display === "none")) continue;
+        const l = out[out.length - 1]; if (m && l) l.he += (l.he.endsWith("\u05be") || wb.dataset.mark === "SOF_PASUQ" ? "" : " ") + x; else out.push({ he: x, tr: (at && at[wb.__entry]) || "", en: m ? "" : lineOf(wb), m }); }
       return out; };
-    const shown = (v, p) => { if (S.lang === "he") return hebrew(v, p); const wbs = wordsOf(v.l); return wbs.length && p[3].every((i) => wbs[i]) ? p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" ") : null; };
+    const hebrew = (v, p) => { const c = columns(v, p); return c && c.reduce((s, x) => s + (!s || s.endsWith("\u05be") ? "" : " ") + x.he, ""); };
+    const INTO = { en: "", he: " in Hebrew", mix: " in Hebrew and English" };
+    const lines = () => ["he", "tr", "en"].filter((k) => S.show[k]);
+    const shown = (v, p) => { if (S.lang !== "en") return S.show.he ? hebrew(v, p) : (columns(v, p) || []).filter((x) => !x.m).map((x) => (S.show.en ? x.en : x.tr || (TR ? "\u2013" : ""))).filter(Boolean).join(" "); const wbs = wordsOf(v.l); return wbs.length && p[3].every((i) => wbs[i]) ? p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" ") : null; };
+    // a phrase drawn into its place, and drawn again only where what the page says there has changed
+    const fill = (x, v, p) => { const ks = lines(); if (S.lang === "en" || ks.length === 1) { const w = `${shown(v, p) ?? ""} `; if (x.textContent !== w) x.textContent = w; return; }
+      const c = (columns(v, p) || []).filter((y) => S.show.he || !y.m), sig = JSON.stringify([ks, c, !!TR]); if (x.__sig === sig) return; x.__sig = sig; x.replaceChildren();
+      for (const y of c) { const col = document.createElement("span"); col.className = "col"; for (const k of ks) { const e = document.createElement(k === "he" ? "span" : "small"); e.className = k; e.lang = { he: "he", tr: "he-Latn", en: "en" }[k]; e.textContent = y[k] || (k === "tr" && TR && !y.m ? "\u2013" : "\u00a0"); col.append(e); } x.append(col, " "); } };
     let box = null, $ = null;
     const PATH = { play: "M7 3.500v17L21 12z", pause: "M6 4h4.400v16H6zM13.600 4H18v16h-4.400z", back: "M5 5h2.600v14H5zM20 5v14L9 12z", b30: "M12 5v14L2.500 12zM21.500 5v14L12 12z", f30: "M12 5v14l9.500-7zM2.500 5v14L12 12z", next: "M16.400 5H19v14h-2.600zM4 5v14l11-7z" };
     const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[k]}"/></svg>`;
     // WHERE SHE STOPPED IN THIS BOOK, kept on the device as a convenience (the owner: «oh no i closed it and lost my spot»): the book's own
     // button opens there; a chapter's or a verse's opens where it stands; a book heard to its end begins again
-    const SPOT = () => `heard-at.${S.lang === "he" ? "he." : ""}${BOOK}`, spot = () => { try { const m = /^(\d+):(\d+)$/u.exec(keptForEase(SPOT()) || ""), c = m && S.book.list.find((x) => x.n === Number(m[1])); return c && Number(m[2]) < c.seconds ? { c, t: Number(m[2]) } : null; } catch { return null; } };
+    const SPOT = () => `heard-at.${S.lang === "en" ? "" : `${S.lang}.`}${BOOK}`, spot = () => { try { const m = /^(\d+):(\d+)$/u.exec(keptForEase(SPOT()) || ""), c = m && S.book.list.find((x) => x.n === Number(m[1])); return c && Number(m[2]) < c.seconds ? { c, t: Number(m[2]) } : null; } catch { return null; } };
     const mark = () => { if (!S.cur || (!S.doc && !S.crossed) || S.drag || a.readyState < 1 || a.currentTime > S.cur.seconds + 1 || (S.cur === S.book.list[0] && a.currentTime < 5)) return; const v = `${S.cur.n}:${Math.floor(a.currentTime)}`; if (v !== S.spot) { S.spot = v; try { localStorage.setItem(SPOT(), v); } catch { /* a device that remembers nothing still reads */ } } };
     const unmark = () => { S.spot = null; try { localStorage.removeItem(SPOT()); } catch { /* the same */ } };
     const unlight = () => { S.lit.forEach((x) => x.classList.remove("heard")); S.lit = []; };
@@ -6041,7 +6051,7 @@
     // no error and no sound: the line is held open and nothing comes down it (a dead zone where the phone stays connected)
     const hung = () => au.readyState < 3 && Date.now() - (S.stir || 0) > 6000;
     const face = () => { const on = !a.paused || !!S.own || (S.meant && !!a.error); $.play.innerHTML = icon(on ? "pause" : "play"); $.play.setAttribute("aria-label", on ? "Pause" : "Play"); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = on ? "playing" : "paused"; };
-    const tell = (c) => { if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${c.n}`, artist: `The Tabernacle, read aloud${S.lang === "he" ? " in Hebrew" : ""}`, album: S.book.title }); };
+    const tell = (c) => { if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${c.n}`, artist: `The Tabernacle, read aloud${INTO[S.lang]}`, album: S.book.title }); };
     const load = async (c, at, play = true) => {
       const my = S.turn += 1, stale = hung(); S.stir = Date.now(); quiet(); S.meant = play; S.want = at; S.crossed = false; S.waits = my; if (c !== S.cur) S.verse = null; S.cur = c; S.doc = null; S.line = null; S.done = null; unlight(); say(""); $.at.textContent = `${S.book.title} ${c.n}`; $.say.replaceChildren(); $.bar.max = Math.round(S.book.seconds);
       const docs = fetch(file(c, "json")).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -6097,6 +6107,9 @@
     const left = (e) => { if (box && !box.hidden && S.line && !box.contains(e.target)) away(true); };
     addEventListener("wheel", left, { passive: true }); addEventListener("touchmove", left, { passive: true });
     const back = () => { away(false); const sec = S.line && [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === S.line.l); if (sec) { materialise(sec); follow(sec); S.done = null; paint(); } };
+    // a verse longer than the player's box: the phrase being read is brought into it
+    const bring = () => { const x = $.say.querySelector("i.on"); if (!x) return; const c = x.querySelectorAll(".col"), b = $.say.getBoundingClientRect(), top = (c[0] || x).getBoundingClientRect().top, end = (c[c.length - 1] || x).getBoundingClientRect().bottom;
+      if (top < b.top + 4 || end > b.bottom - 4) $.say.scrollTop += top - b.top - 14; };
     const paint = () => {
       if (!S.cur || !box) return;
       if (S.key === "book" && !a.paused && !au.seeking && a.currentTime >= a.duration) { if (S.span === "verse" && S.verse) { quiet(); a.currentTime = S.verse.t; return; } if (S.span === "chapter") { quiet(); a.currentTime = a.duration - 0.05; say("The end of the chapter."); face(); return; } if (cross()) return; }
@@ -6110,16 +6123,16 @@
       if (!S.doc) return; const V = S.doc.verses; let i = V.length - 1; while (i > 0 && V[i].t > t + 0.05) i -= 1; const v = V[i], after = V[i + 1];
       if (S.span === "verse" && S.verse && S.verse.l !== v.l && t > S.verse.t) { quiet(); a.currentTime = S.verse.t; return; }
       if (S.span === "verse" && !S.verse) S.verse = v;
-      if (S.line !== v) { S.line = v; const sec = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === v.l); if (sec && !document.hidden) { materialise(sec); if (!S.away) follow(sec); } $.at.textContent = `${S.book.title} ${v.l}`; $.say.replaceChildren(Object.assign(document.createElement("span"), {})); for (const p of v.p) { const x = document.createElement("i"); x.textContent = `${shown(v, p) ?? ""} `; $.say.firstChild.append(x); } $.say.scrollTop = 0; }
+      if (S.line !== v) { S.line = v; const sec = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === v.l); if (sec && !document.hidden) { materialise(sec); if (!S.away) follow(sec); } $.at.textContent = `${S.book.title} ${v.l}`; $.say.replaceChildren(Object.assign(document.createElement("span"), {})); if (S.lang !== "en" && S.show.tr && !TR) askTr(); for (const p of v.p) { const x = document.createElement("i"); fill(x, v, p); $.say.firstChild.append(x); } $.say.scrollTop = 0; }
       let k = -1; v.p.forEach((p, j) => { if (t >= p[0] - 0.05) k = j; }); [...$.say.querySelectorAll("i")].forEach((x, j) => x.classList.toggle("on", j === k));
-      [...$.say.querySelectorAll("i")].forEach((x, j) => { const w = `${shown(v, v.p[j]) ?? ""} `; if (x.textContent !== w) x.textContent = w; });
-      const p = v.p[k], id = p ? `${v.l} ${k}` : null; if (!p || S.done === id) return; S.done = id;
+      [...$.say.querySelectorAll("i")].forEach((x, j) => fill(x, v, v.p[j]));
+      const p = v.p[k], id = p ? `${v.l} ${k}` : null; if (!p || S.done === id) return; S.done = id; bring();
       const wbs = wordsOf(v.l); unlight(); S.lit = p[3].map((j) => wbs[j]).filter(Boolean); S.lit.forEach((x) => x.classList.add("heard")); if (!document.hidden && !S.away) keep();
       const text = chosen(v, p); if (text && !a.paused) other(v, p, text); void after;
     };
     const build = () => {
       box = document.createElement("div"); box.id = "hear"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Read aloud");
-      box.innerHTML = `<div class="hr-head"><button type="button" class="hr-at"></button><span class="hr-lang" role="group" aria-label="The language read" hidden><button type="button" data-k="en" aria-pressed="true">English</button><button type="button" data-k="he" aria-pressed="false">Hebrew</button></span><button type="button" class="hr-shut" aria-label="Close the player">\u00d7</button></div><button type="button" class="hr-say" aria-label="The words being read; press to pause or play"></button><input class="hr-bar" type="range" min="0" max="1" step="1" value="0" aria-label="Place in the book"><div class="hr-time"><span></span><span></span></div><div class="hr-keys"><button type="button" aria-label="Chapter back">${icon("back")}</button><button type="button" aria-label="Back 30 seconds">${icon("b30")}</button><button type="button" class="hr-play"></button><button type="button" aria-label="Forward 30 seconds">${icon("f30")}</button><button type="button" aria-label="Next chapter">${icon("next")}</button></div><div class="hr-span" role="group" aria-label="How far it reads"></div><p class="hr-note" role="status"></p>`;
+      box.innerHTML = `<div class="hr-head"><button type="button" class="hr-at"></button><span class="hr-lang" role="group" aria-label="Who reads" hidden><button type="button" data-k="en" aria-pressed="true">English</button><button type="button" data-k="he" aria-pressed="false">Hebrew</button><button type="button" data-k="mix" aria-pressed="false" title="the mixed multitude: he reads each word in Hebrew, then she reads its English">Mixed</button></span><button type="button" class="hr-shut" aria-label="Close the player">\u00d7</button></div><div class="hr-show line-box" role="group" aria-label="The words shown" hidden><button type="button" class="line-btn" role="checkbox" data-k="he">Hebrew</button><button type="button" class="line-btn" role="checkbox" data-k="tr">Transliteration</button><button type="button" class="line-btn" role="checkbox" data-k="en">English</button></div><button type="button" class="hr-say" aria-label="The words being read; press to pause or play"></button><input class="hr-bar" type="range" min="0" max="1" step="1" value="0" aria-label="Place in the book"><div class="hr-time"><span></span><span></span></div><div class="hr-keys"><button type="button" aria-label="Chapter back">${icon("back")}</button><button type="button" aria-label="Back 30 seconds">${icon("b30")}</button><button type="button" class="hr-play"></button><button type="button" aria-label="Forward 30 seconds">${icon("f30")}</button><button type="button" aria-label="Next chapter">${icon("next")}</button></div><div class="hr-span" role="group" aria-label="How far it reads"></div><p class="hr-note" role="status"></p>`;
       document.body.append(box); const q = (s) => box.querySelector(s), keys = box.querySelectorAll(".hr-keys button"), tm = box.querySelectorAll(".hr-time span");
       $ = { at: q(".hr-at"), say: q(".hr-say"), bar: q(".hr-bar"), now: tm[0], left: tm[1], play: q(".hr-play"), note: q(".hr-note"), span: q(".hr-span") };
       const jump = (n) => { S.done = null; const x = S.cur.from + a.currentTime + n; if (S.key === "book" && n > -1e5 && (x < S.cur.from || x > S.cur.from + a.duration)) { const y = Math.max(0, Math.min(S.book.seconds - 1, x)), c = [...S.book.list].reverse().find((z) => z.from <= y); if (c !== S.cur) { load(c, y - c.from, !a.paused); return; } } a.currentTime = Math.min((a.duration || 1) - 0.3, Math.max(0, a.currentTime + n)); };
@@ -6130,7 +6143,7 @@
       const pace = document.createElement("select"); pace.className = "hr-pace"; pace.setAttribute("aria-label", "How fast it reads"); for (const v of [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]) pace.append(new Option(`${v}\u00d7`, v, v === 1, v === 1)); $.span.append(pace);
       pace.onchange = () => { au.preservesPitch = true; au.defaultPlaybackRate = au.playbackRate = Number(pace.value); paint(); };
       // the whole book in one file, for the phone's own player where there is no signal
-      $.save = document.createElement("a"); $.save.className = "hr-save"; $.note.after($.save); $.lang = q(".hr-lang"); for (const x of $.lang.querySelectorAll("button")) x.onclick = () => turn(x.dataset.k); wear();
+      $.save = document.createElement("a"); $.save.className = "hr-save"; $.note.after($.save); $.lang = q(".hr-lang"); for (const x of $.lang.querySelectorAll("button")) x.onclick = () => turn(x.dataset.k); $.show = q(".hr-show"); for (const x of $.show.querySelectorAll("button")) x.onclick = () => show(x.dataset.k); wear();
       $.bar.oninput = () => { S.drag = true; $.now.textContent = clock(+$.bar.value); $.bar.style.setProperty("--at", `${100 * $.bar.value / $.bar.max}%`); };
       $.bar.onchange = () => { S.drag = false; if (S.span === "verse") { S.span = "book"; reach(); } const x = +$.bar.value, c = [...S.book.list].reverse().find((y) => y.from <= x); S.done = null; if (c === S.cur && !a.error) a.currentTime = x - c.from; else load(c, x - c.from, S.meant || !!S.own); };
       a.addEventListener("timeupdate", () => { if (!a.paused && !a.error && a.readyState > 0 && !au.seeking) { if (Math.abs(a.currentTime - S.want) > 0.01) S.stir = Date.now(); S.want = a.currentTime; } paint(); if (!a.paused && Math.floor(a.currentTime) % 3 === 0) mark(); }); a.addEventListener("pause", () => { if (!au.ended) mark(); }); a.addEventListener("ended", () => { if (S.key === "book") unmark(); }); a.addEventListener("play", () => { if (!a.paused) S.meant = true; rise(); face(); }); a.addEventListener("pause", () => { if (a.paused && !S.own && !au.ended && S.doc && S.waits !== S.turn) S.meant = false; face(); });   // the phone itself may stop her (a call): she does not start over it
@@ -6141,8 +6154,13 @@
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) { e.stopPropagation(); shut(); } }, true);
     };
     // the player as the language read has it: the choice, where there are two; the words' own direction and letters; the file to save
-    const wear = () => { if (!$) return; const he = S.lang === "he"; $.lang.hidden = !(S.sides.en && S.sides.he); for (const x of $.lang.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.k === S.lang));
-      $.say.lang = he ? "he" : "en"; $.say.dir = he ? "rtl" : "ltr"; $.save.hidden = !S.book.whole; $.save.href = `${S.book.root}${S.book.id}/book.ogg`; $.save.download = `${S.book.title}${he ? " (Hebrew)" : ""}.ogg`; $.save.textContent = `Save ${S.book.title}${he ? " in Hebrew" : ""} to this device`; };
+    const wear = () => { if (!$) return; const he = S.lang !== "en", ks = lines(), one = ks.length === 1 && ks[0], of = Object.keys(S.sides).length; $.lang.hidden = of < 2; $.lang.classList.toggle("three", of > 2); for (const x of $.lang.querySelectorAll("button")) { x.hidden = !S.sides[x.dataset.k]; x.setAttribute("aria-pressed", String(x.dataset.k === S.lang)); }
+      $.show.hidden = !he; for (const x of $.show.querySelectorAll("button")) { x.setAttribute("aria-checked", String(S.show[x.dataset.k])); x.disabled = one === x.dataset.k; }
+      $.say.lang = !he || one === "en" ? "en" : one === "tr" ? "he-Latn" : "he"; $.say.dir = he && S.show.he ? "rtl" : "ltr"; $.say.classList.toggle("cols", he && !one); $.save.hidden = !S.book.whole; $.save.href = `${S.book.root}${S.book.id}/book.ogg`; $.save.download = `${S.book.title}${INTO[S.lang].replace(/^ in (.*)$/u, " ($1)")}.ogg`; $.save.textContent = `Save ${S.book.title}${INTO[S.lang]} to this device`; };
+    // the lines of the Hebrew read, each on or off, one at least (as the page's own are); the sound is the same, and goes on. Kept on the
+    // device as a convenience
+    const askTr = () => { trLoad().then((x) => { if (S.lang === "en" || !S.show.tr) return; if (x) { if (/^The transliteration/u.test($.note.textContent)) say(""); paint(); } else say("The transliteration did not load. It is asked for again at the next verse."); }); };
+    const show = (k) => { if (S.show[k] && lines().length === 1) return; S.show[k] = !S.show[k]; wear(); $.say.scrollTop = 0; if (/^The transliteration/u.test($.note.textContent)) say(""); if (S.show.tr && !TR) askTr(); if (S.line && S.doc) for (const [j, x] of [...$.say.querySelectorAll("i")].entries()) { x.__sig = null; fill(x, S.line, S.line.p[j]); } bring(); try { localStorage.setItem("heard-show", lines().join(" ")); } catch { /* the same */ } };
     const side = (k) => { S.lang = k; S.book = S.sides[k]; S.key = null; S.ahead = null; S.spot = null; wear(); };
     // English to Hebrew and back: the other reading stands at the same verse, and goes on where this one was going on. The choice is kept
     // on the device as a convenience
@@ -6162,10 +6180,11 @@
     // the chapters in their order, each with where it begins; asked for again, those already in hand stay the same chapters
     const lay = (b, now) => { const had = new Map((b.list || []).map((x) => [x.n, x])); let s = 0; b.whole = now.whole; b.list = now.chapters.map((c) => { const x = Object.assign(had.get(c.n) || {}, c, { from: s }); s += c.seconds; return x; });
       if (b.whole) { b.list.forEach((x, n) => { x.from = b.whole.from[n]; }); b.list.forEach((x, n) => { x.seconds = (b.list[n + 1] ? b.list[n + 1].from : b.whole.seconds) - x.from; }); s = b.whole.seconds; } b.seconds = s; };
-    const list = (k) => fetch(`${ROOTS[k]}index.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { const b = d && d.books.find((x) => x.id === BOOK); if (b) { b.root = ROOTS[k]; lay(b, b); S.sides[k] = b; } return b; }).catch(() => null);
+    // a reading too large for one repository names, in its index, where on this site a book of it stands (at)
+    const list = (k) => fetch(`${ROOTS[k]}index.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { const b = d && d.books.find((x) => x.id === BOOK); if (b) { b.root = /^\/[a-z0-9/-]+\/$/u.test(b.at || "") ? b.at : ROOTS[k]; lay(b, b); S.sides[k] = b; } return b; }).catch(() => null);
     const ready = list("en").then((b) => { if (!b) return null; S.book = b;
       const top = document.getElementById("hearBook"); dress(top, b.title, null); top.title = `listen to ${b.title}: ${b.list.length === b.of ? `${b.of} chapters` : `${b.list.length} of ${b.of} chapters recorded so far`}`; top.hidden = false; S.buttons.forEach((x) => { x.hidden = false; });
-      return list("he").then((h) => { if (!h) return; let kept = null; try { kept = keptForEase("heard-in"); } catch { /* it reads English */ } if (kept === "he" && !S.cur) side("he"); else wear(); }); }).catch(() => {});
+      return Promise.all([list("he"), list("mix")]).then(([h, m]) => { if (!h && !m) return; let kept = null; try { kept = keptForEase("heard-in"); const w = (keptForEase("heard-show") || "").split(" ").filter((k) => k in S.show); if (w.length) for (const k of Object.keys(S.show)) S.show[k] = w.includes(k); } catch { /* it reads English */ } if (kept !== "en" && S.sides[kept] && !S.cur) side(kept); else wear(); }); }).catch(() => {});
     const button = (row, at) => { const b = document.createElement("button"); b.className = "hear-at"; b.hidden = !S.book; dress(b, String(at).includes(":") ? at : `chapter ${at}`, at); S.buttons.push(b); row.append(b); };
     window.__hear = { S, a, ready };
     return { button };
