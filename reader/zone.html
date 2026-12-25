@@ -1691,13 +1691,17 @@
   #hear .hr-span { display: flex; justify-content: center; gap: 0.4rem; }
   #hear .hr-pace { font: inherit; font-size: 0.9rem; min-height: 2.4rem; padding: 0 0.5rem; border: 1px solid var(--bronze-dim); border-radius: 999px; background: none; color: var(--bronze); }
   #hear .hr-save { align-self: center; min-height: 2.4rem; display: inline-flex; align-items: center; color: var(--argaman-dim); font-size: 0.85rem; }
+  #hear .hr-save[hidden] { display: none; }
   #hear .hr-span button { min-height: 2.4rem; padding: 0 0.95rem; border: 1px solid var(--bronze-dim); border-radius: 999px; background: none; color: var(--bronze); font-size: 0.9rem; }
   #hear .hr-span button[aria-pressed="true"] { background: var(--press-wash); color: var(--argaman); font-weight: 700; }
-  #hear .hr-lang { display: flex; border: 1px solid var(--bronze-dim); border-radius: 999px; overflow: hidden; }
+  #hear .hr-lang { flex: none; display: flex; border: 1px solid var(--bronze-dim); border-radius: 999px; overflow: hidden; }
   #hear .hr-lang[hidden] { display: none; }
+  #hear .hr-at { text-align: start; line-height: 1.25; }
   #hear .hr-lang button { min-height: 2.4rem; padding: 0 0.95rem; border: 0; background: none; color: var(--bronze); font-size: 0.9rem; }
   #hear .hr-lang button[aria-pressed="true"] { background: var(--press-wash); font-weight: 700; color: var(--tekhelet-ink); }
   #hear .hr-lang button[data-k="he"][aria-pressed="true"], #hear .hr-say[lang="he"] { color: var(--shani-ink); }
+  #hear .hr-say[lang="he"] { font-family: "Frank Ruehl CLM", "Frank Ruehl", "David Libre", "SBL Hebrew", Georgia, serif; font-size: clamp(1.7rem, 7.4vw, 2.3rem); line-height: 1.6; }
+  @media (max-width: 400px) { #hear .hr-head { gap: 0.4rem; } #hear .hr-lang button { padding: 0 0.6rem; } }
   #hear .hr-note { min-height: 1.3em; margin: 0.45rem 0 0; text-align: center; font-size: 0.8rem; color: var(--argaman-dim); }
   #hear .hr-note a { color: var(--link); }
   section.seg { scroll-margin-top: 0.6rem; }
@@ -8978,10 +8982,12 @@
   // own repository): a chapter a file, with the time of each verse and phrase and the words read there. One player, whose
   // reach is the book, the chapter or the verse; the words being read are lit where they stand on the page. Where the reader
   // chose other words for a line, that phrase is read as the line now stands, in the device's own voice, never as recorded.
+  // The Hebrew is a reading of its own (/audiohebrew/, the same shape, a book a file): it reads STEP's transliteration, and the player shows
+  // the Hebrew as the page writes it. The reader chooses English or Hebrew in the player's head, and the other goes on at the same verse.
   // Nothing is asked for but the audio's index, once the page is at rest, and nothing sounds before a press.
   // RULE: hear-rule-v1-the-voice-says-the-words-the-page-shows
   const HEAR = (() => {
-    const ROOT_A = META("audio-root") || QUERY.get("audio") || "/audio/", au = new Audio(); au.preload = "auto";
+    const ROOTS = { en: META("audio-root") || QUERY.get("audio") || "/audio/", he: META("audio-hebrew-root") || QUERY.get("audiohebrew") || "/audiohebrew/" }, au = new Audio(); au.preload = "auto";
     // A BOOK RECORDED TO ITS END IS ONE SOUND FILE (/audio/<book>/book.ogg, the index says where each chapter begins), so that nothing has
     // to start again between its chapters: a phone with its screen locked takes the change from one file to another for the end of the
     // sound and puts the page to sleep (the owner, 24 December 2026). a is the chapter being read, wherever in a file it stands: its
@@ -8989,8 +8995,8 @@
     const a = { get currentTime() { return au.readyState ? Math.max(0, au.currentTime - S.base) : typeof S.want === "number" ? S.want : 0; }, set currentTime(x) { S.want = x; au.currentTime = x + S.base; }, get duration() { return S.key === "book" && S.cur ? S.cur.seconds : au.duration; },
       get paused() { return au.paused; }, get error() { return au.error; }, get readyState() { return au.readyState; }, set volume(x) { au.volume = x; }, get volume() { return au.volume; }, set src(x) { au.src = x; }, get src() { return au.src; },
       play: () => au.play(), pause: () => au.pause(), addEventListener: (k, f, o) => au.addEventListener(k, f, o) };
-    const S = { base: 0, key: null, book: null, cur: null, doc: null, span: "book", verse: null, drag: false, turn: 0, own: null, lit: [], buttons: [] };
-    const file = (c, e) => `${ROOT_A}${S.book.id}/${String(c.n).padStart(3, "0")}.${e}`;
+    const S = { lang: "en", sides: {}, base: 0, key: null, book: null, cur: null, doc: null, span: "book", verse: null, drag: false, turn: 0, own: null, lit: [], buttons: [] };
+    const file = (c, e) => `${S.book.root}${S.book.id}/${String(c.n).padStart(3, "0")}.${e}`;
     const clock = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`; };
     const POSS = /^(my|your|his|her|its|our|their)$/iu;
     // a line's words as the voice says them: the order the English reader draws, no sign, no bracket, no stand-alone «[the]»
@@ -9000,36 +9006,40 @@
     const wordsOf = (label) => { const el = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === label); return el ? [...el.querySelectorAll(".he-text .wb")] : []; };
     const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return spoken(c.textContent); };
     // the phrase as the page shows it now, where that is not what was recorded; null where it is, or the page has not drawn it
-    const chosen = (v, p) => { const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && letters(now) !== letters(p[2]) ? now : null; };
+    const chosen = (v, p) => { if (S.lang === "he") return null; const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && letters(now) !== letters(p[2]) ? now : null; };
     // the words the player shows are the page's own lines as they stand now, never the recording's copy of them: the recording
     // gives the times alone (the owner: «it should be pulling them in from the runner right?»); null where the page has no such line
-    const shown = (v, p) => { const wbs = wordsOf(v.l); return wbs.length && p[3].every((i) => wbs[i]) ? p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" ") : null; };
+    // the Hebrew: the words as the page writes them, with the marks it shows, from the phrase's first word to the next phrase's
+    const hebrew = (v, p) => { const wbs = wordsOf(v.l), j = v.p.indexOf(p); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; let out = "";
+      for (const wb of wbs.slice(j ? p[3][0] : 0, v.p[j + 1] ? v.p[j + 1][3][0] : wbs.length)) { const w = wb.querySelector(":scope > .w"), x = w ? w.textContent.trim() : ""; if (!x || (wb.classList.contains("mark") && getComputedStyle(wb).display === "none")) continue; out += (!out || out.endsWith("\u05be") || wb.dataset.mark === "SOF_PASUQ" ? "" : " ") + x; }
+      return out; };
+    const shown = (v, p) => { if (S.lang === "he") return hebrew(v, p); const wbs = wordsOf(v.l); return wbs.length && p[3].every((i) => wbs[i]) ? p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" ") : null; };
     let box = null, $ = null;
     const PATH = { play: "M7 3.500v17L21 12z", pause: "M6 4h4.400v16H6zM13.600 4H18v16h-4.400z", back: "M5 5h2.600v14H5zM20 5v14L9 12z", b30: "M12 5v14L2.500 12zM21.500 5v14L12 12z", f30: "M12 5v14l9.500-7zM2.500 5v14L12 12z", next: "M16.400 5H19v14h-2.600zM4 5v14l11-7z" };
     const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[k]}"/></svg>`;
     // WHERE SHE STOPPED IN THIS BOOK, kept on the device as a convenience (the owner: «oh no i closed it and lost my spot»): the book's own
     // button opens there; a chapter's or a verse's opens where it stands; a book heard to its end begins again
-    const SPOT = `heard-at.${BOOK}`, spot = () => { try { const m = /^(\d+):(\d+)$/u.exec(keptForEase(SPOT) || ""), c = m && S.book.list.find((x) => x.n === Number(m[1])); return c && Number(m[2]) < c.seconds ? { c, t: Number(m[2]) } : null; } catch { return null; } };
-    const mark = () => { if (!S.cur || (!S.doc && !S.crossed) || S.drag || a.readyState < 1 || a.currentTime > S.cur.seconds + 1 || (S.cur === S.book.list[0] && a.currentTime < 5)) return; const v = `${S.cur.n}:${Math.floor(a.currentTime)}`; if (v !== S.spot) { S.spot = v; try { localStorage.setItem(SPOT, v); } catch { /* a device that remembers nothing still reads */ } } };
-    const unmark = () => { S.spot = null; try { localStorage.removeItem(SPOT); } catch { /* the same */ } };
+    const SPOT = () => `heard-at.${S.lang === "he" ? "he." : ""}${BOOK}`, spot = () => { try { const m = /^(\d+):(\d+)$/u.exec(keptForEase(SPOT()) || ""), c = m && S.book.list.find((x) => x.n === Number(m[1])); return c && Number(m[2]) < c.seconds ? { c, t: Number(m[2]) } : null; } catch { return null; } };
+    const mark = () => { if (!S.cur || (!S.doc && !S.crossed) || S.drag || a.readyState < 1 || a.currentTime > S.cur.seconds + 1 || (S.cur === S.book.list[0] && a.currentTime < 5)) return; const v = `${S.cur.n}:${Math.floor(a.currentTime)}`; if (v !== S.spot) { S.spot = v; try { localStorage.setItem(SPOT(), v); } catch { /* a device that remembers nothing still reads */ } } };
+    const unmark = () => { S.spot = null; try { localStorage.removeItem(SPOT()); } catch { /* the same */ } };
     const unlight = () => { S.lit.forEach((x) => x.classList.remove("heard")); S.lit = []; };
     const say = (t) => { $.note.textContent = t; };
     const quiet = () => { if (S.own) { S.own = null; try { speechSynthesis.cancel(); } catch { /* it had none */ } } S.meant = false; clearTimeout(S.again); clearTimeout(S.stuck); a.pause(); };
     // no error and no sound: the line is held open and nothing comes down it (a dead zone where the phone stays connected)
     const hung = () => au.readyState < 3 && Date.now() - (S.stir || 0) > 6000;
     const face = () => { const on = !a.paused || !!S.own || (S.meant && !!a.error); $.play.innerHTML = icon(on ? "pause" : "play"); $.play.setAttribute("aria-label", on ? "Pause" : "Play"); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = on ? "playing" : "paused"; };
+    const tell = (c) => { if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${c.n}`, artist: `The Tabernacle, read aloud${S.lang === "he" ? " in Hebrew" : ""}`, album: S.book.title }); };
     const load = async (c, at, play = true) => {
       const my = S.turn += 1, stale = hung(); S.stir = Date.now(); quiet(); S.meant = play; S.want = at; S.crossed = false; S.waits = my; if (c !== S.cur) S.verse = null; S.cur = c; S.doc = null; S.line = null; S.done = null; unlight(); say(""); $.at.textContent = `${S.book.title} ${c.n}`; $.say.replaceChildren(); $.bar.max = Math.round(S.book.seconds);
       const docs = fetch(file(c, "json")).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
       const one = !!S.book.whole, there = one && S.key === "book" && a.readyState > 0 && !a.error && !stale; S.base = one ? c.from : 0; S.ahead = null;
-      if (!there) { S.key = one ? "book" : "chapter"; a.src = one ? `${ROOT_A}${S.book.id}/book.ogg` : file(c, "webm"); a.volume = 0.25; }
+      if (!there) { S.key = one ? "book" : "chapter"; a.src = one ? `${S.book.root}${S.book.id}/book.ogg` : file(c, "webm"); a.volume = 0.25; }
       const start = typeof at === "string" ? null : at; if (there && start !== null) a.currentTime = start; else if (start !== null) a.addEventListener("loadedmetadata", () => { if (my === S.turn) a.currentTime = typeof S.want === "number" ? S.want : start; }, { once: true });
       if (play && start !== null) a.play().catch(() => {});
       let d = null; try { d = await docs; } catch { if (my === S.turn) { S.waits = 0; if (!play) say("This chapter did not load. Press play to try again."); else if (start === null) { say("This chapter did not load. Trying again."); S.again = setTimeout(again, 8000); } } return; }
       if (my !== S.turn) return; S.doc = d; S.waits = 0;
       if (start === null) { const v = d.verses.find((x) => x.l === at); S.verse = v || null; const go = () => { if (my !== S.turn) return; a.currentTime = typeof S.want === "number" ? S.want : v ? v.t : 0; if (S.meant) a.play().catch(() => say("Press play to start.")); else a.addEventListener("seeked", paint, { once: true }); }; if (a.readyState > 0) go(); else a.addEventListener("loadedmetadata", go, { once: true }); }
-      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${c.n}`, artist: "The Tabernacle, read aloud", album: S.book.title });
-      paint();
+      tell(c); paint();
     };
     const rise = () => { if (S.whole) { S.whole = false; return; } const up = setInterval(() => { a.volume = Math.min(1, a.volume + 0.08); if (a.volume >= 1) clearInterval(up); }, 90); };
     // THE NEXT CHAPTER IS IN HAND BEFORE THIS ONE ENDS and takes over in the same breath: with the screen locked a phone lets a page go on
@@ -9039,14 +9049,14 @@
     // the list of what is recorded was read when the page opened. Where it ends before the book does it is asked for again, at most three times
     // a minute: a page left open on a book still being recorded goes on into what came since, and learns that a book has become one file
     const more = async () => { const b = S.book; if (b.whole || Date.now() < (S.asked || 0)) return; S.asked = Date.now() + 20000;
-      const d = await (await fetch(`${ROOT_A}index.json`, { cache: "no-cache", signal: AbortSignal.timeout(8000) })).json(), now = d.books.find((x) => x.id === BOOK); if (now && now.chapters.length >= b.list.length) { lay(b, now); if ($) $.bar.max = Math.round(b.seconds); } };
+      const d = await (await fetch(`${b.root}index.json`, { cache: "no-cache", signal: AbortSignal.timeout(8000) })).json(), now = d.books.find((x) => x.id === BOOK); if (now && now.chapters.length >= b.list.length) { lay(b, now); if ($ && b === S.book) $.bar.max = Math.round(b.seconds); } };
     const fetchNext = async () => { if (!after()) await more().catch(() => {}); const c = after(); if (!c || (S.ahead && S.ahead.c === c)) return; const mine = S.ahead = { c, src: null, doc: null }, get = async (e) => { const x = await fetch(file(c, e)); if (!x.ok) throw new Error(x.status); return x; };
       try { const [w, d] = await Promise.all([S.key === "book" ? null : get("webm").then((x) => x.blob()), get("json").then((x) => x.json())]); if (S.ahead === mine) { mine.src = w && URL.createObjectURL(w); mine.doc = d; } } catch { setTimeout(() => { if (S.ahead === mine) S.ahead = null; }, 4000); } };
     const over = () => { const x = S.ahead; if (!x || !x.src || x.c !== after()) return false; S.turn += 1; S.ahead = null; const old = S.blob; S.blob = x.src; S.verse = null; S.want = 0; S.cur = x.c; S.doc = x.doc; S.line = null; S.done = null; unlight(); a.volume = 1; S.whole = true; a.src = x.src;
-      a.play().catch(() => say("Press play to go on.")); if (old) URL.revokeObjectURL(old); if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${S.cur.n}`, artist: "The Tabernacle, read aloud", album: S.book.title }); paint(); return true; };
+      a.play().catch(() => say("Press play to go on.")); if (old) URL.revokeObjectURL(old); tell(S.cur); paint(); return true; };
     // within a book's one file the next chapter is only the next words: the sound goes on by itself
     const cross = () => { const c = after(); if (!c) return false; S.turn += 1; const x = S.ahead; S.ahead = null; S.cur = c; S.base = c.from; S.want = 0; S.crossed = true; S.line = null; S.done = null; unlight(); S.doc = x && x.c === c ? x.doc : null;
-      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: `${S.book.title} ${c.n}`, artist: "The Tabernacle, read aloud", album: S.book.title }); paint(); return true; };
+      tell(c); paint(); return true; };
     const step = (n) => { const c = S.book.list[S.book.list.indexOf(S.cur) + n]; if (c) { load(c, 0); return; } const my = S.turn; quiet(); if (n < 0) { say(""); return; }
       const end = () => { if (my !== S.turn) return; const x = after(); if (x) load(x, 0); else say(S.book.list.length < S.book.of ? "That is the last chapter recorded so far." : "The end of the book."); }; if (S.book.list.length < S.book.of) more().then(end, end); else end(); };
     // THE SIGNAL GOES AND COMES (a drive): the browser gives a file up after a while without it, and asks for it no more. The place stands in
@@ -9107,7 +9117,7 @@
       const pace = document.createElement("select"); pace.className = "hr-pace"; pace.setAttribute("aria-label", "How fast it reads"); for (const v of [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]) pace.append(new Option(`${v}\u00d7`, v, v === 1, v === 1)); $.span.append(pace);
       pace.onchange = () => { au.preservesPitch = true; au.defaultPlaybackRate = au.playbackRate = Number(pace.value); paint(); };
       // the whole book in one file, for the phone's own player where there is no signal
-      if (S.book.whole) { const l = document.createElement("a"); l.className = "hr-save"; l.href = `${ROOT_A}${S.book.id}/book.ogg`; l.download = `${S.book.title}.ogg`; l.textContent = `Save ${S.book.title} to this device`; $.note.after(l); }
+      $.save = document.createElement("a"); $.save.className = "hr-save"; $.note.after($.save); $.lang = q(".hr-lang"); for (const x of $.lang.querySelectorAll("button")) x.onclick = () => turn(x.dataset.k); wear();
       $.bar.oninput = () => { S.drag = true; $.now.textContent = clock(+$.bar.value); $.bar.style.setProperty("--at", `${100 * $.bar.value / $.bar.max}%`); };
       $.bar.onchange = () => { S.drag = false; if (S.span === "verse") { S.span = "book"; reach(); } const x = +$.bar.value, c = [...S.book.list].reverse().find((y) => y.from <= x); S.done = null; if (c === S.cur && !a.error) a.currentTime = x - c.from; else load(c, x - c.from, S.meant || !!S.own); };
       a.addEventListener("timeupdate", () => { if (!a.paused && !a.error && a.readyState > 0 && !au.seeking) { if (Math.abs(a.currentTime - S.want) > 0.01) S.stir = Date.now(); S.want = a.currentTime; } paint(); if (!a.paused && Math.floor(a.currentTime) % 3 === 0) mark(); }); a.addEventListener("pause", () => { if (!au.ended) mark(); }); a.addEventListener("ended", () => { if (S.key === "book") unmark(); }); a.addEventListener("play", () => { if (!a.paused) S.meant = true; rise(); face(); }); a.addEventListener("pause", () => { if (a.paused && !S.own && !au.ended && S.doc && S.waits !== S.turn) S.meant = false; face(); });   // the phone itself may stop her (a call): she does not start over it
@@ -9117,6 +9127,14 @@
       if ("mediaSession" in navigator) for (const [k, f] of [["play", () => { if (a.paused || a.error) go(); }], ["pause", quiet], ["stop", quiet], ["previoustrack", () => step(-1)], ["nexttrack", () => step(1)], ["seekbackward", () => jump(-30)], ["seekforward", () => jump(30)]]) { try { navigator.mediaSession.setActionHandler(k, f); } catch { /* a key this browser does not know */ } }
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) { e.stopPropagation(); shut(); } }, true);
     };
+    // the player as the language read has it: the choice, where there are two; the words' own direction and letters; the file to save
+    const wear = () => { if (!$) return; const he = S.lang === "he"; $.lang.hidden = !(S.sides.en && S.sides.he); for (const x of $.lang.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.k === S.lang));
+      $.say.lang = he ? "he" : "en"; $.say.dir = he ? "rtl" : "ltr"; $.save.hidden = !S.book.whole; $.save.href = `${S.book.root}${S.book.id}/book.ogg`; $.save.download = `${S.book.title}${he ? " (Hebrew)" : ""}.ogg`; $.save.textContent = `Save ${S.book.title}${he ? " in Hebrew" : ""} to this device`; };
+    const side = (k) => { S.lang = k; S.book = S.sides[k]; S.key = null; S.ahead = null; S.spot = null; wear(); };
+    // English to Hebrew and back: the other reading stands at the same verse, and goes on where this one was going on. The choice is kept
+    // on the device as a convenience
+    const turn = (k) => { if (k === S.lang || !S.sides[k]) return; const was = S.cur, on = !a.paused || !!S.own || !!S.meant, at = S.line ? S.line.l : typeof S.want === "string" ? S.want : 0; mark(); quiet(); S.turn += 1; side(k); try { localStorage.setItem("heard-in", k); } catch { /* the same */ }
+      const c = was && S.book.list.find((x) => x.n === was.n); if (c) { load(c, at, on); face(); } };
     const reach = () => { for (const b of $.span.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.k === S.span)); };
     const shut = () => { quiet(); unlight(); box.hidden = true; };
     // at: nothing for the book from its first word, a chapter («5»), or a verse («5:8»)
@@ -9131,8 +9149,10 @@
     // the chapters in their order, each with where it begins; asked for again, those already in hand stay the same chapters
     const lay = (b, now) => { const had = new Map((b.list || []).map((x) => [x.n, x])); let s = 0; b.whole = now.whole; b.list = now.chapters.map((c) => { const x = Object.assign(had.get(c.n) || {}, c, { from: s }); s += c.seconds; return x; });
       if (b.whole) { b.list.forEach((x, n) => { x.from = b.whole.from[n]; }); b.list.forEach((x, n) => { x.seconds = (b.list[n + 1] ? b.list[n + 1].from : b.whole.seconds) - x.from; }); s = b.whole.seconds; } b.seconds = s; };
-    const ready = fetch(`${ROOT_A}index.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { const b = d && d.books.find((x) => x.id === BOOK); if (!b) return; lay(b, b); S.book = b;
-      const top = document.getElementById("hearBook"); dress(top, b.title, null); top.title = `listen to ${b.title}: ${b.list.length === b.of ? `${b.of} chapters` : `${b.list.length} of ${b.of} chapters recorded so far`}`; top.hidden = false; S.buttons.forEach((x) => { x.hidden = false; }); }).catch(() => {});
+    const list = (k) => fetch(`${ROOTS[k]}index.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { const b = d && d.books.find((x) => x.id === BOOK); if (b) { b.root = ROOTS[k]; lay(b, b); S.sides[k] = b; } return b; }).catch(() => null);
+    const ready = list("en").then((b) => { if (!b) return null; S.book = b;
+      const top = document.getElementById("hearBook"); dress(top, b.title, null); top.title = `listen to ${b.title}: ${b.list.length === b.of ? `${b.of} chapters` : `${b.list.length} of ${b.of} chapters recorded so far`}`; top.hidden = false; S.buttons.forEach((x) => { x.hidden = false; });
+      return list("he").then((h) => { if (!h) return; let kept = null; try { kept = keptForEase("heard-in"); } catch { /* it reads English */ } if (kept === "he" && !S.cur) side("he"); else wear(); }); }).catch(() => {});
     const button = (row, at) => { const b = document.createElement("button"); b.className = "hear-at"; b.hidden = !S.book; dress(b, String(at).includes(":") ? at : `chapter ${at}`, at); S.buttons.push(b); row.append(b); };
     window.__hear = { S, a, ready };
     return { button };

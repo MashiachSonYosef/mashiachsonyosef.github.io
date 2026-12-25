@@ -291,6 +291,9 @@
 > (`book.ogg`) and where each chapter begins in it; the chapter's own file says when each verse and phrase is
 > read and which words of the page it reads. The page shows its own lines, never
 > the recording's copy, and a line the reader changed is not read as recorded.
+> The Hebrew is a second reading beside it at `/audiohebrew/`, the same shape and
+> always whole books, over STEP's transliteration; the player offers it where it
+> answers, shows the page's own Hebrew, and goes on in the other at the same verse.
 > Where the index does not answer there is no button. No step of the round makes
 > or reads a recording; `tools/check-hear-v1.mjs` holds the player with sound of
 > its own.
