@@ -336,3 +336,4 @@ never a reading»: v1.1's joining/dividing was withdrawn «because the held sour
 - Kept on the device: the order, the place in it, the way of listening (as fh.he, heard-in, heard-show are kept). «meta caches» read as this; also the books' lengths and chapter lists held, so the list opens at once.
 - To mind: the next book must be in hand before this one ends (screen locked: a phone lets nothing start again after a silence); dragging by finger must not fight the page's scroll, and needs up/down for those who cannot drag; word-mix books stand in three repositories (index `at`).
 - Show pictures before building.
+- OWNER, same day: «maybe even chapters mixed up if you want to go crazy with jt»: a list can also hold single chapters, from any books, in any order (each book is one sound file; the index says where each chapter begins, so a chapter is a stretch of it).
