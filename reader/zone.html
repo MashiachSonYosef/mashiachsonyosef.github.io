@@ -9070,15 +9070,27 @@
     const S = { lang: "en", show: { he: false, tr: false, en: true }, sides: {}, base: 0, key: null, book: null, cur: null, doc: null, span: "book", verse: null, drag: false, turn: 0, own: null, lit: [], buttons: [] };
     const file = (c, e) => `${S.book.root}${S.book.id}/${c.f || String(c.n).padStart(3, "0")}.${e}`;
     const clock = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`; };
-    const POSS = /^(my|your|his|her|its|our|their)$/iu;
+    // THE ORDER A LINE IS SAID IN (spoken-order-rule-v1; the owner, 26 December 2026: «go ahead and fix my is shepherd»): an owner's word is
+    // said before its thing (the one hop, 14 October 2026) and after what STEP writes in front of the thing: «[is] shepherd + my» is «is my
+    // shepherd», «O God + our» «O our God», «in place + its» «in its place»; a «[the]» an owner's word stands for is not said; and «her» that
+    // STEP's grammar has as the one a thing is done to stays where it is (data/object-her-v1.json)
+    const OWN = /^(?:my|your|his|her|its|our|their)$/iu, FORE = /^(?:of|to|in|with|for|from|at|on|by|into|like|o)$/iu, THING = /^(?:male|female|masc|fem|men)$/iu;
+    const inOrder = (line, obj) => { const p = String(line).split(" + ").map((x) => x.trim());
+      for (let i = 1; i < p.length; i += 1) { if (!OWN.test(p[i]) || (obj && /^her$/iu.test(p[i]))) continue; const lead = []; let rest = p[i - 1];
+        for (;;) { const m = /^\s*(\[[^\]]*\]|<[^>]*>)\s*/u.exec(rest), b = !!m && m[1][0] === "["; if (m) { const w = m[1].slice(1, -1).trim(); if (b && THING.test(w)) break; const s = b ? w.replace(/(^|\s)the$/iu, "").trim() : m[1]; if (s) lead.push(b ? `[${s}]` : s); rest = rest.slice(m[0].length); continue; }
+          const [w, ...r] = rest.split(" "); if (!FORE.test(w)) break; lead.push(w); rest = r.join(" ").trim(); }
+        if (!rest) continue; const deed = /^((?:he|she|it|I|you|we|they)\s.*)\s(\S+)$/u.exec(rest) || /^(he|she|it|I|you|we|they)\s(\S+)$/u.exec(rest); if (deed) { lead.push(deed[1]); rest = deed[2]; }
+        p[i - 1] = [...lead, p[i]].join(" "); p[i] = rest; }
+      return p; };
     // a line's words as the voice says them: the order the English reader draws, no sign, no bracket, no stand-alone «[the]»
-    const spoken = (line) => { const p = String(line).split(" + ").map((x) => x.trim()); for (let i = 1; i < p.length; i += 1) if (POSS.test(p[i])) [p[i - 1], p[i]] = [p[i], p[i - 1]];
-      return p.filter((x) => x !== "[the]" && x !== "<obj.>").join(" ").replace(/<[^>]*>|[[\]\u200b~\u00bf]/gu, "").replace(/\s+/gu, " ").trim(); };
-    const letters = (t) => t.toLowerCase().replace(/[^a-z]/gu, "");
+    const spoken = (line, obj) => { const p = inOrder(line, obj); return p.filter((x) => x !== "[the]" && x !== "<obj.>").join(" ").replace(/<[^>]*>|[[\]\u200b~\u00bf]/gu, "").replace(/\s+/gu, " ").trim(); };
+    // (the same letters in another order are the same words: a recording made before the order was put right is still what was recorded)
+    const sorted = (t) => [...t.toLowerCase().replace(/[^a-z]/gu, "")].sort().join("");
     const wordsOf = (label) => { const el = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === label); return el ? [...el.querySelectorAll(".he-text .wb")] : []; };
-    const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return spoken(c.textContent); };
+    const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); const s = wb.closest("section.seg"); return spoken(c.textContent, !!HER && !!s && !!s.__sec && HER.has(`${s.__sec.label} ${wb.__entry}`)); };
+    let HER = null; const herLoad = () => { if (HER) return; HER = new Set(); fetch(`${ROOT}data/object-her-v1.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => { HER = new Set((d.works[BOOK] || []).map((x) => x.join(" "))); S.line = null; S.done = null; if ($) paint(); }).catch(() => { HER = null; }); };
     // the phrase as the page shows it now, where that is not what was recorded; null where it is, or the page has not drawn it
-    const chosen = (v, p) => { if (S.lang !== "en") return null; const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && letters(now) !== letters(p[2]) ? now : null; };
+    const chosen = (v, p) => { if (S.lang !== "en") return null; const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && sorted(now) !== sorted(p[2]) ? now : null; };
     // the words the player shows are the page's own lines as they stand now, never the recording's copy of them: the recording
     // gives the times alone (the owner: «it should be pulling them in from the runner right?»); null where the page has no such line
     // the Hebrew: the words as the page writes them, with the marks it shows, from the phrase's first word to the next phrase's; beside each
@@ -9260,7 +9272,7 @@
     // at: nothing for the book from its first word, a chapter («5»), or a verse («5:8»)
     // the button opens the player and nothing sounds: play starts it (the owner: «make them push play to start reading. so its 2 clicks
     // away»). Where it is reading already it goes on reading from the place pressed
-    const open = (at) => { if (!box) build(); if (window.__listen) window.__listen.rest(); keys(); listed();
+    const open = (at) => { if (!box) build(); herLoad(); if (window.__listen) window.__listen.rest(); keys(); listed();
       if (!at && S.cur && S.doc && !au.ended) { const hidden = box.hidden; box.hidden = false; if (hidden) { away(false); S.done = null; paint(); face(); } return; }
       const last = at ? null : spot(), reading = !box.hidden && (!a.paused || !!S.own); box.hidden = false; away(false); S.span = "book"; S.verse = null; reach(); const [ch, vs] = String(at || "").split(":"), c = ch ? S.book.list.find((x) => x.n === Number(ch)) : last ? last.c : S.book.list[0];
       if (!c) { quiet(); S.turn += 1; S.cur = null; S.doc = null; unlight(); $.at.textContent = `${S.book.title} ${at}`; $.say.replaceChildren(); say("This chapter is still being recorded."); face(); return; }

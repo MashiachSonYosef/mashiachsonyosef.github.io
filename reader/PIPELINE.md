@@ -310,6 +310,12 @@
 > Where the index does not answer there is no button. No step of the round makes
 > or reads a recording; `tools/check-hear-v1.mjs` holds the player with sound of
 > its own.
+> A line is said in English's order (spoken-order-rule-v1, 26 December 2026): an
+> owner's word before its thing and after what STEP writes in front of it, so
+> «[is] shepherd + my» is «is my shepherd». Where STEP's «her» is the one a thing
+> is done to, by STEP's grammar, it stays where it is: `tools/bake-object-her-v1.mjs`,
+> in the round's lines step, writes those places to `data/object-her-v1.json`.
+> `tools/check-spoken-order-v1.mjs` holds it over every line at rest.
 > THE PLAYLIST (listen-rule-v1, 26 December 2026): on the home page, under the
 > search, and folded under More in a book's player, a reader puts books and
 > chapters in an order and the voices read them in it, with no book opened. One
