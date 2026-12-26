@@ -221,3 +221,4 @@ new tree: copy reader/build and reader/deploy-root from the tree before it. 18:3
 25 Dec 22:01 UTC: recorder restarted, he/keep.sh then mix/keep.sh in one task (ends ~+2 h; restart the same).
 25 Dec 22:13 UTC: whole-book mix LIVE, 38 books (9e7f1d6, 891 MB). II Chronicles last (29 of 36).
 25 Dec 22:38 UTC: ALL 39 in Hebrew (8480b89), verse mix (867b140), whole-book mix (e97657e), verified. Word mix recording (keep task bwiyu30qs till ~00:02; restart: bash he/keep.sh; bash mix/keep.sh). mix/words.sh watches and puts up whole books (restart at its 2 h limit). Overflow past 985 MB still to build (publish.py asserts).
+26 Dec 00:03 UTC: recorder restarted 00:02 (task bjv9f41pu, bash mix/keep.sh, till ~02:02). Overflow BUILT: mix/home.json (plan.py) = each word book's site; elsewhere = <site>/word/, index `at`; push.sh pushes those sites first. Leviticus, Ruth, Lamentations up in the word mix; Genesis half. whole-book build of 39 done (e97657e).
