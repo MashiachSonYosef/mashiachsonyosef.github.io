@@ -337,3 +337,8 @@ never a reading»: v1.1's joining/dividing was withdrawn «because the held sour
 - To mind: the next book must be in hand before this one ends (screen locked: a phone lets nothing start again after a silence); dragging by finger must not fight the page's scroll, and needs up/down for those who cannot drag; word-mix books stand in three repositories (index `at`).
 - Show pictures before building.
 - OWNER, same day: «maybe even chapters mixed up if you want to go crazy with jt»: a list can also hold single chapters, from any books, in any order (each book is one sound file; the index says where each chapter begins, so a chapter is a stretch of it).
+- OWNER's example: «like isaiah 33 then ruth 15» (Ruth has 4 chapters: 1, or 1:5, meant; verse stretches could be items too).
+- DESIGN MADE 26 Dec (owner: «same as always layered … list of books, drag and drop or click on … save at the bottom … a toggle at the top for granularity like book/chapter … feel free to design it out now»): v59/playlist/src.html (working, tried by touch: try.mjs). A Playlist row in the player opens a layer: Books | Chapters above; Tanakh at the left, his list at the right; press or drag across; a grip, and up/down/out under a pressed row; Save. NOT built into the site: waits for the owner's word.
+
+## «my is shepherd» (seen 26 Dec, Psalms 23:1)
+- Where STEP writes [is], [are] with a word that carries my, your, his, the joined English puts the owner first: «my is shepherd», «your is name». 428 places in voice/mix/text (my is 76, your is 67, my are 57). Read aloud and shown so in the player's lines. Look at the rule that joins the pieces, then record only the lines it changes.
