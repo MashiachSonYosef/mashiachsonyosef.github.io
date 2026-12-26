@@ -53,14 +53,25 @@
   const asks = () => { const m = /^#listen=([^&]+)(?:&in=([a-z]+))?$/u.exec(location.hash.replace(/%21/gu, "!").replace(/%7E/giu, "~")); return m ? { list: m[1], way: ROOTS[m[2]] ? m[2] : null } : null; };
 
   // ---- the words of a book: what the site itself prints at rest, asked for when they are first shown
-  const POSS = /^(my|your|his|her|its|our|their)$/iu;
-  const spoken = (line) => { const p = String(line).split(" + ").map((x) => x.trim()); for (let i = 1; i < p.length; i += 1) if (POSS.test(p[i])) [p[i - 1], p[i]] = [p[i], p[i - 1]];
-    return p.filter((x) => x !== "[the]" && x !== "<obj.>").join(" ").replace(/<[^>]*>|[[\]\u200b~\u00bf]/gu, "").replace(/\s+/gu, " ").trim(); };
+  // THE ORDER A LINE IS SAID IN (spoken-order-rule-v1; the owner, 26 December 2026: «go ahead and fix my is shepherd»): an owner's word is
+  // said before its thing (the one hop, 14 October 2026) and after what STEP writes in front of the thing: «[is] shepherd + my» is «is my
+  // shepherd», «O God + our» «O our God», «in place + its» «in its place»; a «[the]» an owner's word stands for is not said; and «her» that
+  // STEP's grammar has as the one a thing is done to stays where it is (data/object-her-v1.json)
+  const OWN = /^(?:my|your|his|her|its|our|their)$/iu, FORE = /^(?:of|to|in|with|for|from|at|on|by|into|like|o)$/iu, THING = /^(?:male|female|masc|fem|men)$/iu;
+  const inOrder = (line, obj) => { const p = String(line).split(" + ").map((x) => x.trim());
+    for (let i = 1; i < p.length; i += 1) { if (!OWN.test(p[i]) || (obj && /^her$/iu.test(p[i]))) continue; const lead = []; let rest = p[i - 1];
+      for (;;) { const m = /^\s*(\[[^\]]*\]|<[^>]*>)\s*/u.exec(rest), b = !!m && m[1][0] === "["; if (m) { const w = m[1].slice(1, -1).trim(); if (b && THING.test(w)) break; const s = b ? w.replace(/(^|\s)the$/iu, "").trim() : m[1]; if (s) lead.push(b ? `[${s}]` : s); rest = rest.slice(m[0].length); continue; }
+        const [w, ...r] = rest.split(" "); if (!FORE.test(w)) break; lead.push(w); rest = r.join(" ").trim(); }
+      if (!rest) continue; const deed = /^((?:he|she|it|I|you|we|they)\s.*)\s(\S+)$/u.exec(rest) || /^(he|she|it|I|you|we|they)\s(\S+)$/u.exec(rest); if (deed) { lead.push(deed[1]); rest = deed[2]; }
+      p[i - 1] = [...lead, p[i]].join(" "); p[i] = rest; }
+    return p; };
+  const spoken = (line, obj) => { const p = inOrder(line, obj); return p.filter((x) => x !== "[the]" && x !== "<obj.>").join(" ").replace(/<[^>]*>|[[\]\u200b~\u00bf]/gu, "").replace(/\s+/gu, " ").trim(); };
   const open = async (path) => { const r = await fetch(`${DATA}${path}`); if (!r.ok) throw new Error(r.status); return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text()); };
+  let HER = null; const hers = () => HER || (HER = fetch(`${DATA}object-her-v1.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => d.works).catch(() => { HER = null; return {}; }));
   const WORDS = new Map();
   const wordsOf = (id) => { if (!WORDS.has(id)) { if (WORDS.size > 3) WORDS.delete(WORDS.keys().next().value); const w = { at: null };
-      w.wait = Promise.all([open(`zones/${id}.bin`), open(`resting-lines/${id}.json.gz`), open(`transliteration/${id}.json.gz`).catch(() => ({ sections: [] }))]).then(([z, rest, tr]) => { const en = new Map(rest.sections), tl = new Map(tr.sections);
-        w.at = new Map(z.sections.map((s) => { const l = String(s.label), e = new Map((en.get(l) || []).map((x) => [x[0], x[2]])), t = tl.get(l) || []; return [l, s.words.map((x, i) => ({ he: x.s, m: !!x.mark, off: !!(x.mark && x.mark.toggleable), end: !!(x.mark && x.mark.kind === "SOF_PASUQ"), en: x.mark || !e.has(i) ? "" : spoken(e.get(i)), tr: t[i] || "" }))]; })); return w; })
+      w.wait = Promise.all([open(`zones/${id}.bin`), open(`resting-lines/${id}.json.gz`), open(`transliteration/${id}.json.gz`).catch(() => ({ sections: [] })), hers()]).then(([z, rest, tr, her]) => { const obj = new Set((her[id] || []).map((x) => x.join(" "))), en = new Map(rest.sections), tl = new Map(tr.sections);
+        w.at = new Map(z.sections.map((s) => { const l = String(s.label), e = new Map((en.get(l) || []).map((x) => [x[0], x[2]])), t = tl.get(l) || []; return [l, s.words.map((x, i) => ({ he: x.s, m: !!x.mark, off: !!(x.mark && x.mark.toggleable), end: !!(x.mark && x.mark.kind === "SOF_PASUQ"), en: x.mark || !e.has(i) ? "" : spoken(e.get(i), obj.has(`${l} ${i}`)), tr: t[i] || "" }))]; })); return w; })
         .catch(() => { WORDS.delete(id); w.lost = true; return w; }); WORDS.set(id, w); } return WORDS.get(id); };
   const lines = () => ["he", "tr", "en"].filter((k) => S.show[k]);
   const columns = (W, v, j) => { const p = v.p[j], out = []; for (const w of W.slice(j ? p[3][0] : 0, v.p[j + 1] ? v.p[j + 1][3][0] : W.length)) { if (w.off || !w.he) continue; const l = out[out.length - 1];

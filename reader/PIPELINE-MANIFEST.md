@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-12-26.
 
-**213 rules declared · 199 named by a check · 14 unguarded.**
+**214 rules declared · 200 named by a check · 14 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -185,6 +185,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `span-order-rule-v1-a-span-row-is-ordered-as-every-row-is-the-tier-before-1940-the-year-then-the-rank` | zone.html | check-span-grade-v1, check-span-store-v1 |
 | `span-slice-rule-v1-compspan-template-exact-key` | tools/span-slice-v1.mjs | check-record-pinned-v1, check-usable-card-v1 |
 | `spelling-bridge-rule-v1-where-our-text-spells-a-word-otherwise-and-step-names-our-spelling-the-place-reads-steps-own-words-for-it-cut-on-our-letters` | tools/apply-spelling-bridge-v1.mjs, tools/spelling-bridge-v1.mjs | check-spelling-bridge-v1, check-same-product-v1 |
+| `spoken-order-rule-v1-an-owners-word-is-said-before-the-thing-and-after-what-step-writes-in-front-of-it` | tools/bake-object-her-v1.mjs, tools/round-v1.sh, zone.html | check-spoken-order-v1 |
 | `stem-family-rule-v2-a-reading-of-another-stem-is-one-whose-stems-share-no-family-with-the-words` | tools/stem-family-v1.mjs, tools/project-lattice-v13-v1.mjs, zone.html | check-pointing-gate-v1 |
 | `stems-carried-rule-v1-a-key-carries-its-rows-stems-only-where-a-card-of-the-book-can-ask-them` | tools/stems-carried-v1.mjs, tools/project-lattice-v13-v1.mjs | check-stems-carried-v1, check-stems-extension-v1 |
 | `stems-extension-rule-v1-three-more-dictionaries-name-their-stems-as-the-owner-set-their-branches-and-a-row-beside-the-store-is-asked-its-stem-too` | tools/stems-extension-v1.mjs, zone.html | check-stems-extension-v1 |
@@ -246,7 +247,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 51 of the 206 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 52 of the 207 tools that are not checks.
 
 Not called by any build stage:
 
