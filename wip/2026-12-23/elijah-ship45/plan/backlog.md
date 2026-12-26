@@ -330,3 +330,9 @@ never a reading»: v1.1's joining/dividing was withdrawn «because the held sour
 4. Moses: the source for 8.3.5; the Unicode file and its license text; whether v234 was ever copied to the store.
 5. U1's pressed pill (4.4).
 - reading place: just after opening, a scroll can go ~50 px too far (seen on ship 54 too, 1 of 3 runs; check-reading-place P7).
+
+## The playlist of the 39 (OWNER, 26 Dec 2026: «one idea for next time we update, not immediate: the full 39 reader like a playlist you can drag them into an order you want and it even meta caches»)
+- Not now: rides the next update. All 39 books in one list, dragged into any order; the player goes on from book to book in it.
+- Kept on the device: the order, the place in it, the way of listening (as fh.he, heard-in, heard-show are kept). «meta caches» read as this; also the books' lengths and chapter lists held, so the list opens at once.
+- To mind: the next book must be in hand before this one ends (screen locked: a phone lets nothing start again after a silence); dragging by finger must not fight the page's scroll, and needs up/down for those who cannot drag; word-mix books stand in three repositories (index `at`).
+- Show pictures before building.
