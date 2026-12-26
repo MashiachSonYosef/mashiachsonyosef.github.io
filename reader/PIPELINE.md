@@ -310,6 +310,18 @@
 > Where the index does not answer there is no button. No step of the round makes
 > or reads a recording; `tools/check-hear-v1.mjs` holds the player with sound of
 > its own.
+> THE PLAYLIST (listen-rule-v1, 26 December 2026): on the home page, under the
+> search, and folded under More in a book's player, a reader puts books and
+> chapters in an order and the voices read them in it, with no book opened. One
+> script does both, `listen-v1.js`, written by hand beside `zone.html`; the door
+> prints its place on the home page (`LISTEN_HTML`), and a book's page asks for it
+> when it is pressed. The words it shows are the shelf's own: the Hebrew of
+> `data/zones/`, the English of `data/resting-lines/`, STEP's of
+> `data/transliteration/`. Two sound decks: what comes next is in hand before this
+> ends, so that a locked phone is never silent between them. The list is kept on the
+> device, and its order is written in the link that shares it (`/#listen=…`), so
+> nothing is stored elsewhere; a book's slug and a chapter's number in such a link
+> never change their meaning. `tools/check-listen-v1.mjs` holds it.
 > A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE
 > (language-lead-rule-v1, 23 December 2026): `tools/bake-step-most-read-v1.mjs`,
 > in the round's zones step before the commentaries' lines are read again,

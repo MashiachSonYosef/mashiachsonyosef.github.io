@@ -6039,7 +6039,7 @@
     const fill = (x, v, p) => { const ks = lines(); if (S.lang === "en" || ks.length === 1) { const w = `${shown(v, p) ?? ""} `; if (x.textContent !== w) x.textContent = w; return; }
       const c = (columns(v, p) || []).filter((y) => S.show.he || !y.m), sig = JSON.stringify([ks, c, !!TR]); if (x.__sig === sig) return; x.__sig = sig; x.replaceChildren();
       for (const y of c) { const col = document.createElement("span"); col.className = "col"; for (const k of ks) { const e = document.createElement(k === "he" ? "span" : "small"); e.className = k; e.lang = { he: "he", tr: "he-Latn", en: "en" }[k]; e.textContent = y[k] || (k === "tr" && TR && !y.m ? "\u2013" : "\u00a0"); col.append(e); } x.append(col, " "); } };
-    let box = null, $ = null;
+    let box = null, $ = null, KEYS = [];
     // the head of the book: its place is kept from the first on a book of the Tanakh, and given up where no recording answers
     const TOP = document.getElementById("hearTop"), WHO = TOP.querySelector(".ht-lang"); TOP.querySelector(".ht-name").textContent = `Listen to ${zone.work}`; if (/^MAM_RESTORE/u.test(zone.route || "")) { TOP.classList.add("wait"); TOP.hidden = false; }
     const ways = () => MIXED.filter((k) => S.sides[k]), mixed = () => (MIXED.includes(S.lang) ? S.lang : S.sides[S.mixed] ? S.mixed : ways()[0]);
@@ -6166,13 +6166,17 @@
       pace.onchange = () => { $.fold.textContent = pace.value === "1" ? "More" : `More \u00b7 ${pace.value}\u00d7`; au.preservesPitch = true; au.defaultPlaybackRate = au.playbackRate = Number(pace.value); paint(); };
       // the whole book in one file, for the phone's own player where there is no signal
       $.save = document.createElement("a"); $.save.className = "hr-save"; $.more.append($.save); $.mix = q(".hr-mix"); for (const x of $.mix.querySelectorAll("button")) x.onclick = () => turn(x.dataset.k); $.show = q(".hr-show"); for (const x of $.show.querySelectorAll("button")) x.onclick = () => press(x.dataset.k); wear();
+      // the playlist, which any book's player opens onto (listen-rule-v1; the owner, 26 December 2026: «mixer would probably be collapsed or
+      // advanced setting on normal pages»): its script is asked for when it is pressed, never before. Folded under More; where a list of the
+      // reader's was left in this very book it stands above, saying how far it had come
+      $.list = document.createElement("button"); $.list.type = "button"; $.list.className = "hr-list"; $.list.onclick = () => { say(""); LISTEN().then((x) => (x.sheet())).catch(() => say("The playlist did not load. Press it to try again.")); };
       $.bar.oninput = () => { S.drag = true; $.now.textContent = clock(+$.bar.value); $.bar.style.setProperty("--at", `${100 * $.bar.value / $.bar.max}%`); };
       $.bar.onchange = () => { S.drag = false; if (S.span === "verse") { S.span = "book"; reach(); } const x = +$.bar.value, c = [...S.book.list].reverse().find((y) => y.from <= x); S.done = null; if (c === S.cur && !a.error) a.currentTime = x - c.from; else load(c, x - c.from, S.meant || !!S.own); };
       a.addEventListener("timeupdate", () => { if (!a.paused && !a.error && a.readyState > 0 && !au.seeking) { if (Math.abs(a.currentTime - S.want) > 0.01) S.stir = Date.now(); S.want = a.currentTime; } paint(); if (!a.paused && Math.floor(a.currentTime) % 3 === 0) mark(); }); a.addEventListener("pause", () => { if (!au.ended) mark(); }); a.addEventListener("ended", () => { if (S.key === "book") unmark(); }); a.addEventListener("play", () => { if (!a.paused) S.meant = true; rise(); face(); }); a.addEventListener("pause", () => { if (a.paused && !S.own && !au.ended && S.doc && S.waits !== S.turn) S.meant = false; face(); });   // the phone itself may stop her (a call): she does not start over it
       a.addEventListener("progress", () => { S.stir = Date.now(); }); a.addEventListener("waiting", watch); a.addEventListener("stalled", watch); a.addEventListener("playing", () => { clearTimeout(S.stuck); say(""); }); a.addEventListener("ended", () => { if (S.span === "book") { if (!over()) step(1); } else { S.meant = false; face(); } if (S.span === "chapter") say("The end of the chapter."); else if (S.span === "verse" && S.verse) a.currentTime = S.verse.t; });
       a.addEventListener("error", () => { say(S.meant ? "The sound did not load. Trying again." : "The sound did not load. Press play to try again."); clearTimeout(S.again); if (S.meant) S.again = setTimeout(again, 8000); face(); });
       addEventListener("online", again); document.addEventListener("visibilitychange", () => { if (document.hidden) return; again(); S.line = null; S.done = null; paint(); });   // what was read with the screen off was not drawn
-      if ("mediaSession" in navigator) for (const [k, f] of [["play", () => { if (a.paused || a.error) go(); }], ["pause", quiet], ["stop", quiet], ["previoustrack", () => step(-1)], ["nexttrack", () => step(1)], ["seekbackward", () => jump(-30)], ["seekforward", () => jump(30)]]) { try { navigator.mediaSession.setActionHandler(k, f); } catch { /* a key this browser does not know */ } }
+      KEYS = [["play", () => { if (a.paused || a.error) go(); }], ["pause", quiet], ["stop", quiet], ["previoustrack", () => step(-1)], ["nexttrack", () => step(1)], ["seekbackward", () => jump(-30)], ["seekforward", () => jump(30)]];
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) { e.stopPropagation(); shut(); } }, true);
     };
     // the player as what is read has it: the switches, where the Hebrew is read too; the three ways of taking turns, always the three, one
@@ -6191,12 +6195,16 @@
     // on the device as a convenience
     const turn = (k) => { if (k === S.lang || !S.sides[k]) return; const was = S.cur, on = !a.paused || !!S.own || !!S.meant, at = typeof S.want === "string" ? S.want : S.line ? S.line.l : 0; mark(); quiet(); S.turn += 1; side(k); try { localStorage.setItem("heard-in", k); } catch { /* the same */ }
       const c = was && S.book.list.find((x) => x.n === was.n); if (c) { load(c, at, on); face(); } };
+    let listen = null; const LISTEN = () => listen || (listen = new Promise((ok, no) => { if (window.__listen) { ok(window.__listen); return; } const s = document.createElement("script"); s.src = `${ROOT}listen-v1.js`; s.onload = () => (window.__listen ? ok(window.__listen) : no(new Error("not itself"))); s.onerror = no; document.head.append(s); }).catch((e) => { listen = null; throw e; }));
+    const listed = () => { let n = null; try { const [l, i] = JSON.parse(keptForEase("heard-list-at") || "null") || []; const k = l && !l.startsWith("!") ? l.split(".") : []; if (k.length > 1 && !l.includes("~") && Number.isInteger(i) && k[i] && k[i].replace(/-\d+$/u, "") === BOOK) n = `Playlist \u00b7 ${i + 1} of ${k.length}`; } catch { /* none was left */ }
+      $.list.textContent = n || "Playlist"; if (n) box.querySelector(".hr-head").after($.list); else $.more.append($.list); };
+    const keys = () => { if ("mediaSession" in navigator) for (const [k, f] of KEYS) { try { navigator.mediaSession.setActionHandler(k, f); } catch { /* a key this browser does not know */ } } };
     const reach = () => { for (const b of $.span.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.k === S.span)); };
     const shut = () => { quiet(); unlight(); box.hidden = true; };
     // at: nothing for the book from its first word, a chapter («5»), or a verse («5:8»)
     // the button opens the player and nothing sounds: play starts it (the owner: «make them push play to start reading. so its 2 clicks
     // away»). Where it is reading already it goes on reading from the place pressed
-    const open = (at) => { if (!box) build();
+    const open = (at) => { if (!box) build(); if (window.__listen) window.__listen.rest(); keys(); listed();
       if (!at && S.cur && S.doc && !au.ended) { const hidden = box.hidden; box.hidden = false; if (hidden) { away(false); S.done = null; paint(); face(); } return; }
       const last = at ? null : spot(), reading = !box.hidden && (!a.paused || !!S.own); box.hidden = false; away(false); S.span = "book"; S.verse = null; reach(); const [ch, vs] = String(at || "").split(":"), c = ch ? S.book.list.find((x) => x.n === Number(ch)) : last ? last.c : S.book.list[0];
       if (!c) { quiet(); S.turn += 1; S.cur = null; S.doc = null; unlight(); $.at.textContent = `${S.book.title} ${at}`; $.say.replaceChildren(); say("This chapter is still being recorded."); face(); return; }
@@ -6212,7 +6220,7 @@
       return Promise.all(["he", ...MIXED].map(list)).then((d) => { if (!d.some(Boolean)) { head(true); return; } let kept = null, w = []; try { kept = keptForEase("heard-in"); w = (keptForEase("heard-show") || "").split(" "); } catch { /* it reads English */ }
         if (MIXED.includes(kept) && !S.sides[kept]) kept = mixed(); if (kept && kept !== "en" && S.sides[kept] && !S.cur) { const tr = w.includes("tr"); S.show = { he: w.includes("he") || !tr, tr, en: kept !== "he" }; side(kept); } else wear(); head(true); }); }).catch(() => {});
     const button = (row, at) => { const b = document.createElement("button"); b.className = "hear-at"; b.hidden = !S.book; dress(b, String(at).includes(":") ? at : `chapter ${at}`, at); S.buttons.push(b); row.append(b); };
-    window.__hear = { S, a, ready };
+    window.__hear = { S, a, ready, rest: () => { if (box && !box.hidden) shut(); else quiet(); } };
     return { button };
   })();
   const EXPORT_RULE = "export-rule-v2-numbered-citation-per-reading-hebrew-on-the-work";

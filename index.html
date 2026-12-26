@@ -1179,6 +1179,10 @@
   @media (prefers-reduced-motion: reduce) { #sectstamp tr { animation: none; } }
   #sectstamp .waits { color:var(--faint); font-style:italic; margin:.25rem 0 0; }
 
+  #listen { min-height: 41.2rem; margin: 0 0 1rem; }
+  #listen.on { min-height: 0; }
+  #listen.away, #listen[hidden] { display: none; }
+
 </style>
 </head>
 <body>
@@ -1228,6 +1232,9 @@
       title="i kings and 1 kings both land"
       aria-label="find a book" oninput="sift()">
   </form>
+  <div id="listen"></div>
+  <noscript><style>#listen { display: none; }</style></noscript>
+  <script defer src="/reader/listen-v1.js"></script>
   <nav class="books">
     <div class="colheads" aria-hidden="true">
       <span class="ch">book</span>
@@ -1676,7 +1683,7 @@
   // the same pills in the same order, the same one pressed, and under each the one row of the card its press shows.
   // A word with no place in the text opens with none. The record comes with the first card, as the attribution table
   // does, and by an address that changes with its bytes.
-  var CARDS_URL = "/reader/data/title-cards-v1.json?v=83ecceee753e";
+  var CARDS_URL = "/reader/data/title-cards-v1.json?v=08fd79316be3";
   var CARDS_P = null;
   function loadCards() {
     if (!CARDS_P) CARDS_P = fetch(CARDS_URL)
