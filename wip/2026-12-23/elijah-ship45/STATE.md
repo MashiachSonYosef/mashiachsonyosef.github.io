@@ -236,3 +236,7 @@ new tree: copy reader/build and reader/deploy-root from the tree before it. 18:3
 26 Dec 15:42 UTC: playlist design made and sent (artifact + pictures); backlog has it and «my is shepherd» (428).
 26 Dec: home page with the mixer drawn (v59/1-home-books.png, 2-home-chapters.png) and sent. Next update = playlist + sharing link + «my is»; waits for GitHub access and the owner's go.
 26 Dec 18:01 UTC: OWNER: «looks perfect to me yea. ill give it back in a second» = BUILD the mixer (home page + under More on book pages + share link). SHIP 58, tree s59 off 7dd9b4ce02, scripts v59.
+26 Dec 18:08 UTC: GitHub back (push true on all six), notes saved. s59/reader/listen-v1.js being written (engine done; sheets next), then door template (#listen after #find, home only), zone.html hook (HEAR More -> Playlist), check-listen-v1.
+26 Dec 18:13 UTC: listen-v1.js + door + HEAR hook + check-listen-v1 (17, all pass) in s59; both59 (round lines,chain,titles,door then suite61) running in background, log v59/round.log. Then near: check-hear. Then squash, push-59 (BASE 7dd9b4ce02).
+26 Dec 19:36 UTC: suite61 219/220 (expected red). SHIP 58 PUSHED main 03ed69daed; s59 = live. Watch Pages + live check.
+26 Dec 19:38 UTC: SHIP 58 LIVE (main 03ed69daed, gh-pages 5f48755, Pages 51998077458, live check 51998231094 passed). NEXT: «my is shepherd» (428 places; backlog), re-record + rebuild books. Owner to try locked screen + Share on the phone.
