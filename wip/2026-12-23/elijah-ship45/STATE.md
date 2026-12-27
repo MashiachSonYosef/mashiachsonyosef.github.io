@@ -316,3 +316,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec: the owner: «the only thing we don't need is confirmations because its a confirmation fo 1» «or you could add it as that» «no not mine»: ONE CONFIRMATION = THE MATCH ITSELF, no person's.
 
 27 Dec: KIT REPLACED by kit/meta-chain.zip (THE-CHAIN.md one page, THE-CHAIN.png, chain.py, example); s62 CLAUDE.md carries the same page; the longer rules are gone. Work with the owner: listen, plain words, examples are examples, no new rules, no lists handed back; build when told.
+
+27 Dec: the owner: «i don't even care about anything but step right now»; «ONE SINGLE STEP CORRECT DEFINITION which is the oen they show on their website as downloaded with the legends and shit ont he cards we already do». STEP ONLY; the definition as its website shows it; the message to Moses now asks for the entries. OPEN: their screen says LORD, the owner prefers Yahweh.
