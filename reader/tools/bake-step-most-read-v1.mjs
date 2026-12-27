@@ -7,7 +7,7 @@
 // letters has as a Hebrew word, and for each Aramaic word of the Bible, by its number, its places and what STEP reads there.
 // Usage:
 //   node tools/bake-step-most-read-v1.mjs [--zones data/zones] [--answers data/place-answers-v1/page] [--out data/step-most-read-v1.json.gz]
-import { verseParts } from "./step-reader-lib-v1.mjs";
+import { verseParts } from "./step-lines-lib-v1.mjs";
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { join } from "node:path";

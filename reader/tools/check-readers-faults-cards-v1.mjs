@@ -25,9 +25,9 @@
 //   C13  a run line gone bare has no title (?maqaf=maqaf; Genesis 1:2 and the verses drawn with it)
 // usage: node tools/check-readers-faults-cards-v1.mjs [--base <a served reader>] [--only C2,C4]
 // It prints one line per law and exits 1 if any law fails. Words are addressed by verse and word number.
-import { allSources } from "./all-sources-v1.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { allSources } from "./all-sources-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
 const { chromium } = await loadPlaywright();
@@ -194,20 +194,20 @@ await law("C11", "every word in the head of a run's own card is lit", async (kee
     `Genesis 12:8 words 9 to 10, the run's own card (${head.number.trim()}): the head's words stand at weights ${head.weights.join(" and ")}`);
 });
 
-// C12 (finding 12). Ruth 2:9 words 15 to 16 with joined words as written, on a screen 205 wide, where the run's
+// C12 (finding 12). Genesis 3:3 words 4 to 5 with joined words as written, on a screen 240 wide, where the run's
 // row of two parts is let down to fit: the shelf «no year given» switched off leaves the row one reading.
 await law("C12", "a run line that is no longer a row of parts keeps no smaller size", async (keep) => {
-  const { ctx, p } = await openPage("b=ruth&maqaf=maqaf", { label: "2:9", width: 205 }); keep(ctx);
-  const src = wordSrc("2:9", 15);
+  const { ctx, p } = await openPage("b=genesis&maqaf=maqaf", { label: "3:3", width: 240 }); keep(ctx);
+  const src = wordSrc("3:3", 4);
   const state = () => p.evaluate((src) => { const wb = eval(src); const run = wb && wb.closest(".wjoin"); const g = run && run.querySelector(":scope > .g"); if (!g) return null; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); const same = !!g.__checkSeen; g.__checkSeen = true; const sec = run.closest("section.seg"); const plain = [...sec.querySelectorAll(".he-text > .wb > .g")].find((x) => x.offsetParent); return { row: g.classList.contains("parts") && g.children.length >= 2, inline: g.style.fontSize || "", computed: getComputedStyle(g).fontSize, text: c.textContent.trim(), same, plain: plain ? getComputedStyle(plain).fontSize : "" }; }, src);
-  let before = await state(); for (let i = 0; i < 20 && !(before && before.inline); i += 1) { await p.waitForTimeout(400); before = await state(); }   // (the row is let down once the page has measured it)
-  if (!before || !before.row || !before.inline) { say(false, "C12", "a run line that is no longer a row of parts keeps no smaller size", `the scenario's ground did not stand: the run at Ruth 2:9 word 15 is not a row let down to fit at 205 wide (${before ? `inline size «${before.inline}», ${before.row ? "a row" : "no row"}` : "no run line"})`); return; }
+  const before = await state();
+  if (!before || !before.row || !before.inline) { say(false, "C12", "a run line that is no longer a row of parts keeps no smaller size", `the scenario's ground did not stand: the run at Genesis 3:3 word 4 is not a row let down to fit at 240 wide (${before ? `inline size «${before.inline}», ${before.row ? "a row" : "no row"}` : "no run line"})`); return; }
   await openRail(p);
   const found = await pressShelf(p, "no year given");
   const after = await state();
   if (!found || !after || !after.same || after.row) { say(false, "C12", "a run line that is no longer a row of parts keeps no smaller size", `the scenario's ground did not stand: ${!found ? "the panel drew no shelf «no year given»" : !after ? "the run line is gone" : !after.same ? "the press laid the verse again, on a new line" : `the line is still a row («${after.text}»)`}`); return; }
   say(after.inline === "", "C12", "a run line that is no longer a row of parts keeps no smaller size",
-    `Ruth 2:9 words 15 to 16 at 205 wide: the row «${before.text}» let down to ${before.inline}; the shelf «no year given» switched off, the line reads «${after.text}» at ${after.computed}${after.inline ? ` (the row's size, kept on the line)` : ""}, a plain word's line beside it at ${after.plain}`);
+    `Genesis 3:3 words 4 to 5 at 240 wide: the row «${before.text}» let down to ${before.inline}; the shelf «no year given» switched off, the line reads «${after.text}» at ${after.computed}${after.inline ? ` (the row's size, kept on the line)` : ""}, a plain word's line beside it at ${after.plain}`);
 });
 
 // C13 (finding 13). Genesis 1:2 and the verses drawn with it, joined words as written: the sources' shelves

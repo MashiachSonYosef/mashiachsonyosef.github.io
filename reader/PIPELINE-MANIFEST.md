@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-12-27.
 
-**215 rules declared · 201 named by a check · 14 unguarded.**
+**216 rules declared · 201 named by a check · 15 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -189,8 +189,9 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `stem-family-rule-v2-a-reading-of-another-stem-is-one-whose-stems-share-no-family-with-the-words` | tools/stem-family-v1.mjs, tools/project-lattice-v13-v1.mjs, zone.html | check-pointing-gate-v1 |
 | `stems-carried-rule-v1-a-key-carries-its-rows-stems-only-where-a-card-of-the-book-can-ask-them` | tools/stems-carried-v1.mjs, tools/project-lattice-v13-v1.mjs | check-stems-carried-v1, check-stems-extension-v1 |
 | `stems-extension-rule-v1-three-more-dictionaries-name-their-stems-as-the-owner-set-their-branches-and-a-row-beside-the-store-is-asked-its-stem-too` | tools/stems-extension-v1.mjs, zone.html | check-stems-extension-v1 |
-| `step-reader-rule-v1-the-line-under-a-word-is-the-short-english-steps-reader-shows-there-byte-for-byte` | tools/step-reader-lib-v1.mjs, tools/step-reader-v1.mjs, tools/all-sources-v1.mjs, tools/ship-gate-v1.sh, zone.html | check-step-reader-v1, check-default-picks-v1, check-place-card-one-place-v1, check-pointing-gate-v1, check-read-words-v1, check-readers-faults-pairs-v1, check-rulings-under-sources-v1, check-spelling-bridge-v1 |
+| `step-reader-rule-v1-the-short-english-steps-reader-shows-is-a-subchain-of-its-own-and-serves-nothing-until-it-is-cut` | tools/step-lines-lib-v1.mjs, tools/step-reader-v1.mjs | **UNGUARDED** |
 | `step-tag-places-rule-v1-a-place-stands-under-a-tag-only-where-steps-own-part-at-that-place-carries-it-as-the-root` | tools/bake-step-tag-places-v1.mjs | check-study-card-v1 |
+| `step-verse-rule-v1-the-line-under-a-word-is-steps-one-english-for-that-word-in-that-verse-byte-for-byte` | tools/step-lines-lib-v1.mjs, tools/step-verse-v1.mjs, tools/all-sources-v1.mjs, tools/ship-gate-v1.sh, zone.html | check-step-verse-v1, check-default-picks-v1, check-pointing-gate-v1 |
 | `steps-reading-stands-rule-v1-where-step-spells-or-parts-the-word-otherwise-its-own-pick-1-is-the-line-credited-to-step` | tools/bake-default-picks-v1.mjs, zone.html | check-audit-calls-v1, check-same-product-v1, check-default-picks-v1, check-spelling-bridge-v1 |
 | `store-continuity-rule-v1-every-row-the-store-lost-is-a-row-a-rule-removed` | tools/check-store-continuity-v1.mjs | check-store-continuity-v1 |
 | `store-manifest-rule-v1-what-ships-is-pinned` | tools/emit-store-manifest-v1.mjs | check-store-pinned-v1 |
@@ -248,7 +249,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 54 of the 210 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 55 of the 211 tools that are not checks.
 
 Not called by any build stage:
 
@@ -401,7 +402,7 @@ Not called by any build stage:
 - `tools/stem-family-v1.mjs`
 - `tools/stems-carried-v1.mjs`
 - `tools/stems-extension-v1.mjs`
-- `tools/step-reader-lib-v1.mjs`
+- `tools/step-lines-lib-v1.mjs`
 - `tools/strike-language-v1.mjs`
 - `tools/strike-rows-v1.mjs`
 - `tools/strike-source-v1.mjs`
@@ -424,7 +425,7 @@ again from a checkout by a build file alone.
 
 | kind | bins | route or schema | built by | written after its build by |
 |---|---|---|---|---|
-| zone | 39 | MAM_RESTORE_V5_SERVE__POSITIONAL_PROTOTYPE | tools/build-zone.mjs (run by build.sh) | tools/apply-paseq-place-v1.mjs (12; **no build file runs it**); tools/apply-place-lines-v1.mjs (26; run by tools/round-v1.sh); tools/apply-read-words-v1.mjs (15; run by tools/round-v1.sh); tools/apply-span-ledger-v1.mjs (39; **no build file runs it**); tools/apply-spelling-bridge-v1.mjs (28; run by tools/round-v1.sh); tools/bake-witnessed-order-v1.mjs (39; run by tools/round-v1.sh); tools/project-lattice-v13-v1.mjs (39; run by tools/round-v1.sh); tools/project-piece-gloss-v1.mjs (39; **no build file runs it**); tools/project-toggle-headword-v1.mjs (39; **no build file runs it**); tools/regloss-zone.mjs (39; run by tools/round-v1.sh); tools/respan-zone-v1.mjs (39; **no build file runs it**); tools/restamp-zone-v1.mjs (39; run by tools/round-v1.sh); tools/step-reader-v1.mjs (39; run by tools/round-v1.sh); tools/strike-source-v1.mjs (23; **no build file runs it**); type-witnessed-drops-v1 (3; **a tool since removed**) |
+| zone | 39 | MAM_RESTORE_V5_SERVE__POSITIONAL_PROTOTYPE | tools/build-zone.mjs (run by build.sh) | tools/apply-paseq-place-v1.mjs (12; **no build file runs it**); tools/apply-place-lines-v1.mjs (26; run by tools/round-v1.sh); tools/apply-read-words-v1.mjs (15; run by tools/round-v1.sh); tools/apply-span-ledger-v1.mjs (39; **no build file runs it**); tools/apply-spelling-bridge-v1.mjs (28; run by tools/round-v1.sh); tools/bake-witnessed-order-v1.mjs (39; run by tools/round-v1.sh); tools/project-lattice-v13-v1.mjs (39; run by tools/round-v1.sh); tools/project-piece-gloss-v1.mjs (39; **no build file runs it**); tools/project-toggle-headword-v1.mjs (39; **no build file runs it**); tools/regloss-zone.mjs (39; run by tools/round-v1.sh); tools/respan-zone-v1.mjs (39; **no build file runs it**); tools/restamp-zone-v1.mjs (39; run by tools/round-v1.sh); tools/step-verse-v1.mjs (2; run by tools/round-v1.sh); tools/strike-source-v1.mjs (23; **no build file runs it**); type-witnessed-drops-v1 (3; **a tool since removed**) |
 | commentary | 21 | ZONE_COMMENTARY_V2 | tools/build-commentary-sidecar-v2.mjs (no build file runs it) | tools/apply-held-places-v1.mjs (11; run by tools/round-v1.sh); tools/regloss-zone.mjs (21; run by tools/round-v1.sh); tools/strike-source-v1.mjs (20; **no build file runs it**) |
 | lattice | 39 | ZONE_LATTICE_V2 | tools/project-lattice-v13-v1.mjs (run by tools/round-v1.sh) | — |
 | orders | 39 | ZONE_ORDERS_V1 | **unnamed** | — |

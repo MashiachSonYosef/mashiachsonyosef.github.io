@@ -100,7 +100,7 @@
 //
 // Run: node tools/check-spelling-bridge-v1.mjs [--zones data/zones] [--node]
 //   --node   the laws that open no page (B1 to B4, and B6)
-import { asVerse } from "./step-reader-lib-v1.mjs";
+import { asVerse } from "./step-lines-lib-v1.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
@@ -125,9 +125,6 @@ const NODE_ONLY = process.argv.includes("--node");
 const PIN = join(K3, SPELLING_BRIDGE_HOME, "PIN.json");
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
-// A LAW OF THE LINE STEP'S ALIGNED TRANSLATION GAVE (step-reader-rule-v1, 27 December 2026): where the tree serves the line of STEP's reader, the line and
-// the card's division are that reader's, and check-step-reader-v1 holds them off the screen; this law is said and not judged
-const lineLaw = (name, ...rest) => (existsSync(join("..", "chain", "meta-chain.json")) ? console.log(`  --  ${name.slice(0, 2)}  not judged: the line is STEP's reader's (check-step-reader-v1)`) : check(name, ...rest));
 
 const nf = (x) => Number(x).toLocaleString("en-US");
 const first = (xs, k = 3) => xs.slice(0, k).join(" · ") + (xs.length > k ? ` · and ${xs.length - k} more` : "");
@@ -285,7 +282,7 @@ const owedAtRest = (x) => {
     if (want.stands) standing += 1;
     if (NAMED.some((r) => r.book === book && r.place === x.place.place)) named.push(`${(readZone(book) || {}).work || book} ${x.place.ref} «${unit[2]}»`);
   }
-  lineLaw("B4  in the record of the lines at rest, the line over every laid place is its pieces in order as the page draws them with the signs at rest, under that word alone, credited to the pieces' source, or, where STEP's own reading stands, STEP's words credited to STEP's reading, which are the pieces drawn; and each reading the pin names is recorded so",
+  check("B4  in the record of the lines at rest, the line over every laid place is its pieces in order as the page draws them with the signs at rest, under that word alone, credited to the pieces' source, or, where STEP's own reading stands, STEP's words credited to STEP's reading, which are the pieces drawn; and each reading the pin names is recorded so",
     faults.length === 0 && lines === laid.length && named.length === NAMED.length,
     faults.length ? `${faults.length} · ${first(faults, 4)}` : `${nf(lines)} lines are their place's pieces (${nf(lines - standing)} credited ${CREDIT}; ${nf(standing)} where STEP's reading stands, its words the pieces', credited ${STEP_CREDIT}) · ${named.join(" · ")}`);
 }
@@ -384,7 +381,7 @@ if (NODE_ONLY) { console.log(bad ? `\n${bad} FAILED` : "\nall checks passed (the
     }
   } finally { await browser.close(); await tree.close(); }
   const due = at.filter((x) => books.includes(x.place.book)).length;
-  lineLaw("B5  on the page with a word's pieces asked for (?pieces=on, on the older card), in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
+  check("B5  on the page with a word's pieces asked for (?pieces=on, on the older card), in each book the pin names a reading of: the line under every laid place of the book is as B4 owes it, and the card opened on a named place stands on the place's own division with its core block pressed, says the place's reading above its pills, and presses the line's own piece where a pill of the block reads it, the block's first where none does",
     faults.length === 0 && read.lines === due && read.cards.length === NAMED.length,
     faults.length ? `${faults.length} · ${first(faults, 4)}` : `${read.lines} lines in ${books.length} books are their place's pieces (${read.standing || 0} of them STEP's reading, which stands there) · the cards: ${read.cards.join(" · ")}`);
 }

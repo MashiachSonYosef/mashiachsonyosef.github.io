@@ -273,7 +273,6 @@ export const placeCardOf = (host) => {
   // one way on the card and in the file it leaves in
   const SRC = {
     step: ["STEP Bible", "CC BY 4.0"],
-    step_verse: ["STEP Bible, in the verse", "CC BY 4.0"],
     macula: ["MACULA Hebrew", "CC BY 4.0"],
     stepbible_tbesh_gloss: ["STEP Bible's brief lexicon", "CC BY 4.0"],
     openscriptures_strongs: ["Strong's dictionary", "CC BY 4.0"],
@@ -350,11 +349,9 @@ export const placeCardOf = (host) => {
   const drawHere = (f, body) => {
     const t = f.t;
     if (t && t.p) {
-      const verseRow = t.v ? el("div", "row", srcHead("step_verse")) : null;
-      if (verseRow) verseRow.append(partsLine(t.v.map((p) => el("span", "", he(p[3]), " ", p[0] === null ? el("span", "gap", "(no English given)") : rd(p[0].trim())))));
-      const row = el("div", "row", srcHead(t.v ? "step" : "step_verse"));
+      const row = el("div", "row", srcHead("step"));
       row.append(partsLine(t.p.map((p) => el("span", "", he(p[3]), " ", p[0] === null ? el("span", "gap", "(no English given)") : rd(p[0].trim())))));
-      body.append(row); if (verseRow) body.append(verseRow);
+      body.append(row);
     } else if (t && t.other) {
       const row = el("div", "row", srcHead("step", "another word stands here in its text"));
       if (f.o) row.append(partsLine([el("span", "", he(f.o[3]), " ", rd(f.o[0]))])); else row.append(partsLine(t.other.map((p) => el("span", "", he(p[0]), " ", p[1] === null ? "" : rd(p[1].trim())))), f.o ? "" : el("p", "sub", "Its reading is not laid on this word."));
@@ -827,11 +824,8 @@ export const placeCardOf = (host) => {
     // STEP at this word
     if (!tp && f.o && whole) add(ownSlash([tidy(f.o[0])]), "step", `STEP at this address (${rows}), where its text writes another word`);
     if (tp) {
-      // (t.v beside t.p: the reader's pieces are t.p and STEP's English in the verse is t.v; t.p alone is the verse's, step-reader-v1.mjs)
-      const own = f.t.v ? "step" : "step_verse";
-      if (whole && tp.every((p) => p[0] !== null && tidy(p[0]))) add(ownSlash(tp.map((p) => tidy(p[0]))), own, `STEP at this word (${rows}), its parts as the line joins them`);
-      if (part >= 0 && tp[part][0] !== null) add(ownSlash([tp[part][0]]), own, `STEP at this word (${rows}), part ${part + 1} of ${tp.length}`);
-      if (f.t.v && whole && f.t.v.every((p) => p[0] !== null && tidy(p[0]))) add(f.t.v.map((p) => tidy(p[0])).join("/"), "step_verse", `STEP's English in the verse at this word (${rows})`);
+      if (whole && tp.every((p) => p[0] !== null && tidy(p[0]))) add(ownSlash(tp.map((p) => tidy(p[0]))), "step", `STEP at this word (${rows}), its parts as the line joins them`);
+      if (part >= 0 && tp[part][0] !== null) add(ownSlash([tp[part][0]]), "step", `STEP at this word (${rows}), part ${part + 1} of ${tp.length}`);
     }
     // MACULA at this word, by its own division of the word
     const m = f.m || null;
@@ -902,7 +896,6 @@ export const placeCardOf = (host) => {
   // a path of ours
   const CREDIT = {
     step: { short: "STEP Bible: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
-    step_verse: { short: "STEP Bible: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
     macula: { short: "MACULA Hebrew, CC BY 4.0; its English is Cherith's.", asks: "MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/. Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics.", href: "https://github.com/Clear-Bible/macula-hebrew/" },
     stepbible_tbesh_gloss: { short: "STEP Bible's brief lexicon: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
     openscriptures_strongs: { short: "Strong's dictionary: the Open Scriptures file, CC BY 4.0.", asks: "", href: "https://github.com/openscriptures/HebrewLexicon" },

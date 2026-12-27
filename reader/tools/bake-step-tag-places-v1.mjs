@@ -44,7 +44,7 @@
 //   node tools/bake-step-tag-places-v1.mjs            write the index
 //   node tools/bake-step-tag-places-v1.mjs --verify   write nothing: fail where the index on disk is not what the
 //                                                     place answers on disk make
-import { verseParts } from "./step-reader-lib-v1.mjs";
+import { verseParts } from "./step-lines-lib-v1.mjs";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { gunzipSync, gzipSync, constants } from "node:zlib";
 import { createHash } from "node:crypto";
