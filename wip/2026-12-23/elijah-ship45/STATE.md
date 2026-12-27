@@ -284,3 +284,5 @@ Store files read only by v63/ls.py (R2). NEXT: per dictionary, what its own read
 27 Dec: the owner: «and blobs can be mapped to that»: a blob is one link of the chain drawn (the letters of a piece and its English). To hold by a check: each blob's letters and English against STEP's piece. No redo of the blobs.
 
 27 Dec: THE OWNER'S FOUR CASES (in s62 CLAUDE.md): 1. missing on either side stays missing; NEVER PDFs, no scanning, no interpreting (so: no scan-settled Strong's; leave Strong's as its file has it). 2. identical = one pill. 3. cards serve whole byte-matched entries, unchanged. 4. ONE foundation reading: STEP's frontend; the 12 beside it. «dont over interpret my words… dont like change everything we have a very very nice website thats SO close to perfect»
+
+27 Dec: the owner on case 1: «the concept would be chain substitutions like subchain for subchain»: whole subchain for whole subchain, credited, never blended (in s62 CLAUDE.md).
