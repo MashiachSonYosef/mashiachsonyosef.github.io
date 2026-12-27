@@ -288,3 +288,5 @@ Store files read only by v63/ls.py (R2). NEXT: per dictionary, what its own read
 27 Dec: the owner on case 1: «the concept would be chain substitutions like subchain for subchain»: whole subchain for whole subchain, credited, never blended (in s62 CLAUDE.md).
 
 27 Dec: «so meta chain, infinite subchains for dictionarys byte match proven to the chains we make for their material reversed (and regular too we have a regular reader order too…) and then audio chain matched to the meta chain as a piecemeal but exactly as smooth as it is now» «save it»: in s62 CLAUDE.md. Sent the owner Psalm 23 in pieces (7 of 12 new).
+
+27 Dec 04:3x: the owner: «lmk when to start moses you shouldnt be doing the download work»: downloads are MOSES'S. Written: v45/FOR-MOSES-2026-12-27-steps-reader-as-a-chain.md (STEP's offline program, THOT + English vocabulary, all 39 books, a row a piece; then a list of which others have readers). Told the owner to start him now.
