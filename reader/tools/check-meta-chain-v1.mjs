@@ -15,7 +15,8 @@
 //   G6  each of G1 to G5 refuses, tried on a copy broken on purpose
 //
 // Run: node tools/check-meta-chain-v1.mjs [--tahot <STEP's four TAHOT files>]
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { CHAINS, sha } from "./step-lines-lib-v1.mjs";
@@ -31,6 +32,8 @@ const laws = {
   G3: (m, get = file) => m.order.filter((c) => c.status === "serving").flatMap((c) => [...(JSON.parse(get(c.source, "license")).license.may_be_shown === true ? [] : [`${c.subchain}: its license does not let it be shown`]), ...held(c.source, get).filter((h) => h.what.includes(c.subchain)).map((h) => `${c.subchain} is held back: ${h.why}`)]),
   G4: (m) => { const s = m.order.filter((c) => c.status === "serving"), sum = s.reduce((a, c) => a + c.serves, 0); return [...(sum === m.words ? [] : [`${n(sum)} served to ${n(m.words)} words`]), ...s.flatMap((c) => c.places.filter((p) => !existsSync(join(CHAINS, c.subchain, p))).map((p) => `${c.subchain} has no ${p}`))]; },
   G5: (m, get, store = STORE, page = PAGE) => { const want = [...new Set(m.order.filter((c) => c.status === "serving").map((c) => c.source))]; return [...(JSON.stringify(store.serves) === JSON.stringify(want) ? [] : [`the page is told ${JSON.stringify(store.serves)}, the meta-chain serves ${JSON.stringify(want)}`]), ...(/const SERVES = [^\n]*Array\.isArray\(ZSTORE\.serves\) \? ZSTORE\.serves : \[\]\);/u.test(page) ? [] : ["the page has an order of its own"])]; },
+  G8: (m) => { const c = m.card; if (!c) return ["it says nothing of the card"]; const rows = (d) => gunzipSync(readFileSync(join(CHAINS, d, "entries.tsv.gz"))).toString("utf8").split("\n").filter(Boolean), all = c.parts.flatMap(rows), out = {}; for (const r of all) { const x = /\tleft-out:(\w+)$/u.exec(r); if (x) out[x[1]] = (out[x[1]] || 0) + 1; }
+    const kept = Object.values(out).reduce((a, b) => a + b, 0), stand = readdirSync(CHAINS).filter((d) => /^step-card-\d+$/u.test(d)).length; return [...(rows(c.head).length === c.shows.entries ? [] : ["its entries are not as many as the subchain holds"]), ...(all.length - kept === c.shows.parts ? [] : ["its parts are not as many as the subchains hold"]), ...(JSON.stringify(out) === JSON.stringify(c.keeps_out) ? [] : ["what it keeps out is not what the subchains mark so"]), ...(stand === c.parts.length ? [] : ["a subchain of the card is not named"])]; },
 };
 const tool = (t, ...a) => { const r = spawnSync(process.execPath, [join("tools", t), ...a], { encoding: "utf8" }); return r.status === 0 ? [] : [String(r.stdout + r.stderr).trim().split("\n").filter((l) => /FAIL/u.test(l)).slice(0, 2).join(" ") || `${t} failed`]; };
 const by = (s) => META.order.filter((c) => c.status === s);
@@ -39,9 +42,10 @@ check("G2  what hangs under each source is the one named, and the one its own fi
 check("G3  what serves may be shown, and nothing held back serves", laws.G3(META), `${Object.keys(META.sources).flatMap((s) => held(s)).length} things held back, each with its reason`);
 check("G4  the chain and the places on it are as the tree makes them, one English to a word", [...laws.G4(META), ...tool("chain-hebrew-v1.mjs", "--verify")], `${n(META.words)} words`);
 check("G5  the page offers what the meta-chain serves and keeps no order of its own", laws.G5(META), STORE.serves.join(", then "));
+check("G8  the card shows what the meta-chain says, and what may not be shown is counted, not hidden", laws.G8(META), META.card ? `${n(META.card.shows.entries)} entries, ${n(META.card.shows.parts)} parts · kept out: ${Object.entries(META.card.keeps_out).map(([k, v]) => `${n(v)} ${k}`).join(", ")}` : "");
 check("G7  the meta-chain has its version, and each carries the fingerprint of the one before it", tool("meta-chain-version-v1.mjs", "--verify"), `version ${META.version}, from ${META.on}`);
 { const copy = (f) => { const m = JSON.parse(JSON.stringify(META)); f(m); return m; }, first = (m, t) => m.order.find((c) => c.status === t);
   const tried = { "a waiting one that serves": laws.G1(copy((m) => { first(m, "waiting").serves = 1; })), "a tag nobody knows": laws.G1(copy((m) => { m.order[0].status = "approved"; })), "a license changed": laws.G2(META, (s, k) => file(s, k).replace("CC BY 4.0", "CC BY 4.1")),
-    "what is held back, tagged serving": laws.G3(copy((m) => { const c = m.order.find((x) => x.subchain === "step-reader-1"); c.status = "serving"; })), "a word with none": laws.G4(copy((m) => { m.order[0].serves -= 1; })), "a page told another order": laws.G5(META, file, { serves: ["macula", "step"] }), "a page with an order of its own": laws.G5(META, file, STORE, PAGE.replace("? ZSTORE.serves : []);", '? ["step"] : ["step"]);')) };
+    "what is held back, tagged serving": laws.G3(copy((m) => { const c = m.order.find((x) => x.subchain === "step-reader-1"); c.status = "serving"; })), "a part kept out and not said": laws.G8(copy((m) => { m.card.keeps_out.ONLINE_BIBLE_PERMISSION -= 1; })), "a word with none": laws.G4(copy((m) => { m.order[0].serves -= 1; })), "a page told another order": laws.G5(META, file, { serves: ["macula", "step"] }), "a page with an order of its own": laws.G5(META, file, STORE, PAGE.replace("? ZSTORE.serves : []);", '? ["step"] : ["step"]);')) };
   check("G6  broken on purpose, each is refused", Object.entries(tried).filter(([, f]) => !f.length).map(([k]) => k), `${Object.keys(tried).length} tried: ${Object.keys(tried).join(", ")}`); }
 console.log(bad ? `\n${bad} FAILED` : "\nALL PASS"); process.exit(bad ? 1 : 0);

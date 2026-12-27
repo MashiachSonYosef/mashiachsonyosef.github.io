@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-12-27.
 
-**219 rules declared · 203 named by a check · 16 unguarded.**
+**220 rules declared · 204 named by a check · 16 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -192,6 +192,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `stem-family-rule-v2-a-reading-of-another-stem-is-one-whose-stems-share-no-family-with-the-words` | tools/stem-family-v1.mjs, tools/project-lattice-v13-v1.mjs, zone.html | check-pointing-gate-v1 |
 | `stems-carried-rule-v1-a-key-carries-its-rows-stems-only-where-a-card-of-the-book-can-ask-them` | tools/stems-carried-v1.mjs, tools/project-lattice-v13-v1.mjs | check-stems-carried-v1, check-stems-extension-v1 |
 | `stems-extension-rule-v1-three-more-dictionaries-name-their-stems-as-the-owner-set-their-branches-and-a-row-beside-the-store-is-asked-its-stem-too` | tools/stems-extension-v1.mjs, zone.html | check-stems-extension-v1 |
+| `step-card-rule-v1-under-a-word-its-card-shows-steps-entry-whole-each-part-as-step-cuts-it-and-says-what-is-left-out` | tools/step-entries-v1.mjs, tools/place-card-v1.mjs, zone.html | check-step-card-v1 |
 | `step-reader-rule-v1-the-short-english-steps-reader-shows-is-a-subchain-of-its-own-and-serves-nothing-until-it-is-cut` | tools/step-lines-lib-v1.mjs, tools/step-reader-v1.mjs | **UNGUARDED** |
 | `step-tag-places-rule-v1-a-place-stands-under-a-tag-only-where-steps-own-part-at-that-place-carries-it-as-the-root` | tools/bake-step-tag-places-v1.mjs | check-study-card-v1 |
 | `step-verse-rule-v1-the-line-under-a-word-is-steps-one-english-for-that-word-in-that-verse-byte-for-byte` | tools/step-lines-lib-v1.mjs, tools/step-verse-v1.mjs, tools/all-sources-v1.mjs, tools/ship-gate-v1.sh, zone.html | check-step-verse-v1, check-default-picks-v1, check-pointing-gate-v1 |
@@ -252,7 +253,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 57 of the 214 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 58 of the 215 tools that are not checks.
 
 Not called by any build stage:
 
