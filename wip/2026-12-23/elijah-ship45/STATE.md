@@ -251,3 +251,7 @@ new tree: copy reader/build and reader/deploy-root from the tree before it. 18:3
 main 87fa4688da6281ab39ac4ad535102bd420f9e1b1, gh-pages 59368172bee6c7d8e1a45b647312ddaf95c0cf2a; Pages 52027637486 and live check 52027774371 passed; suite62 221 checks, only nothing-unlanded red. LIVE tree = s60. s58 removed.
 NEXT: bkfirst.sh (all 36 bk) -> `ve/bin/python again.py /home/user/audio` -> commit, push. Then redo.sh to 108 -> mix/push.sh verse, mix/push.sh book. words.sh/keep.sh go on (restart after their 2 h limit, about 00:15). Last: mix/final.py + hold.
 /home/user/audio local history cut to depth 1 (all on GitHub).
+
+## 27 Dec 00:37 UTC: HER CORRECTED ENGLISH LIVE (audio 5ca47193a7, Pages 52032184877 passed), all 36 books
+Trees old, s13, s59 removed for disk (branches kept). Running: keep.sh (btzcrbzqc), words.sh (bkm101ui4), redo.sh (bhc0bqkl8, 59 of 108 at 00:36). When 108: mix/push.sh verse, prune, mix/push.sh book, prune. Watch the disk (3.6 GB free).
+Holds not yet run on mw haggai, obadiah, zephaniah: run hold.py mw on them in the final pass.
