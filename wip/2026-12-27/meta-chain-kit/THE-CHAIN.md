@@ -8,7 +8,7 @@
   - **Ours:** what our site shows, read off our page.
   - **Audio,** if there is any: what each voice says, and from which second to which.
 - **A link** is one piece at one address, as the fingerprint (SHA-256) of its exact bytes.
-- **All of it is a SHA-256 chain with forks.** A piece has a fingerprint. A chain is made of those, and has one of its own. A new version carries the fingerprint of the one it forked from, and every line of the live history carries the fingerprint of all the lines before it. Change one character anywhere, at any time, and everything after it stops matching. There is no coin, no network and no one to trust: anyone with the files can check it.
+- **All of it is a SHA-256 chain with forks.** A piece has a fingerprint. A chain is made of those, and has one of its own. A new version carries the fingerprint of the one it forked from, and every line of the live history carries the fingerprint of all the lines before it. Change one character anywhere, at any time, and everything after it stops matching. There is no coin and no network, and one confirmation, the owner's. What it says can be checked by anyone with the files.
 
 ## What a link carries
 
@@ -44,7 +44,7 @@ Nothing is served until it has come through this, in this order:
 4. Name every link that does not match. The owner sees what differs and says go.
 5. Fix those links and nothing else. The source enters our chain.
 6. Audio is made after that, from the chain, and never before it.
-7. It goes live when the owner says so.
+7. One confirmation, the owner's, and it goes live.
 
 ## The rules
 
@@ -59,7 +59,7 @@ Nothing is served until it has come through this, in this order:
 - **Audio follows.** When a link changes, record again the piece that says it, and that piece alone. A piece is a whole phrase, set in where the voice already pauses and as loud as what it replaces, so that the reading stays as smooth as it was.
 - **Audio expands.** Each source can have its own voice chain on the same addresses. One source recorded is a beginning, not the shape.
 - **Permanence: fork, never write over.** When a source, a document or our own page changes, the new version is a new chain, dated, that names the fingerprint of the one it came from. The old one stays. Matching the two names what changed. Audio is recorded again only at those links, and the earlier recording stays with the earlier version.
-- **One version is live.** `LIVE` names it. Going live adds a line to `LIVE`; going back adds another. No line is ever taken out, so `LIVE` is also the history. `check` prints its head, one fingerprint that stands for everything so far. Publish that number somewhere else too, and even a shortened history shows.
+- **One version is live, on one confirmation.** `LIVE` names it, and a line is added to it only when the owner has said go. The matching needs no confirmation: it either matches or it does not. Going live adds a line to `LIVE`; going back adds another. No line is ever taken out, so `LIVE` is also the history. `check` prints its head, one fingerprint that stands for everything so far. Publish that number somewhere else too, and even a shortened history shows.
 - **An address never changes its meaning:** source, way, version, word. A link that someone kept keeps working and keeps saying what it said.
 - **Two copies at least,** in two different places. A chain shows whether anything was altered. It cannot bring back what was lost.
 - **The look is the owner's.** A chain fills the page. It does not move, restyle or recolor it.
