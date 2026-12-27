@@ -14,5 +14,6 @@ The words here are this project's: the Tanakh, word by word, with twelve diction
 8. **One foundation.** A single verified reading comes first, STEP's as its own reader shows it. Eleven more stand beside it. Breadth without a cornerstone is only accumulation.
 9. **Everything is a view of the same chain.** Position, mapping, definition and sound are four views of one link.
 10. **Sound is derived, and it grows.** The voice follows the chain and never leads it. When a link changes, only the phrase that says it is recorded again, and it is set in so that the reading is as smooth as if it had been read once. What is recorded today is one source. Every other source can have its own voice chain on the same positions, by the same method, wherever its license allows.
+11. **Time is one more way of reading.** A document that changes over the years is not one chain overwritten but a chain for each version, dated, every one kept. Match one year with the next and the links that differ are exactly what changed, and nothing else. The voice follows in the same way: a new version is recorded only where it differs, and every earlier version can still be heard as it was.
 
 **What follows from it.** The machinery cannot be seen. The colors and the form belong to the owner, and proving the content never disturbs them.
