@@ -296,3 +296,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec 04:35: the owner on the English order: «you mean done by hand. i wouldnt bother pushing all that»: s62 (Ship 61) is HELD, not pushed, until Moses's STEP reader chain is matched. Her new recording goes on locally and is NOT published before that either. Ship 60 (the playlist on one screen) still ships when suite63 passes.
 
 27 Dec: the owner: «we are done with our rules»: no new rules of ours over a source's words or order; the chain decides (s62 CLAUDE.md).
+
+27 Dec: the owner: «my rules are rhe colors mostly and that things dont morph from the current look basically mostly structural» (s62 CLAUDE.md).
