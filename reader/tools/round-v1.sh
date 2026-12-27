@@ -230,8 +230,10 @@ if has zones; then
   # last of the zones' steps: the subchain that is served is made from STEP's own files, and the two words no tool above gives a line get
   # theirs (tools/step-verse-v1.mjs). The page is held to it off the screen (tools/check-step-verse-v1.mjs)
   if [ -n "$TAHOT" ] && [ -n "$MACULA" ]; then
+    node tools/chain-sources-v1.mjs --tahot "$TAHOT" || exit 1   # what hangs under each source, first: the meta-chain names it by its fingerprint
     node tools/step-verse-v1.mjs --tahot "$TAHOT" --macula "$MACULA" --stamp "$STAMP" > "$WORK/step-verse.log" 2>&1 || { echo "round-v1: the served subchain was not made" >&2; tail -3 "$WORK/step-verse.log" >&2; exit 1; }
     tail -1 "$WORK/step-verse.log" | sed 's/^/   /'
+    node tools/chain-hebrew-v1.mjs | tail -1 || exit 1   # the chain, and the places of each serving English on it
     if [ -n "$STEP_READER" ]; then node tools/step-reader-v1.mjs --rows "$STEP_READER" --tahot "$TAHOT" > "$WORK/step-reader.log" 2>&1 || { echo "round-v1: the subchain of STEP's reader was not made" >&2; tail -3 "$WORK/step-reader.log" >&2; exit 1; }; fi
   else
     echo "   no --tahot and --macula given: the chain stands as the tree holds it"

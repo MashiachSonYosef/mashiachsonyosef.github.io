@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-12-27.
 
-**216 rules declared · 201 named by a check · 15 unguarded.**
+**219 rules declared · 203 named by a check · 16 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -27,6 +27,8 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `cards-rule-v1-a-words-cards-are-checked-in-one-box-and-the-concordance-is-only-what-a-source-ties-together` | zone.html | check-study-card-v1 |
 | `catalog-case-rule-v1-the-record-that-lists-the-work-spells-its-name` | tools/check-catalog-case-v1.mjs | check-catalog-case-v1 |
 | `chain-book-rule-v2-the-same-book-with-the-meaning-taken-out-and-the-links-under-a-word-are-what-its-card-prints-read-off-the-page` | tools/build-chain-book-v2.mjs, tools/card-readings-v1.mjs | check-chain-book-v2 |
+| `chain-rule-v1-the-chain-is-the-hebrew-a-subchain-is-an-english-one-reading-deep-and-a-subsubchain-holds-places-and-no-words` | tools/chain-hebrew-v1.mjs | check-meta-chain-v1 |
+| `chain-source-rule-v1-a-sources-license-legend-and-rules-hang-under-it-in-its-own-words-and-the-gate-reads-them` | tools/chain-sources-v1.mjs | check-meta-chain-v1 |
 | `chapter-page-rule-v3-the-chapters-address-is-the-reader-opened-at-the-chapter-and-the-lines-it-draws-stand-under-it-in-plain-text-credited-and-no-ink` | tools/build-front-door-v1.mjs, zone.html | check-chapter-pages-v3 |
 | `check-variant-class-one-rule-v1` | tools/check-variant-class-one-rule-v1.mjs | check-variant-class-one-rule-v1 |
 | `color-channel-rule-v2-the-materials-are-the-ledgers-the-channels-are-the-owners-ruling-and-the-values-are-ours` | tools/check-page-agrees-with-its-record-v1.mjs | check-page-agrees-with-its-record-v1, check-color-channels-v1 |
@@ -110,6 +112,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `masoretic-card-rule-v1-each-mark-of-a-word-by-the-grammars-own-entry-for-its-book-class-and-place` | tools/bake-masoretic-card-v1.mjs, zone.html | check-masoretic-card-v1 |
 | `masoretic-marks-rule-v1-every-mark-is-gold-by-its-class-never-by-a-code-point-range` | tools/project-masoretic-marks-v1.mjs, zone.html | check-masoretic-gold-v1, check-color-channels-v1 |
 | `megacompspan-rule-v1-one-maqaf-run-one-card` | tools/check-maqaf-pair-drawn-v1.mjs | check-maqaf-pair-drawn-v1, check-run-card-forms-v1, check-choice-memory-v1 |
+| `meta-chain-version-rule-v1-a-change-in-what-is-served-is-a-new-version-that-carries-the-fingerprint-of-the-one-before-it` | tools/meta-chain-version-v1.mjs | **UNGUARDED** |
 | `mishkan-serve-rule-v1-verify-once-serve-many-oracle-checked` | tools/mishkan-serve-v1.mjs | check-serve-oracle-checked-v1 |
 | `names-gate-rule-v1-a-row-its-own-source-gives-as-a-name-is-withheld-where-the-word-on-the-page-is-not-a-name` | tools/apply-name-rows-v1.mjs, tools/name-lists-v1.mjs, tools/names-gate-v1.mjs, tools/held-places-v1.mjs, tools/project-lattice-v13-v1.mjs, zone.html | check-names-gate-v1, check-same-product-v1 |
 | `no-names-rule-v1-the-reading-a-name-displaced-is-kept-beside-the-name-so-a-switch-puts-it-back-on-that-line-alone` | tools/regloss-zone.mjs | check-names-pill-v1 |
@@ -249,7 +252,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 55 of the 211 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 57 of the 214 tools that are not checks.
 
 Not called by any build stage:
 
@@ -340,6 +343,7 @@ Not called by any build stage:
 - `tools/mam-apparatus-census-v1.mjs`
 - `tools/mark-inventory-v1.mjs`
 - `tools/measure-card-source-fillout-v1.mjs`
+- `tools/meta-chain-version-v1.mjs`
 - `tools/name-lists-v1.mjs`
 - `tools/name-the-titles-v1.mjs`
 - `tools/names-gate-v1.mjs`

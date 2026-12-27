@@ -2822,7 +2822,7 @@ const OVERLAY_COUNTS = recordAt(arg("overlay-counts", "data/overlay-book-counts-
 const pinsFor = (slug) => {
   const pins = {};
   for (const [name, pin] of Object.entries(PIN_RECORD.pins || {})) if (name === `${slug}.bin` || name.startsWith(`${slug}.`)) pins[name] = pin;
-  return Object.keys(pins).length ? { rule: PIN_RECORD.rule, base: PIN_RECORD.base === undefined ? null : PIN_RECORD.base, pins } : null;
+  return Object.keys(pins).length ? { rule: PIN_RECORD.rule, base: PIN_RECORD.base === undefined ? null : PIN_RECORD.base, ...(PIN_RECORD.serves ? { serves: PIN_RECORD.serves } : {}), pins } : null;
 };
 const overlaysFor = (slug) => (OVERLAY_COUNTS && OVERLAY_COUNTS.books && OVERLAY_COUNTS.books[slug]) || null;
 // JSON in an attribute: the quote that closes it and the ampersand escaped,
