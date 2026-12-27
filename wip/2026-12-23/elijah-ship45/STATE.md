@@ -298,3 +298,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec: the owner: «we are done with our rules»: no new rules of ours over a source's words or order; the chain decides (s62 CLAUDE.md).
 
 27 Dec: the owner: «my rules are rhe colors mostly and that things dont morph from the current look basically mostly structural» (s62 CLAUDE.md).
+
+27 Dec 04:42: the owner: «id just hold and bundle it»: HOLD EVERYTHING. No push to main, gh-pages or any recording repository until Moses's chain is matched. ONE BUNDLE from s62: the playlist on one screen + STEP's order + the audio chain and recorder + her recording + the pill toggle (shown to the owner first). suite63 may finish; do NOT run push-61.sh.
