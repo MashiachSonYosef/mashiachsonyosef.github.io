@@ -314,3 +314,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec: the owner: «because a fork keeps one version live»; «i've studied permanence let's apply it»; «think of it leike a SHA256 chain with forkign and all is the point really». In the kit (chain.py live/check), s62 CLAUDE.md, and the whole kit at notes branch wip/2026-12-27/meta-chain-kit/.
 
 27 Dec: the owner: «the only thing we don't need is confirmations because its a confirmation fo 1» «or you could add it as that» «no not mine»: ONE CONFIRMATION = THE MATCH ITSELF, no person's.
+
+27 Dec: KIT REPLACED by kit/meta-chain.zip (THE-CHAIN.md one page, THE-CHAIN.png, chain.py, example); s62 CLAUDE.md carries the same page; the longer rules are gone. Work with the owner: listen, plain words, examples are examples, no new rules, no lists handed back; build when told.
