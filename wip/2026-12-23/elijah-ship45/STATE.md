@@ -310,3 +310,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec: the owner: «the point of the meta chain positioning is exactly the scenario 1 where there are less than 100% of the words coveraged, in which case the subchain automaticlaly substitutes for another subchain» (s62 CLAUDE.md). The one MACULA word in our lines: II Samuel 7:22 'God' (M3); the 787 M4 lines are STEP's too (my 788 was wrong; told the owner). The kit is final: v62../kit/meta-chain-kit.zip, do not touch.
 
 27 Dec: the owner: reversing is mechanical «like using an excel function»; only one source is recorded, «the audio chain can expand to recording everything»; «could record versions of documents as years go on». All in kit/meta-chain-kit.zip (final), wip/2026-12-27/THE-IDEA.md, s62 CLAUDE.md.
+
+27 Dec: the owner: «because a fork keeps one version live»; «i've studied permanence let's apply it»; «think of it leike a SHA256 chain with forkign and all is the point really». In the kit (chain.py live/check), s62 CLAUDE.md, and the whole kit at notes branch wip/2026-12-27/meta-chain-kit/.
