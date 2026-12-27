@@ -1,32 +1,63 @@
 # The chain
 
-One heart, one way. The site is already live. This is what locks every word on it to where it came from, byte for byte, so that nothing is rounded, moved, hidden or taken on anyone's word.
+STEP's words, the way STEP has them. Nobody here edits them: not an AI, and not the person whose site it is. If a question comes up, the answer is whatever the source does.
 
-## The shape
+This is one small piece at the back of the site. The look of the site stays. What changes is that the English under the words becomes exactly the source's.
 
-**The meta chain** is the trunk: every Hebrew word, in order. Each has a place that is its own for good.
+## The parts
 
-**Subchains** branch off it, without end, all made the same way: the place, the position, and the SHA-256 of the exact bytes.
+**The originals.** Each source as it was downloaded, with its license and its SHA-256. They sit where the one who changes the page cannot change them.
 
-- **The Hebrew,** in its own order.
-- **The English,** the same list turned round. One mechanical step. The pieces of one word stay together.
-- **Each dictionary, each way of reading it.** What its data says is one chain. What its screen shows is another.
-- **The definitions.** The word leads to the entry; the entry is there whole, with its own legend and its license.
-- **The blobs.**
-- **The page,** as it stands on the visitor's screen, not the file behind it.
-- **The voices,** one chain each. A change is one phrase said again, and it is as smooth as before. The page follows along underneath.
+**The subchains.** Every source becomes its own subchain: the place of each Hebrew word, the piece, and the SHA-256 of the exact bytes. They never mix and never change each other. Most will never need a second version.
 
-## How it works
+- STEP's short English, as its screen shows it
+- STEP's English in the verse, as its data has it
+- MACULA, Strong's, and any other, each its own
+- the Hebrew
+- the map between our Hebrew and STEP's, which are two editions. In about 130 places one has one word where the other has two. The map says which goes with which, once, so nobody patches it by hand
+- the whole old chain, every version and every toggle, kept as it was. It is marked: what we served, not what is right
 
-1. Chain theirs. Turn it round. Byte match it to ours.
-2. **The match is the one confirmation.** It is nobody's. If it byte matches, it goes.
-3. **STEP is the foundation,** and STEP fills every gap: the whole subchain at that place, under STEP's name. STEP itself lacks one word, "God" in II Samuel 7:22, and MACULA has it.
-4. **The same both ways is one R pill. Different is both.** STEP's data says Yahweh and its screen says LORD, and both are kept. The page opens on Yahweh.
-5. **Whole stones, cut at the quarry.** Entries are served exactly as written. Each dictionary goes by its own legend. Two words that only look alike never stand in for each other. No PDFs, ever.
-6. **A fork keeps one version live.** The old one stays whole.
-7. **The look does not change.** The colors are the Tabernacle's: crimson for the Hebrew, blue for the English, purple for our own words, bronze for the frames, gold for the Masoretic marks alone, silver for the transliteration.
-8. **A number is not a fact until something has checked it.**
+**The meta-chain.** It chooses which subchain is served, from the ones that match and that we are allowed to serve. It keeps the order. It does not write a word of its own.
+
+## Two matches
+
+1. **The subchain against the original file.** Byte for byte.
+2. **The page against the subchain.** What the screen really shows, byte for byte. Straight for the Hebrew reader, turned round for the English reader.
+
+Turning it round is mechanical, like flipping a list in Excel. The source has already cut the words into numbered pieces, so nothing needs to know what a maqaf, a prefix or a suffix is.
+
+If it does not match, it is not served. The original is never changed to make something pass.
+
+## The first one through
+
+One reading: STEP's short English, all 39 books, one English for each Hebrew piece. It has English for all but 4 of 447,671 pieces.
+
+When that one is right, another can be added beside it. Adding one never touches the ones already there.
+
+## When a reading has a gap
+
+- The fullest reading fills it. Within STEP that is STEP's fullest. For MACULA it is STEP.
+- The filled word still says whose it is, on its card.
+- Filling a gap never counts as having the word.
+
+## What stays as it is
+
+- **Definitions** are kept whole, as long as the source wrote them. The cards already hold them.
+- **The look** does not change: the colors, the cards, the pills, the legends.
+- **What we may not serve** is left out. STEP's long definitions rest on Online Bible's and need its permission, so the next source answers there, under its own name.
+
+## Versions
+
+- a new source: a new subchain beside the others
+- a correction: a new version of that one subchain
+- a change in what is served: a new version of the meta-chain
+
+One version is live. The old ones stay whole.
+
+## The voices
+
+Last. They read what the English turns out to be, so they wait until it is final.
 
 ## Two hands
 
-**Local** (Moses) brings the sources in, byte for byte, with their license and their SHA-256. **Cloud** (Elijah) chains them, byte matches them to the page, and fixes only what does not match.
+**Moses**, on the local computer, brings in the originals. **Elijah**, in the cloud, chains them and matches the page. Elijah can read the originals and cannot change them.

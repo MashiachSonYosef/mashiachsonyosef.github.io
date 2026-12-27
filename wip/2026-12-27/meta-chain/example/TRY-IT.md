@@ -1,6 +1,12 @@
+Run these in this folder.
+
+The page shows the pieces of item-1 turned round, and it matches:
+
     python3 ../chain.py make theirs-screen.tsv --source Example --way screen -o theirs.json
     python3 ../chain.py make ours.tsv --source Us --way page -o ours.json
-    python3 ../chain.py match theirs.json ours.json
-    python3 ../chain.py fill theirs-screen.tsv theirs-data.tsv -o whole.tsv
+    python3 ../chain.py match theirs.json ours.json --reverse
 
-`match` names item-1, whose pieces stand in another order. `fill` takes item-3 whole, and `whole.tsv.credits` says whose it is.
+One word changed on the page, and it does not:
+
+    python3 ../chain.py make ours-wrong.tsv --source Us --way page -o wrong.json
+    python3 ../chain.py match theirs.json wrong.json --reverse
