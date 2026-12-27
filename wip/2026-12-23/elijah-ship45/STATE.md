@@ -280,3 +280,7 @@ Store files read only by v63/ls.py (R2). NEXT: per dictionary, what its own read
 - The order of the work, for any new book, dictionary or commentary: chain the source, reverse, byte match, into our chain, then the audio.
 - A chain proves that nothing was changed or lost on the way. It does not prove that a source is right, and we never say it does.
 (in s62's CLAUDE.md; goes to main with Ship 61)
+
+27 Dec: the owner: «and blobs can be mapped to that»: a blob is one link of the chain drawn (the letters of a piece and its English). To hold by a check: each blob's letters and English against STEP's piece. No redo of the blobs.
+
+27 Dec: THE OWNER'S FOUR CASES (in s62 CLAUDE.md): 1. missing on either side stays missing; NEVER PDFs, no scanning, no interpreting (so: no scan-settled Strong's; leave Strong's as its file has it). 2. identical = one pill. 3. cards serve whole byte-matched entries, unchanged. 4. ONE foundation reading: STEP's frontend; the 12 beside it. «dont over interpret my words… dont like change everything we have a very very nice website thats SO close to perfect»
