@@ -255,3 +255,8 @@ NEXT: bkfirst.sh (all 36 bk) -> `ve/bin/python again.py /home/user/audio` -> com
 ## 27 Dec 00:37 UTC: HER CORRECTED ENGLISH LIVE (audio 5ca47193a7, Pages 52032184877 passed), all 36 books
 Trees old, s13, s59 removed for disk (branches kept). Running: keep.sh (btzcrbzqc), words.sh (bkm101ui4), redo.sh (bhc0bqkl8, 59 of 108 at 00:36). When 108: mix/push.sh verse, prune, mix/push.sh book, prune. Watch the disk (3.6 GB free).
 Holds not yet run on mw haggai, obadiah, zephaniah: run hold.py mw on them in the final pass.
+
+## 27 Dec 02:45 UTC: ALL FIVE RECORDINGS CORRECTED AND LIVE
+audio 12b220f, audiohebrew 7f1e6ff, audiomix 2709635, audiomix-verse 1f673df, audiomix-book ab38254: Pages passed on all. final.py: 39 of 39 in each, nothing wrong but Joshua 21:36-37 (empty verses). redone 108 of 108.
+Last checks running: gaps.py over the word mix (v60/gaps-word.txt), holdhe.py/holden.py over the files not remade (v60/hold-old.txt).
+02:45: gaps.py 39 of 39 clean (298,212 pairs); 1,068 of 1,068 phrases new in the published English; hold-old 48 of 48. «fix my is shepherd» DONE. Nothing running. Offered the owner: the same order in the page's own English reader (unanswered).
