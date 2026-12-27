@@ -260,3 +260,10 @@ Holds not yet run on mw haggai, obadiah, zephaniah: run hold.py mw on them in th
 audio 12b220f, audiohebrew 7f1e6ff, audiomix 2709635, audiomix-verse 1f673df, audiomix-book ab38254: Pages passed on all. final.py: 39 of 39 in each, nothing wrong but Joshua 21:36-37 (empty verses). redone 108 of 108.
 Last checks running: gaps.py over the word mix (v60/gaps-word.txt), holdhe.py/holden.py over the files not remade (v60/hold-old.txt).
 02:45: gaps.py 39 of 39 clean (298,212 pairs); 1,068 of 1,068 phrases new in the published English; hold-old 48 of 48. «fix my is shepherd» DONE. Nothing running. Offered the owner: the same order in the page's own English reader (unanswered).
+
+## 27 Dec 03:56 UTC: THE OWNER'S RULING: OUR ENGLISH IS STEP'S LINE IN STEP'S ORDER, NOTHING MOVED («thats been the goal since the beginning»; «the page always reads what the chain says imo, even if that means rerecording»)
+Undoes the one hop (14 Oct) and Ship 59's order. Page: hopPossessive off. Voice: pieces in STEP's order. His Hebrew unchanged.
+s61 (branch ship61) = Ship 60, the playlist on one screen: suite63 running (v61/, push-61.sh). s62 (branch ship62) = the audio chain (chain/audio, tools/bake-/check-audio-chain-v1.mjs), the recorder in reader/voice/, and STEP's order.
+Allowed host: www.stepbible.org (owner approved).
+27 Dec 04:02: the owner: 1. their byte match as a review, 2. snipe the fixes; then the same for all 12 dictionaries (Strong's: a byte match to what HE served, not only the Open Scriptures file). Review of STEP: 0 of 305,425 lines in another order; 14 with other words (v62/review.txt). The rule is list.reverse() of STEP's screen line; check-spoken-order-v2 O5 holds it.
+Dictionaries: v63/three.py (Strong's, BDB, Lexical Index against openscriptures/HebrewLexicon 21c9add, in v63/src). Her voice: voice/splice2.sh (jobs.json 17,164 phrases, spliced/ of 928; new texts in v62/ws/text-new, to go to voice/text when all are in).
