@@ -304,3 +304,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec 04:45: the owner: «ok so whys it running»: STOPPED the recorder (restart: N=4 bash voice/splice2.sh, goes on where it stopped) and suite63. NOTHING RUNS until Moses's relay.
 
 27 Dec 04:50: the owner: «dont you see thats the exact opposite of what i want» … «exactly bro no need to eyeball it»: THE CHAIN SETTLES THE ORDER, my shepherd or shepherd my, not me and not a question to the owner. voice/jobs.json and the 70 spliced chapters were made from my own reading of STEP's data: VOID until matched. When Moses's chain is in: match, take the order from it, make the words from the chain, list the pieces that differ from what is recorded (the 70 too), and only then restart the recorder.
+
+27 Dec 04:52: MY JOB, the owner's words: «your job will be make the meta chain and subchains including our subchains, audio subchains, and their subchains». Moses downloads; I chain and match.
