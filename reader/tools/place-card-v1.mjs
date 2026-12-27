@@ -345,17 +345,33 @@ export const placeCardOf = (host) => {
     return `${head}${lang} None has this word's own headword${set ? " in its language" : ""}.`;
   };
 
+  // STEP'S ENTRY, WHOLE (step-card-rule-v1; the owner, 27 December 2026: «the whole word yes which means the whole definition»): under STEP's
+  // English in the verse, for each part, the word in STEP's dictionary: the Hebrew, its transliteration, the short English whole as STEP writes it
+  // («in/on/with»: what the word can mean, never cut) and each part of the entry in its order (data/step-entries-v1/, tools/step-entries-v1.mjs).
+  // What STEP may not hand on is not here, and the card says so. A number with no entry of its own gets none.
+  const stepWhole = (list) => {
+    const tags = once(list.map((x) => String(x || "").split("\\")[0].replace(/[{}+ ]/gu, "")).filter((x) => /^H\d{4}/u.test(x))), box = el("div", "step-entry"); box.dataset.entry = "asked";
+    Promise.all(tags.map((x) => getFile(`../../step-entries-v1/${pad3(Math.floor(Number(x.slice(1, 5)) / 50))}.json.gz`).then((F) => [x, F.tags[x]]))).then((all) => {
+      const left = new Set(), have = all.filter(([, e]) => e); if (have.length) box.append(el("p", "signs", "What the word can mean, in STEP's dictionary:"));
+      for (const [x, [word, say, gloss, meant]] of have) { const b = el("div", "sense", el("p", "defn", he(word), say ? ` ${say} \u00b7 ` : " ", el("b", "", gloss))); b.dataset.tag = x;
+        for (const m of meant) if (typeof m === "string") b.append(el("p", "defn", ...heRuns(m))); else left.add(m);
+        box.append(b); }
+      if (left.has(1)) box.append(el("p", "signs", "STEP's longer definition rests on Online Bible's, and is left out."));
+      if (left.has(2)) box.append(el("p", "signs", "Another part of STEP's entry is not in its published names file, and is left out."));
+    }).catch((err) => fault(err.message)).then(() => { box.dataset.entry = "here"; });
+    return box;
+  };
   /** What each source says at this very word: one row a source, in a fixed order; a source with no answer is not drawn. */
   const drawHere = (f, body) => {
     const t = f.t;
     if (t && t.p) {
       const row = el("div", "row", srcHead("step"));
       row.append(partsLine(t.p.map((p) => el("span", "", he(p[3]), " ", p[0] === null ? el("span", "gap", "(no English given)") : rd(p[0].trim())))));
-      body.append(row);
+      row.append(stepWhole(t.p.map((p) => p[1]))); body.append(row);
     } else if (t && t.other) {
       const row = el("div", "row", srcHead("step", "another word stands here in its text"));
       if (f.o) row.append(partsLine([el("span", "", he(f.o[3]), " ", rd(f.o[0]))])); else row.append(partsLine(t.other.map((p) => el("span", "", he(p[0]), " ", p[1] === null ? "" : rd(p[1].trim())))), f.o ? "" : el("p", "sub", "Its reading is not laid on this word."));
-      body.append(row);
+      if (f.o && f.o[1]) row.append(stepWhole([f.o[1]])); body.append(row);
     }
     const m = f.m || f.mo;
     if (m) {
@@ -923,7 +939,7 @@ export const placeCardOf = (host) => {
     const link = (href, text) => { const a = el("a", "", text || href.replace(/^https?:\/\//, "")); a.href = href; a.rel = "noopener"; return a; };
     const p = (...kids) => el("p", "", ...kids);
     return [
-      p(el("b", "", "STEP Bible. "), `The English under each word, the division of a word into its parts, the number on each part and the brief lexicon are ${STEP_CREDIT.words} (CC BY 4.0). Source: `, link(STEP_CREDIT.href, STEP_CREDIT.text), `. Revision ${rev("step_tahot")}.`),
+      p(el("b", "", "STEP Bible. "), `The English under each word, the division of a word into its parts, the number on each part, the brief lexicon and STEP's entry for the word are ${STEP_CREDIT.words} (CC BY 4.0). Source: `, link(STEP_CREDIT.href, STEP_CREDIT.text), `. Revision ${rev("step_tahot")}.`),
       p(el("b", "", `${SRC.macula[0]}. `), "MACULA Hebrew Linguistic Datasets, available at ", link("https://github.com/Clear-Bible/macula-hebrew/"), ` (CC BY 4.0). Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics (CC BY 4.0). Revision ${rev("macula_hebrew")}.`),
       p(el("b", "", "UBS Dictionary of Biblical Hebrew. "), "© United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2023 United Bible Societies. Licensed under ", link("http://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ". Shown here in part: each sense with its glosses, definition and fields, and the count of the verses it cites in place of the list. ", link("https://github.com/ubsicap/ubs-open-license"), `, ${rev("ubs_sdbh_hebrew_v0_9_2")}.`),
       p(el("b", "", "Strong's dictionary, Brown-Driver-Briggs and the Lexical Index, the Open Scriptures files. "), "From the Open Scriptures Hebrew Bible Project's Hebrew Lexicon (CC BY 4.0); Strong's dictionary (1890) and Brown, Driver and Briggs (1906) are in the public domain. ", link("https://github.com/openscriptures/HebrewLexicon"), `, revision ${rev("openscriptures_strongs")}. Where that file of Strong's has lost a sign, the sign named is the one the Hebrew Wikisource edition of Strong's writes (CC BY-SA 4.0).`),

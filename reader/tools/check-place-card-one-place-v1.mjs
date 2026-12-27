@@ -194,9 +194,9 @@ const bytesAsked = new Map();
 const fetchFromDisk = async (url) => {
   const rel = String(url).startsWith(DATA_AT) ? String(url).slice(DATA_AT.length) : null;
   // (the files the card asks from outside its own folder: the record of the books' numbers, for a verse UBS cites; the
-  // lines of each entry's abbreviations, and UBS's legend, for a work it names by letters)
+  // lines of each entry's abbreviations, and UBS's legend, for a work it names by letters; and STEP's entry of a number)
   const path = rel === null ? null : join(PAGE_FILES, rel);
-  const OUTSIDE = /^\.\.\/(?:book-codes-v1\.json|\.\.\/(?:legend-keys-v1\/(?:bdb|strongs|o\/[a-z]+|u\/\d{3})\.json|legends\/ubs_sdbh_hebrew_v0_9_2\.json))$/u;
+  const OUTSIDE = /^\.\.\/(?:book-codes-v1\.json|\.\.\/(?:step-entries-v1\/\d{3}\.json\.gz|legend-keys-v1\/(?:bdb|strongs|o\/[a-z]+|u\/\d{3})\.json|legends\/ubs_sdbh_hebrew_v0_9_2\.json))$/u;
   if (!path || (rel.includes("..") && !OUTSIDE.test(rel)) || !existsSync(path)) return new Response("not here", { status: 404 });
   bytesAsked.set(rel, (bytesAsked.get(rel) || 0) + 1);
   return new Response(readFileSync(path), { status: 200 });

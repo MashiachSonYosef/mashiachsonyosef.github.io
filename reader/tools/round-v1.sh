@@ -231,6 +231,7 @@ if has zones; then
   # theirs (tools/step-verse-v1.mjs). The page is held to it off the screen (tools/check-step-verse-v1.mjs)
   if [ -n "$TAHOT" ] && [ -n "$MACULA" ]; then
     node tools/chain-sources-v1.mjs --tahot "$TAHOT" || exit 1   # what hangs under each source, first: the meta-chain names it by its fingerprint
+    if [ -n "$STEP_READER" ]; then node tools/step-entries-v1.mjs --rows "$STEP_READER/.." || exit 1; fi   # STEP's entries, whole, for the card
     node tools/step-verse-v1.mjs --tahot "$TAHOT" --macula "$MACULA" --stamp "$STAMP" > "$WORK/step-verse.log" 2>&1 || { echo "round-v1: the served subchain was not made" >&2; tail -3 "$WORK/step-verse.log" >&2; exit 1; }
     tail -1 "$WORK/step-verse.log" | sed 's/^/   /'
     node tools/chain-hebrew-v1.mjs | tail -1 || exit 1   # the chain, and the places of each serving English on it

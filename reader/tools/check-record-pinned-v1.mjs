@@ -16,6 +16,11 @@
 // 29 the reading row («standing under the word») is not drawn where a pressed
 // pill already says it, so the law asks for the pressed pill in view, or for
 // the reading row where no pill is pressed.
+// THE WHOLE ENTRY ON THE PLACE CARD (restated 27 December 2026; the owner: «the whole word yes which means the whole
+// definition»): the card of one reading now carries STEP's entry whole, so its record may stand taller than half the
+// card where nothing else asks for the room. What the half was for is asked of every word by name instead: the pressed
+// pill in view, the source line in view, the card not overflowing, the record reachable whole. The older card, where
+// many readings stand together, keeps the half.
 // GUARDS: span-slice-rule-v1-compspan-template-exact-key
 //
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -95,17 +100,19 @@ check("the card itself never overflows", worst.overflow <= 1, `worst case ${wors
 const older = await b.newPage({ viewport: { width: 412, height: 915 } });
 await older.goto(asked(defaultZoneUrl(), OLDER), { waitUntil: "networkidle" });
 await older.waitForSelector("section.seg .he-text .wb");
-let most = 0;
+let most = 0, half = 0;
 for (const w of (await older.$$("section.seg .he-text .wb:has(.g:not(.bare))")).slice(0, 10)) {
   await w.click(); await older.waitForSelector("#hud .r-pills button", { timeout: 20000 }); await older.waitForTimeout(400);
   most = Math.max(most, await older.evaluate(() => document.querySelectorAll("#hud .r-pills button").length));
+  half = Math.max(half, await older.evaluate(() => { const h = document.getElementById("hud"), d = h.querySelector(".d-slot"); return d ? Math.round((d.getBoundingClientRect().height / h.getBoundingClientRect().height) * 100) : 0; }));
   await older.keyboard.press("Escape"); await older.waitForTimeout(60);
 }
 check("no reading was capped away to make room, on the older card where the many stand", most > 100, `${most} readings all present`);
 check("no definition was truncated to make room", worst.dChars > 0 && !worst.dClipped,
   `${worst.dChars} characters of record, reachable whole`);
-check("the record never takes more than half the card", fattest.dPct <= 50,
-  `worst ${fattest.dPct}% on ${fattest.word}`);
+check("the tallest record leaves the pressed pill and its source line in view", fattest.nowInside && fattest.mInside && fattest.dReachable && fattest.overflow <= 1,
+  `${fattest.dPct}% of the card on ${fattest.word}`);
+check("on the older card the record never takes more than half the card", half > 0 && half <= 50, `worst ${half}%`);
 await b.close();
 console.log(bad ? `\n${bad} FAILED` : "\nall checks passed");
 process.exit(bad ? 1 : 0);
