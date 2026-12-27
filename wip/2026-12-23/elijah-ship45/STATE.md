@@ -290,3 +290,7 @@ Store files read only by v63/ls.py (R2). NEXT: per dictionary, what its own read
 27 Dec: «so meta chain, infinite subchains for dictionarys byte match proven to the chains we make for their material reversed (and regular too we have a regular reader order too…) and then audio chain matched to the meta chain as a piecemeal but exactly as smooth as it is now» «save it»: in s62 CLAUDE.md. Sent the owner Psalm 23 in pieces (7 of 12 new).
 
 27 Dec 04:3x: the owner: «lmk when to start moses you shouldnt be doing the download work»: downloads are MOSES'S. Written: v45/FOR-MOSES-2026-12-27-steps-reader-as-a-chain.md (STEP's offline program, THOT + English vocabulary, all 39 books, a row a piece; then a list of which others have readers). Told the owner to start him now.
+
+THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>-<subject>.md, and give the owner its GitHub link (they asked, 27 Dec: «you dont remember your normal upload spot?»).
+
+27 Dec 04:35: the owner on the English order: «you mean done by hand. i wouldnt bother pushing all that»: s62 (Ship 61) is HELD, not pushed, until Moses's STEP reader chain is matched. Her new recording goes on locally and is NOT published before that either. Ship 60 (the playlist on one screen) still ships when suite63 passes.
