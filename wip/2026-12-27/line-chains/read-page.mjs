@@ -5,7 +5,7 @@ const { linesOnPage } = await import(T + "resting-lines-v1.mjs"), { launchOption
 const srv = await serveTree(tree), b = await (await loadPlaywright()).chromium.launch(launchOptions());
 const read = () => { const en = document.body.classList.contains("en"), R = [];
   for (const s of document.querySelectorAll("section.seg")) { if (!s.__sec) continue;
-    R.push([String(s.__sec.label), [...s.querySelectorAll(".he-text .wb:not(.mark)")].map((x) => { const g = x.querySelector(":scope > .g"), h = x.querySelector(":scope > .w"), q = x.getBoundingClientRect(); let p = [];
+    R.push([String(s.__sec.label), [...s.querySelectorAll(".he-text .wb:not(.mark)")].map((x) => { const J = x.closest(".wjoin"), g = J ? (J.querySelector(".wb:not(.mark)") === x ? J.querySelector(":scope > .g") : null) : x.querySelector(":scope > .g"), h = x.querySelector(":scope > .w"), q = x.getBoundingClientRect(); let p = [];
       if (g) { const pcs = [...g.querySelectorAll(":scope > .g-pcs > .g-pc")];
         if (pcs.length) p = pcs.map((e) => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() })).filter((e) => e.t).sort((a, z) => Math.abs(a.r.top - z.r.top) > 6 ? a.r.top - z.r.top : en ? a.r.left - z.r.left : z.r.right - a.r.right).map((e) => e.t);
         else { const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((y) => y.remove()); p = c.textContent.split(" + ").map((t) => t.trim()).filter(Boolean); } }
