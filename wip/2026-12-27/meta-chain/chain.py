@@ -3,6 +3,7 @@
 import argparse, hashlib, json, os, re, sys
 from collections import Counter
 
+for stream in (sys.stdout, sys.stderr): stream.reconfigure(encoding="utf-8", errors="replace")   # a Windows console too
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def rows(path):
@@ -30,7 +31,7 @@ def make(o):
     print(f"{o.source}, {o.way}: {len(r)} addresses, {sum(map(len, r.values()))} links")
 
 def match(o):
-    T, O = (json.load(open(f)) for f in (o.theirs, o.ours)); t, u = T["chain"], O["chain"]; C = Counter(); show = {}
+    T, O = (json.load(open(f, encoding="utf-8")) for f in (o.theirs, o.ours)); t, u = T["chain"], O["chain"]; C = Counter(); show = {}
     for a in [*t, *(x for x in u if x not in t)]:
         x, y = t.get(a), u.get(a)
         if x and o.reverse: x = x[::-1]
@@ -43,14 +44,21 @@ def match(o):
     if order != [a for a in u if a in t]: C["spine"] += 1; print("  the addresses themselves stand in another order")
     sys.exit(0 if set(k for k in C if C[k]) == {"the same"} else 1)
 
+def whose(path, addresses):
+    """who each address came from: the file's own credits where it was filled before, else the file itself"""
+    c = path + ".credits"
+    known = dict(l.split("\t", 1) for l in open(c, encoding="utf-8").read().split("\n") if l) if os.path.exists(c) else {}
+    if known and set(known) != set(addresses): sys.exit(f"{c} is not the credits of {path}")
+    return known or {k: path for k in addresses}
+
 def fill(o):
-    (_, a), (_, b) = rows(o.first), rows(o.second); n = 0; order = list(a)
+    (_, a), (_, b) = rows(o.first), rows(o.second); n = 0; order = list(a); ca, cb = whose(o.first, a), whose(o.second, b)
     for i, k in enumerate(b):                       # an address only the second has goes after the one before it there
         if k not in a: prev = [x for x in list(b)[:i] if x in order]; order.insert(order.index(prev[-1]) + 1 if prev else 0, k); n += 1
     with open(o.out, "wb") as f, open(o.out + ".credits", "w", encoding="utf-8", newline="\n") as g:
         for k in order:
             for i, t in enumerate(a.get(k) or b[k], 1): f.write(b"\t".join([k.encode(), str(i).encode(), t]) + b"\n")
-            g.write(f"{k}\t{o.first if k in a else o.second}\n")
+            g.write(f"{k}\t{ca[k] if k in a else cb[k]}\n")
     print(f"{len(order)} addresses, {n} of them whole from the second")
 
 def lines():
