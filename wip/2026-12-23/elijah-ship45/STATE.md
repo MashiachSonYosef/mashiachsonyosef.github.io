@@ -312,3 +312,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec: the owner: reversing is mechanical «like using an excel function»; only one source is recorded, «the audio chain can expand to recording everything»; «could record versions of documents as years go on». All in kit/meta-chain-kit.zip (final), wip/2026-12-27/THE-IDEA.md, s62 CLAUDE.md.
 
 27 Dec: the owner: «because a fork keeps one version live»; «i've studied permanence let's apply it»; «think of it leike a SHA256 chain with forkign and all is the point really». In the kit (chain.py live/check), s62 CLAUDE.md, and the whole kit at notes branch wip/2026-12-27/meta-chain-kit/.
+
+27 Dec: the owner: «the only thing we don't need is confirmations because its a confirmation fo 1» «or you could add it as that» «no not mine»: ONE CONFIRMATION = THE MATCH ITSELF, no person's.
