@@ -634,18 +634,21 @@ the corpus lane has not sealed.
 
 Recorded 2026-08-15. Component layer and the deep catalog added 2026-08-16.
 
-## The served line, 27 December 2026 (step-reader-rule-v1)
+## The served line, 27 December 2026 (step-verse-rule-v1)
 
-The line under a word of the thirty-nine books is the short English STEP's own reader shows there, one English to a Hebrew word, piece by piece at STEP's own address.
+The line under a word of the thirty-nine books is STEP's one English for that word in that verse: 305,431 words, one reading each.
 
-- **Two matches.** `tools/step-reader-v1.mjs` makes the subchain from the original rows and `--verify` holds it to them. `tools/check-step-reader-v1.mjs` reads the page off the screen and holds it to the subchain: straight in the Hebrew reader, turned round in the English reader.
-- **The originals** stay on the corpus lane's store (relay v255), which this lane reads and cannot write. The tree holds the addresses and the SHA-256 of each piece, `chain/step-reader-1/`.
-- **A gap** is on the list `chain/step-reader-1/gaps.tsv` with its reason. The word keeps STEP's English in the verse, under that source's name.
-- **The meta-chain**, `chain/meta-chain.json`, decides what shows, and only what is matched shows. Each subchain is tagged `serving` or `retired`. The old main chain is there whole, retired, held by the hash of its last commit: a part taken from it is matched to its own original first.
+- **The meta-chain**, `chain/meta-chain.json`, decides what shows, and only what is matched shows. Each subchain is tagged `serving`, `waiting`, `semi-retired` or `retired`, and carries what is known of its source's signs (`known`). A sign means what its own source uses it for: nothing learned of one source is laid on another.
+- **Serving:** `chain/step-verse-1` (305,430 words) and `chain/macula-1` (II Samuel 7:22, the one word STEP's text does not have).
+- **Waiting:** `chain/step-reader-1`, `-2` and `-3`, the short English of STEP's reader, cut at STEP's slash. It was served for an hour on 27 December with «in/on/with» as one reading. It is three.
+- **How a reading falls.** Each reading falls to the lowest empty subchain at its own word in its own verse, in its source's own order. No subchain holds two readings of one word. Two places are the same word only where the source says so, never because their letters match.
+- **Shut by default.** One reading to a word, or none. What does not qualify leaves the place empty and is named, and nothing fills it to hide it. A slash still standing in the English is refused.
+- **Semi-retired:** the old main chain, whole, held by the hash of its last commit, to be scraped for parts. A part taken from it is matched to its own original first.
+- **Two matches.** `tools/step-verse-v1.mjs` makes the served subchain from STEP's own files, and `--verify` holds it to them. `tools/check-step-verse-v1.mjs` reads the page off the screen and holds it to the subchain: straight in the Hebrew reader, turned round in the English reader. A match proves the bytes. It cannot see a reading cut in the wrong place.
 - **One pill.** The card offers the served reading alone (`SERVES` in `zone.html`). The other sources' files stand as they were, and `?dictionaries=on` shows them.
-- **The voices** still read STEP's English in the verse (`pgv` on a word), as they were recorded, and the players show what they say.
-- **A slash STEP writes** («in/on/with») is its own byte and never a cut between two pieces (`JOINT`, `jointed`).
-- **Taken out:** the table that showed «[the]» where STEP's reader shows «[Obj.]», its switch «licensed pills only», and the hop that stood «my» or «his» before its thing.
+- **The voices** read this same English, and the players show the page's own line.
+- **Taken out:** the table that showed «[the]» at the object marker, its switch «licensed pills only», and the hop that stood «my» or «his» before its thing.
+- **The gate.** `tools/ship-gate-v1.sh` runs both matches on the commit about to go out.
 
 ## Why this exists
 

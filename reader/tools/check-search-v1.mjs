@@ -76,6 +76,7 @@
 // Usage: node tools/check-search-v1.mjs [url]
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
+import { allSources } from "./all-sources-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
 import { factsOf } from "./gloss-store-v1.mjs";
@@ -389,7 +390,7 @@ const loadModel = async (DATA) => {
 // ---------------------------------------------------------------------------
 // THE PAGE
 const pw = await loadPlaywright();
-const browser = await pw.chromium.launch(launchOptions());
+const browser = allSources(await pw.chromium.launch(launchOptions()));
 const VIEW = { viewport: { width: 412, height: 915 } };
 const fresh = () => { try { if (!sessionStorage.getItem("fresh")) { localStorage.clear(); sessionStorage.setItem("fresh", "1"); } } catch { /* fresh reader */ } };
 const ctxA = await browser.newContext(VIEW);

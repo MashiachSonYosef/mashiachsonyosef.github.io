@@ -410,8 +410,8 @@ const placesOf = (zone) => {
       n += 1;
       const mark = !!(w && w.mark);
       out.push({ n, i, e, mark, label: mark ? null : `${sec.label}:${++k}`, k: mark ? 0 : k, kq: !!(w && w.kq), kqSeveral: !!(w && w.kq && Number(w.kq.words_read) > 1), pgA: !mark && pgAnswers(w),
-        // a word that carries the pieces of STEP's reader (pgv beside pg): its line is theirs, whatever STEP's aligned translation reads there (step-reader-rule-v1)
-        served: !mark && Array.isArray(w.pgv),
+        // a word whose line the last step gives (pgn, tools/step-verse-v1.mjs): its line is that one, whatever the index stands there (step-verse-rule-v1)
+        served: !mark && !!w.pgn,
         // whose the place's pieces are, by the lattice's witness on each (tahot, macula)
         pgS: mark || !Array.isArray(w.pg) ? [] : [...new Set(w.pg.map((x) => x && x.s).filter(Boolean))],
         // whether the place's reading, as its pieces print it, ends with a hyphen: it goes on in the next word, a
@@ -953,7 +953,7 @@ const stepPrints = (rec, p, words) => {
 const FILLS = new Map();   // book -> Map(n -> { src, text, m }): the second's fills at rest, every source on
 const STEP_WORDS = new Map();   // book -> Map(n -> STEP's words): the places STEP's own words fill where today's line is bare
 const STANDS_IX = new Map();    // book -> Map(n -> STEP's words): the places where STEP's own reading stands (the index's [n, words, 1])
-/** The same on the page as it is served: a word that carries the pieces of STEP's reader (served) reads them, whatever the index stands there (step-reader-rule-v1). */
+/** The same on the page as it is served: a word whose line the last step gives (served) reads it, whatever the index stands there (step-verse-rule-v1). */
 const STANDS_NOW = new Map();
 const standsNow = (b) => { if (!STANDS_NOW.has(b)) { const on = new Set(slim(b).places.filter((p) => p.served).map((p) => p.n)); STANDS_NOW.set(b, new Map([...(STANDS_IX.get(b) || new Map())].filter(([n]) => !on.has(n)))); } return STANDS_NOW.get(b); };
 // a record of the resting lines is judged here only where it was read with the index being checked (its read_off.files
@@ -1040,7 +1040,7 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
       judgedBooks.push(b);
       for (const [n, words] of stands) {
         const p = slim(b).places[n - 1];
-        if (p && p.served) { servedHere += 1; continue; }   // check-step-reader-v1 judges it
+        if (p && p.served) { servedHere += 1; continue; }   // check-step-verse-v1 judges it
         judgedPlaces += 1;
         const u = p ? lineOver(rec, p) : null;
         if (!p || !u || u[1] !== 1 || u[3] !== MOF("step") || (u[2] !== drawnStep(words))) faults.push(`${b} ${p ? p.label : `n ${n}`}: the record draws ${u ? `${said(u[2], 30)} [${u[3]}]${u[1] !== 1 ? ` over ${u[1]} entries` : ""}` : "no line"}, and STEP's reading stands here: ${said(drawnStep(words), 30)} [${MOF("step")}]`);

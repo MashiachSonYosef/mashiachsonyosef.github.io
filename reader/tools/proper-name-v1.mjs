@@ -61,7 +61,7 @@
 // lifted, a lattice or witnessed order chosen — each moves the line by its
 // own baked column or leader, and the card's sort yields with it
 // (zone.html sortPool, nameLead). The page never chooses; it reads.
-import { versePieces } from "./step-reader-lib-v1.mjs";
+import { versePieces } from "./step-lines-lib-v1.mjs";
 import { gradeRow } from "./pointing-grade-v1.mjs";
 
 export const PROPER_NAME_RULE_ID = "proper-name-rule-v1-a-name-leads-with-the-name-when-the-witness-reading-the-place-and-the-entry-it-belongs-to-name-it-alike";

@@ -12,7 +12,7 @@
 //       Aramaic's, else STEP's for the Aramaic word its brief lexicon spells so where that word has as many places as the
 //       letters have in Hebrew, else STEP's Hebrew one; in a Hebrew work STEP's Hebrew one; and a key with such a reading leads with it
 // Run: node tools/check-language-leads-v1.mjs [--zones <dir>]
-import { verseParts } from "./step-reader-lib-v1.mjs";
+import { verseParts } from "./step-lines-lib-v1.mjs";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";

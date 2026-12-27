@@ -248,7 +248,7 @@ else {
   const k = await open(verb, "keep");
   check("G3  under \"keep\" the same card withholds nothing for the stem, and nothing for the pointing", !k.error && k.stem === 0 && k.withheld === 0 && k.unpointed === 0, k.error || `stem ${k.stem} · pointing ${k.withheld} · not pointed ${k.unpointed} · ${k.pills} readings`);
 }
-if (!unattested) console.log("  --  G4  not judged: every word of the served zones has a place of its own (STEP's reader is laid on the last of them, step-reader-rule-v1)");
+if (!unattested) console.log("  --  G4  not judged: every word of the served zones has a place of its own (step-verse-rule-v1)");
 else {
   const u = await open(unattested);
   check("G4  a word no record points as the text does withholds nothing for the pointing, holds back nothing as not pointed, and has readings", !u.error && u.withheld === 0 && u.unpointed === 0 && u.pills > 0,

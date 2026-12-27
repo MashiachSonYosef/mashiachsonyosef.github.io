@@ -506,7 +506,7 @@ try {
     }
   }
   // U5: the halves under each source
-  if (!halvesWork) console.log("  --  U5  not judged: the served line has no reading across two words that MACULA and UBS each read in part (STEP's reader writes no hyphen between words, step-reader-rule-v1)");
+  if (!halvesWork) console.log("  --  U5  not judged: the served line has no reading across two words that MACULA and UBS each read in part ");
   else {
     const { b, part } = halvesWork;
     const faults = [], saw = [];

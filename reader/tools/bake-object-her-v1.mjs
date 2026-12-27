@@ -20,14 +20,12 @@ import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { startedAs } from "./main-guard-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
-import { voiceLine } from "./step-reader-lib-v1.mjs";
 import { STEP_BOOKS, STEP_COMMIT, STEP_FILES, STEP_REPOSITORY, lettersOf } from "./bake-transliteration-v1.mjs";
 
 export const OBJECT_HER_PATH = join("data", "object-her-v1.json");
 const REF = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\((\d+)\.(\d+)\))?#(\d+)=(\S+)$/u;
-/** Every line of a work the voice reads that has «her» after its first piece: [label, entry, how many entries it stands over, text]. */
-export const herLines = (work) => { const read = (p) => JSON.parse(gunzipSync(readFileSync(p)).toString("utf8")), r = read(join("data", "resting-lines", `${work}.json.gz`)), words = new Map(read(join("data", "zones", `${work}.bin`)).sections.map((s) => [String(s.label), s.words]));
-  return r.sections.flatMap(([l, ls]) => ls.map((x) => [String(l), x[0], Number.isInteger(x[1]) ? x[1] : 1, String(voiceLine((words.get(String(l)) || [])[x[0]], x[2]))]).filter((x) => x[3].split(" + ").slice(1).some((p) => p.trim().toLowerCase() === "her"))); };
+/** Every line of a work at rest that has «her» after its first piece: [label, entry, how many entries it stands over, text]. */
+export const herLines = (work) => { const r = JSON.parse(gunzipSync(readFileSync(join("data", "resting-lines", `${work}.json.gz`))).toString("utf8")); return r.sections.flatMap(([l, ls]) => ls.filter((x) => String(x[2]).split(" + ").slice(1).some((p) => p.trim().toLowerCase() === "her")).map((x) => [String(l), x[0], Number.isInteger(x[1]) ? x[1] : 1, x[2]])); };
 /** STEP's grammar of a word with a suffix: is what stands before the suffix something an owner has? */
 export const isObject = (grammar, text) => { const a = grammar.slice(1).split("/"), at = a.reduce((n, x, i) => (x.startsWith("S") ? i : n), -1), c = at > 0 ? a[at - 1] : ""; if (!c) return false;
   return /^[RT]/u.test(c) || c.startsWith("Ac") || (c.startsWith("V") && (!/^V.[rs]/u.test(c) || /\[[^\]]*(?:who|am)\]/u.test(text))); };

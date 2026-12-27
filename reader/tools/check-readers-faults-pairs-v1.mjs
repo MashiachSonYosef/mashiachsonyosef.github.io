@@ -33,7 +33,7 @@ const BASE = String(arg("base", SERVED)).replace(/\/+$/u, "");
 const ONLY = arg("only", "") ? new Set(arg("only", "").split(",")) : null;
 const LONG = Number(process.env.CHECK_WAIT || 180000);                    // other browsers may be working beside this one
 const REPAINT_CHIP = "openscriptures_bdb_1906";
-const STEP_CHIP = "stepbible_tbesh_gloss";   // the served line's source (step-reader-rule-v1)
+const STEP_CHIP = "stepbible_tahot_aligned_translation";
 const STRONGS_FORMS_CHIP = "wikisource_strongs_explicit_forms";
 // Hebrew letters in what is printed are masked; the class is built from code points, never typed
 const HEBREW = new RegExp(`[${String.fromCharCode(0x590)}-${String.fromCharCode(0x5ff)}]+`, "gu");

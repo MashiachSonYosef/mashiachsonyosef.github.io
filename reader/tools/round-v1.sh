@@ -142,10 +142,10 @@ mkdir -p "$WORK"
 served() { node --input-type=module -e 'import { zonesServed } from "./tools/zones-on-disk-v1.mjs"; console.log(zonesServed().join("\n"));'; }
 
 if has zones; then
-  # the books as the tools below left them: the served line is lifted off first and laid again last (tools/step-reader-v1.mjs)
+  # the books as the tools below left them: the two words of the last step are lifted off first and laid again last (tools/step-verse-v1.mjs)
   if [ -f ../chain/meta-chain.json ]; then
-    [ -n "$STEP_READER" ] && [ -n "$TAHOT" ] && [ -n "$MACULA" ] || { echo "round-v1: --steps zones needs --step-reader, --tahot and --macula: the served line could not be laid again" >&2; exit 2; }
-    node tools/step-reader-v1.mjs --lift > /dev/null || { echo "round-v1: the served line was not lifted" >&2; exit 1; }
+    [ -n "$TAHOT" ] && [ -n "$MACULA" ] || { echo "round-v1: --steps zones needs --tahot and --macula: the served line could not be laid again" >&2; exit 2; }
+    node tools/step-verse-v1.mjs --lift > /dev/null || { echo "round-v1: the served line was not lifted" >&2; exit 1; }
   fi
   echo "── zones · where our text spells a word otherwise, STEP's own words for the place ─"
   # first: the line read again reads a name's lead off the place's pieces, and
@@ -226,17 +226,15 @@ if has zones; then
     || { echo "round-v1: the read words were not laid" >&2; grep -E "^FAIL" "$WORK/read-words.log" >&2 || true; tail -2 "$WORK/read-words.log" >&2; exit 1; }
   grep -E "^  (tags|pieces):" "$WORK/read-words.log" | sed 's/^  /   /' || true
 
-  echo "── zones · the line under each word, as STEP's reader shows it ─────────"
-  # last of the zones' steps: every tool above reads or lays STEP's English in the verse (the aligned translation), which
-  # stays beside the served line on every word (pgv). With the reader's rows and STEP's files given, the first match is made
-  # again and the line laid; without them the line the tree holds stands, and a step above that moved a word's pieces would
-  # show in the second match (tools/check-step-reader-v1.mjs)
-  if [ -n "$STEP_READER" ] && [ -n "$TAHOT" ] && [ -n "$MACULA" ]; then
-    node tools/step-reader-v1.mjs --rows "$STEP_READER" --tahot "$TAHOT" --macula "$MACULA" --stamp "$STAMP" > "$WORK/step-reader.log" 2>&1 \
-      || { echo "round-v1: STEP's reader was not laid" >&2; tail -3 "$WORK/step-reader.log" >&2; exit 1; }
-    grep -E '^\{' "$WORK/step-reader.log" | sed 's/^/   /' || true
+  echo "── zones · the one English of each word, and the chain that says it ─────"
+  # last of the zones' steps: the subchain that is served is made from STEP's own files, and the two words no tool above gives a line get
+  # theirs (tools/step-verse-v1.mjs). The page is held to it off the screen (tools/check-step-verse-v1.mjs)
+  if [ -n "$TAHOT" ] && [ -n "$MACULA" ]; then
+    node tools/step-verse-v1.mjs --tahot "$TAHOT" --macula "$MACULA" --stamp "$STAMP" > "$WORK/step-verse.log" 2>&1 || { echo "round-v1: the served subchain was not made" >&2; tail -3 "$WORK/step-verse.log" >&2; exit 1; }
+    tail -1 "$WORK/step-verse.log" | sed 's/^/   /'
+    if [ -n "$STEP_READER" ]; then node tools/step-reader-v1.mjs --rows "$STEP_READER" --tahot "$TAHOT" > "$WORK/step-reader.log" 2>&1 || { echo "round-v1: the subchain of STEP's reader was not made" >&2; tail -3 "$WORK/step-reader.log" >&2; exit 1; }; fi
   else
-    echo "   no --step-reader (with --tahot and --macula) given: the line of STEP's reader stands as the tree holds it"
+    echo "   no --tahot and --macula given: the chain stands as the tree holds it"
   fi
 fi
 
