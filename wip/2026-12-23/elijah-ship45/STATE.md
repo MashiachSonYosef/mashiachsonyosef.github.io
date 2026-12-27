@@ -308,3 +308,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec 04:52: MY JOB, the owner's words: «your job will be make the meta chain and subchains including our subchains, audio subchains, and their subchains». Moses downloads; I chain and match.
 
 27 Dec: the owner: «the point of the meta chain positioning is exactly the scenario 1 where there are less than 100% of the words coveraged, in which case the subchain automaticlaly substitutes for another subchain» (s62 CLAUDE.md). The one MACULA word in our lines: II Samuel 7:22 'God' (M3); the 787 M4 lines are STEP's too (my 788 was wrong; told the owner). The kit is final: v62../kit/meta-chain-kit.zip, do not touch.
+
+27 Dec: the owner: reversing is mechanical «like using an excel function»; only one source is recorded, «the audio chain can expand to recording everything»; «could record versions of documents as years go on». All in kit/meta-chain-kit.zip (final), wip/2026-12-27/THE-IDEA.md, s62 CLAUDE.md.
