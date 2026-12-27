@@ -51,7 +51,7 @@
 // found about where those bytes stand, dated, and it is carried forward
 // untouched, as `base` is.
 //
-// Run: node tools/emit-zone-store-v1.mjs [--base <https url>|none]
+// Run: node tools/emit-zone-store-v1.mjs [--base <https url>|none] [--meta-chain <file>]
 import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
@@ -72,6 +72,7 @@ const priorHeld = existsSync(HELD) ? (JSON.parse(readFileSync(HELD, "utf8")).pin
 // moves the shelf; `--base none` brings it back beside the door; no flag
 // carries the standing ruling forward. Anything that is not an https host
 // is refused here rather than written and refused by the check later.
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 const baseArg = (() => {
   const i = process.argv.indexOf("--base");
   if (i < 0) return undefined;
@@ -122,6 +123,8 @@ const record = {
   rule: RULE,
   note: "pins are the bins the door publishes, read off the disk at emit time; the site serves its own proofs and names no repository. base names the host those bins serve from; null means beside the door. Moving the shelf is the owner's ruling, made here and nowhere else. held_off_the_door counts the bins of the shelf the door does not publish and names the record that keeps their seals.",
   base: baseArg === undefined ? (prior.base ?? null) : baseArg,
+  // what the page offers at a word, in order: the sources of the subchains the meta-chain tags serving, each once (chain/meta-chain.json). The page keeps no order of its own
+  serves: [...new Set(JSON.parse(readFileSync(arg("meta-chain", "../chain/meta-chain.json"), "utf8")).order.filter((c) => c.status === "serving").map((c) => c.source))],
 };
 if (heldNames.length) {
   const heldBody = JSON.stringify({

@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ $# = 2 ] || { echo "ship-gate-v1: it needs the originals, both folders; without them nothing is said to match" >&2; exit 2; }
 [ -z "$(git status --porcelain)" ] || { echo "ship-gate-v1: the tree is not the commit; nothing is judged" >&2; exit 2; }
-node tools/step-verse-v1.mjs --tahot "$2" --verify && node tools/step-reader-v1.mjs --rows "$1" --tahot "$2" --verify || { echo "NOT SERVED: the subchain does not match the original" >&2; exit 1; }
+node tools/check-meta-chain-v1.mjs --tahot "$2" && node tools/step-verse-v1.mjs --tahot "$2" --verify && node tools/step-reader-v1.mjs --rows "$1" --tahot "$2" --verify || { echo "NOT SERVED: the subchain does not match the original" >&2; exit 1; }
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; P=()
 for i in 1 2 3 4; do node tools/check-step-verse-v1.mjs --part "$i/4" > "$W/$i" 2>&1 & P+=($!); done
 bad=0; for i in 1 2 3 4; do wait "${P[$((i-1))]}" || bad=1; done

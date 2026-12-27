@@ -73,7 +73,7 @@ check("F1 a built chapter page's load fetches no shelf pin record, no overlay co
 const metas = await p.evaluate(() => ({ pins: document.querySelector('meta[name="reader-zone-pins"]')?.content || "", counts: document.querySelector('meta[name="reader-overlay-counts"]')?.content || "", shas: window.__binShas || null }));
 const own = metas.pins ? JSON.parse(metas.pins) : null;
 const wantPins = Object.fromEntries(Object.entries(RECORD.pins || {}).filter(([n]) => n === `${BOOK}.bin` || n.startsWith(`${BOOK}.`)));
-const pinsEqual = !!own && JSON.stringify(own.pins) === JSON.stringify(wantPins) && (own.base === undefined ? null : own.base) === (RECORD.base === undefined ? null : RECORD.base);
+const pinsEqual = !!own && JSON.stringify(own.pins) === JSON.stringify(wantPins) && (own.base === undefined ? null : own.base) === (RECORD.base === undefined ? null : RECORD.base) && JSON.stringify(own.serves) === JSON.stringify(RECORD.serves);
 const wantCounts = COUNTS && COUNTS.books ? COUNTS.books[BOOK] || null : null;
 const countsEqual = wantCounts ? metas.counts === JSON.stringify(wantCounts) : metas.counts === "";
 check("F2 the page's own pins are the record's for this book's bins, and its overlay counts the record's for this book", pinsEqual && countsEqual,

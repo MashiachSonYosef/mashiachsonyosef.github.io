@@ -11140,7 +11140,9 @@
   // «its steps backend», «we pick one and serve it»). The card offers the one reading served at a word: STEP's English of that word in
   // that verse. Where STEP has none (II Samuel 7:22) MACULA answers under its own name. Every other source's files stand as they
   // are, and ?dictionaries=on shows them, for a check and for the next add.
-  const SERVES = QUERY.get("dictionaries") === "on" || window.__allSources === true ? null : ["step", "macula"];   // the meta-chain's order (chain/meta-chain.json)
+  // THE PAGE ASKS THE META-CHAIN: the order comes with the book's pins (ZSTORE.serves, from chain/meta-chain.json by tools/emit-store-manifest-v1.mjs), and the page keeps
+  // none of its own. Shut by default: told nothing, it offers nothing.
+  const SERVES = QUERY.get("dictionaries") === "on" || window.__allSources === true ? null : (ZSTORE && Array.isArray(ZSTORE.serves) ? ZSTORE.serves : []);
   const servedPills = (pills) => { if (!SERVES) return pills || []; const src = SERVES.find((s) => (pills || []).some((x) => x.src === s)); return src ? pills.filter((x) => x.src === src) : []; };
   const leadPills = (pills) => {
     const by = new Map();
