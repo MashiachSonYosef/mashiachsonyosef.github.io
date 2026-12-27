@@ -300,3 +300,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec: the owner: «my rules are rhe colors mostly and that things dont morph from the current look basically mostly structural» (s62 CLAUDE.md).
 
 27 Dec 04:42: the owner: «id just hold and bundle it»: HOLD EVERYTHING. No push to main, gh-pages or any recording repository until Moses's chain is matched. ONE BUNDLE from s62: the playlist on one screen + STEP's order + the audio chain and recorder + her recording + the pill toggle (shown to the owner first). suite63 may finish; do NOT run push-61.sh.
+
+27 Dec 04:45: the owner: «ok so whys it running»: STOPPED the recorder (restart: N=4 bash voice/splice2.sh, goes on where it stopped) and suite63. NOTHING RUNS until Moses's relay.
