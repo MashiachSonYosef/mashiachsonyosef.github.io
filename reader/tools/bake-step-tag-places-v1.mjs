@@ -44,6 +44,7 @@
 //   node tools/bake-step-tag-places-v1.mjs            write the index
 //   node tools/bake-step-tag-places-v1.mjs --verify   write nothing: fail where the index on disk is not what the
 //                                                     place answers on disk make
+import { verseParts } from "./step-reader-lib-v1.mjs";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { gunzipSync, gzipSync, constants } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -64,10 +65,10 @@ export const tagNumber = (tag) => { const x = /^H(\d{1,4})/u.exec(String(tag || 
 export const isPrefixTag = (tag) => /^H9\d{3}/u.test(String(tag || ""));
 export const shardOf = (tag) => { const n = tagNumber(tag); return n === null ? null : String(Math.floor(n / PER_SHARD)).padStart(3, "0"); };
 /** The parts of a form STEP marks as the root, prefix tags never among them: the form's main pieces. */
-export const mainTagsOf = (t) => [...new Set(((t && t.p) || []).filter((p) => Array.isArray(p) && p[2] === 1 && p[1] && !isPrefixTag(p[1])).map((p) => String(p[1])))];
+export const mainTagsOf = (t) => [...new Set((verseParts(t) || []).filter((p) => Array.isArray(p) && p[2] === 1 && p[1] && !isPrefixTag(p[1])).map((p) => String(p[1])))];
 /** STEP's English of a form at its place, as STEP writes it: its parts' English, each as STEP writes it, in order,
  *  joined by STEP's own slash («and/ you will cut down»); a part STEP gives no English for is left out. */
-export const englishOf = (t) => ((t && t.p) || []).filter((p) => Array.isArray(p) && typeof p[0] === "string").map((p) => p[0]).join("/");
+export const englishOf = (t) => (verseParts(t) || []).filter((p) => Array.isArray(p) && typeof p[0] === "string").map((p) => p[0]).join("/");
 
 /** Every word of the thirty-nine books with its main tags, from the place answers on disk. */
 export const bake = (readerDir) => {

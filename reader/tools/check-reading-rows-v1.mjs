@@ -22,6 +22,7 @@
 // rows is said, not failed. The word is the first of the first served page
 // whose card holds the most readings, never named here (check-scope-derived
 // S1). Usage: node tools/check-reading-rows-v1.mjs [url]
+import { allSources } from "./all-sources-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
 let bad = 0;
@@ -30,7 +31,7 @@ const URL = defaultZoneUrl(/^https?:/u.test(process.argv[2] || "") ? process.arg
 const VIEWPORTS = [[412, 915], [390, 750], [390, 664]];
 const LOOK = 40;
 const pw = await loadPlaywright();
-const b = await pw.chromium.launch(launchOptions());
+const b = allSources(await pw.chromium.launch(launchOptions()));
 const short = [], over = [], moved = [];
 let opened = 0, word = null, deep = 0;   // deep: cards whose readings run to three rows or more
 for (const [w, h] of VIEWPORTS) {

@@ -29,6 +29,7 @@
 //      a book the shelf does not hold is still said to be unpublished
 // 11b  a file whose first fetch failed is asked for again when next needed: the lattice, the source-suggested
 //      file, the map of pointers and the toggle ledger each arrive later in the same visit
+import { allSources } from "./all-sources-v1.mjs";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,7 +48,7 @@ const law = (id, sentence, ok, saw) => { console.log(`${ok ? "  ok" : "FAIL"}  $
 const want = (id) => !ONLY.length || ONLY.includes(id);
 const attempt = async (id, sentence, run) => { if (!want(id)) return; const t0 = Date.now(); try { await run(); } catch (e) { law(id, sentence, false, `the scenario could not be walked: ${String((e && e.message) || e).split("\n")[0].slice(0, 200)}`); } if (process.env.CHECK_TIMES) console.error(`      (law ${id}: ${Math.round((Date.now() - t0) / 1000)}s)`); };
 
-const browser = await chromium.launch(launchOptions());
+const browser = allSources(await chromium.launch(launchOptions()));
 const visit = async ({ kept = {}, touch = false } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, acceptDownloads: true });
   // the device's memory is emptied once, at the first load of the visit, and holds only what the scenario keeps

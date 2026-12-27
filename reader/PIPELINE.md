@@ -327,7 +327,9 @@
 > ends, so that a locked phone is never silent between them. The list is kept on the
 > device, and its order is written in the link that shares it (`/#listen=…`), so
 > nothing is stored elsewhere; a book's slug and a chapter's number in such a link
-> never change their meaning. `tools/check-listen-v1.mjs` holds it.
+> never change their meaning. On a phone the two lists take what height the screen has
+> left, so that all of it, from play to Save, stands on one screen (27 December 2026).
+> `tools/check-listen-v1.mjs` holds it.
 > A COMMENTARY'S WORD READS STEP FIRST, IN ITS WORK'S OWN LANGUAGE
 > (language-lead-rule-v1, 23 December 2026): `tools/bake-step-most-read-v1.mjs`,
 > in the round's zones step before the commentaries' lines are read again,
@@ -631,6 +633,19 @@ Nothing here edits a zone after it is written, and nothing reaches for text
 the corpus lane has not sealed.
 
 Recorded 2026-08-15. Component layer and the deep catalog added 2026-08-16.
+
+## The served line, 27 December 2026 (step-reader-rule-v1)
+
+The line under a word of the thirty-nine books is the short English STEP's own reader shows there, one English to a Hebrew word, piece by piece at STEP's own address.
+
+- **Two matches.** `tools/step-reader-v1.mjs` makes the subchain from the original rows and `--verify` holds it to them. `tools/check-step-reader-v1.mjs` reads the page off the screen and holds it to the subchain: straight in the Hebrew reader, turned round in the English reader.
+- **The originals** stay on the corpus lane's store (relay v255), which this lane reads and cannot write. The tree holds the addresses and the SHA-256 of each piece, `chain/step-reader-1/`.
+- **A gap** is on the list `chain/step-reader-1/gaps.tsv` with its reason. The word keeps STEP's English in the verse, under that source's name.
+- **The meta-chain**, `chain/meta-chain.json`, decides what shows, and only what is matched shows. Each subchain is tagged `serving` or `retired`. The old main chain is there whole, retired, held by the hash of its last commit: a part taken from it is matched to its own original first.
+- **One pill.** The card offers the served reading alone (`SERVES` in `zone.html`). The other sources' files stand as they were, and `?dictionaries=on` shows them.
+- **The voices** still read STEP's English in the verse (`pgv` on a word), as they were recorded, and the players show what they say.
+- **A slash STEP writes** («in/on/with») is its own byte and never a cut between two pieces (`JOINT`, `jointed`).
+- **Taken out:** the table that showed «[the]» where STEP's reader shows «[Obj.]», its switch «licensed pills only», and the hop that stood «my» or «his» before its thing.
 
 ## Why this exists
 

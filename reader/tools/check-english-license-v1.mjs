@@ -14,6 +14,7 @@
 // it rode on: an absent chip over a wrong one.
 //
 // Run: node tools/check-english-license-v1.mjs [zone-url]
+import { allSources } from "./all-sources-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 const pw = await loadPlaywright();
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
@@ -21,7 +22,7 @@ const { chromium } = pw;
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
 
-const b = await chromium.launch(launchOptions());
+const b = allSources(await chromium.launch(launchOptions()));
 const p = await b.newPage({ viewport: { width: 412, height: 915 } });
 await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });

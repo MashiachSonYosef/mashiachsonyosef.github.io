@@ -34,6 +34,7 @@
 //     read off the shelf and the file, never typed: no check names a work)
 // S4  the BSB moves no line at rest: the line under every word of 1:1 is the
 //     same with its chip on and switched off on the sources' list
+import { allSources } from "./all-sources-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -90,7 +91,7 @@ let dash = null, minus = null;
 check(`    the first book on the shelf (${BOOK}) opens with a rendered cell and a sign cell stands on a word of its own`, !!(firstCell && firstCell[1] === "WORDS" && dash),
   `${firstLabel} word 1 ${JSON.stringify(firstCell ? firstCell[0] : null)} · ${dash ? `${dash.kind} at ${dash.label} word ${dash.wordIdx + 1}` : "no sign cell on a word of its own"}`);
 const { chromium } = await loadPlaywright();
-const b = await chromium.launch(launchOptions());
+const b = allSources(await chromium.launch(launchOptions()));
 const ID = m.label;
 const open = async ({ rail = false, bsbOff = false } = {}) => {
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });

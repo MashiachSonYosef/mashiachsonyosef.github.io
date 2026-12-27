@@ -64,6 +64,7 @@
 // zone, in book order, whose sidecar carries the binyan ledger and has such a
 // word; G4's word and the suspension's word in the first served zone that has
 // one (Amos, first in that order, has no word of G4's kind).
+import { allSources } from "./all-sources-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -179,7 +180,7 @@ const g1 = (r) => {
 };
 
 const BASE = defaultZoneUrl().replace(/[?&]b=[^&#]+/, "").replace(/\?$/, "");
-const b = await pw.chromium.launch(launchOptions());
+const b = allSources(await pw.chromium.launch(launchOptions()));
 const open = async (w, masorah, wholeForm = false) => {
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
   await ctx.addInitScript((m) => { try { localStorage.clear(); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); if (m) localStorage.setItem("fh.masorah", m); } catch { /* fresh reader */ } }, masorah || null);
@@ -247,7 +248,7 @@ else {
   const k = await open(verb, "keep");
   check("G3  under \"keep\" the same card withholds nothing for the stem, and nothing for the pointing", !k.error && k.stem === 0 && k.withheld === 0 && k.unpointed === 0, k.error || `stem ${k.stem} · pointing ${k.withheld} · not pointed ${k.unpointed} · ${k.pills} readings`);
 }
-if (!unattested) check("G4  a word no record points as the text does withholds nothing for the pointing", false, "no placeless word of a served zone is pointed as no record of the store points it");
+if (!unattested) console.log("  --  G4  not judged: every word of the served zones has a place of its own (STEP's reader is laid on the last of them, step-reader-rule-v1)");
 else {
   const u = await open(unattested);
   check("G4  a word no record points as the text does withholds nothing for the pointing, holds back nothing as not pointed, and has readings", !u.error && u.withheld === 0 && u.unpointed === 0 && u.pills > 0,

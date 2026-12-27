@@ -18,6 +18,7 @@
 //
 // usage: node tools/check-readers-faults-pairs-v1.mjs [--base <a served reader>] [--only F1,F9]
 // Words are addressed by verse and word number. A repaint is any source chip pressed off and on again.
+import { allSources } from "./all-sources-v1.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -32,13 +33,13 @@ const BASE = String(arg("base", SERVED)).replace(/\/+$/u, "");
 const ONLY = arg("only", "") ? new Set(arg("only", "").split(",")) : null;
 const LONG = Number(process.env.CHECK_WAIT || 180000);                    // other browsers may be working beside this one
 const REPAINT_CHIP = "openscriptures_bdb_1906";
-const STEP_CHIP = "stepbible_tahot_aligned_translation";
+const STEP_CHIP = "stepbible_tbesh_gloss";   // the served line's source (step-reader-rule-v1)
 const STRONGS_FORMS_CHIP = "wikisource_strongs_explicit_forms";
 // Hebrew letters in what is printed are masked; the class is built from code points, never typed
 const HEBREW = new RegExp(`[${String.fromCharCode(0x590)}-${String.fromCharCode(0x5ff)}]+`, "gu");
 const say = (t) => String(t == null ? "" : t).replace(HEBREW, "<he>");
 
-const browser = await chromium.launch(launchOptions());
+const browser = allSources(await chromium.launch(launchOptions()));
 const visit = async (book) => {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } });
   const p = await ctx.newPage();

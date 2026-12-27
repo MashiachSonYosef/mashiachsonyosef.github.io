@@ -111,6 +111,8 @@
 #             [--stems-extension <the corpus lane's row-stems-extension-v1.jsonl>]
 #             [--default-picks <folder holding default-picks-v2/, and spans-v1/ where the tree pins the spans>]
 #             [--tahot <folder holding STEP's four TAHOT files, as STEP's repository names them>]
+#             [--step-reader <the store's step-reader/words, the rows of STEP's own reader (relay v255)>]
+#             [--macula <macula-hebrew.tsv.gz, for MACULA's first reading where the meta-chain asks it>]
 #             [--steps zones,stamps,search,defaults,translit,records,lines,chain,titles,door]   (default: all, in that order)
 #
 # A step that fails stops the round. Nothing is copied over the site's root
@@ -118,7 +120,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-STAMP=""; LATTICE=""; STEMS=""; EXTENSION=""; DEFAULT_PICKS=""; TAHOT=""; STEPS="zones,stamps,search,defaults,translit,records,lines,chain,titles,door"
+STAMP=""; LATTICE=""; STEMS=""; EXTENSION=""; DEFAULT_PICKS=""; TAHOT=""; STEP_READER=""; MACULA=""; STEPS="zones,stamps,search,defaults,translit,records,lines,chain,titles,door"
 while [ $# -gt 0 ]; do
   case "$1" in
     --stamp) STAMP="${2:?--stamp needs a date}"; shift 2 ;;
@@ -127,6 +129,8 @@ while [ $# -gt 0 ]; do
     --stems-extension) EXTENSION="${2:?--stems-extension needs a file}"; shift 2 ;;
     --default-picks) DEFAULT_PICKS="${2:?--default-picks needs a folder}"; shift 2 ;;
     --tahot) TAHOT="${2:?--tahot needs a folder}"; shift 2 ;;
+    --macula) MACULA="${2:?--macula needs macula-hebrew.tsv.gz}"; shift 2 ;;
+    --step-reader) STEP_READER="${2:?--step-reader needs a folder}"; shift 2 ;;
     --steps) STEPS="${2:?--steps needs a list}"; shift 2 ;;
     *) echo "round-v1: unknown argument $1" >&2; exit 2 ;;
   esac
@@ -138,6 +142,11 @@ mkdir -p "$WORK"
 served() { node --input-type=module -e 'import { zonesServed } from "./tools/zones-on-disk-v1.mjs"; console.log(zonesServed().join("\n"));'; }
 
 if has zones; then
+  # the books as the tools below left them: the served line is lifted off first and laid again last (tools/step-reader-v1.mjs)
+  if [ -f ../chain/meta-chain.json ]; then
+    [ -n "$STEP_READER" ] && [ -n "$TAHOT" ] && [ -n "$MACULA" ] || { echo "round-v1: --steps zones needs --step-reader, --tahot and --macula: the served line could not be laid again" >&2; exit 2; }
+    node tools/step-reader-v1.mjs --lift > /dev/null || { echo "round-v1: the served line was not lifted" >&2; exit 1; }
+  fi
   echo "── zones · where our text spells a word otherwise, STEP's own words for the place ─"
   # first: the line read again reads a name's lead off the place's pieces, and
   # so does the lattice projection. A zone that carries the list's pieces is
@@ -216,6 +225,19 @@ if has zones; then
   node tools/apply-read-words-v1.mjs --stamp "$STAMP" > "$WORK/read-words.log" 2>&1 \
     || { echo "round-v1: the read words were not laid" >&2; grep -E "^FAIL" "$WORK/read-words.log" >&2 || true; tail -2 "$WORK/read-words.log" >&2; exit 1; }
   grep -E "^  (tags|pieces):" "$WORK/read-words.log" | sed 's/^  /   /' || true
+
+  echo "── zones · the line under each word, as STEP's reader shows it ─────────"
+  # last of the zones' steps: every tool above reads or lays STEP's English in the verse (the aligned translation), which
+  # stays beside the served line on every word (pgv). With the reader's rows and STEP's files given, the first match is made
+  # again and the line laid; without them the line the tree holds stands, and a step above that moved a word's pieces would
+  # show in the second match (tools/check-step-reader-v1.mjs)
+  if [ -n "$STEP_READER" ] && [ -n "$TAHOT" ] && [ -n "$MACULA" ]; then
+    node tools/step-reader-v1.mjs --rows "$STEP_READER" --tahot "$TAHOT" --macula "$MACULA" --stamp "$STAMP" > "$WORK/step-reader.log" 2>&1 \
+      || { echo "round-v1: STEP's reader was not laid" >&2; tail -3 "$WORK/step-reader.log" >&2; exit 1; }
+    grep -E '^\{' "$WORK/step-reader.log" | sed 's/^/   /' || true
+  else
+    echo "   no --step-reader (with --tahot and --macula) given: the line of STEP's reader stands as the tree holds it"
+  fi
 fi
 
 if has stamps; then

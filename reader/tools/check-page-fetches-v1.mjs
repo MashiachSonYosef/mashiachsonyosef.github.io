@@ -22,6 +22,7 @@
 // serves it, or the origin given; the book is the first served zone with a
 // chapter page, never named here (check-scope-derived S1).
 // Usage: node tools/check-page-fetches-v1.mjs [origin]
+import { allSources } from "./all-sources-v1.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -55,7 +56,7 @@ const DFLT_IX = (() => { try { return JSON.parse(readFileSync(join(ENGINE, "data
 const hasDflt = !!(DFLT_IX && DFLT_IX.books && DFLT_IX.books[BOOK]);
 console.log(`the book: ${BOOK}${hasBsb ? "" : " (no BSB file laid on it)"}`);
 const pw = await loadPlaywright();
-const b = await pw.chromium.launch(launchOptions());
+const b = allSources(await pw.chromium.launch(launchOptions()));
 const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
 const p = await ctx.newPage();
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });

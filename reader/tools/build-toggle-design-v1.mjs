@@ -393,7 +393,7 @@ if (startedAs(import.meta.url)) {
 
 <div class="law" id="tabled">
 <p class="big">Tabled: set aside until checked (${esc(TABLED.ruled.on)}).</p>
-<p>The site serves the thirty-nine books word by word: under each word, the source's reading of the whole word; on its card, the word's own readings, the record, and each of the twelve dictionaries' entries as the dictionary gives it. What is below was served, or built to be served, and waits here until it is checked as accurate. The owner: «${esc(TABLED.ruled.words[2])}». The record is <code>data/tabled-v1.json</code>.</p>
+<p>The site serves the thirty-nine books word by word: under each word, the short English STEP Bible's own reader shows there, and on its card that same reading under its source's name. What is below was served, or built to be served, and waits here until it is checked as accurate. The owner: «${esc(TABLED.ruled.words[2])}». The record is <code>data/tabled-v1.json</code>.</p>
 <ul class="ph-list">
 ${TABLED.tabled.map((t) => `<li id="tabled-${esc(t.id)}"><b>${esc(filled(t.lab))}.</b> ${esc(t.what)}. <i>Why it waits:</i> ${esc(t.why)}. <i>Needs:</i> ${esc(t.needs)}.${t.retired && t.retired.note ? ` <i>Retired:</i> ${esc(t.retired.note)}.` : ""}${t.reach ? ` <i>Reached now by its address:</i> ${t.reach.split(", ").map((r) => r.startsWith("/") ? `<a href="${esc(r)}">${esc(r)}</a>` : `<a href="/${esc(BOOK)}/${esc(r)}">${esc(r)}</a>`).join(", ")}.` : ""}</li>`).join("\n")}
 </ul>

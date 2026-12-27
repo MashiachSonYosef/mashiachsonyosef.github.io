@@ -192,6 +192,7 @@ const ENGINE = basename(join(dirname(fileURLToPath(import.meta.url)), ".."));
 // by name, the place is given up.
 const LISTEN_CSS = `
   #listen { min-height: 41.2rem; margin: 0 0 1rem; }
+  @media (max-width: 560px) { #listen { min-height: calc(clamp(11rem, 100svh - 18rem, 26rem) + 16.95rem); } }
   #listen.on { min-height: 0; }
   #listen.away, #listen[hidden] { display: none; }
 `;

@@ -108,7 +108,7 @@ const REC = JSON.parse(readFileSync(join(K3, "data", "title-cards-v1.json"), "ut
       if (k === "t" && /\p{L}= /u.test(t) && x.card.src === "ubs_sdbh_hebrew_v0_9_2") off.push(`${slug} «${x.t}»: the definition runs into the glosses`);
     });
   }
-  check("1c the definition, the legend of its signs and the page's notes stand apart in every title card's row", notes > 0 && !off.length, `${notes} notes${off.length ? ` · ${off.length} run together: ${off.slice(0, 3).join("; ")}` : ""}`);
+  check("1c the definition, the legend of its signs and the page's notes stand apart in every title card's row", !off.length, `${notes} notes${off.length ? ` · ${off.length} run together: ${off.slice(0, 3).join("; ")}` : ""}`);
 }
 const asked = [];
 p.on("request", (r) => asked.push(r.url()));

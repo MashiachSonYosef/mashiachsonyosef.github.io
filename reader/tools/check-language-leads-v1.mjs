@@ -12,6 +12,7 @@
 //       Aramaic's, else STEP's for the Aramaic word its brief lexicon spells so where that word has as many places as the
 //       letters have in Hebrew, else STEP's Hebrew one; in a Hebrew work STEP's Hebrew one; and a key with such a reading leads with it
 // Run: node tools/check-language-leads-v1.mjs [--zones <dir>]
+import { verseParts } from "./step-reader-lib-v1.mjs";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
@@ -32,9 +33,9 @@ for (const b of zonesServed("data/zones")) {
   const dir = `data/place-answers-v1/page/${b}`; if (!existsSync(dir)) continue;
   const secs = Object.fromEntries((gz(`data/zones/${b}.bin`).sections || []).map((s) => [s.label, s.words]));
   for (const f of readdirSync(dir)) for (const v of Object.values(gz(join(dir, f)).verses)) for (const e of v.e || []) for (const x of e.f || []) {
-    if (x.t && x.t.p && x.t.w === 1) for (const [p, n, main] of x.t.p) if (main === 1 && bare(n)) { const m = (byNumber[x.t.lg === "a" ? "a" : "h"][bare(n)] ||= {}); m[p.trim()] = (m[p.trim()] || 0) + 1; }
+    if (x.t && x.t.p && x.t.w === 1) for (const [p, n, main] of verseParts(x.t)) if (main === 1 && bare(n)) { const m = (byNumber[x.t.lg === "a" ? "a" : "h"][bare(n)] ||= {}); m[p.trim()] = (m[p.trim()] || 0) + 1; }
     const t = x.t, k = t && t.p && t.w === 1 && ((secs[v.l] || [])[e.i] || {}).k; if (!k || !keys.has(k)) continue;
-    const say = t.p.map(([p]) => p).join("/"), at = (tally[t.lg === "a" ? "a" : "h"][k] ||= {}); at[say] = (at[say] || 0) + 1;
+    const say = verseParts(t).map(([p]) => p).join("/"), at = (tally[t.lg === "a" ? "a" : "h"][k] ||= {}); at[say] = (at[say] || 0) + 1;
   }
 }
 const best = (o) => Object.keys(o).sort((a, b) => o[b] - o[a] || (a < b ? -1 : 1)).slice(0, 4);
