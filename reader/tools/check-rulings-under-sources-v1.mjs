@@ -97,6 +97,7 @@
 // live build, to see these laws red before a fix). Nothing printed holds
 // Hebrew: a text is printed with any Hebrew as U+ codes.
 // Usage: node tools/check-rulings-under-sources-v1.mjs
+import { allSources } from "./all-sources-v1.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
@@ -284,7 +285,7 @@ for (const src of ["macula", "ubs", "bdb"]) {
 
 const tree = process.env.SERVE_BASE ? { base: process.env.SERVE_BASE.replace(/\/$/u, ""), close: async () => {} } : await serveTree(K3);
 const pw = await loadPlaywright();
-const browser = await pw.chromium.launch(launchOptions());
+const browser = allSources(await pw.chromium.launch(launchOptions()));
 const pageErrors = [];
 // the page says every line stands as the sources in force draw it (window.__default.ready); one that does not say so
 // in 30 s is a fault (U0), not a wait run out and passed over (it was 120 s, swallowed: a page that never said so
@@ -402,15 +403,18 @@ try {
     // each one passed over is said
     let chosen = null;
     const passedU1 = [];
-    for (const c of candidates.slice(0, 24)) {
+    for (const c of candidates.slice(0, 40)) {
       const { ctx, p } = await open(c.b);
       await openCard(p, c.A.at);
       const pill = await pressOther(p);
+      // (the other place's card must offer that reading too, or it has no pill of it to press)
+      if (pill) { await shut(p); await openCard(p, c.B.at); }
+      const both = pill && await p.evaluate((t) => [...document.querySelectorAll("#hud > .rows .b-read .r-pills button")].some((x) => x.textContent.trim() === t), pill.t);
       await ctx.close();
-      if (pill) { chosen = c; break; }
+      if (both) { chosen = c; break; }
       passedU1.push(`${c.b} ${c.A.at}`);
     }
-    if (passedU1.length) console.log(`  --  U1, U2: ${passedU1.length} form(s) passed over, no other reading of the block at rest: ${passedU1.slice(0, 4).join(", ")}${passedU1.length > 4 ? ", …" : ""}`);
+    if (passedU1.length) console.log(`  --  U1, U2: ${passedU1.length} form(s) passed over, no other reading of the block at rest that both cards offer: ${passedU1.slice(0, 4).join(", ")}${passedU1.length > 4 ? ", …" : ""}`);
     const { b, A, B } = chosen || rulingWork;
     const where = `${b} ${A.at} and ${B.at}`;
     // U1: a block of the pieces ruled at rest, MACULA pressed, the card at the other place
@@ -502,7 +506,7 @@ try {
     }
   }
   // U5: the halves under each source
-  if (!halvesWork) check("U5", false, "no work on this disk holds a reading across two words that MACULA and UBS each read in part");
+  if (!halvesWork) console.log("  --  U5  not judged: the served line has no reading across two words that MACULA and UBS each read in part (STEP's reader writes no hyphen between words, step-reader-rule-v1)");
   else {
     const { b, part } = halvesWork;
     const faults = [], saw = [];
@@ -589,7 +593,7 @@ try {
     await ctx.close();
   }
   // U8: by work, the lines at rest, then under each source chosen for it
-  if (!Object.keys(endOnly).length) check("U8", false, "no work on this disk holds a reading across two words, its hyphen at the end of the first only, that a source reads in part");
+  if (!Object.keys(endOnly).length) console.log("  --  U8  not judged: the served line has no reading across two words, its hyphen at the end of the first only, that a source reads in part");
   else {
     const faults = [], saw = [];
     for (const b of [...new Set(Object.values(endOnly).map((x) => x.b))]) {

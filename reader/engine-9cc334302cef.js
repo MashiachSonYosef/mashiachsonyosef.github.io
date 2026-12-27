@@ -1211,59 +1211,12 @@
   // a line as the page prints it under the signs switch: its sign-only pieces
   // undrawn when the signs are off, whatever order led it there (the owner,
   // 2026-10-08, Judges 1:31 under oldest first: "and + <obj.> + Ahlab")
-  // THE HANDWRITTEN TABLE (the owner, 20 December 2026). The rule: we show what the source shows. The final test is
-  // what the source puts before its own readers, its published reader, free or paid, not its data files alone. Where a
-  // source's published reader shows what its data files do not, the page follows the reader, and three things come
-  // with it: the source's own explanation, quoted byte for byte; one plain line noting the change, as the source's
-  // license asks («You MAY make changes yourself, but you should include a note of changes that can be viewed by those
-  // who use your new data», the notes at the head of STEP's TAHOT files; CC BY 4.0); and a switch that takes every such
-  // place out (licensed pills only). Nothing of ours is added beyond that one line. A place passes only where the
-  // source itself does all three: its reader shows it, its own words explain it, its license permits it. Each entry is
-  // written here by hand; nothing in it is derived.
-  // 1. STEP's object marker. STEP's data writes «<obj.>» at every object marker; STEP's reader shows «[the]» (seen
-  //    there by the owner at Genesis 1:1 word 4, 20 December 2026); STEP's key says what both brackets mean.
-  const HANDWRITTEN = [
-    { id: "step-object-marker-the", data: "<obj.>", shown: "[the]",
-      note: "Shown here as in STEP's reader. STEP's data at this word reads <obj.>.",
-      credit: "Data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0).",
-      from: "Source: STEPBible.github.io/STEPBible-Data, the notes at the head of the TAHOT files." },
-  ];
-  // off on every visit (no device memory: the owner's rule of 12 December); ?licensed=only asks for one load
-  let licensedOnly = QUERY.get("licensed") === "only";
-  Object.defineProperty(window, "__licensedOnly", { get: () => licensedOnly });
-  const handOf = (piece) => HANDWRITTEN.find((h) => String(piece).trim() === h.data) || null;
-  const handShown = (text) => (licensedOnly ? String(text) : String(text).split(" + ").map((x) => { const h = handOf(x); return h ? x.replace(h.data, h.shown) : x; }).join(" + "));
-  // the table's reading, a piece whole of a line as drawn, wears its own ink (.hand, above); asked wherever a line is laid, so
-  // a line that changes loses it. STEP's data has no such piece of its own (check-line-reads-the-place-v1 P7 reads every line)
-  const handInk = (el) => {
-    const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").trim();
-    el.classList.toggle("hand", !licensedOnly && HANDWRITTEN.some((h) => h.shown === own));
-  };
-  // a line as a reader's own pick prints it: the signs switch only, the pill's words as pressed
-  const signsOffRaw = (text) => (signsPref === "off" ? joinDrawn(trimSigns(String(text).split(" + "))) : String(text));
-  // a line as the page draws it at rest: the handwritten table's reading, then the signs switch
-  const signsOffLine = (text) => signsOffRaw(handShown(text));
-  // the data's own pill pressed by the reader where the table stands beside it: that line prints the data, as pressed;
-  // every other drawing of a line (a card opened, a card closed) draws the table (THE HANDWRITTEN TABLE)
-  const handPressed = new Set();
-  const handHeld = (text) => (String(text).split(" + ").some((x) => handPressed.has(x.trim())) ? String(text) : handShown(text));
-  const signsOffHeld = (text) => signsOffRaw(handHeld(text));
-  // the table's reading stands beside the source's data on the card, a pill of its own (the owner, 20 December 2026:
-  // «we can still carry the <obj.> pill, it can be an exception where STEP has 2 pills»): every reading of the pool that
-  // the table rewrites gets its twin, the table's reading, just before it; the data's own pill stays as written
-  const withHandTwins = (pool) => {
-    if (licensedOnly) return pool;
-    for (let i = pool.length - 1; i >= 0; i -= 1) {
-      const r = pool[i], t = spanJoin(r.text), shown = handShown(t);
-      if (shown !== t && !pool.some((x) => spanJoin(x.text) === shown)) pool.splice(i, 0, Object.assign({}, r, { text: shown, hand: true }));
-    }
-    return pool;
-  };
+  const signsOffLine = (text) => (signsPref === "off" ? joinDrawn(trimSigns(String(text).split(" + "))) : String(text));
   // the place's reading as the line draws it under "off": its sign-only
   // pieces left undrawn, the rest as printed; the whole stays on .full
   const placeShown = (at) => {
     if (!at || signsPref !== "off") return at;
-    const pieces = String(at.text).split("/");
+    const pieces = String(at.text).split(JOINT);
     // every piece keeps its place; a sign piece is drawn as a gap, and the
     // sources the chip names stay in step with the pieces
     if (pieces.every(signOnly) || !pieces.some(signOnly)) return at;
@@ -1368,10 +1321,18 @@
     table(bin.gloss, bin.gloss_m);
     for (const o in bin.gloss_orders || {}) table(bin.gloss_orders[o], (bin.gloss_m_orders || {})[o]);
     // (and the headword a word is filed under, which names its source by the label alone)
+    if (!headsSaid.has(bin)) for (const sec of bin.sections || []) for (const w of sec.words || []) if (w && Array.isArray(w.pg)) for (const p of w.pg) if (p && p.s === "tahot" && typeof p.g === "string" && p.g.includes("/")) sayWhole(p.g);
     if (!headsSaid.has(bin)) { headsSaid.add(bin); const packed = labelsPacked();
       for (const sec of bin.sections || []) for (const w of sec.words || []) if (w && typeof w.hg === "string" && w.hg.includes("/") && w.hm && !packed.has(w.hm.m)) sayWhole(w.hg); }
   };
-  const packJoin = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/, "");
+  // A SOURCE'S OWN SLASH IS NOT A CUT (step-reader-rule-v1, 27 December 2026). The slash between two pieces of a word is this page's joint. STEP's
+  // reader writes slashes inside its English («in/on/with», «country/planet»), and they are its bytes: where pieces are joined, such a slash is
+  // marked (a word joiner before it) so no split takes it for a cut, and the mark is taken off where the line is printed. What was printed so is
+  // kept as whole words, so that asking again changes nothing.
+  const JOINT = /(?<!\u2060)\//u;
+  const jointed = (parts) => parts.map((g) => String(g).trim().replace(/\//gu, "\u2060/")).join("/");
+  const packJoin = (t) => { const s = String(t); if (!s.includes("\u2060/")) return s.split("/").map((x) => x.trim()).filter(Boolean).join(" + ").replace(/\.$/, "");
+    const out = s.split(JOINT).map((x) => x.replace(/\u2060\//gu, "/").trim()).filter(Boolean).join(" + "); sayWhole(out); return out; };
   const spanJoin = (t) => { const s = String(t); return SOURCE_WORDS.has(s) || WHOLE_WORDS.has(s) ? s.trim().replace(/\.$/, "") : packJoin(s); };
   // HEBREW DEFINED BY HEBREW (the owner, on the card of a two-word number:
   // "the issue is defining hebrew with hebrew"; the corpus lane's map of
@@ -1719,6 +1680,8 @@
   // line; nothing between them reaches outside them. This page hands the
   // block where its files are and takes its faults.
   const placeCardOf = (host) => {
+    // a slash a source writes inside its English is its own byte, no joint between two pieces: marked where pieces are joined (zone.html, JOINT)
+    const ownSlash = (parts) => parts.map((g) => String(g).trim().replace(/\//gu, "\u2060/")).join("/");
     const DATA = String(host.data);
     const fault = (words) => { if (typeof host.fault === "function") host.fault(String(words)); };
     /** An element with a class and text or children. */
@@ -1910,6 +1873,7 @@
     // one way on the card and in the file it leaves in
     const SRC = {
       step: ["STEP Bible", "CC BY 4.0"],
+      step_verse: ["STEP Bible, in the verse", "CC BY 4.0"],
       macula: ["MACULA Hebrew", "CC BY 4.0"],
       stepbible_tbesh_gloss: ["STEP Bible's brief lexicon", "CC BY 4.0"],
       openscriptures_strongs: ["Strong's dictionary", "CC BY 4.0"],
@@ -1986,12 +1950,14 @@
     const drawHere = (f, body) => {
       const t = f.t;
       if (t && t.p) {
-        const row = el("div", "row", srcHead("step"));
+        const verseRow = t.v ? el("div", "row", srcHead("step_verse")) : null;
+        if (verseRow) verseRow.append(partsLine(t.v.map((p) => el("span", "", he(p[3]), " ", p[0] === null ? el("span", "gap", "(no English given)") : rd(p[0].trim())))));
+        const row = el("div", "row", srcHead(t.v ? "step" : "step_verse"));
         row.append(partsLine(t.p.map((p) => el("span", "", he(p[3]), " ", p[0] === null ? el("span", "gap", "(no English given)") : rd(p[0].trim())))));
-        body.append(row);
+        body.append(row); if (verseRow) body.append(verseRow);
       } else if (t && t.other) {
         const row = el("div", "row", srcHead("step", "another word stands here in its text"));
-        row.append(partsLine(t.other.map((p) => el("span", "", he(p[0]), " ", p[1] === null ? "" : rd(p[1].trim())))), el("p", "sub", "Its reading is not laid on this word."));
+        if (f.o) row.append(partsLine([el("span", "", he(f.o[3]), " ", rd(f.o[0]))])); else row.append(partsLine(t.other.map((p) => el("span", "", he(p[0]), " ", p[1] === null ? "" : rd(p[1].trim())))), f.o ? "" : el("p", "sub", "Its reading is not laid on this word."));
         body.append(row);
       }
       const m = f.m || f.mo;
@@ -2459,9 +2425,13 @@
       const at = (spans) => spans.findIndex((r) => r && r[0] === a && r[1] === b);
       const part = stepFits ? at(stepSpans) : -1;
       // STEP at this word
+      if (!tp && f.o && whole) add(ownSlash([tidy(f.o[0])]), "step", `STEP at this address (${rows}), where its text writes another word`);
       if (tp) {
-        if (whole && tp.every((p) => p[0] !== null && tidy(p[0]))) add(tp.map((p) => tidy(p[0])).join("/"), "step", `STEP at this word (${rows}), its parts as the line joins them`);
-        if (part >= 0 && tp[part][0] !== null) add(tp[part][0], "step", `STEP at this word (${rows}), part ${part + 1} of ${tp.length}`);
+        // (t.v beside t.p: the reader's pieces are t.p and STEP's English in the verse is t.v; t.p alone is the verse's, step-reader-v1.mjs)
+        const own = f.t.v ? "step" : "step_verse";
+        if (whole && tp.every((p) => p[0] !== null && tidy(p[0]))) add(ownSlash(tp.map((p) => tidy(p[0]))), own, `STEP at this word (${rows}), its parts as the line joins them`);
+        if (part >= 0 && tp[part][0] !== null) add(ownSlash([tp[part][0]]), own, `STEP at this word (${rows}), part ${part + 1} of ${tp.length}`);
+        if (f.t.v && whole && f.t.v.every((p) => p[0] !== null && tidy(p[0]))) add(f.t.v.map((p) => tidy(p[0])).join("/"), "step_verse", `STEP's English in the verse at this word (${rows})`);
       }
       // MACULA at this word, by its own division of the word
       const m = f.m || null;
@@ -2532,6 +2502,7 @@
     // a path of ours
     const CREDIT = {
       step: { short: "STEP Bible: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
+      step_verse: { short: "STEP Bible: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
       macula: { short: "MACULA Hebrew, CC BY 4.0; its English is Cherith's.", asks: "MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/. Its English is from the Cherith Glosses for the Hebrew Old Testament, by Andi Wu, © 2022 Cherith Analytics.", href: "https://github.com/Clear-Bible/macula-hebrew/" },
       stepbible_tbesh_gloss: { short: "STEP Bible's brief lexicon: Tyndale House, Cambridge, and STEPBible.org, CC BY 4.0.", asks: `Data created by STEPBible.org based on work at Tyndale House, Cambridge. Source: ${STEP_CREDIT.href}`, href: STEP_CREDIT.href },
       openscriptures_strongs: { short: "Strong's dictionary: the Open Scriptures file, CC BY 4.0.", asks: "", href: "https://github.com/openscriptures/HebrewLexicon" },
@@ -2893,7 +2864,7 @@
   // source they name, or null where they name more than one or none
   const pieceSource = (pg) => { const s = new Set((pg || []).map((p) => p && p.s).filter(Boolean)); return s.size === 1 ? [...s][0] : null; };
   // and as the card names it: TAHOT's pieces are STEP's reading at this place
-  const pieceSourcePill = (s) => (s === "tahot" ? dfltPill("step") : s === "macula" ? dfltPill("macula") : null);
+  const pieceSourcePill = (s) => (s === "tahot" || s === "step_verse" ? dfltPill("step") : s === "macula" ? dfltPill("macula") : null);
   // STEP's reading is its TAHOT translation (r), its variants and other numbers its dictionary's (v, a)
   const dfltM = (id, kind = "r") => { const s = dfltSource(id); if (!s || !s.m) return null; return typeof s.m === "string" ? s.m : s.m[kind] || null; };
   // a source is on while its M is not switched off on the rail; STEP's is its TAHOT reading
@@ -5438,7 +5409,7 @@
     // whatever today's line is, where STEP spells or parts the word otherwise
     // (call 4's stands, DFLT_STEP_STANDS), said so on the chip
     const stepOwn = (layer, of = null) => {
-      if (!DFLT_STEP_WORDS.has(n)) return null;
+      if (!DFLT_STEP_WORDS.has(n) || Array.isArray(word.pgv)) return null;   // (a word that carries the pieces of STEP's reader reads them: step-reader-rule-v1)
       const stands = DFLT_STEP_STANDS.has(n);
       if (!stands && !dfltTodayBare(word)) return null;
       const d = made("step", DFLT_STEP_WORDS.get(n), layer, of);
@@ -5447,7 +5418,7 @@
     };
     if (first === "step") {
       // the places STEP leaves (it has no pick there) are filled by its second
-      const leaf = DFLT_LEAVES.get(n);
+      const leaf = Array.isArray(word.pgv) ? null : DFLT_LEAVES.get(n);
       const second = leaf ? dfltSecond(first) : null;
       return (second ? at(made(second, leafLine(leaf, second), "second", first, dfltOwn(second, n, leaf))) : null) || stepOwn("first");
     }
@@ -5484,7 +5455,7 @@
   // another source, a pair keeps today's line (kqPick)
   dfltPairStands = (word) => {
     const n = word && word.kq ? WORD_N.get(word) : null;
-    if (!n || !DFLT_STEP_STANDS.has(n) || !DFLT_STEP_WORDS.has(n) || dfltLayerNow() !== "step" || placeYields(word)) return null;
+    if (!n || Array.isArray(word.pgv) || !DFLT_STEP_STANDS.has(n) || !DFLT_STEP_WORDS.has(n) || dfltLayerNow() !== "step" || placeYields(word)) return null;
     const d = made("step", DFLT_STEP_WORDS.get(n), "first");
     if (!d) return null;
     d.stands = true; d.rs[0].stands = true;
@@ -6031,7 +6002,9 @@
     // (the same letters in another order are the same words: a recording made before the order was put right is still what was recorded)
     const sorted = (t) => [...t.toLowerCase().replace(/[^a-z]/gu, "")].sort().join("");
     const wordsOf = (label) => { const el = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === label); return el ? [...el.querySelectorAll(".he-text .wb")] : []; };
-    const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); const s = wb.closest("section.seg"); return spoken(c.textContent, !!HER && !!s && !!s.__sec && HER.has(`${s.__sec.label} ${wb.__entry}`)); };
+    // the voice reads STEP's English in the verse (a word's pgv, step-reader-v1.mjs), so that is what the player shows, until she has read the line that is
+    // served now; a word with none is read as the page draws it
+    const lineOf = (wb) => { const w = wb.__word, g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); const said = w && w.pu && w.pu.gv ? (w.pu.at ? "" : w.pu.gv) : w && Array.isArray(w.pgv) ? w.pgv.map((x) => String(x.g || "").trim()).join(" + ") : c.textContent; const s = wb.closest("section.seg"); return spoken(said, !!HER && !!s && !!s.__sec && HER.has(`${s.__sec.label} ${wb.__entry}`)); };
     let HER = null; const herLoad = () => { if (HER) return; HER = new Set(); fetch(`${ROOT}data/object-her-v1.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => { HER = new Set((d.works[BOOK] || []).map((x) => x.join(" "))); S.line = null; S.done = null; if ($) paint(); }).catch(() => { HER = null; }); };
     // the phrase as the page shows it now, where that is not what was recorded; null where it is, or the page has not drawn it
     const chosen = (v, p) => { if (S.lang !== "en") return null; const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && sorted(now) !== sorted(p[2]) ? now : null; };
@@ -8110,12 +8083,12 @@
   // 2022, UBS's 2023), so the card's record line and the file say «wording» as they do for every dated record; a
   // source that states none is undated here as in the store (S_NO_SOURCE_YEAR)
   const placeYear = (mId) => { const y = ((index && index.m_sources && index.m_sources[mId]) || {}).sourceYear; return hasYear(y) && Number.isInteger(Number.parseInt(y, 10)) ? String(y) : null; };
-  const placePillM = (src) => (src === "step" ? (readingOfPiece("tahot") || {}).mId : src === "macula" ? (readingOfPiece("macula") || {}).mId
+  const placePillM = (src) => (src === "step" ? (readingOfPiece("tahot") || {}).mId : src === "step_verse" ? (readingOfPiece("step_verse") || {}).mId : src === "macula" ? (readingOfPiece("macula") || {}).mId
     : Object.keys((index && index.m_sources) || {}).find((id) => index.m_sources[id] && index.m_sources[id].key === src)) || null;
   // and back: the source a record's M stands for, as the place card's heads name it (data-src), for a pill whose
   // record carries no place answers' pill (the set of a divided word read whole, a default source's own words): its
   // card is its own source's, never every card (NO DEFAULT TO EVERY CARD, showPlaceCards)
-  const placeSrcOfM = (mId) => (!mId ? null : mId === (readingOfPiece("tahot") || {}).mId ? "step" : mId === (readingOfPiece("macula") || {}).mId ? "macula"
+  const placeSrcOfM = (mId) => (!mId ? null : mId === (readingOfPiece("tahot") || {}).mId ? "step" : mId === (readingOfPiece("step_verse") || {}).mId ? "step_verse" : mId === (readingOfPiece("macula") || {}).mId ? "macula"
     : ((index && index.m_sources && index.m_sources[mId]) || {}).key || null);
   // opts.doc and opts.quiet: the exporter asks a word's cells by their own address with no card open (the chapter's
   // file it fetched itself), and what it asks is neither the open card's pools nor the cells it last drew
@@ -8129,12 +8102,19 @@
   // are that card's readings, every one of them and no other: no meaning from deeper in an entry («to adopt», «to
   // take revenge») stands as a pill at rest. Pressing a pill shows its source's card (showPlaceCards). The whole list
   // of a word's pieces and senses stands with the pieces switch (?pieces=on, tabled), as before.
+  // WHAT IS SERVED (step-reader-rule-v1; the owner, 27 December 2026: «i want their frontend short as our single first
+  // serve», «1 english per hebrew per add», and of the twelve: «i'm not saying lose our 12 currents, just subchain them for
+  // now»). The card offers the reading of the one subchain served, STEP's short English as its reader shows it. Where that
+  // one has none at a word, the next of the meta-chain's order answers there under its own name. Every other source's
+  // files stand as they are, and ?dictionaries=on shows them, for a check and for the next add.
+  const SERVES = QUERY.get("dictionaries") === "on" || window.__allSources === true ? null : ["step", "step_verse", "macula"];   // the meta-chain's order (chain/meta-chain.json)
+  const servedPills = (pills) => { if (!SERVES) return pills || []; const src = SERVES.find((s) => (pills || []).some((x) => x.src === s)); return src ? pills.filter((x) => x.src === src) : []; };
   const leadPills = (pills) => {
     const by = new Map();
     for (const x of pills || []) { if (!by.has(x.src)) by.set(x.src, []); by.get(x.src).push(x); }
     const keep = new Set();
     for (const [src, xs] of by) {
-      if (src === "step" || src === "macula") { xs.forEach((x) => keep.add(x)); continue; }
+      if (src === "step" || src === "step_verse" || src === "macula") { xs.forEach((x) => keep.add(x)); continue; }
       const cited = xs.filter((x) => x.cites);
       const first = xs.filter((x) => x.first);
       (cited.length ? cited : first.length ? first : [xs.find((x) => !x.colloc) || xs[0]]).forEach((x) => keep.add(x));
@@ -8171,7 +8151,7 @@
     const atWord = mine.filter((r) => r.parentElement && r.parentElement.dataset.part === "here");
     const ofForm = Number.isInteger(ask.fi) ? atWord.filter((r) => r.dataset.form === String(ask.fi)) : [];
     const here = (ofForm.length ? ofForm : atWord)[0] || null;
-    if (ask.src === "step" || ask.src === "macula") return here;
+    if (ask.src === "step" || ask.src === "step_verse" || ask.src === "macula") return here;
     if (!ask.tag && here) return here;
     const boxes = [...listing.querySelectorAll("[data-part=\"entries\"]")].filter((b) => !ask.tag || b.dataset.tag === ask.tag);
     const named = mine.find((r) => boxes.includes(r.parentElement) && [...r.querySelectorAll(".line")].some((x) => shownIn(r, x)));
@@ -8283,12 +8263,12 @@
       const partsOnce = (src) => {
         const seen = new Set(), out = [];
         for (const n of pp.ns) {
-          const f = formOfN(n); const ps = src === "step" ? ((f.t && f.t.p) || []).map((q) => [q[0], q[3]]) : (f.m || []).map((x) => [x[1], x[2]]);
+          const f = formOfN(n); const ps = src === "step" && !(f.t && f.t.v) ? [[null, ""]] : src === "step" || src === "step_verse" ? ((f.t && (src === "step" ? f.t.p : f.t.v || f.t.p)) || []).map((q) => [q[0], q[3]]) : (f.m || []).map((x) => [x[1], x[2]]);
           for (const [g, he] of ps) { const t = String(g === null || g === undefined ? "" : g).replace(/\s+/gu, " ").trim(); if (!t) return null; const k = `${t}\u0001${he}`; if (!seen.has(k)) { seen.add(k); out.push(t); } }
         }
-        return out.length ? out.join("/") : null;
+        return out.length ? jointed(out) : null;
       };
-      for (const [src, who] of [["step", "STEP"], ["macula", "MACULA"]]) {
+      for (const [src, who] of [["step", "STEP"], ["step_verse", "STEP in the verse"], ["macula", "MACULA"]]) {
         const rs = each.map((g) => ((g.pills || []).find((x) => x.src === src) || {}).text);
         const text = oneRow ? partsOnce(src) : rs.every(Boolean) ? rs.join("/") : null;
         if (text) pills.push({ text, src, how: `${who} at these words, each word's own reading in order${oneRow ? ", a part they carry alike once" : ""}`, cites: false });
@@ -8302,7 +8282,7 @@
           const whole = a && a !== pp.ts[j] ? await PLACE.pillsAt(doc, pp.ref, n, pp.reading, 0, a - 1, a) : each[j];
           const more = tp.length > 1 ? await Promise.all(roots.map(([x, y]) => PLACE.pillsAt(doc, pp.ref, n, pp.reading, x, y, a))) : [];
           for (const g of [whole, ...more]) for (const x of g.pills || []) {
-            if (x.src === "step" || x.src === "macula") continue;
+            if (x.src === "step" || x.src === "step_verse" || x.src === "macula") continue;
             if (x.src === "bsb") { bsb[j] = x.text; continue; }
             const k = `${x.src}\u0001${x.text}`; if (seen.has(k)) continue; seen.add(k); pills.push(x);
           }
@@ -8322,7 +8302,7 @@
     if (got && pp && !pp.ns && Array.isArray(pp.dicts) && doc) {
       const each = await Promise.all(pp.dicts.map(([a, b]) => PLACE.pillsAt(doc, pp.ref, pp.n, pp.reading, a, b, pp.t)));
       const seen = new Set(got.pills.map((x) => `${x.src}\u0001${x.text}`));
-      const pills = got.pills.concat(each.flatMap((g) => (g.pills || []).filter((x) => x.src !== "step" && x.src !== "macula" && !seen.has(`${x.src}\u0001${x.text}`) && seen.add(`${x.src}\u0001${x.text}`))));
+      const pills = got.pills.concat(each.flatMap((g) => (g.pills || []).filter((x) => x.src !== "step" && x.src !== "step_verse" && x.src !== "macula" && !seen.has(`${x.src}\u0001${x.text}`) && seen.add(`${x.src}\u0001${x.text}`))));
       got = { ...got, pills, why: pills.length ? null : got.why };
     }
     const groups = new Map(); let off = 0;
@@ -8343,18 +8323,18 @@
     if (dp && sourcesOff.has(dp.mId)) off += 1;
     else if (dp) groups.set(readingKey(dp.text), { text: dp.text, year: Infinity, ledger: -1, records: [makeRow(dp.text, 1, dp.own)] });
     const kindsAct = kindsActOn(opts.bin || zone), resting = [];
-    for (const [i, x] of (piecesOn() ? ((got && got.pills) || []) : leadPills(got && got.pills)).entries()) {
+    for (const [i, x] of (piecesOn() ? ((got && got.pills) || []) : leadPills(servedPills(got && got.pills))).entries()) {
       const mId = placePillM(x.src);
       if (!mId || !index.m_sources[mId]) continue;
       if (sourcesOff.has(mId)) { off += 1; continue; }
       const row = [i, x.text, x.text, mId, placeYear(mId), null, []];
       // (STEP's, MACULA's and the BSB's pills are pieces joined with a "/"; a dictionary's is its own words)
-      if (x.src !== "step" && x.src !== "macula" && x.src !== "bsb") sayWhole(x.text);
+      if (x.src !== "step" && x.src !== "step_verse" && x.src !== "macula" && x.src !== "bsb") sayWhole(x.text);
       PLACE_PILLS.set(row, x);
       // a pill of a kind the dictionary kinds record rests shut waits for the pills that stand (placeRests, below)
       { const e = kindsAct ? placeRestsOf(x) : null; if (e) { PLACE_RESTS.set(row, e); resting.push(row); continue; } }
       // STEP's and MACULA's words at this place are the place's own reading, credited as the line credits them
-      if (x.src === "step" || x.src === "macula") PLACE_ROWS.add(row);
+      if (x.src === "step" || x.src === "step_verse" || x.src === "macula") PLACE_ROWS.add(row);
       const key = readingKey(x.text); const g = groups.get(key);
       if (g) g.records.push(row); else groups.set(key, { text: x.text, year: Infinity, ledger: i, records: [row] });
     }
@@ -11410,8 +11390,7 @@
       nn.textContent = "a name: the witness reading this place and the entry it belongs to name it alike, so the name leads; the derivation the entry gives first stands among the readings below";
       now.append(nn);
     }
-    const paintNow = (line0, whenBare) => {
-      const line = line0 ? handHeld(line0) : line0;   // as the line under the word draws it (THE HANDWRITTEN TABLE)
+    const paintNow = (line, whenBare) => {
       const bare = !line || !line.replace(/[—\s+]/g, "");
       nowV.textContent = bare ? (whenBare || "no reading in the catalog for this form") : line;
       nowV.classList.toggle("none", bare);
@@ -11506,7 +11485,7 @@
       // signs off: the card paints the line as the page does, its sign-only
       // pieces undrawn ("<obj.>" stood back on the object marker's line the moment its card
       // opened, the owner, 2026-10-03)
-      const line = signsOffHeld(lineIn);   // the table, unless the reader pressed the data's own pill
+      const line = signsOffLine(lineIn);
       // a size held by an earlier page is let go
       const host = box.closest(".wb");
       box.style.height = "";
@@ -11519,7 +11498,6 @@
       const was = (chip ? box.textContent.replace(chip.textContent, "") : box.textContent).trim();
       if (!String(line).trim()) { box.textContent = " "; box.title = ""; box.classList.add("bare"); }
       else { box.textContent = line; box.title = line; box.classList.remove("bare"); }
-      handInk(box);
       // a changed reading wears the chip of the record it was chosen from
       // (ruledChip); the same words back keep the chip they had
       if (chipIn && String(line).trim()) box.append(chipIn);
@@ -11998,7 +11976,7 @@
       // come from one source.
       if (cells.length === 1 && pg.length > 1 && pg.every((p) => p && p.k && p.g && p.s === pg[0].s)
         && pg.map((p) => p.k).join("") === cells[0].surface)
-        return { g: spanJoin(pg.map((p) => String(p.g).trim()).join("/")), s: pg[0].s };
+        return { g: spanJoin(jointed(pg.map((p) => String(p.g).trim()))), s: pg[0].s };
       if (cells.length !== pg.length) return null;
       for (let i = 0; i < cells.length; i += 1) if (cells[i].surface !== pg[i].k) return null;
       const hit = pg[idx];
@@ -12152,7 +12130,7 @@
           // November 2026): STEP's where they are TAHOT's, MACULA's where the
           // lattice drew MACULA's (PIECE:MACULA), as the label says (piecesWho)
           const lab2 = document.createElement("i"); lab2.textContent = `here ${pieceSourcePill(piecesWho) || "the source"} reads `;
-          const val = document.createElement("b"); val.textContent = handShown(hit.g);
+          const val = document.createElement("b"); val.textContent = hit.g;
           line.append(lab2, val);
           // ONE LINE A SOURCE (the review of 14 November 2026: MACULA said twice
           // at II Samuel 16:23:8, here and on its own line below). The source
@@ -12161,7 +12139,7 @@
           // places are the pieces' own, joined otherwise), then its own picks
           // after the first; its own line below is not said again
           if (dfltHere) {
-            pieceSaid = piecesWho === "tahot" ? "step" : piecesWho === "macula" ? "macula" : null;
+            pieceSaid = piecesWho === "tahot" ? "step" : piecesWho === "step_verse" ? "step_verse" : piecesWho === "macula" ? "macula" : null;
             if (dfltHere.piece || (pieceSaid && dfltHere.on === pieceSaid)) line.append(dfltOnLine(dfltHere.filling));
             if (pieceSaid) {
               const more = dfltMore(dfltPicks(pieceSaid, dfltHere.n).filter((x) => x.n >= 2));
@@ -12205,7 +12183,7 @@
         // (a sign alone is no line: it stands among the other picks, as given)
         const said = src === "ubs" ? lineOf("ubs", unitAt || dfltHere.n) : dfltLinePick(src === "bdb" ? picks[0].words : picks[0].text) ? (src === "bdb" ? picks[0].words : picks[0].text) : null;
         const onLine = (x) => x.n === 1 && !!said && (src !== "ubs" || dfltLinePick(x.text));
-        if (said) val.textContent = handShown(said);
+        if (said) val.textContent = said;
         line.append(lab2, val);
         if (said && src === "bdb") line.append(Object.assign(document.createElement("span"), { className: "n", textContent: ` \u00b7 ${picks[0].note}` }));
         if (unitAt && said) line.append(Object.assign(document.createElement("span"), { className: "n", textContent: ` \u00b7 one reading of these ${unit.ns.length} words` }));
@@ -12224,7 +12202,7 @@
       // UBS's is (placeCardOf's bsbAt). Three dots, vvv, an empty cell, or a place the lane could not pair, is no
       // reading and draws no line, as a source with no pick here draws none. The book's file is
       // here before the card is drawn (openHud's bsbAsk)
-      if (suggested === "bsb" && SUGGESTED && SUGGESTED_IX && word && !(opts && opts.run && !opts.run.kqBranch) && !sourcesOff.has(SUGGESTED_IX.m.label)) {
+      if (!SERVES && suggested === "bsb" && SUGGESTED && SUGGESTED_IX && word && !(opts && opts.run && !opts.run.kqBranch) && !sourcesOff.has(SUGGESTED_IX.m.label)) {
         const n = WORD_N.get(word), at = n ? SUGGESTED.places[n - 1] : null;
         if (at && String(at[0]).trim() && (at[1] === "WORDS" || (at[1] === "DASH" && String(at[0]).trim() === "-"))) {
           const line = document.createElement("p"); line.className = "r-piece r-sug"; line.dataset.src = "bsb";
@@ -12391,8 +12369,7 @@
       // So the reading the line prints is the one pressed when the card
       // opens, wherever the sort put it: a pressed pill that is not first
       // says the sort moved the row, and the line is still what it answers.
-      withHandTwins(pool);
-      const lineSaid0 = (() => {
+      const lineSaid = (() => {
         // a span the store names opens on the line's row, the one the line
         // under the cell prints (span-store I1: by_key, in the store's order,
         // but a pointer and, under «only», a row the place holds back:
@@ -12452,8 +12429,6 @@
         const t = led ? led.text : bin.gloss[surface];
         return t ? spanJoin(t).toLowerCase() : null;
       })();
-      // the line at rest reads the handwritten table's reading where it stands, so the card opens on that pill
-      const lineSaid = lineSaid0 == null ? null : handShown(lineSaid0);
       // (a reading that took a pointer answers to the pointer's own words too: its alias, pointer-one-pill-rule-v1)
       // (on the place answers' pills, a line the signs switch drew with a sign piece left as a gap, «<obj.>» drawn as
       // nothing, «<the> + -lehemite» as «-lehemite», answers to the pill it draws: a pill read as the line draws it)
@@ -12477,7 +12452,7 @@
         if (lineSaid && lineSaid !== "—" && drawnKey(lineSaid) && lineHere && !lineFirst && !rememberedHere && !lemmaFirst && pool.length) {
           const shown = textOfCell(surface, cellIdx);
           const ownOf = (src) => pool.find((g) => g.records.some((r) => (PLACE_PILLS.get(r) || {}).src === src));
-          const ownStep = ownOf("step"), own = ownStep || ownOf("macula");
+          const ownStep = ownOf("step") || ownOf("step_verse"), own = ownStep || ownOf("macula");
           const whose = own ? (ownStep ? "STEP" : "MACULA") : null;
           // under a remembered order of «reads first» other than the place's own (CARD_ONLY), the line is that order's
           const ord = defOrder !== "place" ? (DEF_POS.find((q) => q.id === defOrder) || {}).lab || null : null;
@@ -13069,7 +13044,6 @@
         btn.addEventListener("click", () => {
           pills.querySelectorAll("button").forEach((q) => q.setAttribute("aria-pressed", "false"));
           btn.setAttribute("aria-pressed", "true");
-          { const t = spanJoin(route.text); if (route.hand) handPressed.clear(); else if (handShown(t) !== t) t.split(" + ").forEach((x) => { if (handOf(x)) handPressed.add(x.trim()); }); }
           choose(route);
         });
         return btn;
@@ -13088,11 +13062,6 @@
         // exactly its pool — a sort in place would carry the previous
         // order's tie-breaks along
         const every = sortPool(Object.assign([...pool], { signsLast: !!pool.signsLast, spanAt: pool.spanAt || null, placeAnswers: !!pool.placeAnswers }), surface);
-        // the table's reading stands just before the data it was written over, whatever the order (THE HANDWRITTEN TABLE)
-        for (const h of every.filter((r) => r.hand)) {
-          const d = every.find((r) => !r.hand && handShown(spanJoin(r.text)) === spanJoin(h.text));
-          if (d) { every.splice(every.indexOf(h), 1); every.splice(every.indexOf(d), 0, h); }
-        }
         // signs off: a reading carrying a source's own sign is not offered;
         // a card whose every reading carries one keeps them all rather than
         // stand empty, and says so
@@ -13127,21 +13096,18 @@
         // square brackets, or the card's "here STEP reads" does, the card says what those brackets mean as the notes
         // at the head of each of STEP's TAHOT files say it (STEPBible-Data 5de0a47f, «English translation»), byte for
         // byte, a sentence for each kind of bracket that stands here, above the pills. Another source's brackets are
-        // that source's own and draw no legend; nor do STEP's other signs, which its notes do not key there.
+        // that source's own and draw no legend; nor do STEP's other signs, which its notes do not key there, nor the brackets
+        // of the short English of STEP's reader («[the]», «[Obj.]»), which is another list than the one those notes key.
         { const card = readRow.closest("#hud") || readRow;
           let lg = card.querySelector(".step-legend");
-          const stepRow = (row) => row[3] === "PIECE:TAHOT" || ((index.m_sources || {})[row[3]] || {}).key === "stepbible_tahot_aligned_translation";
+          const stepRow = (row) => ((index.m_sources || {})[row[3]] || {}).key === "stepbible_tahot_aligned_translation";
           const texts = [...sorted.filter((r) => r.records.some(stepRow)).map((r) => spanJoin(r.text)),
-            ...[...readRow.querySelectorAll('.r-piece[data-who="tahot"] > b, .r-dflt[data-src="step"] > b')].map((x) => x.textContent)];
-          const hands = licensedOnly ? [] : HANDWRITTEN.filter((h) => texts.some((t) => String(t).split(/ \+ |\//u).some((x) => x.trim() === h.data)));
-          if (hands.length) texts.push(...hands.map((h) => h.shown));
+            ...[...readRow.querySelectorAll('.r-piece[data-who="step_verse"] > b')].map((x) => x.textContent)];
           const said = STEP_KEY.filter((k) => texts.some((t) => k.re.test(t)));
           if (said.length && signsPref !== "off") {
             if (!lg) { lg = document.createElement("p"); lg.className = "step-legend"; }
             lg.replaceChildren(Object.assign(document.createElement("b"), { textContent: "STEP legend" }), " ", said.map((k) => k.words).join(" "));
             lg.title = "STEP's own key, as the notes at the head of each of its TAHOT files give it (STEPBible-Data 5de0a47f)";
-            // the handwritten table's change note and STEP's own credit, under STEP's key (THE HANDWRITTEN TABLE)
-            for (const h of hands) lg.append(Object.assign(document.createElement("span"), { className: "hand-note", textContent: ` ${h.note} ${h.credit} ${h.from}` }));
             // UNDER THE CARD'S MAIN CONTENT (the owner, 20 December 2026: «i wouldn't put it at the top fo the card above
             // the r pills i'd put it under the main stuff»): above the credits where the card has them, else after the pills
             const credit = card.querySelector(".place-card .c-credit");
@@ -14017,8 +13983,8 @@
       cell.dataset.wi = String(part.wi);   // the word of the run this part reads, for the tie
       if (part.wn > 1) cell.dataset.wn = String(part.wn);   // and the words after it a unit's part reads with it
       if (part.t === SIGN_GAP) cell.classList.add("gap");
-      cell.append(document.createTextNode(part.t || "\u2014")); handInk(cell);
-      if (pieceLine(cell, (run.__words || [])[part.wi])) cell.classList.remove("hand");
+      cell.append(document.createTextNode(part.t || "\u2014"));
+      pieceLine(cell, (run.__words || [])[part.wi]);
       if (part.lic) cell.append(part.lic.cloneNode(true));
       line.append(cell);
     });
@@ -14348,7 +14314,7 @@
     row.dataset.counts = counts.join(",");
     raw.forEach((t, i) => {
       if (i) { const sep = document.createElement("span"); const j = joinerBefore(raw, i); sep.className = j ? "g-pp" : "g-pp at-gap"; sep.textContent = j ? " + " : ""; row.append(sep); }
-      const pc = document.createElement("span"); pc.className = "g-pc" + (t.trim() === SIGN_GAP ? " gap" : ""); pc.textContent = t; handInk(pc); row.append(pc);
+      const pc = document.createElement("span"); pc.className = "g-pc" + (t.trim() === SIGN_GAP ? " gap" : ""); pc.textContent = t; row.append(pc);
     });
     // the piece that wraps when the row is wider than the text's column
     // (the stylesheet's cap at the column): the longest, so a short piece
@@ -14356,33 +14322,12 @@
     const pcs = [...row.querySelectorAll(":scope > .g-pc")];
     const longest = pcs.reduce((a, x) => (x.textContent.length > a.textContent.length ? x : a), pcs[0]);
     if (longest) longest.classList.add("long");
-    hopPossessive(row);
     tn.replaceWith(row);
     return row;
   };
-  // THE ONE HOP (the owner, 2026-10-14: le-veitekha (Habakkuk 2:10) "to + house + your" reads "1 3 2";
-  // al-mishmarti (Habakkuk 2:1) "appears to want to say at + my + post"; ve-ad-mevo'o (Malachi 1:11) "'its' in
-  // english would come first eventhough technically the hebrew asks it to
-  // come second"; al-me'oreihem (Habakkuk 2:15), al-kevodekha (Habakkuk 2:16) "the possessive their... same for
-  // your"). In the English reader a possessive suffix stands before the
-  // piece it is written after, and nothing else moves: the pieces keep the
-  // Hebrew's order in the row (the tie reads them by that order), and only
-  // their places on the screen change (body.en .g-pcs > * { order }). The
-  // Hebrew reader keeps every piece under its own letters. OPEN (the owner:
-  // "although uniform rules applied could be argued should be kept at +
-  // post + my"): the uniform order is this with the hop off.
-  const POSSESSIVE = /^(my|your|his|her|its|our|their)$/iu;
-  const hopPossessive = (row) => {
-    const nodes = [...row.children];
-    nodes.forEach((n, i) => n.style.setProperty("--o", String(10 * i)));
-    const pcs = nodes.filter((n) => n.classList.contains("g-pc"));
-    pcs.forEach((pc, k) => {
-      if (k === 0 || !POSSESSIVE.test(pc.textContent.trim())) return;
-      const at = nodes.indexOf(pcs[k - 1]), sep = pc.previousElementSibling;
-      pc.style.setProperty("--o", String(10 * at - 5));
-      if (sep && sep.classList.contains("g-pp")) sep.style.setProperty("--o", String(10 * at - 3));
-    });
-  };
+  // THE PIECES STAND IN STEP'S ORDER (the owner, 27 December 2026: "thats been the goal since the beginning"): the English reader's line is
+  // STEP's turned round, read from the left, and nothing in it is moved. From 14 October 2026 until then a possessive stood before the piece it is
+  // written after ("house + your" as "your house"); STEP writes, and its reader shows, the thing and then its owner.
   // the box the line sets an English reading's letters in, the license chip
   // apart: its pieces where it stands in pieces, else its text whole
   const rectOf = (el) => unionOf([...el.getClientRects()].filter((r) => r.width > 0));
@@ -15459,7 +15404,7 @@
     const who = tahotWitness();
     if (who && sourcesOff.has(who.m)) return null;
     const parts = word.pg.map((p) => String((p && p.g) || "").trim());
-    if (parts.some((t) => !t)) return null;
+    if (parts.some((t) => !t)) return null; const own = parts.some((t) => t.includes("/"));
     // each piece credited to the source that wrote it (pg[].s): MACULA's
     // pieces, which stand on 45 plain words and 9 pairs of 21 books, were
     // credited to TAHOT with the rest
@@ -15471,7 +15416,7 @@
     // a chip naming the source switched off, while the card's pool, which
     // asks each source's switch, pressed another reading.
     if (rs.some((r) => r && r.mId && sourcesOff.has(r.mId))) return null;
-    return { text: parts.join("/"), rs: rs.every(Boolean) ? rs : [], why: "place", mId: rs[0] ? rs[0].mId : null };
+    return { text: own ? jointed(parts) : parts.join("/"), rs: rs.every(Boolean) ? rs : [], why: "place", mId: rs[0] ? rs[0].mId : null };
   };
   readsItsPlace = (word) => !!placeLine(word);
   // (beneath: the line as it stands without the default sources' layer, for
@@ -15962,7 +15907,7 @@
       // the source's own chip, as it leads any one word's (kqPlace)
       if (pick.at) lineMoved = pick.at;
     }
-    const line = heldJoint != null ? signsOffHeld((wasRuled = true, heldJoint))
+    const line = heldJoint != null ? signsOffLine((wasRuled = true, heldJoint))
       : signsOffLine(word.kq && regions ? (lineMoved ? spanJoin(lineMoved.text) : kqShown >= 0 && kqPicked.text !== "—" ? kqPicked.text : "")
       : (parts.filter((p) => p !== "—").length ? parts.join(" + ") : ""));
     if (word.kq && kqShown >= 0 && line) kqShownAll.forEach((ix) => { if (regionEls[ix]) regionEls[ix].classList.add("backs-en"); });
@@ -15972,7 +15917,6 @@
     if (word.kq && kqShown >= 0 && line) ge.classList.add("backs-en");
     if (line) { ge.textContent = line; ge.title = line; }
     else { ge.textContent = " "; ge.classList.add("bare"); }
-    handInk(ge);
     // The English and license reader — the owner's ruling, 2026-08-30:
     // "never let them separate even by a display degree." Where the baked
     // gloss table backs this line, the M that carries it rides it: one chip
@@ -16492,7 +16436,7 @@
         delete st.ge.dataset.src; delete st.ge.dataset.layer;   // a ruling is no source's default
         if (held && lineStands(st.ge, held, chip)) continue;
         st.ge.replaceChildren(); delete st.ge.dataset.off; delete st.ge.dataset.live;
-        st.ge.textContent = held; st.ge.title = held; st.ge.classList.remove("bare"); handInk(st.ge);
+        st.ge.textContent = held; st.ge.title = held; st.ge.classList.remove("bare");
         if (chip) st.ge.append(chip);
         if (!run0) tieAgain(st.ge);
         continue;
@@ -16517,7 +16461,6 @@
       delete st.ge.dataset.off; delete st.ge.dataset.live;   // a repaint from the table is a fresh answer
       if (line) { st.ge.textContent = line; st.ge.title = line; st.ge.classList.remove("bare"); }
       else { st.ge.textContent = " "; st.ge.classList.add("bare"); }
-      handInk(st.ge);
       if (chip) st.ge.append(chip);
       if (!run) tieAgain(st.ge);
     }
@@ -16702,7 +16645,6 @@
       st.ge.replaceChildren();
       if (line) { st.ge.textContent = line; st.ge.title = line; st.ge.classList.remove("bare"); delete st.ge.dataset.off; }
       else { st.ge.textContent = " "; st.ge.classList.add("bare"); st.ge.dataset.off = "sources"; st.ge.title = "no source that is switched on answers this word"; }
-      handInk(st.ge);
       const shown = ms.filter((m, i) => m && parts[i] !== "\u2014").flat();
       if (line && shown.length) { const chip = licenseChipFor(shown); if (chip) st.ge.append(chip); }
       st.ge.dataset.live = "sources";
@@ -17877,11 +17819,6 @@
   };
   numsPill.addEventListener("click", () => { numsPref = numsPref === "on" ? "off" : "on"; try { localStorage.setItem(NUMS_KEY, numsPref); } catch { /* the choice still stands on this page */ } paintNums(true); });
   paintNums();
-  // LICENSED PILLS ONLY: the handwritten table's readings out, or back; every line and the open card drawn again
-  const licensedPill = document.getElementById("licensedPill");
-  const paintLicensed = () => { licensedPill.classList.toggle("on", licensedOnly); licensedPill.setAttribute("aria-pressed", String(licensedOnly)); };
-  licensedPill.addEventListener("click", () => { licensedOnly = !licensedOnly; paintLicensed(); repaintGlossOrder(); if (redrawReadings) redrawReadings(); if (paintBlanks) paintBlanks(); });
-  paintLicensed();
   // the word senses pill: on or off, as the switch stands (chooseSenses, which
   // answers through reopenForSenses, paints it again)
   const sensesPill = document.getElementById("sensesPill"), sensesState = document.getElementById("sensesState");
@@ -18187,7 +18124,7 @@
   const resetPill = document.getElementById("resetPill"), resetState = document.getElementById("resetState");
   const picksNow = () => [...pickedByForm.values()].filter((m) => m.cut || m.cells.size).length + pickedQForm.size;
   const switchesAtDefault = () => LINES.he && LINES.en && !LINES.tr && (document.body.classList.contains("en") ? "en" : "he") === SWITCHES_DEFAULT.mode
-    && blobsPref === SWITCHES_DEFAULT.blobs && numsPref === SWITCHES_DEFAULT.nums && !licensedOnly && cardsAtRest() && signsPref === SWITCHES_DEFAULT.signs && nonamesPref === SWITCHES_DEFAULT.namelead && sensesPref === SWITCHES_DEFAULT.senses
+    && blobsPref === SWITCHES_DEFAULT.blobs && numsPref === SWITCHES_DEFAULT.nums && cardsAtRest() && signsPref === SWITCHES_DEFAULT.signs && nonamesPref === SWITCHES_DEFAULT.namelead && sensesPref === SWITCHES_DEFAULT.senses
     // the dictionaries that rest shut, on a book where they do (dictionary-kinds-rule-v1); the reader's own source switches are theirs, and reset leaves them
     && (!kindsHere || kindsPref === SWITCHES_DEFAULT.kinds)
     // which card a word opens, on a book that has place answers: where this page rests (CARD_REST)
@@ -18250,7 +18187,6 @@
     if (LINES.tr) chooseLine("tr", false);
     if ((document.body.classList.contains("en") ? "en" : "he") !== SWITCHES_DEFAULT.mode) setMode(SWITCHES_DEFAULT.mode);
     if (blobsPref !== SWITCHES_DEFAULT.blobs) chooseBlobs(SWITCHES_DEFAULT.blobs);
-    if (licensedOnly) { licensedOnly = false; paintLicensed(); repaintGlossOrder(); if (redrawReadings) redrawReadings(); }
     if (numsPref !== SWITCHES_DEFAULT.nums) { numsPref = SWITCHES_DEFAULT.nums; try { localStorage.setItem(NUMS_KEY, numsPref); } catch { /* the choice still stands on this page */ } paintNums(true); }
     // the cards of a word go back to Word alone, as a fresh visit opens
     if (!cardsAtRest()) { for (const k of ["conc", "exp", "mas", "word"]) { if (CARDS_ON[k] !== CARDS_REST[k]) { CARDS_ON[k] = CARDS_REST[k]; } } window.__cards.on = { ...CARDS_ON }; paintCardsBox(); if (!hud.hidden) mountCards(); paintDict(); }

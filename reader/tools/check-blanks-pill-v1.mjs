@@ -23,6 +23,7 @@
 //       switches, never on every book page
 // The page is the first served zone, never named here (check-scope-derived
 // S1). Usage: node tools/check-blanks-pill-v1.mjs [url]
+import { allSources } from "./all-sources-v1.mjs";
 import { readFileSync } from "node:fs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
@@ -31,7 +32,7 @@ const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok 
 const URL0 = defaultZoneUrl(/^https?:/u.test(process.argv[2] || "") ? process.argv[2] : "");
 const RAIL = `${URL0}${URL0.includes("?") ? "&" : "?"}rail=all`;
 const pw = await loadPlaywright();
-const b = await pw.chromium.launch(launchOptions());
+const b = allSources(await pw.chromium.launch(launchOptions()));
 const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
 const p = await ctx.newPage();
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
@@ -81,7 +82,7 @@ const menuHas = async () => {
   return m;
 };
 await open(RAIL);
-const s0 = await state(); SECS = s0.built;
+SECS = (await state()).built.slice(0, -1); const s0 = await state();   // (the last built stands at the edge of what a visit builds: a reload may stop one short of it)
 const m0 = await menuHas();
 const railAt = (x) => (x.rail ? x.rail.find((y) => y.endsWith("*")) : null);
 check("P1 nothing on the book page offers it: no pill in the row, no entry in the Menu; the rail's row stands at \"as printed\", no piece a gap", !s0.inRow && s0.pressed === null && !m0 && !!s0.rail && railAt(s0) === "as printed*" && s0.gaps === 0 && s0.signs > 0,

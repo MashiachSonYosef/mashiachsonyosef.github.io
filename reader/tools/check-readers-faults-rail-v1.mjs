@@ -25,6 +25,7 @@
 //
 // F13 reads two registries that are private to the page's script, so that law's page is served to this browser
 // with one line added in transit that names them on window; no file on a disk is touched.
+import { allSources } from "./all-sources-v1.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -41,7 +42,7 @@ let bad = 0;
 const verdict = (ok, id, law, saw) => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${id}  ${law}  ${DOT}  ${saw}`); };
 const short = (t, n = 60) => { const s = String(t == null ? "" : t).replace(/\s+/gu, " ").trim(); return s.length > n ? `${s.slice(0, n - 1)}...` : s; };
 
-const browser = await chromium.launch(launchOptions());
+const browser = allSources(await chromium.launch(launchOptions()));
 const ready = async (p) => {
   await p.waitForSelector("section.seg .he-text .wb", { timeout: 180000 });
   await p.waitForFunction(() => { const d = window.__default; return !d || d.ready || d.failed; }, null, { timeout: 60000 }).catch(() => {});

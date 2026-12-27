@@ -27,6 +27,7 @@
 // Words are found on the served pages, never named here (check-scope-derived
 // S1). Usage: node tools/check-block-in-table-v1.mjs [url] (one page; with
 // none, the first served pages until enough words are met)
+import { allSources } from "./all-sources-v1.mjs";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -60,7 +61,7 @@ const storeCount = async (L, t) => {
 };
 
 const pw = await loadPlaywright();
-const b = await pw.chromium.launch(launchOptions());
+const b = allSources(await pw.chromium.launch(launchOptions()));
 const ctx = await b.newContext({ viewport: { width: 412, height: 915 } });
 const met = [], b1 = [], b2 = [], b3 = [], b4 = [], b5 = []; let b4n = 0;
 // the card and the table as they stand, for the word open

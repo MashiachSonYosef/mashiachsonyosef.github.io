@@ -7,6 +7,7 @@
 // letters has as a Hebrew word, and for each Aramaic word of the Bible, by its number, its places and what STEP reads there.
 // Usage:
 //   node tools/bake-step-most-read-v1.mjs [--zones data/zones] [--answers data/place-answers-v1/page] [--out data/step-most-read-v1.json.gz]
+import { verseParts } from "./step-reader-lib-v1.mjs";
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { join } from "node:path";
@@ -25,10 +26,10 @@ for (const book of zonesServed(ZONES).filter((b) => existsSync(join(PAGE, b))).s
     const ws = written.get(v.l) || [];
     for (const e of v.e || []) for (const x of e.f || []) {
       if (!x.t || !x.t.p || x.t.w !== 1) continue;
-      for (const [p, n, main] of x.t.p) { const id = main === 1 && plainNumber(n); if (!id) continue; const m = words[x.t.lg === "a" ? "a" : "h"]; if (!m.has(id)) m.set(id, new Map()); m.get(id).set(p.trim(), (m.get(id).get(p.trim()) || 0) + 1); }
+      for (const [p, n, main] of verseParts(x.t)) { const id = main === 1 && plainNumber(n); if (!id) continue; const m = words[x.t.lg === "a" ? "a" : "h"]; if (!m.has(id)) m.set(id, new Map()); m.get(id).set(p.trim(), (m.get(id).get(p.trim()) || 0) + 1); }
       const w = ws[e.i]; if (!w || !w.k || !want.has(w.k)) continue;
       if (x.t.lg !== "a") hebrewPlaces[w.k] = (hebrewPlaces[w.k] || 0) + 1;
-      const m = by[x.t.lg === "a" ? "aramaic" : "hebrew"], t = x.t.p.map((p) => p[0]).join("/");
+      const m = by[x.t.lg === "a" ? "aramaic" : "hebrew"], t = verseParts(x.t).map((p) => p[0]).join("/");
       if (!m.has(w.k)) m.set(w.k, new Map()); m.get(w.k).set(t, (m.get(w.k).get(t) || 0) + 1); places += 1;
     }
   }

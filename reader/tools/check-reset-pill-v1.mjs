@@ -27,13 +27,14 @@
 // 20 December, and a title's press opens the card of its place since ship 45.)
 // The words are found on the page, never named here (check-scope-derived S1).
 // Usage: node tools/check-reset-pill-v1.mjs [url]
+import { allSources } from "./all-sources-v1.mjs";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
 import { defaultZoneUrl } from "./zones-on-disk-v1.mjs";
 let bad = 0;
 const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? "  ·  " + d : ""}`); };
 const URL = defaultZoneUrl(/^https?:/u.test(process.argv[2] || "") ? process.argv[2] : "");
 const pw = await loadPlaywright();
-const b = await pw.chromium.launch(launchOptions());
+const b = allSources(await pw.chromium.launch(launchOptions()));
 const p = await (await b.newContext({ viewport: { width: 412, height: 915 } })).newPage();
 p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
 await p.addInitScript(() => { try { if (!sessionStorage.getItem("fresh")) { localStorage.clear(); sessionStorage.setItem("fresh", "1"); } } catch { /* fresh reader */ } });

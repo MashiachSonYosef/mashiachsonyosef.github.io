@@ -18,6 +18,7 @@
 // How far the first pick of each visit moved the word on the screen is said, not failed (the pick writes "1 picked"
 // under the reset pill; the open card's word is pinned in the window while it is written).
 // Usage: node tools/check-readers-faults-place-v1.mjs [--base <a served reader>]        (exit 1 if the law fails)
+import { allSources } from "./all-sources-v1.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -35,7 +36,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
 let bad = 0;
 const check = (id, law, ok, saw) => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${id}  ${law}  ·  ${saw}`); };
 
-const b = await chromium.launch(launchOptions());
+const b = allSources(await chromium.launch(launchOptions()));
 const errors = [], off = [], missed = [], said = [];
 const firstPick = [];
 let presses = 0, own = null;

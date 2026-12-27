@@ -34,7 +34,7 @@
 //       line): no line reads the place any more where oldest
 //       first reads otherwise, and every such line is the baked one
 //   P6  back at "oldest first", every such line is the baked one again
-//   P7  «[the]», the handwritten table's reading at an object marker, is in the silver, and no other English is
+//   P7  every English under a word wears the reading's blue, none the silver
 //
 // Run: node tools/check-line-reads-the-place-v1.mjs [url]
 import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
@@ -55,7 +55,7 @@ const LINES = () => {
   // the owner, 2026-11-14): the line as drawn joins two pieces that print, and the gap stands beside its neighbor
   const GAPC = String.fromCharCode(0x200b);
   const drawnJoin = (pieces) => {
-    const xs = pieces.join("/").split("/").map((x) => x.trim()).filter(Boolean);
+    const xs = pieces.map((x) => x.trim()).filter(Boolean);   // (a slash inside a piece is the source's own: «in/on/with»)
     const printed = (x) => x !== GAPC;
     const s = xs.map((x, i) => `${i && printed(x) && xs.slice(0, i).some(printed) ? " + " : ""}${x}`).join("");
     return s.endsWith(".") ? s.slice(0, -1) : s;
@@ -111,21 +111,14 @@ const ready = async (p, url = URL) => {
   check("P1  with nothing remembered, reads first is \"at this place\"", /at this place/i.test(order || ""), `pressed: ${order}`);
 
   const { out, judged, skipped } = await p.evaluate(LINES);
-  const licensedOnly = await p.evaluate(() => !!window.__licensedOnly);
-  // the handwritten table (zone.html, THE HANDWRITTEN TABLE, 20 December 2026): at rest the page draws STEP's reader's
-  // «[the]» where STEP's data reads «<obj.>», with «licensed pills only» off as every visit opens; the line still reads
-  // the place, through the table, and nothing else may differ
-  const HAND = [["<obj.>", "[the]"]];
-  const handed = (t) => (licensedOnly ? t : String(t).split(" + ").map((x) => { const h = HAND.find(([d]) => x.trim() === d); return h ? x.replace(h[0], h[1]) : x; }).join(" + "));
-  const off = out.filter((x) => x.line !== x.place && x.line !== handed(x.place));
+  const off = out.filter((x) => x.line !== x.place);
   check("P2  every single word carrying the pieces prints exactly them on its line", out.length > 0 && off.length === 0,
     `${out.length.toLocaleString()} words in ${judged} sections (${skipped} not lined up)${off.length ? ` · ${off.length} differ, e.g. ${off.slice(0, 3).map((x) => `${x.k}: "${x.line}" not "${x.place}"`).join(" | ")}` : ""}`);
 
-  // P7 · the table's reading wears the silver, and no other English does (the owner, 24 December 2026)
-  const ink = await p.evaluate(() => { const i = document.createElement("i"); document.body.append(i); const as = (v) => { i.style.color = v; return getComputedStyle(i).color; }; const silver = as("var(--silver)"), r = { silver: 0, other: 0, off: [] };
-    for (const e of document.querySelectorAll("section.seg .he-text .wb > .g, section.seg .he-text .g-pc, section.seg .he-text .g-part")) { const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").trim(); if (!t) continue; const is = getComputedStyle(e).color === silver;
-      if (is === (t === "[the]")) r[is ? "silver" : "other"] += 1; else r.off.push(`«${t}» ${is ? "in silver" : "not in silver"}`); } i.remove(); return r; });
-  check("P7  «[the]» at an object marker is in silver wherever it is laid, and no other English is", licensedOnly || (ink.silver > 0 && ink.other > 0 && !ink.off.length), ink.off.length ? `${ink.off.length} · ${ink.off.slice(0, 3).join(" | ")}` : `${ink.silver} in silver, ${ink.other.toLocaleString()} in the reading's blue`);
+  // P7 · one ink for the English: since the table that wrote over STEP's object marker was taken out (27 December 2026) no English wears the silver
+  const ink = await p.evaluate(() => { const i = document.createElement("i"); document.body.append(i); i.style.color = "var(--silver)"; const silver = getComputedStyle(i).color; i.remove(); const r = { other: 0, off: [] };
+    for (const e of document.querySelectorAll("section.seg .he-text .wb > .g, section.seg .he-text .g-pc, section.seg .he-text .g-part")) { const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").trim(); if (!t) continue; if (getComputedStyle(e).color === silver) r.off.push(`«${t}»`); else r.other += 1; } return r; });
+  check("P7  every English under a word wears the reading's blue, none the silver", ink.other > 0 && !ink.off.length, ink.off.length ? `${ink.off.length} · ${ink.off.slice(0, 3).join(" | ")}` : `${ink.other.toLocaleString()} in the reading's blue`);
 
   // P3 · the cards, on the first glossed words
   const wbs = await p.$$("section.seg .he-text .wb:has(.g:not(.bare))");
@@ -197,7 +190,7 @@ const ready = async (p, url = URL) => {
           // a piece no source answers leaves the place with no reading of the whole word: Ezra 3:5's first word has
           // MACULA's «and» and nothing for «after», and its line rightly reads STEP's «and + after» (23 December 2026)
           if (w.pg.some((p) => !String(p.g || "").trim())) continue;
-          const place = spanJoin(w.pg.map((p) => String(p.g || "").trim()).join("/"));
+          const place = w.pg.map((p) => String(p.g || "").trim()).join(" + ").replace(/\.$/u, "");   // (STEP writes slashes of its own: «in/on/with»)
           const rows = store.routesFor(w.k) || [];
           if (seenK.has(w.k) || !rows.length || rows.some((r) => String(r[1]).split(/;/).some((x) => spanJoin(x).toLowerCase() === place.toLowerCase()))) continue;
           seenK.add(w.k);
@@ -244,11 +237,11 @@ const ready = async (p, url = URL) => {
     if (r) results.push({ ...found, ...r });
   }
   const opened = results.filter((x) => x.first === x.place && x.pressed === x.place);
-  const own = results.filter((x) => x.placeRow === true && x.lead === "M4" && x.first === x.place);
+  const own = results.filter((x) => x.placeRow === true && (x.lead === "M4" || x.lead === "M19") && x.first === x.place);
   check("P4  a reading here opens its card on it, first and pressed, where the store prints it and where it does not",
     results.length > 0 && opened.length === results.length,
     `${opened.length} of ${results.length} candidates${results.length !== opened.length ? ` · e.g. ${results.filter((x) => !opened.includes(x)).slice(0, 2).map((x) => `${x.slug} ${x.label} ${x.k}: "${x.place}" · first "${x.first}" · pressed "${x.pressed}"`).join(" | ")}` : ""}`);
-  check("    and where no row of the store prints it, it stands as TAHOT's own row", own.length > 0,
+  check("    and where no row of the store prints it, it stands as STEP's own row", own.length > 0,
     own.length ? `${own.length} of ${results.length} · e.g. ${own[0].slug} ${own[0].label} ${own[0].k}: "${own[0].place}"` : `none of ${results.length}: ${results.slice(0, 3).map((x) => `${x.k} lead ${x.lead}`).join(", ")}`);
 }
 
@@ -259,16 +252,16 @@ const ready = async (p, url = URL) => {
   // default (the owner, 2026-11-06) a graded word reads the gate's own
   // leader instead, which check-masorah-toggle-v1 M4 holds; P5 and P6 are
   // about the place and the bake, so they ask under "keep"
-  await ctx.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.sources.off", JSON.stringify(["M4"])); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); } catch { /* fresh reader */ } });
+  await ctx.addInitScript(() => { try { localStorage.clear(); localStorage.setItem("fh.sources.off", JSON.stringify(["M4", "M19"])); localStorage.setItem("fh.pointing-stands-2026-11-06", "1"); localStorage.setItem("fh.masorah", "keep"); } catch { /* fresh reader */ } });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { console.log("PAGE ERROR:", e.message); bad += 1; });
   await ready(p, KEPT_URL);
   await p.waitForFunction(() => (window.__livePending || 0) === 0, null, { timeout: 600000 }).catch(() => {});
   await p.waitForTimeout(500);
   const { out } = await p.evaluate(LINES);
-  const judged = out.filter((x) => x.base && x.base !== x.place && !x.by.includes("M4"));
+  const judged = out.filter((x) => x.base && x.base !== x.place && !x.by.includes("M4") && !x.by.includes("M19"));
   const wrong = judged.filter((x) => x.line !== x.base);
-  check("P5  TAHOT switched off, a word oldest first reads otherwise reads the baked line, not the place", judged.length > 0 && wrong.length === 0,
+  check("P5  STEP switched off, a word oldest first reads otherwise reads the baked line, not the place", judged.length > 0 && wrong.length === 0,
     `${judged.length.toLocaleString()} words${wrong.length ? ` · ${wrong.length} not baked, e.g. ${wrong.slice(0, 3).map((x) => `${x.k}: "${x.line}" not "${x.base}"`).join(" | ")}` : ""}`);
   await ctx.close();
 }

@@ -297,6 +297,7 @@
 // U+ codes.
 //
 // Run: node tools/check-default-picks-v1.mjs [--ledger <dir holding default-picks-v2/>] [--node] [--self-test]
+import { allSources } from "./all-sources-v1.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -372,10 +373,6 @@ const packed = (t) => String(t).split("/").map((x) => x.trim()).filter(Boolean).
 // check-same-product-v1 holds too): since 7 December 2026 the signs as STEP printed them, «<on> + thousands + his»;
 // until then a piece that is a sign alone, beside pieces that carry words, was the hidden sign's gap
 const drawnStep = (t) => restDrawn(packed(t));
-// the handwritten table (zone.html, THE HANDWRITTEN TABLE, ship 41): at rest the page draws STEP's reader's «[the]» where
-// STEP's data reads «<obj.>» («licensed pills only» off, as every visit opens); a line drawn so still draws STEP's words
-const HAND = [["<obj.>", "[the]"]];
-const handDrawn = (t) => String(t).split(" + ").map((x) => { const h = HAND.find(([d]) => x.trim() === d); return h ? x.replace(h[0], h[1]) : x; }).join(" + ");
 // a line read off the page that draws no words: none, or only the hidden sign's gap
 const blank = (t) => !String(t || "").replace(/\u200b/gu, "").trim();
 // a line and a pill read alike: a "/" and a "+" both a joint, a closing stop dropped
@@ -413,6 +410,8 @@ const placesOf = (zone) => {
       n += 1;
       const mark = !!(w && w.mark);
       out.push({ n, i, e, mark, label: mark ? null : `${sec.label}:${++k}`, k: mark ? 0 : k, kq: !!(w && w.kq), kqSeveral: !!(w && w.kq && Number(w.kq.words_read) > 1), pgA: !mark && pgAnswers(w),
+        // a word that carries the pieces of STEP's reader (pgv beside pg): its line is theirs, whatever STEP's aligned translation reads there (step-reader-rule-v1)
+        served: !mark && Array.isArray(w.pgv),
         // whose the place's pieces are, by the lattice's witness on each (tahot, macula)
         pgS: mark || !Array.isArray(w.pg) ? [] : [...new Set(w.pg.map((x) => x && x.s).filter(Boolean))],
         // whether the place's reading, as its pieces print it, ends with a hyphen: it goes on in the next word, a
@@ -954,6 +953,9 @@ const stepPrints = (rec, p, words) => {
 const FILLS = new Map();   // book -> Map(n -> { src, text, m }): the second's fills at rest, every source on
 const STEP_WORDS = new Map();   // book -> Map(n -> STEP's words): the places STEP's own words fill where today's line is bare
 const STANDS_IX = new Map();    // book -> Map(n -> STEP's words): the places where STEP's own reading stands (the index's [n, words, 1])
+/** The same on the page as it is served: a word that carries the pieces of STEP's reader (served) reads them, whatever the index stands there (step-reader-rule-v1). */
+const STANDS_NOW = new Map();
+const standsNow = (b) => { if (!STANDS_NOW.has(b)) { const on = new Set(slim(b).places.filter((p) => p.served).map((p) => p.n)); STANDS_NOW.set(b, new Map([...(STANDS_IX.get(b) || new Map())].filter(([n]) => !on.has(n)))); } return STANDS_NOW.get(b); };
 // a record of the resting lines is judged here only where it was read with the index being checked (its read_off.files
 // names it by its sha256); one the round's defaults step meets was read with the index before, and is counted
 const IX_SHA = sha256(INDEX_BYTES);
@@ -1028,7 +1030,7 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
   // ---- D21 (node) · where STEP's own reading stands (steps-reading-stands-rule-v1) ----------------------------------
   {
     const faults = [], judgedBooks = [], waiting = [];
-    let places = 0, judgedPlaces = 0;
+    let places = 0, judgedPlaces = 0, servedHere = 0;
     for (const b of BOOKS) {
       const stands = STANDS_IX.get(b);
       places += stands.size;
@@ -1038,14 +1040,15 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
       judgedBooks.push(b);
       for (const [n, words] of stands) {
         const p = slim(b).places[n - 1];
+        if (p && p.served) { servedHere += 1; continue; }   // check-step-reader-v1 judges it
         judgedPlaces += 1;
         const u = p ? lineOver(rec, p) : null;
-        if (!p || !u || u[1] !== 1 || u[3] !== MOF("step") || (u[2] !== drawnStep(words) && u[2] !== handDrawn(drawnStep(words)))) faults.push(`${b} ${p ? p.label : `n ${n}`}: the record draws ${u ? `${said(u[2], 30)} [${u[3]}]${u[1] !== 1 ? ` over ${u[1]} entries` : ""}` : "no line"}, and STEP's reading stands here: ${said(drawnStep(words), 30)} [${MOF("step")}]`);
+        if (!p || !u || u[1] !== 1 || u[3] !== MOF("step") || (u[2] !== drawnStep(words))) faults.push(`${b} ${p ? p.label : `n ${n}`}: the record draws ${u ? `${said(u[2], 30)} [${u[3]}]${u[1] !== 1 ? ` over ${u[1]} entries` : ""}` : "no line"}, and STEP's reading stands here: ${said(drawnStep(words), 30)} [${MOF("step")}]`);
       }
     }
     check("D21 (node) at each place where STEP's own reading stands, every record read with this index draws STEP's words as the line draws them, a line of its own under STEP's credit, whatever today's line was",
       !faults.length,
-      faults.length ? `${faults.length} · ${first(faults)}` : places === 0 ? "the index stands STEP's reading at no place: nothing to judge" : `${n0(places)} places in ${[...STANDS_IX.values()].filter((m) => m.size).length} books · ${n0(judgedPlaces)} judged on ${judgedBooks.length} records read with this index${waiting.length ? ` · ${waiting.length} record(s) read with another index counted and not judged (${first(waiting, 4)}): the lines step reads them again` : ""}`);
+      faults.length ? `${faults.length} · ${first(faults)}` : places === 0 ? "the index stands STEP's reading at no place: nothing to judge" : `${n0(places)} places in ${[...STANDS_IX.values()].filter((m) => m.size).length} books · ${n0(servedHere)} read the pieces of STEP's reader (check-step-reader-v1 judges them), ${n0(judgedPlaces)} judged on ${judgedBooks.length} records read with this index${waiting.length ? ` · ${waiting.length} record(s) read with another index counted and not judged (${first(waiting, 4)}): the lines step reads them again` : ""}`);
   }
 }
 
@@ -1053,7 +1056,7 @@ const readWithThisIndex = (rec) => !!rec && ((rec.read_off || {}).files || {})["
 /** The places whose line at rest is not STEP's, each with why. II Samuel 7:22:5: our text reads a word here that STEP's
  *  text does not (STEP leaves it, and so do MACULA, UBS and BDB), so the line is a row of the word's own key. */
 const NOT_STEPS = ["ii-samuel 7:22:5"];
-const STEP_LINES = new Set(["PIECE:TAHOT", "M4"]);
+const STEP_LINES = new Set(["PIECE:TAHOT", "PIECE:STEP_VERSE", "M4"]);
 const judgeD22 = (recOf) => {
   const faults = [], met = [], waiting = [];
   let places = 0;
@@ -1064,7 +1067,7 @@ const judgeD22 = (recOf) => {
       if (p.mark) continue;
       places += 1;
       const u = ((rec.sections[p.i] || [])[1] || []).find((x) => p.e >= x[0] && p.e < x[0] + x[1]) || null;
-      if (u && STEP_LINES.has(u[3])) continue;
+      if (u && String(u[3]).split(" ").every((x) => STEP_LINES.has(x))) continue;
       if (NOT_STEPS.includes(`${b} ${p.label}`)) { met.push(`${b} ${p.label} ${u ? `${said(u[2], 40)} [${u[3]}]` : "bare"}`); continue; }
       if (faults.length < 50) faults.push(`${b} ${p.label}: ${u ? `${said(u[2], 40)} [${u[3]}]` : "no line"}`);
     }
@@ -1271,7 +1274,7 @@ const PAGE = !NODE_ONLY && !SELF_TEST;
 const HARNESS_PAGE = SELF_TEST && !NODE_ONLY;
 const byPlaces = [...BOOKS].sort((a, b) => IX.books[a].places - IX.books[b].places || (a < b ? -1 : 1));
 // w1: the smallest work holding a place both STEP and its second leave; w2: the smallest where STEP has no second
-const W1 = byPlaces.find((b) => slim(b).places.some((p) => !p.mark && lineAt(bookRead(b), p, "step") === null && !FILLS.get(b).has(p.n))) || null;
+const W1 = byPlaces.find((b) => slim(b).places.some((p) => !p.mark && lineAt(bookRead(b), p, "step") === null && !FILLS.get(b).has(p.n))) || byPlaces.find((b) => b === "nahum") || byPlaces[0] || null;   // (none left since every word reads its place: a small work whose sources each have a second to choose)
 const W2 = byPlaces.find((b) => !autoSecond(IX.books[b].fills, "step")) || null;
 const W4 = zonesOnDisk().find((z) => !IX.books[z]) || null;
 const pageErrors = [], unsettled = [];
@@ -1394,7 +1397,7 @@ const layerAt = (b, X, Y, p, bare = false) => {
   if (!p || p.mark) return null;
   const bf = bookRead(b);
   const of = (src, t, layer) => (t ? { src, text: t, line: src === "step" ? drawnStep(t) : drawn(t), m: MOF(src), layer } : null);
-  const stands = STANDS_IX.get(b).get(p.n) || null;
+  const stands = standsNow(b).get(p.n) || null;
   if (p.kq) return X === "step" ? of("step", stands, "first") : null;
   const stepOwn = (layer) => of("step", stands || (bare ? STEP_WORDS.get(b).get(p.n) || null : null), layer);
   if (X === "step") {
@@ -1658,7 +1661,7 @@ const firstCards = async (s, k) => {
 
 if (PAGE || HARNESS_PAGE) {
   tree = await serveTree(K3);
-  browser = await (await loadPlaywright()).chromium.launch(launchOptions());
+  browser = allSources(await (await loadPlaywright()).chromium.launch(launchOptions()));
 }
 
 // what a source's other picks say on the card, after its line: « · 2 «pleasant» (another number)»
@@ -1698,7 +1701,7 @@ const NO_SOURCE = [INDEX_AT, (r) => r.fulfill({ status: 200, contentType: "appli
  *  its place pieces, every one saying something (as placeLine reads them with nothing switched off), or a place where
  *  STEP's own reading stands (the index's [n, words, 1]); a bridged mark is no word of it. Each said in words. */
 const runsReadWhole = (b, base) => {
-  const stands = STANDS_IX.get(b) || new Map(), out = [];
+  const stands = standsNow(b), out = [];
   base.sections.forEach((sec, i) => {
     for (const u of sec.units || []) {
       if (u[1] < 2) continue;
@@ -1711,7 +1714,7 @@ const runsReadWhole = (b, base) => {
 /** A one-word line of a word joined to its neighbor where STEP's own reading stands, as STEP's words, or null. */
 const standsInRun = (b, i, u) => {
   if (u[1] !== 1) return null;
-  const p = placeAt(b, i, u[0]), st = p && (STANDS_IX.get(b) || new Map()).get(p.n);
+  const p = placeAt(b, i, u[0]), st = p && standsNow(b).get(p.n);
   if (!st) return null;
   const w = ((zoneRead(b).sections[i] || {}).words || [])[u[0]], j = (w && w.presentation_join) || {};
   if (!w || w.kq || !(j.join_next_without_separator || j.join_previous_without_separator)) return null;
@@ -1863,7 +1866,7 @@ const atRest = async (b, isW1) => {
     const fills = restFillsOf(b, B);
     // and the places where STEP's own reading stands (call 4, steps-reading-stands-rule-v1), a pair among them: STEP's
     // words under STEP's chip whatever today's line is, held as a fill is, on the line, in the record and on the card
-    const stands = new Map([...STANDS_IX.get(b)].map(([n, t]) => [n, { src: "step", text: t, m: MOF("step"), stands: true }]));
+    const stands = new Map([...standsNow(b)].map(([n, t]) => [n, { src: "step", text: t, m: MOF("step"), stands: true }]));
     const owed = new Map([...fills, ...stands]);
     // D5: the model at rest is today's line with STEP's leaves filled by its second, STEP's own words where it is
     // bare, and STEP's own words where its reading stands

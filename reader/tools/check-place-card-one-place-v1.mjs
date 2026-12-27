@@ -282,7 +282,10 @@ const mustStand = (e) => {
   const rows = [];
   for (const f of e.f) {
     const t = f.t;
-    if (t && t.p) rows.push(["STEP Bible", t.p.flatMap((p) => (p[0] === null ? [p[3]] : [p[3], p[0].trim()]))]);
+    // STEP's two readings, each its own row: its reader's short English, which is served, and its aligned translation (t.v), which is not (step-reader-rule-v1)
+    const step = (list) => list.flatMap((p) => (p[0] === null ? [p[3]] : [p[3], p[0].trim()]));
+    if (t && t.p) { rows.push([t.v ? "STEP Bible" : "STEP Bible, in the verse", step(t.p)]); if (t.v) rows.push(["STEP Bible, in the verse", step(t.v)]); }
+    else if (t && t.other && f.o) rows.push(["STEP Bible", [f.o[3], f.o[0]]]);
     else if (t && t.other) rows.push(["STEP Bible", t.other.flatMap((p) => (p[1] === null ? [p[0]] : [p[0], p[1].trim()]))]);
     const m = f.m || f.mo; if (m) rows.push(["MACULA Hebrew", m.flatMap((x) => [x[2], x[1]])]);
     const h = f.h || {};
@@ -625,7 +628,7 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
 // is worked out here again from the files and the listing, by code the block does not share.
 {
   const UNA = "unabridged_bdb_1906";
-  const NAME_KEY = { "STEP Bible": "step", "MACULA Hebrew": "macula" };
+  const NAME_KEY = { "STEP Bible": "step", "STEP Bible, in the verse": "step_verse", "MACULA Hebrew": "macula" };
   for (const [k, nm] of Object.entries(SOURCE_NAMES)) NAME_KEY[nm] = k;
   const LET = (s) => [...String(s || "")].filter((c) => c >= "\u05d0" && c <= "\u05ea").length;
   const spans = (hebs) => { let a = 0; return hebs.map((h) => { const n = LET(h); const r = n ? [a, a + n - 1] : null; a += n; return r; }); };
@@ -688,7 +691,7 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
         // what must be a pill, from the files: STEP's and MACULA's words at this word in their parts' cells (MACULA's where
         // its cut is STEP's), what cites here in the cell of the number it stands under, and every meaning a shown record's
         // one line prints, in the cell of the part whose number it is filed under
-        tp.forEach((p, i) => { if (ss[i] && p[0] !== null && oneLine(p[0])) cellOf(ss[i]).must.push(["step", oneLine(p[0])]); });
+        tp.forEach((p, i) => { if (ss[i] && p[0] !== null && oneLine(p[0])) cellOf(ss[i]).must.push([f.t.v ? "step" : "step_verse", oneLine(p[0])]); });
         if (mFits) f.m.forEach((x, i) => { if (ms[i] && oneLine(x[1])) cellOf(ms[i]).must.push(["macula", oneLine(x[1])]); });
         const partOfTag = (tag) => tp.findIndex((p) => tagOf(p[1]) === tag);
         const h = f.h || {};
@@ -718,11 +721,13 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
       cellsJ += 1; if (!got.pills.length) emptyCells += 1;
       const printedOf = (src) => { const set = new Set(); for (const row of w.body.all((x) => x.is("row"))) { const s = NAME_KEY[(row.all((y) => y.tagName === "b")[0] || {}).textContent]; if (s !== src) continue; for (const y of row.all((z) => z.is("rd") || z.is("def") || (z.tagName === "em" && z.is("gl")))) for (const q of (y.is("rd") ? runs(y.textContent) : [oneLine(y.textContent)])) set.add(q); } return set; };
       const have = new Map();
-      for (const p of got.pills) {
+      for (const p0 of got.pills) {
+        // (a slash STEP writes inside its own English is marked by the block, and is no joint between two parts: ownSlash)
+        const joints = String(p0.text).split(/(?<!\u2060)\//u).map((x) => x.replace(/\u2060/gu, "")), p = { ...p0, text: String(p0.text).replace(/\u2060/gu, "") };
         pillsJ += 1;
         // P17: a source the card names, and an address
-        if (!(p.src === "step" || p.src === "macula" || SOURCE_NAMES[p.src]) || typeof p.how !== "string" || !p.how.trim()) fail.P17.push(`${where}: «${p.text}» (${p.src}) stands with no address`);
-        else if (p.src === "step" && !(c.f.t && p.how.includes(c.f.t.rows.join(" + ")))) fail.P17.push(`${where}: «${p.text}» names no STEP row of this word`);
+        if (!(p.src === "step" || p.src === "step_verse" || p.src === "macula" || SOURCE_NAMES[p.src]) || typeof p.how !== "string" || !p.how.trim()) fail.P17.push(`${where}: «${p.text}» (${p.src}) stands with no address`);
+        else if ((p.src === "step" || p.src === "step_verse") && !(c.f.t && p.how.includes(c.f.t.rows.join(" + ")))) fail.P17.push(`${where}: «${p.text}» names no STEP row of this word`);
         else if (SOURCE_NAMES[p.src] && !(p.how.includes(` under ${tagOf(p.how.slice(p.how.lastIndexOf(" under ")))}`) && tagOf(p.how.slice(p.how.lastIndexOf(" under "))) || /cites this verse|cited at this very word/u.test(p.how))) fail.P17.push(`${where}: «${p.text}» names no record of ${p.src} under a number, and nothing that cites here`);
         (have.get(p.src) || have.set(p.src, new Set()).get(p.src)).add(p.text);
         // P16, of Strong's and BDB: the whole definition of a record shown under the cell's number, and its card says it
@@ -739,7 +744,7 @@ const bare = (s) => String(s).replace(/\s+/gu, "");
         }
         // P16: the listing prints it as that source's meaning (a whole word's reading: each of its parts)
         const set = printedOf(p.src);
-        const ok = p.text.includes("/") && (p.src === "step" || p.src === "macula") ? p.text.split("/").every((x) => set.has(x)) : set.has(p.text);
+        const ok = set.has(p.text) || (["step", "step_verse", "macula"].includes(p.src) && joints.every((x) => set.has(x)));
         if (!ok) fail.P16.push(`${where}: «${p.text}» (${p.src}) is no meaning the listing prints for that source`);
       }
       // BDB's two files are one pill's source in a cell
