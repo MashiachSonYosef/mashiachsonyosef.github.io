@@ -302,3 +302,5 @@ THE UPLOAD SPOT for messages to Moses: notes branch, wip/<date>/FOR-MOSES-<date>
 27 Dec 04:42: the owner: «id just hold and bundle it»: HOLD EVERYTHING. No push to main, gh-pages or any recording repository until Moses's chain is matched. ONE BUNDLE from s62: the playlist on one screen + STEP's order + the audio chain and recorder + her recording + the pill toggle (shown to the owner first). suite63 may finish; do NOT run push-61.sh.
 
 27 Dec 04:45: the owner: «ok so whys it running»: STOPPED the recorder (restart: N=4 bash voice/splice2.sh, goes on where it stopped) and suite63. NOTHING RUNS until Moses's relay.
+
+27 Dec 04:50: the owner: «dont you see thats the exact opposite of what i want» … «exactly bro no need to eyeball it»: THE CHAIN SETTLES THE ORDER, my shepherd or shepherd my, not me and not a question to the owner. voice/jobs.json and the 70 spliced chapters were made from my own reading of STEP's data: VOID until matched. When Moses's chain is in: match, take the order from it, make the words from the chain, list the pieces that differ from what is recorded (the 70 too), and only then restart the recorder.
