@@ -1407,6 +1407,32 @@
   body.no-he.no-en .he-text .wb { margin-bottom: 0.35rem; }
   body.no-en .he-text .wb > .g, body.no-en .he-text .wjoin > .g { display: none !important; }
   body.no-he .he-text svg.wj-tie, body.no-en .he-text svg.wj-tie { display: none !important; }
+  /* WHOSE ENGLISH (editions-rule-v1): a verse in a translation reads as a verse. Its Hebrew stands in a line of its own above it, with no English, no
+     cell and no frame under the words, and a word pressed turns the verse to the word's own English and opens its card; the translation stands under it in the blue the English wears. */
+  section.seg.no-word .he-text .wb > .g, section.seg.no-word .he-text .wjoin > .g, section.seg.no-word .he-text svg { display: none !important; }
+  section.seg.no-word .he-text { direction: rtl; text-align: right; line-height: 1.5; }
+  section.seg.no-word .he-text .wb, section.seg.no-word .he-text .wjoin { background: none; box-shadow: none; border-color: transparent; margin: 0 0.11rem; padding: 0; min-height: 0; }
+  section.seg.no-word .he-text .wjoin .wb { margin: 0; }
+  section.seg.no-word .he-text .wb > .w { padding-left: 0.1rem; padding-right: 0.1rem; }
+  section.seg.no-word .he-text .wb.active { background: var(--press-wash); border-radius: 0.3rem; }
+  body.nums section.seg.no-word .he-text .wb::after { display: none !important; }
+  body.no-he:not(.tr-on) section.seg.no-word .he-text { display: none; }
+  /* the Hebrew off, what is left of its line is its sound in our letters, and it runs as they do, from the left */
+  body.no-he section.seg.no-word .he-text { direction: ltr; text-align: left; line-height: 1.15; }
+  body.no-he section.seg.no-word .he-text .wb { margin-bottom: 0.1rem; }
+  .ed-verse { margin: 0.3rem 0 0; direction: ltr; text-align: left; font: 1.06rem/1.62 Georgia, 'Times New Roman', serif; color: var(--tekhelet); cursor: pointer; max-width: 40rem; }
+  body.no-en .ed-verse { display: none; }
+  section.seg:not(.no-word) .ed-verse { margin-top: 0.1rem; }
+  section.seg.ed-open .ed-verse, .ed-verse:focus-visible { background: var(--press-wash); border-radius: 0.3rem; outline: none; }
+  .ed-verse.heard { background: var(--press-wash); border-radius: 0.3rem; box-shadow: 0 0 0 0.3rem var(--press-wash); }
+  #edBox .line-btn::before, .ed-menu .line-btn::before { border-radius: 50%; }
+  #edBox .line-btn[aria-checked="true"]::before, .ed-menu .line-btn[aria-checked="true"]::before { content: ""; background: radial-gradient(circle, var(--sel) 0 38%, var(--press-wash) 42%); }
+  .vnum.ed-can { cursor: pointer; }
+  .ed-chip { font-size: 0.66rem; letter-spacing: 0.04em; color: var(--faint); }
+  .xp-menu.ed-menu { left: 0; right: auto; min-width: 14.5rem; }
+  .ed-menu .ed-line { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0.2rem 0; font-size: 0.86rem; }
+  .ed-menu .ed-how { font-size: 0.68rem; color: var(--faint); letter-spacing: 0.04em; white-space: nowrap; }
+  .ed-menu .ed-whose { margin: 0.45rem 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--muted); }
   .line-btn:disabled { opacity: 0.45; cursor: default; }
   #modeEn:disabled { opacity: 0.45; cursor: default; }
 
@@ -1721,12 +1747,13 @@
   #hear .hr-voice button[data-k="tr"][aria-checked="true"], #hear .hr-say[lang="he-Latn"], #hear .hr-say .col .tr { color: var(--silver); }
   #hear .hr-voice button[data-k="en"][aria-checked="true"], #hear .hr-say[lang="en"], #hear .hr-say .col .en { color: var(--tekhelet-ink); }
   /* both on: how they take turns */
-  #hear .hr-mix { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 0.6rem; border: 1px solid var(--bronze-dim); border-radius: var(--round); overflow: hidden; }
-  #hear .hr-mix button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--bronze); font-size: 0.95rem; line-height: 1.15; white-space: nowrap; }
-  #hear .hr-mix button + button { border-inline-start: 1px solid var(--bronze-dim); }
-  #hear .hr-mix button[aria-pressed="true"] { background: var(--press-wash); color: var(--argaman); font-weight: 700; }
-  #hear .hr-mix button:disabled { color: var(--argaman-dim); cursor: default; }
-  #hear .hr-mix button small { display: block; font-size: 0.78rem; font-style: italic; }
+  #hear .hr-mix, #hear .hr-ed { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 0.6rem; border: 1px solid var(--bronze-dim); border-radius: var(--round); overflow: hidden; }
+  #hear .hr-mix button, #hear .hr-ed button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--bronze); font-size: 0.95rem; line-height: 1.15; white-space: nowrap; }
+  #hear .hr-mix button + button, #hear .hr-ed button + button { border-inline-start: 1px solid var(--bronze-dim); }
+  #hear .hr-mix button[aria-pressed="true"], #hear .hr-ed button[aria-pressed="true"] { background: var(--press-wash); color: var(--argaman); font-weight: 700; }
+  #hear .hr-mix button:disabled, #hear .hr-ed button:disabled { color: var(--argaman-dim); cursor: default; }
+  #hear .hr-mix button small, #hear .hr-ed button small { display: block; font-size: 0.78rem; font-style: italic; }
+  #hear .hr-ed { grid-template-columns: repeat(2, 1fr); }
   /* the words: one language runs as a paragraph does; with more than one on, each word is a column of its own, in the page's order, and the
      line of the one who is reading stands out */
   #hear .hr-say { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; width: 100%; margin: 0.35rem 0; padding: 0.9rem 0.1rem; border: 0; background: none; text-align: start; font-size: clamp(1.45rem, 6.4vw, 1.95rem); line-height: 1.42; -webkit-mask-image: linear-gradient(transparent, #000 0.8rem, #000 calc(100% - 0.8rem), transparent); mask-image: linear-gradient(transparent, #000 0.8rem, #000 calc(100% - 0.8rem), transparent); }
@@ -1755,7 +1782,7 @@
   #hear .hr-keys svg.turn text { font: 700 7.4px Georgia, serif; text-anchor: middle; }
   #hear .hr-note { flex: none; min-height: 1.3em; margin: 0.4rem 0 0; text-align: center; font-size: 0.88rem; color: var(--argaman-dim); }
   #hear .hr-note a { color: var(--link); }
-  #hear[hidden], #hear .hr-more[hidden], #hear .hr-show[hidden], #hear .hr-mix[hidden], #hear .hr-save[hidden] { display: none; }
+  #hear[hidden], #hear .hr-more[hidden], #hear .hr-show[hidden], #hear .hr-mix[hidden], #hear .hr-ed[hidden], #hear .hr-save[hidden] { display: none; }
   @media (max-width: 400px) { #hear { padding-inline: 0.95rem; } #hear .hr-mix button { font-size: 0.88rem; } }
   section.seg { scroll-margin-top: 0.6rem; }
   .he-text .wb.heard { background-color: var(--press-wash); box-shadow: 0 0 0 2px var(--bronze-dim); border-radius: 0.5rem; }
@@ -2837,6 +2864,12 @@
        or an English reading; a hit opens the word's card where it stands. -->
   <div id="searchBox"><input id="searchIn" type="search" dir="auto" autocomplete="off" spellcheck="false" aria-label="search the books: Hebrew letters or an English reading" aria-controls="searchOut" placeholder="Hebrew letters or English"><div id="searchOut" role="region" aria-live="polite" hidden></div></div>
   <div id="modeRow">
+    <!-- WHOSE ENGLISH (editions-rule-v1; the owner, 28 December 2026: «the tanakh page can just flip a toggle into the other dictionary and the
+         whole thing go to your "second page"», «try not to get it all cluttery», and the first rule of it: «if the user wants word by word in a
+         verse, the verse isnt filled out verse by verse, due to overlap, otherwise all words are filled out when possible»): one box, the editions
+         the meta-chain offers this book, one of them on. STEP stands under its word; a translation stands under its verse, whole. A verse's
+         own label, pressed, chooses for that verse alone. -->
+    <span class="mode-pick ed-pick" id="edPick" hidden><span class="line-box" id="edBox" role="radiogroup" aria-label="whose English" aria-describedby="edState" title="whose English this page shows; press a verse's own label to choose for that verse alone"></span><span class="mode-dir" id="edState"></span></span>
     <!-- THE THREE LINES OF A WORD (the owner, 12 December 2026: «make all 3 toggleable: hebrew on/off, english on/off,
          transliteration on/off, but default to hebrew english each time you open the website so no cache because i dont
          want people stuck on a stupid UI. that way you can read raw english too»). Each word's Hebrew, STEP's
@@ -3162,6 +3195,7 @@
   // transliteration, asked for the first time it is shown and laid on each word the page builds
   const HE_KEY = "fh.he", heKept = () => { try { return localStorage.getItem(HE_KEY) !== "off"; } catch { return true; } };
   const LINES = (() => { const q = QUERY.get("he"), l = { he: q === "off" ? false : q === "on" ? true : heKept(), en: QUERY.get("en") !== "off", tr: QUERY.get("tr") === "on" }; if (!l.he && !l.en && !l.tr) l.he = true; return l; })();
+  let paintEd = () => {}, edPress = null;   // whose English a section shows (editions-rule-v1, at the pills below)
   let TR = null, TR_FAILED = false, trWait = null;
   const trLoad = () => {
     if (TR) return Promise.resolve(TR);
@@ -3217,6 +3251,9 @@
     const seal = pin && pin.sha256 ? `.${String(pin.sha256).slice(0, 12)}` : "";
     return `${String(ZSTORE.base).replace(/\/$/, "")}/${name}${seal}.bin`;
   };
+  // the book's opening English, where it is a translation's file: asked for with the first of the book's own, so that the verses are drawn in it from the
+  // start and nothing on the page changes under the reader (editions-rule-v1)
+  const EARLY = new Map(); { const q = QUERY.get("ed"), e = ZSTORE && Array.isArray(ZSTORE.editions) ? ZSTORE.editions.find((x) => (q ? q.split(",").includes(x.source) : window.__edition ? x.source === window.__edition : x.opens) && x.data && (!x.works || x.works.includes(BOOK))) : null; if (e) { const u = `${ROOT}data/${e.data}/${BOOK}.json.gz`; EARLY.set(u, fetch(u).catch(() => null)); } }
   const hexOf = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   const fetchBin = async (name) => {
     // A SIDECAR THE SHELF DOES NOT PIN IS NOT ASKED FOR. The record beside
@@ -9026,7 +9063,7 @@
   // Nothing is asked for but the audio's index, once the page is at rest, and nothing sounds before a press.
   // RULE: hear-rule-v1-the-voice-says-the-words-the-page-shows
   const HEAR = (() => {
-    const ROOTS = { en: META("audio-root") || QUERY.get("audio") || "/audio/", he: META("audio-hebrew-root") || QUERY.get("audiohebrew") || "/audiohebrew/", mix: META("audio-mix-root") || QUERY.get("audiomix") || "/audiomix/", verse: META("audio-mix-verse-root") || "/audiomix-verse/", book: META("audio-mix-book-root") || "/audiomix-book/" }, au = new Audio(); au.preload = "auto";
+    const ROOTS = { en: META("audio-root") || QUERY.get("audio") || "/audio/", he: META("audio-hebrew-root") || QUERY.get("audiohebrew") || "/audiohebrew/", mix: META("audio-mix-root") || QUERY.get("audiomix") || "/audiomix/", verse: META("audio-mix-verse-root") || "/audiomix-verse/", book: META("audio-mix-book-root") || "/audiomix-book/", be: META("audio-berean-root") || QUERY.get("audioberean") || "/audioberean/" }, au = new Audio(); au.preload = "auto";
     // A BOOK RECORDED TO ITS END IS ONE SOUND FILE (/audio/<book>/book.ogg, the index says where each chapter begins), so that nothing has
     // to start again between its chapters: a phone with its screen locked takes the change from one file to another for the end of the
     // sound and puts the page to sleep (the owner, 24 December 2026). a is the chapter being read, wherever in a file it stands: its
@@ -9034,28 +9071,20 @@
     const a = { get currentTime() { return au.readyState ? Math.max(0, au.currentTime - S.base) : typeof S.want === "number" ? S.want : 0; }, set currentTime(x) { S.want = x; au.currentTime = x + S.base; }, get duration() { return S.key === "book" && S.cur ? S.cur.seconds : au.duration; },
       get paused() { return au.paused; }, get error() { return au.error; }, get readyState() { return au.readyState; }, set volume(x) { au.volume = x; }, get volume() { return au.volume; }, set src(x) { au.src = x; }, get src() { return au.src; },
       play: () => au.play(), pause: () => au.pause(), addEventListener: (k, f, o) => au.addEventListener(k, f, o) };
-    const S = { lang: "en", show: { he: false, tr: false, en: true }, sides: {}, base: 0, key: null, book: null, cur: null, doc: null, span: "book", verse: null, drag: false, turn: 0, own: null, lit: [], buttons: [] };
+    // WHOSE ENGLISH SHE READS (editions-rule-v1): STEP's, or a translation's in its own recording. The page's choice is hers, where the book is recorded
+    // in it, and her own switch changes it here. A translation is read by itself: he and she take turns in STEP's words, word for word his Hebrew
+    const RECORDED = { berean: "be" }, english = () => (S.sides[RECORDED[S.ed]] ? RECORDED[S.ed] : "en"), her = () => S.lang === "en" || S.lang === "be";
+    const S = { lang: "en", ed: "step", show: { he: false, tr: false, en: true }, sides: {}, base: 0, key: null, book: null, cur: null, doc: null, span: "book", verse: null, drag: false, turn: 0, own: null, lit: [], buttons: [] };
     const file = (c, e) => `${S.book.root}${S.book.id}/${c.f || String(c.n).padStart(3, "0")}.${e}`;
     const clock = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`; };
-    // THE ORDER A LINE IS SAID IN (spoken-order-rule-v1; the owner, 26 December 2026: «go ahead and fix my is shepherd»): an owner's word is
-    // said before its thing (the one hop, 14 October 2026) and after what STEP writes in front of the thing: «[is] shepherd + my» is «is my
-    // shepherd», «O God + our» «O our God», «in place + its» «in its place»; a «[the]» an owner's word stands for is not said; and «her» that
-    // STEP's grammar has as the one a thing is done to stays where it is (data/object-her-v1.json)
-    const OWN = /^(?:my|your|his|her|its|our|their)$/iu, FORE = /^(?:of|to|in|with|for|from|at|on|by|into|like|o)$/iu, THING = /^(?:male|female|masc|fem|men)$/iu;
-    const inOrder = (line, obj) => { const p = String(line).split(" + ").map((x) => x.trim());
-      for (let i = 1; i < p.length; i += 1) { if (!OWN.test(p[i]) || (obj && /^her$/iu.test(p[i]))) continue; const lead = []; let rest = p[i - 1];
-        for (;;) { const m = /^\s*(\[[^\]]*\]|<[^>]*>)\s*/u.exec(rest), b = !!m && m[1][0] === "["; if (m) { const w = m[1].slice(1, -1).trim(); if (b && THING.test(w)) break; const s = b ? w.replace(/(^|\s)the$/iu, "").trim() : m[1]; if (s) lead.push(b ? `[${s}]` : s); rest = rest.slice(m[0].length); continue; }
-          const [w, ...r] = rest.split(" "); if (!FORE.test(w)) break; lead.push(w); rest = r.join(" ").trim(); }
-        if (!rest) continue; const deed = /^((?:he|she|it|I|you|we|they)\s.*)\s(\S+)$/u.exec(rest) || /^(he|she|it|I|you|we|they)\s(\S+)$/u.exec(rest); if (deed) { lead.push(deed[1]); rest = deed[2]; }
-        p[i - 1] = [...lead, p[i]].join(" "); p[i] = rest; }
-      return p; };
-    // a line's words as the voice says them: the order the English reader draws, no sign, no bracket, no stand-alone «[the]»
-    const spoken = (line, obj) => { const p = inOrder(line, obj); return p.filter((x) => x !== "[the]" && x !== "<obj.>").join(" ").replace(/<[^>]*>|[[\]\u200b~\u00bf]/gu, "").replace(/\s+/gu, " ").trim(); };
+    // THE ORDER A LINE IS SAID IN (spoken-order-rule-v2; the owner, 27 December 2026, of our English as STEP's line in STEP's order, nothing moved:
+    // «thats been the goal since the beginning»): the pieces as STEP wrote them, one after another. Not said: a sign, a bracket, a word STEP marks as
+    // one English leaves out, and a stand-alone «[the]»
+    const spoken = (line) => String(line).split(" + ").map((x) => x.trim()).filter((x) => x !== "[the]" && x !== "<obj.>").join(" ").replace(/<[^>]*>|[[\]\u200b~\u00bf]/gu, "").replace(/\s+/gu, " ").trim();
     // (the same letters in another order are the same words: a recording made before the order was put right is still what was recorded)
     const sorted = (t) => [...t.toLowerCase().replace(/[^a-z]/gu, "")].sort().join("");
     const wordsOf = (label) => { const el = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === label); return el ? [...el.querySelectorAll(".he-text .wb")] : []; };
-    const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); const s = wb.closest("section.seg"); return spoken(c.textContent, !!HER && !!s && !!s.__sec && HER.has(`${s.__sec.label} ${wb.__entry}`)); };
-    let HER = null; const herLoad = () => { if (HER) return; HER = new Set(); fetch(`${ROOT}data/object-her-v1.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => { HER = new Set((d.works[BOOK] || []).map((x) => x.join(" "))); S.line = null; S.done = null; if ($) paint(); }).catch(() => { HER = null; }); };
+    const lineOf = (wb) => { const g = wb.querySelector(":scope > .g"); if (!g) return ""; const c = g.cloneNode(true); c.querySelectorAll(".g-lic").forEach((x) => x.remove()); return spoken(c.textContent); };
     // the phrase as the page shows it now, where that is not what was recorded; null where it is, or the page has not drawn it
     const chosen = (v, p) => { if (S.lang !== "en") return null; const wbs = wordsOf(v.l); if (!wbs.length || p[3].some((i) => !wbs[i])) return null; const now = p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" "); return now && sorted(now) !== sorted(p[2]) ? now : null; };
     // the words the player shows are the page's own lines as they stand now, never the recording's copy of them: the recording
@@ -9067,25 +9096,25 @@
         const l = out[out.length - 1]; if (m && l) l.he += (l.he.endsWith("\u05be") || wb.dataset.mark === "SOF_PASUQ" ? "" : " ") + x; else out.push({ he: x, tr: (at && at[wb.__entry]) || "", en: m ? "" : lineOf(wb), m }); }
       return out; };
     const hebrew = (v, p) => { const c = columns(v, p); return c && c.reduce((s, x) => s + (!s || s.endsWith("\u05be") ? "" : " ") + x.he, ""); };
-    const MIXED = ["mix", "verse", "book"], INTO = { en: "", he: " in Hebrew", mix: ", word by word,", verse: ", verse by verse,", book: ", in Hebrew, then English," };
+    const MIXED = ["mix", "verse", "book"], INTO = { en: "", he: " in Hebrew", mix: ", word by word,", verse: ", verse by verse,", book: ", in Hebrew, then English,", be: " in the Berean Standard Bible" };
     const lines = () => ["he", "tr", "en"].filter((k) => S.show[k]);
-    const shown = (v, p) => { if (S.lang !== "en") return S.show.he ? hebrew(v, p) : (columns(v, p) || []).filter((x) => !x.m).map((x) => (S.show.en ? x.en : x.tr || (TR ? "\u2013" : ""))).filter(Boolean).join(" "); const wbs = wordsOf(v.l); return wbs.length && p[3].every((i) => wbs[i]) ? p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" ") : null; };
+    const shown = (v, p) => { if (S.lang === "be") return p[2]; if (S.lang !== "en") return S.show.he ? hebrew(v, p) : (columns(v, p) || []).filter((x) => !x.m).map((x) => (S.show.en ? x.en : x.tr || (TR ? "\u2013" : ""))).filter(Boolean).join(" "); const wbs = wordsOf(v.l); return wbs.length && p[3].every((i) => wbs[i]) ? p[3].map((i) => lineOf(wbs[i])).filter(Boolean).join(" ") : null; };
     // a phrase drawn into its place, and drawn again only where what the page says there has changed
-    const fill = (x, v, p) => { const ks = lines(); if (S.lang === "en" || ks.length === 1) { const w = `${shown(v, p) ?? ""} `; if (x.textContent !== w) x.textContent = w; return; }
+    const fill = (x, v, p) => { const ks = lines(); if (her() || ks.length === 1) { const w = `${shown(v, p) ?? ""} `; if (x.textContent !== w) x.textContent = w; return; }
       const c = (columns(v, p) || []).filter((y) => S.show.he || !y.m), sig = JSON.stringify([ks, c, !!TR]); if (x.__sig === sig) return; x.__sig = sig; x.replaceChildren();
       for (const y of c) { const col = document.createElement("span"); col.className = "col"; for (const k of ks) { const e = document.createElement(k === "he" ? "span" : "small"); e.className = k; e.lang = { he: "he", tr: "he-Latn", en: "en" }[k]; e.textContent = y[k] || (k === "tr" && TR && !y.m ? "\u2013" : "\u00a0"); col.append(e); } x.append(col, " "); } };
     let box = null, $ = null, KEYS = [];
     // the head of the book: its place is kept from the first on a book of the Tanakh, and given up where no recording answers
     const TOP = document.getElementById("hearTop"), WHO = TOP.querySelector(".ht-lang"); TOP.querySelector(".ht-name").textContent = `Listen to ${zone.work}`; if (/^MAM_RESTORE/u.test(zone.route || "")) { TOP.classList.add("wait"); TOP.hidden = false; }
-    const ways = () => MIXED.filter((k) => S.sides[k]), mixed = () => (MIXED.includes(S.lang) ? S.lang : S.sides[S.mixed] ? S.mixed : ways()[0]);
+    const ways = () => (english() === "en" ? MIXED.filter((k) => S.sides[k]) : []), mixed = () => (MIXED.includes(S.lang) ? S.lang : S.sides[S.mixed] ? S.mixed : ways()[0]);
     // WHAT IS ON IS WHAT IS HEARD (the owner, 25 December 2026: «your audio reader is getting a bit convoluted btw lets square it away», «we
     // dont even need an english side if english has a toggle on the other side right»): the Hebrew, its transliteration and the English,
     // each on or off, one at least. The Hebrew or its transliteration on, he reads; the English on, she reads; both on, they take turns, in
     // one of three ways. In a book where no way of taking turns is recorded the one switched on is read and the other goes off.
     // whole: the head of the book has two switches, and its Hebrew is the letters and the transliteration together
-    const hebrewToo = () => !!S.sides.he || ways().length > 0;
+    const hebrewToo = () => !!S.sides.he || MIXED.some((k) => S.sides[k]);
     const pressed = (k, whole) => { const n = { ...S.show }; if (whole && k === "he" && (n.he || n.tr)) n.he = n.tr = false; else n[k] = !n[k]; if (n[k] && !ways().length) { if (k === "en") n.he = n.tr = false; else n.en = false; }
-      const he = n.he || n.tr, lang = he && n.en ? mixed() : he ? "he" : n.en ? "en" : null; return lang && S.sides[lang] ? { show: n, lang } : null; };
+      const he = n.he || n.tr, lang = he && n.en ? mixed() : he ? "he" : n.en ? english() : null; return lang && S.sides[lang] ? { show: n, lang } : null; };
     const head = (done) => { TOP.hidden = !S.book; if (!S.book) return; TOP.classList.remove("wait"); const b = S.book, h = Math.floor(Math.round(b.seconds / 60) / 60), m = Math.round(b.seconds / 60) % 60, n = new Set(b.list.map((x) => x.n)).size, all = b.list.some((x) => x.f) ? b.of / 2 : b.of;
       TOP.querySelector(".ht-name").textContent = `Listen to ${b.title}`; TOP.querySelector(".ht-long").textContent = `${n < all ? `${n} of ${all} chapters recorded so far` : `${all} ${all === 1 ? "chapter" : "chapters"}`} \u00b7 ${h ? `${h} h ` : ""}${m || !h ? `${m} min` : ""}`.trim();
       const of = hebrewToo() ? 2 : 1; if (done) S.told = true; WHO.hidden = !!S.told && of < 2; WHO.style.visibility = of < 2 ? "hidden" : "";
@@ -9178,16 +9207,16 @@
       if (!S.doc) return; const V = S.doc.verses; let i = V.length - 1; while (i > 0 && V[i].t > t + 0.05) i -= 1; const v = V[i], after = V[i + 1];
       if (S.span === "verse" && S.verse && S.verse.l !== v.l && t > S.verse.t) { quiet(); a.currentTime = S.verse.t; return; }
       if (S.span === "verse" && !S.verse) S.verse = V.find((x) => x.l === v.l);
-      if (S.line !== v) { S.line = v; const sec = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === v.l); if (sec && !document.hidden) { materialise(sec); if (!S.away) follow(sec); } $.at.textContent = `${S.book.title} ${v.l}`; $.say.dataset.who = v.who || ""; $.say.replaceChildren(Object.assign(document.createElement("span"), {})); if (S.lang !== "en" && S.show.tr && !TR) askTr(); for (const p of v.p) { const x = document.createElement("i"); fill(x, v, p); $.say.firstChild.append(x); } $.say.scrollTop = 0; }
+      if (S.line !== v) { S.line = v; const sec = [...document.querySelectorAll("section.seg")].find((x) => x.__sec && x.__sec.label === v.l); if (sec && !document.hidden) { materialise(sec); if (!S.away) follow(sec); } $.at.textContent = `${S.book.title} ${v.l}`; $.say.dataset.who = v.who || ""; $.say.replaceChildren(Object.assign(document.createElement("span"), {})); if (!her() && S.show.tr && !TR) askTr(); for (const p of v.p) { const x = document.createElement("i"); fill(x, v, p); $.say.firstChild.append(x); } $.say.scrollTop = 0; }
       let k = -1; v.p.forEach((p, j) => { if (t >= p[0] - 0.05) k = j; }); [...$.say.querySelectorAll("i")].forEach((x, j) => x.classList.toggle("on", j === k));
       [...$.say.querySelectorAll("i")].forEach((x, j) => fill(x, v, v.p[j]));
       const p = v.p[k], id = p ? `${v.l} ${k}` : null; if (!p || S.done === id) return; S.done = id; bring();
-      const wbs = wordsOf(v.l); unlight(); S.lit = p[3].map((j) => wbs[j]).filter(Boolean); S.lit.forEach((x) => x.classList.add("heard")); if (!document.hidden && !S.away) keep();
+      const wbs = wordsOf(v.l); unlight(); S.lit = p[3].map((j) => wbs[j]).filter(Boolean); if (S.lang === "be" && wbs[0]) { const own = wbs[0].closest("section.seg").querySelector(':scope > .ed-verse[data-ed="berean"]'); if (own) S.lit = [own]; } S.lit.forEach((x) => x.classList.add("heard")); if (!document.hidden && !S.away) keep();
       const text = chosen(v, p); if (text && !a.paused) other(v, p, text); void after;
     };
     const build = () => {
       box = document.createElement("div"); box.id = "hear"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Read aloud");
-      box.innerHTML = `<div class="hr-head"><button type="button" class="hr-at"></button><span class="hr-side"><button type="button" class="hr-fold" aria-expanded="false">More</button><button type="button" class="hr-shut" aria-label="Close the player">\u00d7</button></span></div><div class="hr-more" hidden><label>Speed</label><div class="hr-span" role="group" aria-label="Where it stops"><span>Stop after</span></div></div><div class="hr-show" role="group" aria-label="What is read and shown" hidden><span class="hr-voice" role="group" aria-label="He reads"><button type="button" class="line-btn" role="checkbox" data-k="he">Hebrew</button><button type="button" class="line-btn" role="checkbox" data-k="tr">Transliteration</button></span><span class="hr-voice" role="group" aria-label="She reads"><button type="button" class="line-btn" role="checkbox" data-k="en">English</button></span></div><div class="hr-mix" role="group" aria-label="How they take turns" title="the mixed multitude: he reads in Hebrew, then she in English" hidden><button type="button" data-k="mix">Word by word</button><button type="button" data-k="verse">Verse by verse</button><button type="button" data-k="book">Whole book</button></div><button type="button" class="hr-say" aria-label="The words being read; press to pause or play"></button><input class="hr-bar" type="range" min="0" max="1" step="1" value="0" aria-label="Place in the book"><div class="hr-time"><span></span><span></span></div><div class="hr-keys"><button type="button" aria-label="Chapter back">${icon("back")}</button><button type="button" aria-label="Back 30 seconds">${icon("b30")}</button><button type="button" class="hr-play"></button><button type="button" aria-label="Forward 30 seconds">${icon("f30")}</button><button type="button" aria-label="Next chapter">${icon("next")}</button></div><p class="hr-note" role="status"></p>`;
+      box.innerHTML = `<div class="hr-head"><button type="button" class="hr-at"></button><span class="hr-side"><button type="button" class="hr-fold" aria-expanded="false">More</button><button type="button" class="hr-shut" aria-label="Close the player">\u00d7</button></span></div><div class="hr-more" hidden><label>Speed</label><div class="hr-span" role="group" aria-label="Where it stops"><span>Stop after</span></div></div><div class="hr-show" role="group" aria-label="What is read and shown" hidden><span class="hr-voice" role="group" aria-label="He reads"><button type="button" class="line-btn" role="checkbox" data-k="he">Hebrew</button><button type="button" class="line-btn" role="checkbox" data-k="tr">Transliteration</button></span><span class="hr-voice" role="group" aria-label="She reads"><button type="button" class="line-btn" role="checkbox" data-k="en">English</button></span></div><div class="hr-ed" role="group" aria-label="Whose English she reads" hidden><button type="button" data-ed="step">STEP</button><button type="button" data-ed="berean">Berean</button></div><div class="hr-mix" role="group" aria-label="How they take turns" title="the mixed multitude: he reads in Hebrew, then she in English" hidden><button type="button" data-k="mix">Word by word</button><button type="button" data-k="verse">Verse by verse</button><button type="button" data-k="book">Whole book</button></div><button type="button" class="hr-say" aria-label="The words being read; press to pause or play"></button><input class="hr-bar" type="range" min="0" max="1" step="1" value="0" aria-label="Place in the book"><div class="hr-time"><span></span><span></span></div><div class="hr-keys"><button type="button" aria-label="Chapter back">${icon("back")}</button><button type="button" aria-label="Back 30 seconds">${icon("b30")}</button><button type="button" class="hr-play"></button><button type="button" aria-label="Forward 30 seconds">${icon("f30")}</button><button type="button" aria-label="Next chapter">${icon("next")}</button></div><p class="hr-note" role="status"></p>`;
       document.body.append(box); const q = (s) => box.querySelector(s), keys = box.querySelectorAll(".hr-keys button"), tm = box.querySelectorAll(".hr-time span");
       $ = { at: q(".hr-at"), say: q(".hr-say"), bar: q(".hr-bar"), now: tm[0], left: tm[1], play: q(".hr-play"), note: q(".hr-note"), span: q(".hr-span") };
       const jump = (n) => { S.done = null; const x = S.cur.from + a.currentTime + n; if (S.key === "book" && n > -1e5 && (x < S.cur.from || x > S.cur.from + a.duration)) { const y = Math.max(0, Math.min(S.book.seconds - 1, x)), c = [...S.book.list].reverse().find((z) => z.from <= y); if (c !== S.cur) { load(c, y - c.from, !a.paused); return; } } a.currentTime = Math.min((a.duration || 1) - 0.3, Math.max(0, a.currentTime + n)); };
@@ -9198,9 +9227,10 @@
       const pace = document.createElement("select"); pace.className = "hr-pace"; pace.setAttribute("aria-label", "How fast it reads"); for (const v of [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3]) pace.append(new Option(`${v}\u00d7`, v, v === 1, v === 1)); $.fold = q(".hr-fold"); $.more = q(".hr-more"); $.more.querySelector("label").append(pace);
       // the speed, where it stops and the file to save, folded away; a speed of the reader's own is said on the fold
       $.fold.onclick = () => { $.more.hidden = !$.more.hidden; $.fold.setAttribute("aria-expanded", String(!$.more.hidden)); };
-      pace.onchange = () => { $.fold.textContent = pace.value === "1" ? "More" : `More \u00b7 ${pace.value}\u00d7`; au.preservesPitch = true; au.defaultPlaybackRate = au.playbackRate = Number(pace.value); paint(); };
+      pace.onchange = () => { try { if (pace.value === "1") localStorage.removeItem("heard-pace"); else localStorage.setItem("heard-pace", pace.value); } catch { /* the speed still stands on this page */ } $.fold.textContent = pace.value === "1" ? "More" : `More \u00b7 ${pace.value}\u00d7`; au.preservesPitch = true; au.defaultPlaybackRate = au.playbackRate = Number(pace.value); paint(); };
+      { const v = keptForEase("heard-pace"); if (v && [...pace.options].some((x) => x.value === v)) { pace.value = v; pace.onchange(); } }   // (kept, as the place is)
       // the whole book in one file, for the phone's own player where there is no signal
-      $.save = document.createElement("a"); $.save.className = "hr-save"; $.more.append($.save); $.mix = q(".hr-mix"); for (const x of $.mix.querySelectorAll("button")) x.onclick = () => turn(x.dataset.k); $.show = q(".hr-show"); for (const x of $.show.querySelectorAll("button")) x.onclick = () => press(x.dataset.k); wear();
+      $.save = document.createElement("a"); $.save.className = "hr-save"; $.more.append($.save); $.mix = q(".hr-mix"); $.ed = q(".hr-ed"); for (const x of $.ed.querySelectorAll("button")) x.onclick = () => edition(x.dataset.ed); for (const x of $.mix.querySelectorAll("button")) x.onclick = () => turn(x.dataset.k); $.show = q(".hr-show"); for (const x of $.show.querySelectorAll("button")) x.onclick = () => press(x.dataset.k); wear();
       // the playlist, which any book's player opens onto (listen-rule-v1; the owner, 26 December 2026: «mixer would probably be collapsed or
       // advanced setting on normal pages»): its script is asked for when it is pressed, never before. Folded under More; where a list of the
       // reader's was left in this very book it stands above, saying how far it had come
@@ -9216,11 +9246,13 @@
     };
     // the player as what is read has it: the switches, where the Hebrew is read too; the three ways of taking turns, always the three, one
     // not yet recorded saying so; the words' own direction and letters; the file to save
-    const wear = () => { head(); if (!$) return; const he = S.lang !== "en", ks = lines(), one = ks.length === 1 && ks[0];
+    // the other English: where she is reading, or would be, the other recording is turned to at the same verse; where he reads alone it waits for her
+    const edition = (src) => { if (src === S.ed || !(src === "step" || S.sides[RECORDED[src]])) return; S.ed = src; if (S.show.en) { const k = english(); if (k !== "en") S.show = { he: false, tr: false, en: true }; if (S.lang !== k && (k === "be" || S.lang === "be")) { turn(k); return; } } wear(); };
+    const wear = () => { head(); if (!$) return; $.ed.hidden = !S.sides.be || !S.show.en; for (const x of $.ed.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.ed === S.ed)); const he = !her(), ks = lines(), one = ks.length === 1 && ks[0];
       $.mix.hidden = !MIXED.includes(S.lang); for (const x of $.mix.querySelectorAll("button")) { const has = !!S.sides[x.dataset.k], soon = x.querySelector("small"); x.disabled = !has; x.setAttribute("aria-pressed", String(x.dataset.k === S.lang)); if (has && soon) soon.remove(); else if (!has && !soon) x.append(Object.assign(document.createElement("small"), { textContent: "soon" })); }
       $.show.hidden = !hebrewToo(); for (const x of $.show.querySelectorAll("button")) { x.setAttribute("aria-checked", String(S.show[x.dataset.k])); x.disabled = !pressed(x.dataset.k); }
       $.say.lang = !he || one === "en" ? "en" : one === "tr" ? "he-Latn" : "he"; $.say.dir = he && S.show.he ? "rtl" : "ltr"; $.say.classList.toggle("cols", he && !one); $.save.hidden = !S.book.whole; $.save.href = `${S.book.root}${S.book.id}/book.ogg`; $.save.download = `${S.book.title}${INTO[S.lang].replace(/^,? (?:in )?(.*?),?$/u, " ($1)")}.ogg`; $.save.textContent = `Save ${S.book.title}${INTO[S.lang]} to this device`; };
-    const askTr = () => { trLoad().then((x) => { if (S.lang === "en" || !S.show.tr) return; if (x) { if (/^The transliteration/u.test($.note.textContent)) say(""); paint(); } else say("The transliteration did not load. It is asked for again at the next verse."); }); };
+    const askTr = () => { trLoad().then((x) => { if (her() || !S.show.tr) return; if (x) { if (/^The transliteration/u.test($.note.textContent)) say(""); paint(); } else say("The transliteration did not load. It is asked for again at the next verse."); }); };
     // a switch pressed: where it changes who reads, the other reading is turned to; where it changes the words shown alone, the sound goes
     // on. Kept on the device as a convenience
     const press = (k, whole) => { const n = pressed(k, whole); if (!n) return; S.show = n.show; try { localStorage.setItem("heard-show", lines().join(" ")); } catch { /* the same */ } if (n.lang !== S.lang) { turn(n.lang); return; }
@@ -9239,7 +9271,7 @@
     // at: nothing for the book from its first word, a chapter («5»), or a verse («5:8»)
     // the button opens the player and nothing sounds: play starts it (the owner: «make them push play to start reading. so its 2 clicks
     // away»). Where it is reading already it goes on reading from the place pressed
-    const open = (at) => { if (!box) build(); herLoad(); if (window.__listen) window.__listen.rest(); keys(); listed();
+    const open = (at) => { if (!box) build(); if (window.__listen) window.__listen.rest(); keys(); listed();
       if (!at && S.cur && S.doc && !au.ended) { const hidden = box.hidden; box.hidden = false; if (hidden) { away(false); S.done = null; paint(); face(); } return; }
       const last = at ? null : spot(), reading = !box.hidden && (!a.paused || !!S.own); box.hidden = false; away(false); S.span = "book"; S.verse = null; reach(); const [ch, vs] = String(at || "").split(":"), c = ch ? S.book.list.find((x) => x.n === Number(ch)) : last ? last.c : S.book.list[0];
       if (!c) { quiet(); S.turn += 1; S.cur = null; S.doc = null; unlight(); $.at.textContent = `${S.book.title} ${at}`; $.say.replaceChildren(); say("This chapter is still being recorded."); face(); return; }
@@ -9249,14 +9281,16 @@
     const lay = (b, now) => { const had = new Map((b.list || []).map((x) => [x.f || x.n, x])); let s = 0; b.whole = now.whole; b.list = now.chapters.map((c) => { const x = Object.assign(had.get(c.f || c.n) || {}, c, { from: s }); s += c.seconds; return x; });
       if (b.whole) { b.list.forEach((x, n) => { x.from = b.whole.from[n]; }); b.list.forEach((x, n) => { x.seconds = (b.list[n + 1] ? b.list[n + 1].from : b.whole.seconds) - x.from; }); s = b.whole.seconds; } b.seconds = s; };
     // a reading too large for one repository names, in its index, where on this site a book of it stands (at)
-    const list = (k) => fetch(`${ROOTS[k]}index.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { const b = d && d.books.find((x) => x.id === BOOK); if (b) { b.root = /^\/[a-z0-9/-]+\/$/u.test(b.at || "") ? b.at : ROOTS[k]; lay(b, b); S.sides[k] = b; } return b; }).catch(() => null);
+    // ONLY WHAT THE META-CHAIN SERVES IS PLAYED: a recording it does not name, because a piece of it does not say what is served now, is not offered
+    const list = (k) => (ZSTORE && Array.isArray(ZSTORE.heard) && !ZSTORE.heard.includes(k) ? Promise.resolve(null) : fetch(`${ROOTS[k]}index.json`)).then((r) => (r.ok ? r.json() : null)).then((d) => { const b = d && d.books.find((x) => x.id === BOOK); if (b) { b.root = /^\/[a-z0-9/-]+\/$/u.test(b.at || "") ? b.at : ROOTS[k]; lay(b, b); S.sides[k] = b; } return b; }).catch(() => null);
     const ready = list("en").then((b) => { if (!b) { head(true); return null; } S.book = b; head();
       const top = document.getElementById("hearBook"); dress(top, b.title, null); top.title = `listen to ${b.title}: ${b.list.length === b.of ? `${b.of} chapters` : `${b.list.length} of ${b.of} chapters recorded so far`}`; top.hidden = false; S.buttons.forEach((x) => { x.hidden = false; });
-      return Promise.all(["he", ...MIXED].map(list)).then((d) => { if (!d.some(Boolean)) { head(true); return; } let kept = null, w = []; try { kept = keptForEase("heard-in"); w = (keptForEase("heard-show") || "").split(" "); } catch { /* it reads English */ }
-        if (MIXED.includes(kept) && !S.sides[kept]) kept = mixed(); if (kept && kept !== "en" && S.sides[kept] && !S.cur) { const tr = w.includes("tr"); S.show = { he: w.includes("he") || !tr, tr, en: kept !== "he" }; side(kept); } else wear(); head(true); }); }).catch(() => {});
+      return Promise.all(["he", ...MIXED, "be"].map(list)).then((d) => { if (!d.some(Boolean)) { head(true); return; } let kept = null, w = []; try { kept = keptForEase("heard-in"); w = (keptForEase("heard-show") || "").split(" "); } catch { /* it reads English */ }
+        if (MIXED.includes(kept) && !S.sides[kept]) kept = mixed(); if (kept === "be") kept = null; if (S.sides.be && S.wants === "berean" && !S.cur) { S.ed = "berean"; if (!kept || kept === "en") { S.show = { he: false, tr: false, en: true }; side("be"); } } if (kept && kept !== "en" && S.sides[kept] && !S.cur) { const tr = w.includes("tr"); S.show = { he: w.includes("he") || !tr, tr, en: kept !== "he" }; side(kept); } else wear(); head(true); }); }).catch(() => {});
     const button = (row, at) => { const b = document.createElement("button"); b.className = "hear-at"; b.hidden = !S.book; dress(b, String(at).includes(":") ? at : `chapter ${at}`, at); S.buttons.push(b); row.append(b); };
     window.__hear = { S, a, ready, rest: () => { if (box && !box.hidden) shut(); else quiet(); } };
-    return { button };
+    // the page's own choice of edition, told as it is made: one edition alone on the page is the one she reads
+    return { button, edition: (l) => { const one = l.length === 1 ? l[0] : l.includes("step") ? "step" : l[0]; S.wants = one; if (S.book) edition(one); } };
   })();
   const EXPORT_RULE = "export-rule-v2-numbered-citation-per-reading-hebrew-on-the-work";
   // The border is where a hash does its work. On the page a word carries its
@@ -20676,7 +20710,7 @@
   // kept choice is, and so again since 12 December (the owner, of the lines of
   // a word: «default to hebrew english each time you open the website so no
   // cache»); a press still keeps it, and an address that says ?mode= wins.
-  const MODE_KEY = "fh.mode";
+  let MODE_KEY = "fh.mode";
   const setMode = (m, keep = true) => {
     closeHud();
     if (keep) try { localStorage.setItem(MODE_KEY, m === "en" ? "en" : "he"); } catch { /* the choice still stands on this page */ }
@@ -20815,6 +20849,57 @@
   lineTr.addEventListener("click", () => chooseLine("tr", !LINES.tr));
   lineEn.addEventListener("click", () => chooseLine("en", !LINES.en));
   for (const m of document.querySelectorAll("#navLines button")) m.addEventListener("click", () => document.getElementById(m.dataset.for).click());
+  // WHOSE ENGLISH (editions-rule-v1-each-word-of-the-hebrew-is-covered-by-one-english-the-readers-pick-first-and-an-edition-is-never-cut-below-its-own-unit).
+  // The editions, their order, their unit and their license are the meta-chain's (ZSTORE.editions); the page keeps none of its own. STEP is served by the
+  // word; a translation by the verse, whole, under the verse of ours its Hebrew stands in (tools/berean-v1.mjs). Which are on is the page's one choice, and
+  // a verse may have its own; neither is kept on the device, and an address may ask (?ed=berean). NO OVERLAP: one English covers a word at a time, so
+  // the one picked takes the place and the other steps off it. The place is the smallest stretch where the Hebrew and the English both begin and end
+  // together: where one verse of a translation runs over two of ours, the two are chosen together. Where a verse has nothing of the one
+  // asked, the first that has it stands instead, under its own name: a place is not left empty while the meta-chain has an English for it.
+  const EDS = ((ZSTORE && Array.isArray(ZSTORE.editions)) ? ZSTORE.editions : []).filter((e) => !e.works || e.works.includes(BOOK));
+  // where the page opens: the edition the meta-chain names, else its first
+  const ED_REST = ((EDS.find((e) => e.source === window.__edition) || EDS.find((e) => e.opens) || EDS[0]) || {}).source;
+  const ED = { all: (() => { const q = (QUERY.get("ed") || "").split(",").filter((x) => EDS.some((e) => e.source === x)); return q.length ? q.slice(0, 1) : [ED_REST]; })(), own: new Map(), text: {}, wait: {}, lost: {} };
+  // FROM A TRANSLATION A VERSE OPENS IN THE ENGLISH ORDER (the owner, 28 December 2026: «if they flip word by word on from berean id make that verse open as
+  // english toggled on defaulted so it doesnt flip on them»): where the page opens on a translation its word by word runs from the left, as the reader was
+  // reading, unless this device was told otherwise there; a page opened on the word by word opens as it always has
+  const FROM_VERSE = EDS.some((e) => e.source === ED.all[0] && e.unit === "verse"); if (FROM_VERSE) MODE_KEY = "fh.mode.verse";
+  const edBy = (src) => EDS.find((e) => e.source === src), byWord = EDS.find((e) => e.unit === "word"), edInOrder = (l) => EDS.map((e) => e.source).filter((x) => l.includes(x));
+  const edLoad = (src) => { const e = edBy(src); if (!e || e.unit === "word" || ED.text[src]) return Promise.resolve(); return ED.wait[src] || (ED.wait[src] = ((u) => { const w = EARLY.get(u); EARLY.delete(u); return w ? w.then((r) => r || fetch(u)) : fetch(u); })(`${ROOT}data/${e.data}/${BOOK}.json.gz`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return unpack(r); })
+    .then((d) => { if (!d || d.work !== BOOK || !d.verses) throw new Error("not this book's"); ED.text[src] = d; ED.lost[src] = false; }).catch(() => { ED.lost[src] = true; }).finally(() => { ED.wait[src] = null; })); };
+  const edHas = (src, label) => { const e = edBy(src); if (!e) return false; if (e.unit === "word") return true; const d = ED.text[src]; return !!d && (label in d.verses || label in (d.runs_on || {})); };
+  // what a verse shows: its own choice, else the page's; of those, the ones that have it; and if none has, the first the meta-chain names that does
+  const edOf = (label) => { const asked = ED.own.get(label) || ED.all, on = asked.filter((x) => edHas(x, label)); if (on.length) return on; const first = EDS.find((e) => edHas(e.source, label)); return first ? [first.source] : asked; };
+  paintEd = (el) => {
+    if (EDS.length < 2 || !el.__sec || !el.__sec.label) return; const label = String(el.__sec.label), on = edOf(label), he = el.querySelector(":scope > .he-text"), row = el.querySelector(":scope > .seg-row");
+    el.classList.toggle("no-word", !!byWord && !on.includes(byWord.source));
+    let after = he; for (const e of EDS) { if (e.unit === "word") continue; let p = el.querySelector(`:scope > .ed-verse[data-ed="${e.source}"]`); const v = on.includes(e.source) && ED.text[e.source] ? ED.text[e.source].verses[label] : null;
+      if (!v || !he) { if (p) p.remove(); continue; } if (!p) { p = document.createElement("p"); p.className = "ed-verse"; p.lang = "en"; p.dataset.ed = e.source; p.tabIndex = 0; p.setAttribute("role", "button"); p.addEventListener("click", (ev) => edPress(ev, el)); p.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); edPress(ev, el); } }); }
+      const t = v.map((x) => x[1]).join(" "); if (p.textContent !== t) p.textContent = t; p.title = `${e.name}, ${v.map((x) => x[0]).join(", ")}`; if (after.nextSibling !== p) after.after(p); after = p; }
+    // a verse says whose it is only where it is not as the page: nothing is added to a verse that is
+    let chip = row && row.querySelector(":scope > .ed-chip"); const other = on.join() !== edInOrder(ED.all).join(); if (row && other) { if (!chip) { chip = document.createElement("span"); chip.className = "ed-chip"; row.querySelector(":scope > .vnum").after(chip); } chip.textContent = on.map((x) => edBy(x).short).join(" + "); } else if (chip) chip.remove(); };
+  const edBuilt = () => [...document.querySelectorAll("section.seg")].filter((x) => x.__sec);
+  const edState = document.getElementById("edState"), edBox = document.getElementById("edBox"), edPick = document.getElementById("edPick");
+  const edChecks = (box, on, pick) => { box.replaceChildren(...EDS.map((e) => { const b = document.createElement("button"); b.type = "button"; b.className = `line-btn${on.includes(e.source) ? " on" : ""}`; b.dataset.ed = e.source; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(on.includes(e.source))); b.textContent = e.short; b.title = `${e.name}, ${e.unit === "word" ? "word for word" : "verse by verse"} (${e.license})`; b.addEventListener("click", (ev) => { ev.stopPropagation(); if (!on.includes(e.source)) pick([e.source]); }); return b; })); };
+  const paintEdBox = () => { edPick.hidden = EDS.length < 2; if (EDS.length < 2) return; edChecks(edBox, ED.all, (l) => chooseEd(l)); const lost = ED.all.filter((x) => ED.lost[x]), wait = ED.all.filter((x) => ED.wait[x]); edState.textContent = lost.length ? `the ${edBy(lost[0]).short} did not arrive: press again` : wait.length ? `asking for the ${edBy(wait[0]).short}` : ED.all.length > 1 ? "" : edBy(ED.all[0]).unit === "word" ? "word for word" : "verse by verse"; window.__ed = { all: [...ED.all], own: Object.fromEntries(ED.own) }; };
+  // the place holds while the page is laid again: the verse at the reading line stands at it still, as far into it as the reader was (a verse is longer by the word)
+  const edRelay = (els) => { const at = edBuilt().find((x) => x.getBoundingClientRect().bottom > 80), was = at ? at.getBoundingClientRect() : null, part = was && was.top < 80 && was.height ? (80 - was.top) / was.height : null; for (const el of els) paintEd(el); relayLines(); if (at && window.scrollY > 0) keepAt(() => at, part === null ? was.top : 80 - part * at.getBoundingClientRect().height); paintEdBox(); };
+  const chooseEd = (list) => { if (!list.length) return; ED.all = list; HEAR.edition(list); for (const [l, o] of [...ED.own]) if (o.join() === list.join()) ED.own.delete(l); paintEdBox(); Promise.all(list.map(edLoad)).then(() => edRelay(edBuilt())); };
+  // the verses of one place: a verse and those after it that a translation says with it
+  const edPlace = (el) => { const all = edBuilt(), on = (x) => EDS.some((e) => ED.text[e.source] && (ED.text[e.source].runs_on || {})[String(x.__sec.label)]); let i = all.indexOf(el), z = i; while (i > 0 && on(all[i])) i -= 1; while (z + 1 < all.length && on(all[z + 1])) z += 1; return all.slice(i, z + 1); };
+  const chooseEdAt = (el, list) => { if (!list.length) return; return Promise.all(EDS.map((e) => edLoad(e.source))).then(() => { const els = edPlace(el); for (const x of els) { const label = String(x.__sec.label); if (list.join() === edInOrder(ED.all).join()) ED.own.delete(label); else ED.own.set(label, list); } edRelay(els); }); };
+  // A WORD PRESSED ASKS FOR THE WORD (the owner, 28 December 2026: «someone clicks a word and goes to its word by word definition, then the whole verse
+  // swaps out to step … the overlap»): in a verse a translation covers, a press on a word of its Hebrew turns the whole place to the English that is
+  // served by the word, and then opens that word's card, as the press would have. The verse's label gives the translation back
+  document.addEventListener("click", (e) => { const t = e.target, wb = byWord && t && t.closest ? t.closest("section.seg.no-word .he-text .wb:not(.mark)") : null; if (!wb) return; const el = wb.closest("section.seg"); e.stopPropagation(); e.preventDefault(); Promise.resolve(chooseEdAt(el, [byWord.source])).then(() => { if (!el.classList.contains("no-word")) (t.isConnected ? t : wb).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY })); }); }, true);
+  // A VERSE'S OWN LABEL, PRESSED (or its translation): whose English this verse shows, and whose words they are. Nothing stands on the page for it at rest
+  let edMenu = null; const edClose = () => { if (!edMenu) return; const m = edMenu; edMenu = null; m.el.classList.remove("ed-open"); m.box.remove(); m.v.setAttribute("aria-expanded", "false"); document.removeEventListener("click", m.away, true); document.removeEventListener("keydown", m.key); };
+  edPress = (ev, el) => { if (EDS.length < 2 || !el.__sec || !el.__sec.label) return; ev.stopPropagation(); const same = edMenu && edMenu.el === el; edClose(); if (same) return; if (!hud.hidden) closeHud(); const row = el.querySelector(":scope > .seg-row"), v = row.querySelector(":scope > .vnum"), box = document.createElement("div"); box.className = "xp-menu ed-menu"; box.setAttribute("role", "group"); box.setAttribute("aria-label", `whose English ${v.dataset.work || ""} ${v.textContent} shows`);
+    const paint = () => { const on = edOf(String(el.__sec.label)); box.replaceChildren(...EDS.map((e) => { const l = document.createElement("div"); l.className = "ed-line"; const how = document.createElement("span"); how.className = "ed-how"; how.textContent = e.unit === "word" ? "word for word" : "verse by verse"; l.append(how); return l; })); const hold = document.createElement("span"); edChecks(hold, on, (l) => { const w = chooseEdAt(el, l); if (w) w.then(paint); }); [...hold.children].forEach((b, i) => box.children[i].prepend(b));
+      const whose = document.createElement("p"); whose.className = "ed-whose"; whose.textContent = on.map((x) => edBy(x)).map((e) => `${e.name} \u00b7 ${e.license}`).join("; "); box.append(whose); };
+    paint(); row.append(box); el.classList.add("ed-open"); v.setAttribute("aria-expanded", "true"); const away = (e2) => { if (!box.contains(e2.target) && e2.target !== v && !(e2.target.closest && e2.target.closest(".ed-verse"))) edClose(); }, key = (e2) => { if (e2.key === "Escape") edClose(); }; edMenu = { el, box, v, away, key }; document.addEventListener("click", away, true); document.addEventListener("keydown", key); };
+  if (EDS.length > 1) HEAR.edition(ED.all);
+  paintEdBox(); if (EDS.length > 1 && ED.all.some((x) => edBy(x).unit !== "word")) { const come = Promise.all(ED.all.map(edLoad)).then(() => { edBuilt().forEach(paintEd); paintEdBox(); relayLines(); }); await Promise.race([come, new Promise((ok) => setTimeout(ok, 4000))]); }   // (a slow line does not hold the book: the Hebrew comes, and the words when they arrive)
   // a press on a word's English or its transliteration, the Hebrew off, opens the word's card: a word with forms of
   // its own (a pair, a chain's) opens from the form its English reads, as a press on its letters would
   document.addEventListener("click", (e) => {
@@ -21165,7 +21250,7 @@
   // blobs off, numbers on, concordance off"). The lines are laid again
   // through the page's one first paint, so each is the line it opened as.
   // It cannot be pressed while there is nothing to put back.
-  const SWITCHES_DEFAULT = { mode: "he", blobs: "off", nums: "on", dict: "off", signs: "printed", namelead: "lead", senses: "off", kinds: "shut", defaults: "step" };
+  const SWITCHES_DEFAULT = { mode: FROM_VERSE ? "en" : "he", blobs: "off", nums: "on", dict: "off", signs: "printed", namelead: "lead", senses: "off", kinds: "shut", defaults: "step" };
   // the default sources at their default (the plan's table: «Reset: STEP,
   // auto second, note closed»): the line from STEP, no second chosen for any
   // first, kept or for this load, and the note closed; on a work the picks
@@ -21173,7 +21258,7 @@
   const dfltAtDefault = () => !DFLT_BOOK || (dfltFirst === SWITCHES_DEFAULT.defaults && !Object.keys(dfltChosen).length && !Object.keys(dfltChosenKept).length && !dfltNote);
   const resetPill = document.getElementById("resetPill"), resetState = document.getElementById("resetState");
   const picksNow = () => [...pickedByForm.values()].filter((m) => m.cut || m.cells.size).length + pickedQForm.size;
-  const switchesAtDefault = () => LINES.he && LINES.en && !LINES.tr && (document.body.classList.contains("en") ? "en" : "he") === SWITCHES_DEFAULT.mode
+  const switchesAtDefault = () => LINES.he && LINES.en && !LINES.tr && (EDS.length < 2 || (!ED.own.size && ED.all.join() === ED_REST)) && (document.body.classList.contains("en") ? "en" : "he") === SWITCHES_DEFAULT.mode
     && blobsPref === SWITCHES_DEFAULT.blobs && numsPref === SWITCHES_DEFAULT.nums && cardsAtRest() && signsPref === SWITCHES_DEFAULT.signs && nonamesPref === SWITCHES_DEFAULT.namelead && sensesPref === SWITCHES_DEFAULT.senses
     // the dictionaries that rest shut, on a book where they do (dictionary-kinds-rule-v1); the reader's own source switches are theirs, and reset leaves them
     && (!kindsHere || kindsPref === SWITCHES_DEFAULT.kinds)
@@ -21235,6 +21320,7 @@
     if (!LINES.he) chooseLine("he", true);
     if (!LINES.en) chooseLine("en", true);
     if (LINES.tr) chooseLine("tr", false);
+    if (EDS.length > 1 && (ED.own.size || ED.all.join() !== ED_REST)) { ED.own.clear(); chooseEd([ED_REST]); }
     if ((document.body.classList.contains("en") ? "en" : "he") !== SWITCHES_DEFAULT.mode) setMode(SWITCHES_DEFAULT.mode);
     if (blobsPref !== SWITCHES_DEFAULT.blobs) chooseBlobs(SWITCHES_DEFAULT.blobs);
     if (numsPref !== SWITCHES_DEFAULT.nums) { numsPref = SWITCHES_DEFAULT.nums; try { localStorage.setItem(NUMS_KEY, numsPref); } catch { /* the choice still stands on this page */ } paintNums(true); }
@@ -21491,7 +21577,7 @@
     if (box.value.trim()) run();
   }
   if (QUERY.get("mode") === "en") setMode("en");
-  else if (!QUERY.has("mode")) { try { if (keptAtRest(MODE_KEY) === "en") setMode("en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
+  else if (!QUERY.has("mode")) { try { const k = FROM_VERSE ? keptForEase(MODE_KEY) : keptAtRest(MODE_KEY); if (k === "en" || (FROM_VERSE && k !== "he")) setMode("en", k === "en"); } catch { /* a device that remembers nothing opens the Hebrew reader */ } }
   if (QUERY.get("chain") === "ltr") document.body.dataset.chain = "ltr";   // the preview above
 
   // Copying is the reader's act. There is no control on this page that writes
@@ -22531,6 +22617,7 @@
     const parts = String(sec.label || "").split(":");
     // a named locator's numbers are the sealed tail's own, not this node's
     // chapter and section, so it is read as it stands
+    if (sec.label && edPress && EDS.length > 1) { v.classList.add("ed-can"); v.tabIndex = 0; v.setAttribute("role", "button"); v.setAttribute("aria-expanded", "false"); v.addEventListener("click", (ev) => edPress(ev, s)); v.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); edPress(ev, s); } }); }
     v.title = NAMED_SHAPE ? String(sec.label || "")
       : parts.length === 2 ? `${MAJOR_C} ${parts[0]}, ${MINOR} ${parts[1]}` : `${MAJOR_C} ${parts[0]}`;
     row.append(v);
@@ -23549,6 +23636,7 @@
       if (bar) bar.setAttribute("aria-expanded", "true");
     }
     if (el.__place) el.__place(el);
+    paintEd(el);   // whose English this verse shows (editions-rule-v1)
     if (numsPref === "on") numberCells(el);   // the numbers pill reaches a section built later
     // a built section's words are tied near the screen now and elsewhere in
     // slices (tieAgainNow), never all in one loop: see drawAllTies

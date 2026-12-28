@@ -332,8 +332,6 @@ if has lines; then
   # a record still of this tree is kept as it is; a work whose page or files
   # have moved is read again. The door, next, refuses any that is not.
   node tools/bake-resting-lines-v1.mjs > "$WORK/lines.log" 2>&1 || { echo "round-v1: the resting lines were not read" >&2; grep -E "^FAIL" "$WORK/lines.log" >&2 || true; tail -3 "$WORK/lines.log" >&2; exit 1; }
-  # which of those lines have STEP's «her» as the object, by STEP's grammar (spoken-order-rule-v1): read again where STEP's files are given, held to the lines where not
-  if [ -n "$TAHOT" ]; then node tools/bake-object-her-v1.mjs --step "$TAHOT" || exit 1; else node tools/bake-object-her-v1.mjs --verify || exit 1; fi
   tail -1 "$WORK/lines.log"
   # every resting line set beside the line HEAD's record holds over the same word (the completeness critic of 15
   # November 2026: the all-lines comparison a step of the round, now that ships move resting lines on purpose): each

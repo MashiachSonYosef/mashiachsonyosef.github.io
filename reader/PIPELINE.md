@@ -310,12 +310,20 @@
 > Where the index does not answer there is no button. No step of the round makes
 > or reads a recording; `tools/check-hear-v1.mjs` holds the player with sound of
 > its own.
-> A line is said in English's order (spoken-order-rule-v1, 26 December 2026): an
-> owner's word before its thing and after what STEP writes in front of it, so
-> «[is] shepherd + my» is «is my shepherd». Where STEP's «her» is the one a thing
-> is done to, by STEP's grammar, it stays where it is: `tools/bake-object-her-v1.mjs`,
-> in the round's lines step, writes those places to `data/object-her-v1.json`.
-> `tools/check-spoken-order-v1.mjs` holds it over every line at rest.
+> OUR ENGLISH IS SAID AS STEP WROTE IT (spoken-order-rule-v2, 27 December 2026; the
+> owner: «thats been the goal since the beginning»). STEP writes a word's English in
+> the order of the Hebrew inside it, «[is] shepherd + my», and the voice says it so:
+> «is shepherd my». Nothing is moved, on the page or in either player.
+> `tools/check-spoken-order-v2.mjs` holds them to it.
+> THE AUDIO CHAIN (audio-chain-rule-v1, 28 December 2026; the owner: «the metachain
+> intermediaries the subchains into audio chain and the audio chain settles to meta
+> chain»). A voice says what the meta-chain serves, in the order it is served.
+> `../chain/audio/` has a row for every piece of sound: which verse, from when to when,
+> and the fingerprint of what the meta-chain serves there. `tools/audio-chain-v1.mjs`
+> writes it when the recordings are made, and only where every piece was held to its
+> words; `--verify` settles it with no recording at hand, and `--due` names the pieces
+> to say again after a word has changed. The gate runs it (G9): what does not settle
+> does not go out.
 > THE PLAYLIST (listen-rule-v1, 26 December 2026): on the home page, under the
 > search, and folded under More in a book's player, a reader puts books and
 > chapters in an order and the voices read them in it, with no book opened. One
@@ -650,6 +658,13 @@ The line under a word of the thirty-nine books is STEP's one English for that wo
 - **Semi-retired:** the old main chain, whole, held by the hash of its last commit, to be scraped for parts. A part taken from it is matched to its own original first.
 - **Two matches.** `tools/step-verse-v1.mjs` makes the served subchain from STEP's own files, and `--verify` holds it to them. `tools/check-step-verse-v1.mjs` reads the page off the screen and holds it to the subchain: straight in the Hebrew reader, turned round in the English reader. A match proves the bytes. It cannot see a reading cut in the wrong place.
 - **One pill.** The card offers the served reading alone (`SERVES` in `zone.html`). The other sources' files stand as they were, and `?dictionaries=on` shows them.
+- **The Berean Standard Bible**, `chain/berean-1`, made by `tools/berean-v1.mjs` from the Berean's own files (public domain). Its stone is a verse:
+  served whole, byte for byte, and laid on our Hebrew by the Hebrew it translates, never by the number printed. The page's words are
+  `data/berean-v1/`. The meta-chain tags it `offered`: active where a reader picks it.
+- **Whose English a place shows** (editions-rule-v1). The page reads the editions and their order from the meta-chain (`editions` in
+  `data/zone-store-v1.json`) and keeps none of its own. One box chooses for the page; a verse's own label chooses for that verse. One
+  English covers a word at a time: the reader's pick takes the place, what overlaps it steps off, and every other place is filled by the first that has
+  it. A place is the smallest stretch where the Hebrew and the English begin and end together. `tools/check-editions-v1.mjs` holds the page to it.
 - **The voices** read this same English, and the players show the page's own line.
 - **Taken out:** the table that showed «[the]» at the object marker, its switch «licensed pills only», and the hop that stood «my» or «his» before its thing.
 - **The gate.** `tools/ship-gate-v1.sh` runs both matches on the commit about to go out.

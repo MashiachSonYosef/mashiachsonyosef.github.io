@@ -46,7 +46,7 @@
 // Usage: node tools/check-hear-v1.mjs   (about 200 seconds)
 import { readFileSync, statSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+import { loadPlaywright, launchOptions, everyReading } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
 let bad = 0; const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? `  ·  ${d}` : ""}`); };
@@ -62,7 +62,8 @@ const index = (whole) => ({ books: [{ id: WORK, title: TITLE, of: whole ? 2 : 4,
 // a chapter of the check's: three verses, eight seconds each, two phrases of two words
 const doc = (n) => ({ verses: [1, 2, 3].map((v, i) => ({ l: `${n}:${v}`, t: i * 8, p: [[i * 8, i * 8 + 4, "", [0, 1]], [i * 8 + 4, i * 8 + 8, "", [2, 3]]] })) });
 const net = { sound: true, words: true, chapters: 2, hang: false, held: [] };   // what the check's network gives at this moment
-const open = async (there, voice = false, whole = true, hebrew = false, mixed = false, turns = false) => { Object.assign(net, { sound: true, words: true, chapters: 2, hang: false, held: [] }); const p = await (await b.newContext({ viewport: { width: 412, height: 915 } })).newPage(), errs = [], asked = []; p.on("pageerror", (e) => errs.push(String(e.message)));
+const reads = async () => { const c = await b.newContext({ viewport: { width: 412, height: 915 } }); await everyReading(c); return c; };
+const open = async (there, voice = false, whole = true, hebrew = false, mixed = false, turns = false) => { Object.assign(net, { sound: true, words: true, chapters: 2, hang: false, held: [] }); const p = await (await reads()).newPage(), errs = [], asked = []; p.on("pageerror", (e) => errs.push(String(e.message)));
   // the device's voice, where the page is to have one, is the check's: it keeps what it was given and is done at once
   await p.addInitScript((has) => { window.__spoke = []; delete window.speechSynthesis; if (has) { window.speechSynthesis = { cancel() {}, speak(u) { window.__spoke.push([u.text, window.__hear.a.paused]); setTimeout(() => u.onend && u.onend(), 150); } }; } }, voice);
   await p.route("**/audio/**", (r) => { const u = new URL(r.request().url()).pathname; asked.push(u.split("/audio/")[1]); if (!there) return r.fulfill({ status: 404, body: "" });
@@ -234,7 +235,7 @@ const at = () => document.querySelector(".hr-at").textContent;
 {
   // the index comes late, and the page under the head of the book stands where it stood
   const NAME = JSON.parse(gunzipSync(readFileSync(`data/zones/${WORK}.bin`)).toString("utf8")).work;   // the index gives a book the name the page has
-  const p = await (await b.newContext({ viewport: { width: 412, height: 915 } })).newPage(); let go; const held = new Promise((r) => { go = r; }); const late = async (r) => { await held; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(((d) => { d.books[0].title = NAME; return d; })(index(true))) }); };
+  const p = await (await reads()).newPage(); let go; const held = new Promise((r) => { go = r; }); const late = async (r) => { await held; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(((d) => { d.books[0].title = NAME; return d; })(index(true))) }); };
   await p.route("**/audio/**", late); await p.route("**/audiohebrew/**", late); await p.route(/\/audiomix[\w-]*\//u, (r) => r.fulfill({ status: 404, body: "" })); await p.goto(`${srv.base}/zone.html?b=${WORK}`, { waitUntil: "domcontentloaded" }); await p.waitForFunction(() => document.querySelectorAll("section.seg .he-text .wb .g").length > 20, null, { timeout: 60000 }); await p.waitForTimeout(900);
   const at = () => p.evaluate(() => ({ y: Math.round(document.getElementById("toc").getBoundingClientRect().top), seen: getComputedStyle(document.getElementById("hearTop")).visibility })), before = await at(); go(); await p.evaluate(() => window.__hear.ready); await p.waitForTimeout(400); const after = await at(); await p.context().close();
   check("H22 the head of the book keeps its place while the index is asked for, unseen, and nothing under it moves when it comes", before.seen === "hidden" && after.seen === "visible" && Math.abs(before.y - after.y) <= 1, JSON.stringify([before, after]));
