@@ -444,3 +444,5 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 28 Dec 08:52 UTC: be.sh restarted (nice 18, task b94pknwmy). The five audio clones are now light (blobless, shallow; files whole, history on GitHub; GIT_NO_LAZY_FETCH=1 for status): 12 GB free. Made so far: 4 mv, 4 mb, 4 mw of 39 each; 81 Berean chapters.
 28 Dec 09:14 UTC: go.sh restarted. OWNER: YouTube, the audiobook free there: ANOTHER AGENT of theirs makes the videos; a brief was given in chat; tell the owner when each Berean book is up and when the mixes are ready.
 28 Dec 10:50 UTC: be.sh restarted. Berean books finished go up only WITH a site ship (settled first), so with Ship B.
+28 Dec 11:14 UTC: go.sh restarted (task b9qhxcaej). mix/publish.py run locally for the finished books (not pushed), each settled with audio-chain --dry.
+28 Dec 11:15 UTC: every finished mix settles (36 tried). SHIP B READY TO RUN when made has 39 mv, mb, mw: bash v71/ready.sh (log), look at gaps.log, rerun checks (final.sh's list), then push the audio repos (mix/push.sh verse|book|word; audioberean as in v70/audio-push.sh), then bash v71/push.sh; live check; tell the owner.
