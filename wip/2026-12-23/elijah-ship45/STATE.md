@@ -448,3 +448,9 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 28 Dec 11:15 UTC: every finished mix settles (36 tried). SHIP B READY TO RUN when made has 39 mv, mb, mw: bash v71/ready.sh (log), look at gaps.log, rerun checks (final.sh's list), then push the audio repos (mix/push.sh verse|book|word; audioberean as in v70/audio-push.sh), then bash v71/push.sh; live check; tell the owner.
 28 Dec 12:59 UTC: verse and book mixes: all 39 made, 90,500 + 90,500 settled (dry), PUSHED: audiomix-verse b268bc8, audiomix-book 8e8decd. Word mix still being made; then v71/ready.sh.
 28 Dec 14:45 UTC: container restarted, nothing lost. All 39 mw made 14:41. RUNNING again: v71/ready.sh (log v71/ready.log), be.sh. NEXT: checks (final.sh's list), push audiomix (word; also audiohebrew, audio word/) + audioberean, v71/push.sh, live check, tell the owner (YouTube bot: the word mix + the new Berean books).
+
+28 Dec 16:46: ready.sh hit the 2 h limit inside the round; all pieces settled before it (gaps 0 in 39 books). v71/ready2.sh carries on from the round; be.sh now runs detached (setsid), 2 h limit no longer applies.
+
+28 Dec 16:49: ALL SETTLED 582,478 pieces incl. word mix (298,224) and 12 Berean books. audioberean pushed 8ff43f2 (12 books). Word push running (task bjnbn3n9d, v71/word-push.log); round+commit running (task bmjwu67yr, v71/ready2.log). Next: checks list in v70/final.sh, then v71/push.sh.
+
+28 Dec 17:01: Ship 66 = fa8edd5507 in s62, 18 checks passed; audio repos up: audio 2a091db, audiohebrew 3e3d7e2, audiomix 6871e84, audioberean 8ff43f2 (12 books), all Pages passed, clones slimmed. Pushing with v71/push.sh (log v71/push.log).
