@@ -442,3 +442,4 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 28 Dec 07:58 UTC: SHIP 65 LIVE: Pages 52251897047 and live check 52252129831 passed. The owner is told. NEXT: Ship B (the mixes) when made has 39 mv, 39 mb, 39 mw; restart go.sh (ends 09:14) and be.sh (ends 08:49) after their 2 h limits.
 28 Dec 08:07 UTC: OWNER: «push the mixes live when they're done»: GO for Ship B, no asking (settle all six ways, meta-chain new version, round, gate, push repos + site).
 28 Dec 08:52 UTC: be.sh restarted (nice 18, task b94pknwmy). The five audio clones are now light (blobless, shallow; files whole, history on GitHub; GIT_NO_LAZY_FETCH=1 for status): 12 GB free. Made so far: 4 mv, 4 mb, 4 mw of 39 each; 81 Berean chapters.
+28 Dec 09:14 UTC: go.sh restarted. OWNER: YouTube, the audiobook free there: ANOTHER AGENT of theirs makes the videos; a brief was given in chat; tell the owner when each Berean book is up and when the mixes are ready.
