@@ -1181,7 +1181,9 @@
 
   #listen { min-height: 41.2rem; margin: 0 0 1rem; }
   @media (max-width: 560px) { #listen { min-height: calc(clamp(11rem, 100svh - 18rem, 26rem) + 16.95rem); } }
-  #listen.on { min-height: 0; }
+  #listen[data-editions] { min-height: 44.6rem; }
+  @media (max-width: 560px) { #listen[data-editions] { min-height: calc(clamp(11rem, 100svh - 21rem, 26rem) + 20.3rem); } }
+  #listen.on, #listen[data-editions].on { min-height: 0; }
   #listen.away, #listen[hidden] { display: none; }
 
 </style>
@@ -1233,7 +1235,7 @@
       title="i kings and 1 kings both land"
       aria-label="find a book" oninput="sift()">
   </form>
-  <div id="listen" data-ways="en he mix verse book"></div>
+  <div id="listen" data-ways="en he mix verse book be" data-editions="berean step"></div>
   <noscript><style>#listen { display: none; }</style></noscript>
   <script defer src="/reader/listen-v1.js"></script>
   <nav class="books">
