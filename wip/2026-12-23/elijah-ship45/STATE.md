@@ -458,3 +458,9 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 28 Dec 17:11: SHIP 66 LIVE: main fa8edd5507, gh-pages 18349c3f13, Pages + live check passed 17:09. Mixes back on; 12 Berean books. v71/be-add.sh jeremiah 52 waits for the book, settles it dry, pushes audioberean (for YouTube; the site names it at the next ship). Next ship must first set BASE/LIVE to fa8edd5507.
 
 28 Dec 17:31: audioberean 02c42e0, 16 books (II Samuel, I-II Kings, Jeremiah added, settled dry). 655 of 929 chapters. A background waiter watches the rest; then be-add (any last book), Ship 67 with the Berean whole (mixer opens on it).
+
+28 Dec 19:30: v72/ready.sh (Ship 67, the whole Berean) waits for 929 chapters, then lays, settles, pushes audioberean, rebuilds, commits, checks. Then v72/push.sh. LIVE base fa8edd5507.
+
+28 Dec 20:45: Berean whole, all settled (592,932), audioberean 0a25e24 up (39 books, 52.1 h). Found and fixed: the Berean/STEP row pushed the playlist past one phone screen, home reserve 55 px short; check-listen L20 added. s62 amended, checks then v72/push.sh (logs v72/checks.log, push.log).
+
+28 Dec 20:43: SHIP 67 pushed: main bba853bb52, gh-pages 2f20da96be, gate MATCHED, 18 checks. Next ship base = bba853bb52975e75f9fe33e48dbc2b84dc971983.
