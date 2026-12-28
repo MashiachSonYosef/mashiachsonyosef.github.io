@@ -454,3 +454,5 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 28 Dec 16:49: ALL SETTLED 582,478 pieces incl. word mix (298,224) and 12 Berean books. audioberean pushed 8ff43f2 (12 books). Word push running (task bjnbn3n9d, v71/word-push.log); round+commit running (task bmjwu67yr, v71/ready2.log). Next: checks list in v70/final.sh, then v71/push.sh.
 
 28 Dec 17:01: Ship 66 = fa8edd5507 in s62, 18 checks passed; audio repos up: audio 2a091db, audiohebrew 3e3d7e2, audiomix 6871e84, audioberean 8ff43f2 (12 books), all Pages passed, clones slimmed. Pushing with v71/push.sh (log v71/push.log).
+
+28 Dec 17:11: SHIP 66 LIVE: main fa8edd5507, gh-pages 18349c3f13, Pages + live check passed 17:09. Mixes back on; 12 Berean books. v71/be-add.sh jeremiah 52 waits for the book, settles it dry, pushes audioberean (for YouTube; the site names it at the next ship). Next ship must first set BASE/LIVE to fa8edd5507.
