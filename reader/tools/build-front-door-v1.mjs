@@ -196,7 +196,9 @@ const LISTEN_CSS = `
   #listen.on { min-height: 0; }
   #listen.away, #listen[hidden] { display: none; }
 `;
-const LISTEN_HTML = `  <div id="listen"></div>
+// (the editions the mixer offers are the ones the meta-chain says are recorded for every book: chain/meta-chain.json, its audio)
+const HEARD = (() => { const m = recordAt(arg("meta-chain", "../chain/meta-chain.json"), "the meta-chain"), r = (m && m.audio && m.audio.recordings) || [], all = Math.max(0, ...r.map((x) => x.books)); const be = r.some((x) => x.recording === "be" && x.books === all); return r.length ? ` data-ways="${r.filter((x) => x.recording !== "be" || be).map((x) => x.recording).join(" ")}"${be ? ` data-editions="${m.opens === "berean" ? "berean step" : "step berean"}"` : ""}` : ""; })();
+const LISTEN_HTML = `  <div id="listen"${HEARD}></div>
   <noscript><style>#listen { display: none; }</style></noscript>
   <script defer src="/${ENGINE}/listen-v1.js"></script>
 `;
@@ -2822,7 +2824,7 @@ const OVERLAY_COUNTS = recordAt(arg("overlay-counts", "data/overlay-book-counts-
 const pinsFor = (slug) => {
   const pins = {};
   for (const [name, pin] of Object.entries(PIN_RECORD.pins || {})) if (name === `${slug}.bin` || name.startsWith(`${slug}.`)) pins[name] = pin;
-  return Object.keys(pins).length ? { rule: PIN_RECORD.rule, base: PIN_RECORD.base === undefined ? null : PIN_RECORD.base, ...(PIN_RECORD.serves ? { serves: PIN_RECORD.serves } : {}), pins } : null;
+  return Object.keys(pins).length ? { rule: PIN_RECORD.rule, base: PIN_RECORD.base === undefined ? null : PIN_RECORD.base, ...(PIN_RECORD.serves ? { serves: PIN_RECORD.serves } : {}), ...(PIN_RECORD.editions ? { editions: PIN_RECORD.editions.filter((e) => !e.works || e.works.includes(slug)).map(({ works, ...e }) => e) } : {}), ...(PIN_RECORD.heard ? { heard: PIN_RECORD.heard } : {}), pins } : null;
 };
 const overlaysFor = (slug) => (OVERLAY_COUNTS && OVERLAY_COUNTS.books && OVERLAY_COUNTS.books[slug]) || null;
 // JSON in an attribute: the quote that closes it and the ampersand escaped,
@@ -3253,6 +3255,8 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
       if (!chapters.has(ch)) chapters.set(ch, []);
       chapters.get(ch).push({ sec, at });
     });
+    // the translation the book opens on, by the verse (chain/meta-chain.json `opens`): its words stand first in the plain text, as they do on the page
+    const opening = (PIN_RECORD.editions || []).find((e) => e.opens && e.unit === "verse" && (!e.works || e.works.includes(zi.slug))), theirs = opening ? JSON.parse(gunzipSync(readFileSync(join("data", opening.data, `${zi.slug}.json.gz`))).toString("utf8")).verses : null;
     const chs = [...chapters.keys()];
     CHAPTER_LISTS.set(zi.slug, chs); CHAPTER_EN.set(zi.slug, en);
     const tally = { work: en, chapters: chs.length, verses: 0, readings: 0, readings_quoting_hebrew_held: 0 };
@@ -3286,7 +3290,7 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
         tally.verses += 1; tally.readings += parts.filter((x) => x.startsWith("<span>")).length;
         const id = `v${label.replace(/[^0-9a-z]+/gi, "-")}`;
         return `  <article class="pv"><h3 id="${id}">${esc(en)} ${esc(label)}</h3>
-  <p class="r">${parts.length ? parts.join(" · ") : "<i>no reading on the shelf for the words of this verse</i>"}</p></article>`;
+${theirs && theirs[label] ? `  <p class="v">${esc(theirs[label].map((x) => x[1]).join(" "))}</p>\n` : ""}  <p class="r">${parts.length ? parts.join(" · ") : "<i>no reading on the shelf for the words of this verse</i>"}</p></article>`;
       });
       const prev = ci > 0 ? `<a href="/${zi.slug}/${chs[ci - 1]}/" rel="prev">${esc(en)} ${esc(chs[ci - 1])}</a>` : "";
       const next = ci + 1 < chs.length ? `<a href="/${zi.slug}/${chs[ci + 1]}/" rel="next">${esc(en)} ${esc(chs[ci + 1])}</a>` : "";
@@ -3294,7 +3298,7 @@ const chapterReceipt = { rule: CHAPTER_PAGE_RULE,
       const quotesNote = quotesHebrew ? ` ${quotesHebrew} reading${quotesHebrew === 1 ? "" : "s"} of this chapter quote${quotesHebrew === 1 ? "s" : ""} Hebrew letters and print${quotesHebrew === 1 ? "s" : ""} only under the words.` : "";
       const porch = `<section id="porch" lang="en" dir="ltr">
   <h2>${esc(en)} ${esc(ch)}</h2>
-  <p class="porch-sub">Hebrew, word by word: press any word to see its readings. Under each verse, the English the reader shows first, each reading numbered to its source at the foot.</p>
+  <p class="porch-sub">${opening ? `The ${esc(opening.name)} (${esc(opening.license.toLowerCase())}), beside the Hebrew; and under each verse the English of its Hebrew, word by word, each reading numbered to its source at the foot.` : "Hebrew, word by word: press any word to see its readings. Under each verse, the English the reader shows first, each reading numbered to its source at the foot."}</p>
 ${verses.join("\n")}
   <nav class="porch-nav">${prev}<a href="/${zi.slug}/">${esc(en)}, from the beginning</a>${next}</nav>
   <footer>Sources, by the number beside each reading:
@@ -3305,7 +3309,7 @@ ${verses.join("\n")}
 </section>`;
       const page = readerPage({ slug: zi.slug, en, canonical: `/${zi.slug}/${ch}`, at: ch,
         title: `${en} ${ch} · Hebrew, word by word · ${SITE_NAME}`,
-        description: `${en} ${ch} in Hebrew, word by word: the reader open at the chapter, and the English reading the reader draws under every word of every verse, each credited to the source that gives it and to its license.`,
+        description: `${opening ? `${en} ${ch} in the ${opening.name}, beside the Hebrew and` : `${en} ${ch} in Hebrew,`} word by word: the reader open at the chapter, and the English reading the reader draws under every word of every verse, each credited to the source that gives it and to its license.`,
         porch });
       if (HEBREW.test(page)) throw new Error(`${zi.slug} ${ch}: the chapter page printed a character of the text — refusing output`);
       CHAPTER_PAGES.push({ slug: zi.slug, ch, page });

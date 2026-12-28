@@ -28,12 +28,13 @@
 //   L15 on a book's page its script is not asked for until Playlist is pressed, folded under More; the sheet opens there, one of the two players is heard at
 //       a time, and a list left in this book is named above
 //   L16 at 360 pixels nothing runs off the side, and every control is a finger's size
+//   L19 a reading the site does not name as made (data-ways) is not offered, by the list's own link either
 //   L17 on a phone the whole playlist, from play to Save, stands on one screen
 // Usage: node tools/check-listen-v1.mjs   (about 60 seconds)
 import { readFileSync, statSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { basename, resolve } from "node:path";
-import { loadPlaywright, launchOptions } from "./playwright-v1.mjs";
+import { loadPlaywright, launchOptions, everyReading } from "./playwright-v1.mjs";
 import { serveTree } from "./serve-tree-v1.mjs";
 import { zonesServed } from "./zones-on-disk-v1.mjs";
 let bad = 0; const check = (n, ok, d = "") => { if (!ok) bad += 1; console.log(`${ok ? "  ok  " : "FAIL  "}${n}${d ? `  ·  ${d}` : ""}`); };
@@ -48,7 +49,7 @@ const LONG = 9, RATE = 8000, sound = (n) => { const w = Buffer.alloc(44 + n * RA
 const index = (whole) => ({ books: WORKS.map((id) => ({ id, title: T(id), of: whole ? 4 : 4, ...(id === B ? { at: "/audiohebrew/second/" } : {}), chapters: whole ? [[1, "001-he"], [2, "002-he"], [1, "001-en"], [2, "002-en"]].map(([n, f]) => ({ n, f, seconds: LONG })) : [1, 2, 3, 4].map((n) => ({ n, seconds: LONG })), whole: { seconds: 4 * LONG, from: [0, 1, 2, 3].map((x) => x * LONG) } })) });
 const doc = (n) => ({ verses: [1, 2, 3].map((v, i) => ({ l: `${n}:${v}`, t: i * 3, p: [[i * 3, i * 3 + 1.5, "", [0, 1]], [i * 3 + 1.5, i * 3 + 3, "", [2, 3]]] })) });
 const net = { there: true, hang: null, held: [] };
-const open = async (path, o = {}) => { const c = o.c || await b.newContext({ viewport: { width: o.w || 412, height: o.h || 860 }, hasTouch: true, isMobile: true }), p = await c.newPage(), errs = [], asked = []; p.on("pageerror", (e) => errs.push(String(e.message)));
+const open = async (path, o = {}) => { const c = o.c || await b.newContext({ viewport: { width: o.w || 412, height: o.h || 860 }, hasTouch: true, isMobile: true }); if (!o.c && !o.named) await everyReading(c); const p = await c.newPage(), errs = [], asked = []; p.on("pageerror", (e) => errs.push(String(e.message)));
   p.on("request", (r) => { const u = new URL(r.url()).pathname; if (/^\/audio|listen-v1/u.test(u)) asked.push(u); });
   await p.route(/\/(audio|audiohebrew|audiomix|audiomix-verse|audiomix-book)\//u, (r) => { const u = new URL(r.request().url()).pathname; if (!net.there) return r.fulfill({ status: 404, body: "" }); const json = (d) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(d) }); if (u.endsWith("index.json")) return json(index(u.includes("-book/")));
     const m = /([\w-]+)\/(\d+|book)[\w-]*\.(json|ogg)$/u.exec(u); if (!m) return r.fulfill({ status: 404, body: "" }); if (m[3] === "json") return json(doc(Number(m[2]))); if (net.hang === m[1]) { net.held.push(r); return undefined; }
@@ -106,5 +107,7 @@ await Promise.all([
   (async () => { const at = []; for (const [w, h] of [[360, 585], [412, 700]]) { const { p, c } = await open(`/#listen=${A}-1.${B}`, { w, h }); at.push(await p.evaluate(() => { const r = document.getElementById("listen").shadowRoot, k = r.querySelector(".card").getBoundingClientRect(), l = r.querySelector(".lead b"); return { card: Math.round(k.height), see: innerHeight, list: r.querySelector(".mine .scr").clientHeight, end: k.bottom - r.querySelector(".save").getBoundingClientRect().bottom < 30, title: Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight)) }; })); await c.close(); }
     check("L17 on a phone the whole playlist, from play to Save, stands on one screen", at.every((x) => x.card <= x.see - 8 && x.list > 180 && x.end && x.title === 1), JSON.stringify(at)); })(),
 ]);
+{ const { p, c, errs } = await open(`/#listen=${A}-1.${B}&in=mix`, { named: true }); const at = await p.evaluate(() => { const L = window.__listen; return { named: document.getElementById("listen").dataset.ways, way: L.S.way }; });
+  const ways = (at.named || "").split(" "); check("L19 a reading the site does not name as made is not offered, by the list's own link either", (ways.includes("mix") ? at.way === "mix" : at.way !== "mix") && ways.includes("en") && !errs.length, JSON.stringify(at)); await c.close(); }
 { net.there = false; const { p, c, errs } = await open("/"); const gone = await p.evaluate(() => !document.getElementById("listen").getClientRects().length); check("L2b where no recording answers its place is given up, and the page raises no error", gone && !errs.length, errs[0] || ""); await c.close(); }
 await b.close(); if (srv.close) srv.close(); console.log(bad ? `${bad} FAILED` : "ALL PASS"); process.exit(bad ? 1 : 0);

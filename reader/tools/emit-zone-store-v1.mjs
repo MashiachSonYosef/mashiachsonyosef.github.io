@@ -125,6 +125,10 @@ const record = {
   base: baseArg === undefined ? (prior.base ?? null) : baseArg,
   // what the page offers at a word, in order: the sources of the subchains the meta-chain tags serving, each once (chain/meta-chain.json). The page keeps no order of its own
   serves: [...new Set(JSON.parse(readFileSync(arg("meta-chain", "../chain/meta-chain.json"), "utf8")).order.filter((c) => c.status === "serving").map((c) => c.source))],
+  // the recordings the players may play: the ones the meta-chain names, each piece of them settled to what is served (tools/audio-chain-v1.mjs)
+  ...((m) => (m.audio ? { heard: m.audio.recordings.filter((r) => r.status === "serving").map((r) => r.recording) } : {}))(JSON.parse(readFileSync(arg("meta-chain", "../chain/meta-chain.json"), "utf8"))),
+  // whose English a reader may pick, in the meta-chain's order: the source its first serving subchain is of, by the word, and each that is offered, by its own unit. The page keeps no list of its own
+  editions: ((m) => { const under = (s) => JSON.parse(readFileSync(join(dirname(arg("meta-chain", "../chain/meta-chain.json")), "sources", s, "license.json"), "utf8")).license, first = m.order.find((c) => c.status === "serving"); return [first, ...m.order.filter((c) => c.status === "offered")].sort((a, b) => (b.source === m.opens) - (a.source === m.opens)).map((c) => ({ source: c.source, unit: c.unit || "word", name: m.sources[c.source].name, short: m.sources[c.source].name.split(" ")[0], license: under(c.source).name, ...(c.source === (m.opens || first.source) ? { opens: true } : {}), ...(c.unit === "verse" ? { data: c.subchain.replace(/-1$/u, "-v1"), works: readdirSync(join(dirname(arg("meta-chain", "../chain/meta-chain.json")), c.subchain)).filter((f) => f.endsWith(".tsv.gz")).map((f) => f.slice(0, -7)).sort() } : {}) })); })(JSON.parse(readFileSync(arg("meta-chain", "../chain/meta-chain.json"), "utf8"))),
 };
 if (heldNames.length) {
   const heldBody = JSON.stringify({

@@ -21,7 +21,7 @@ import { CHAINS, sha } from "./step-lines-lib-v1.mjs";
 
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : null; }, VERIFY = process.argv.includes("--verify"), TAHOT = arg("tahot"), faults = [];
 const legend = (key) => { const p = join("data", "legends", `${key}.json`), b = readFileSync(p); return { file: `reader/${p}`, sha256: sha(b), says: JSON.parse(b).the_dictionary_itself }; };
-const STEP = legend("stepbible_tahot_aligned_translation"), MACULA = legend("macula_hebrew_cherith_surface_english_2022"), HEAD = `the head of «${STEP_FILES[0][0]}»`;
+const STEP = legend("stepbible_tahot_aligned_translation"), MACULA = legend("macula_hebrew_cherith_surface_english_2022"), BEREAN = legend("berean_standard_bible"), HEAD = `the head of «${STEP_FILES[0][0]}»`;
 const OWNER = "the owner, 27 December 2026, from STEP's own page";
 const OWNER_LICENSE = "the owner, 27 December 2026: «we are non commercial making no changes»";
 const SOURCES = {
@@ -35,6 +35,7 @@ const SOURCES = {
       { sign: "[]", in: ["step-verse-1"], does: "is printed as it stands", words: STEP.says.square_brackets, from: HEAD },
       { sign: "/", in: ["step-reader-1", "step-reader-2", "step-reader-3"], does: "divides one reading from the next, in STEP's order", from: OWNER },
       { sign: ";", in: ["the card of STEP's reader"], does: "divides one part of the card from the next", from: OWNER }], legend: STEP },
+  berean: { license: { name: "Public domain", may_be_shown: true, words: BEREAN.says.the_license, from: "the head of bsb.txt; the terms page of berean.bible, 28 December 2026" }, rules: [{ sign: "a verse", in: ["berean-1"], does: "is served whole, as bsb.txt has it; it is divided only where the Berean's own tables mark that the Hebrew's next verse begins", from: "bsb_tables.tsv" }], legend: BEREAN },
   macula: { license: { name: "CC BY 4.0", may_be_shown: true, from: "LICENSE.md of macula-hebrew, as the legend quotes it" }, rules: [], legend: MACULA },
 };
 if (TAHOT) { const flat = (t) => t.replace(/\s+/gu, " "), head = flat(readFileSync(join(TAHOT, STEP_FILES[0][0]), "utf8").slice(0, 60000)); for (const w of [...SOURCES.step.license.words, ...SOURCES.step.rules.map((r) => r.words).filter(Boolean)]) for (const part of w.split(/(?<=\.)\s/u)) if (!head.includes(flat(part).trim())) faults.push(`not in STEP's own file: «${part}»`); }

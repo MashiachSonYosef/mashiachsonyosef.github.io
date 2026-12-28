@@ -6,7 +6,7 @@ of writing, so this file cannot drift the way a hand-written one does.
 
 Read on 2026-12-27.
 
-**220 rules declared · 204 named by a check · 16 unguarded.**
+**223 rules declared · 206 named by a check · 17 unguarded.**
 **6 published artifacts · 6 with a build step · 0 without.**
 
 ## The rules
@@ -18,8 +18,10 @@ whoever is working remembers it, and stops holding the moment they do not.
 |---|---|---|
 | `apparatus-baseline-rule-v1-arithmetic-over-positions-cannot-see-a-label-that-is-gone` | tools/emit-apparatus-baseline-v1.mjs | check-apparatus-not-stripped-v1 |
 | `attachment-authorship-rule-v1-the-placement-is-ours-and-says-so` | tools/generate-attachment-map-v2.mjs, zone.html | check-whose-claim-v1 |
+| `audio-chain-rule-v1-the-meta-chain-hands-the-words-to-the-voices-and-each-piece-of-sound-settles-back-to-it-or-is-said-again` | tools/audio-chain-v1.mjs | **UNGUARDED** |
 | `audit-calls-landing-rule-v1-each-call-lands-as-its-landing-says-rows-through-the-row-strikes-tool-a-rule-under-its-own-id-or-held-with-the-reason` | tools/check-audit-calls-v1.mjs | check-audit-calls-v1, check-same-product-v1 |
 | `audit-calls-rule-v1-a-call-lands-as-its-list-names-each-row-and-the-record-says-where-each-row-went` | tools/emit-call5-rekey-map-v1.mjs | check-audit-calls-v1 |
+| `berean-rule-v1-a-translation-is-served-by-the-verse-whole-as-its-own-file-has-it-and-laid-on-our-hebrew-by-the-hebrew-it-translates` | tools/berean-v1.mjs | check-editions-v1 |
 | `blob-every-rule-v1-every-word-with-a-plus-wears-a-blob-piece-for-piece` | tools/check-blob-every-v1.mjs | check-blob-every-v1 |
 | `blob-precision-rule-v1-a-blob-is-cut-to-the-ink-and-split-where-the-word-divides` | zone.html | check-blob-precision-v1 |
 | `book-order-rule-v1-the-door-files-the-books-in-the-order-the-record-names` | tools/build-front-door-v1.mjs | **UNGUARDED** |
@@ -54,6 +56,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `doc-currency-rule-v1-an-undated-document-names-only-what-is-here` | tools/check-docs-name-what-is-here-v1.mjs | check-docs-name-what-is-here-v1 |
 | `door-filing-rule-v1-the-door-files-the-thirty-nine` | tools/door-filing-v1.mjs | **UNGUARDED** |
 | `edition-serve-rule-v1-the-edition-is-the-text-the-door-is-the-rights` | tools/serve-edition-v1.mjs | check-edition-serve-v1 |
+| `editions-rule-v1-each-word-of-the-hebrew-is-covered-by-one-english-the-readers-pick-first-and-an-edition-is-never-cut-below-its-own-unit` | zone.html | check-editions-v1 |
 | `entry-by-lemma-rule-v1-where-step-gives-a-word-no-tag-the-place-takes-the-entries-of-the-rows-headed-by-maculas-lemma` | tools/entry-gate-v1.mjs, tools/project-lattice-v13-v1.mjs, zone.html | check-entry-gate-v1 |
 | `entry-gate-rule-v1-a-row-of-another-entry-than-the-words-is-withheld-and-a-row-of-its-own-entry-stands-whatever-its-points` | tools/apply-row-entries-v1.mjs, tools/entry-gate-v1.mjs, tools/pointing-grade-v1.mjs, tools/project-lattice-v13-v1.mjs, zone.html | check-entry-gate-v1, check-pointing-grade-v1, check-same-product-v1 |
 | `exact-k-rule-frame-38-rule-7-maqaf-preserved` | tools/k-normalization-v1.mjs | check-k-maqaf-preserved-v2 |
@@ -188,7 +191,7 @@ whoever is working remembers it, and stops holding the moment they do not.
 | `span-order-rule-v1-a-span-row-is-ordered-as-every-row-is-the-tier-before-1940-the-year-then-the-rank` | zone.html | check-span-grade-v1, check-span-store-v1 |
 | `span-slice-rule-v1-compspan-template-exact-key` | tools/span-slice-v1.mjs | check-record-pinned-v1, check-usable-card-v1 |
 | `spelling-bridge-rule-v1-where-our-text-spells-a-word-otherwise-and-step-names-our-spelling-the-place-reads-steps-own-words-for-it-cut-on-our-letters` | tools/apply-spelling-bridge-v1.mjs, tools/spelling-bridge-v1.mjs | check-spelling-bridge-v1, check-same-product-v1 |
-| `spoken-order-rule-v1-an-owners-word-is-said-before-the-thing-and-after-what-step-writes-in-front-of-it` | tools/bake-object-her-v1.mjs, tools/round-v1.sh, zone.html | check-spoken-order-v1 |
+| `spoken-order-rule-v2-our-english-is-steps-line-in-steps-order-and-nothing-in-it-is-moved` | zone.html | check-spoken-order-v2 |
 | `stem-family-rule-v2-a-reading-of-another-stem-is-one-whose-stems-share-no-family-with-the-words` | tools/stem-family-v1.mjs, tools/project-lattice-v13-v1.mjs, zone.html | check-pointing-gate-v1 |
 | `stems-carried-rule-v1-a-key-carries-its-rows-stems-only-where-a-card-of-the-book-can-ask-them` | tools/stems-carried-v1.mjs, tools/project-lattice-v13-v1.mjs | check-stems-carried-v1, check-stems-extension-v1 |
 | `stems-extension-rule-v1-three-more-dictionaries-name-their-stems-as-the-owner-set-their-branches-and-a-row-beside-the-store-is-asked-its-stem-too` | tools/stems-extension-v1.mjs, zone.html | check-stems-extension-v1 |
@@ -253,7 +256,7 @@ machine it was made on is gone, so is the ability to make it again.
 
 ## Stages
 
-The build files (`build.sh`, `tools/round-v1.sh`) call 58 of the 215 tools that are not checks.
+The build files (`build.sh`, `tools/round-v1.sh`) call 57 of the 216 tools that are not checks.
 
 Not called by any build stage:
 
@@ -272,6 +275,7 @@ Not called by any build stage:
 - `tools/apply-span-grade-v1.mjs`
 - `tools/apply-span-ledger-v1.mjs`
 - `tools/apply-ubs-collocations-v1.mjs`
+- `tools/audio-chain-v1.mjs`
 - `tools/bake-blank-ledger-v1.mjs`
 - `tools/bake-dictionary-store-v1.mjs`
 - `tools/bake-form-of-pills-v1.mjs`
@@ -283,6 +287,7 @@ Not called by any build stage:
 - `tools/bake-span-store-v2.mjs`
 - `tools/bake-step-tag-places-v1.mjs`
 - `tools/bake-strongs-hedges-v1.mjs`
+- `tools/berean-v1.mjs`
 - `tools/bookword-measure-v1.mjs`
 - `tools/build-commentary-sidecar-v2.mjs`
 - `tools/build-demonstrations-v1.mjs`
