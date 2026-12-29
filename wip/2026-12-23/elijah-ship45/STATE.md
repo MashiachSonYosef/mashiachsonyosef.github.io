@@ -486,3 +486,7 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 29 Dec 12:30: audioberean 3071234 up (names + oy). Ship 70 stopped only by check-listen L5: a tap ~160 ms after a drag is sometimes not given a click by Chromium (0 of 63 at 400 ms); check now waits 400. v76/go2.sh running.
 
 29 Dec 12:35: SHIP 70 LIVE: main 9d61dba74d46cc6b773ff1492d58eddafa64ace9, gh-pages a613b38f6d, meta-chain 7. NEXT: STEP English + three mixes with the oy sound and names, ONCE, after the names list from Moses (so the mixes are made one time, ~a day); Berean second pass with that list too (be/again.py reads be/names-said.json and re-says only what changes).
+
+29 Dec 18:20: MOSES v258 in (ISBE sounds). be/isbe.py -> be/names-said.json (1,562 names; first list kept names-said-1.json). Berean second pass running ×4 detached (4,653 lines), logs be/again2-?.log. Markers same files, done when no again.py running. Then v76/go.sh pattern (Ship 71, base 9d61dba74d). STEP next: see below.
+
+29 Dec 18:35: voice/step/q.sh detached: waits for be/again.py, then step/again.py x4 (10,400 STEP phrases, ~13 h sound, also openings «Esther, from the STEP Bible. Chapter 1.»/«Esther, Chapter 2.»), log step/done.log. THEN mixes: mix/verse.py, mix/book.py from au/ah (openings follow au), word mix: read_mix.py with handed() + new openings; publish all; audio-chain etc; one ship.
