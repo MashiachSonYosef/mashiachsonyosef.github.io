@@ -464,3 +464,11 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 28 Dec 20:45: Berean whole, all settled (592,932), audioberean 0a25e24 up (39 books, 52.1 h). Found and fixed: the Berean/STEP row pushed the playlist past one phone screen, home reserve 55 px short; check-listen L20 added. s62 amended, checks then v72/push.sh (logs v72/checks.log, push.log).
 
 28 Dec 20:43: SHIP 67 pushed: main bba853bb52, gh-pages 2f20da96be, gate MATCHED, 18 checks. Next ship base = bba853bb52975e75f9fe33e48dbc2b84dc971983.
+
+29 Dec 02:20: Ship 68: player head and phone screen say "Esther Chapter 1" / "Berean Reader" (listen-v1.js READER, zone.html tell). v73/go.sh = round, commit, 18 checks, push. check-listen L5 tripped 2 of 5 runs under load; 0 of 64 repeated alone.
+
+29 Dec 02:22: OWNER: every Berean chapter opens with its book («Esther, Chapter 2.»), chapter 1 with «Esther, from the Berean Standard Bible. Chapter 1.» voice/be/names.py <i> <n> does it (opening spliced, verses untouched, originals openings+times in be/open/). Then be/publish.py, settle, push audioberean, Ship 69. On page: Psalms → maybe "Psalm 23" in player head.
+
+29 Dec 02:30: v74/go.sh (Ship 69) = openings + edit.py (Psalm N in the head; queue drops under its bar, buttons between hidden while open). Run it when Ship 68 (task bv9g457gk) is live and 929 openings exist.
+
+29 Dec 02:40: SHIP 68 pushed (main 0e45b55cd4; heading). v74/go.sh running for Ship 69 (task bva05hotg).
