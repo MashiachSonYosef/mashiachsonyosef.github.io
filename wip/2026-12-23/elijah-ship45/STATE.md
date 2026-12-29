@@ -472,3 +472,7 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 29 Dec 02:30: v74/go.sh (Ship 69) = openings + edit.py (Psalm N in the head; queue drops under its bar, buttons between hidden while open). Run it when Ship 68 (task bv9g457gk) is live and 929 openings exist.
 
 29 Dec 02:40: SHIP 68 pushed (main 0e45b55cd4; heading). v74/go.sh running for Ship 69 (task bva05hotg).
+
+29 Dec 04:06: Ship 68 LIVE + checked. Ship 69 first try stopped by check-meta-chain G9: go.sh lacked step-verse-v1 (writes the audio index fingerprint into meta-chain). audioberean a3729b8 up with the openings (settled). v74/go2.sh carries on. FUTURE SHIPS: any audio change needs audio-chain, step-verse, version, zone-store in that order.
+
+29 Dec 04:20: SHIP 69 pushed: main 10ff5af19e09335e0faa671813452700b6b8fda3, gh-pages 5351f8ab13, meta-chain version 6, MATCHED. Next base = 10ff5af19e.
