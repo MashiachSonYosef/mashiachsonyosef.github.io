@@ -476,3 +476,5 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 29 Dec 04:06: Ship 68 LIVE + checked. Ship 69 first try stopped by check-meta-chain G9: go.sh lacked step-verse-v1 (writes the audio index fingerprint into meta-chain). audioberean a3729b8 up with the openings (settled). v74/go2.sh carries on. FUTURE SHIPS: any audio change needs audio-chain, step-verse, version, zone-store in that order.
 
 29 Dec 04:20: SHIP 69 pushed: main 10ff5af19e09335e0faa671813452700b6b8fda3, gh-pages 5351f8ab13, meta-chain version 6, MATCHED. Next base = 10ff5af19e.
+
+29 Dec 09:55: OWNER HEARD: she says "boy" off (I Samuel). Cause: espeak gives two signs for the oy sound, Kokoro was taught one (Y). Clips v75/boy-1-now, boy-2-new sent; await their pick. ALSO FOUND (mine): names guessed from spelling: Boaz=bohz, Esau, Leah, Zechariah, Elimelech, Obed; Berean says Job like work (read_be.py lacks the Jobe rule STEP has). 2,818 names, 29,210 times; ~2,487 oi/oy words. One re-reading of the pieces that have them would fix both; needs a source for names (ISBE 1915 public domain, via Moses). STEP and its mixes share it. Nothing re-recorded yet.
