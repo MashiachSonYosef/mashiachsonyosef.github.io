@@ -494,3 +494,13 @@ PLAN: meta-chain `opens: berean`; the page's rest state = the Berean; checks and
 29 Dec 18:15: voice/step/mixes.sh detached (waits STEP done, then bk/mv/mb/mw; log step/mixes.log, ends ALL MADE). Berean done -> v77/go.sh (Ship 71).
 
 29 Dec 21:03: SHIP 71 pushed: main 32f6744f960c77669840b9d665880ec202089af3, gh-pages 64b910efed, meta-chain 8, audioberean deb4454. NEXT ship base that. STEP reading in progress.
+
+29 Dec 23:10: v78/go.sh (Ship 72: STEP + mixes) ready; run when step/mixes.log says ALL MADE.
+
+30 Dec 01:00: STEP held 0 off; bk/mv/mb 39 each; word mix running (~1.5 h). Freed be/said/*.flac. v78/go.sh next.
+
+30 Dec 01:50: room ran low; mixes.sh stopped, voice/step/word.sh (book at a time, log step/word.log) finishes the word mix. audio, audiomix-verse, audiomix-book clones ALREADY LAID with the new files (not pushed). Then v78/go.sh.
+
+30 Dec: ALL MADE. v78/go.sh (Ship 72) running.
+
+30 Dec 04:17: SHIP 72 pushed: main 054f5af869ad8cf435824e83bd9f2b7133ff3f0d, gh-pages bc5ff6e6c5, meta-chain 9; audio f8c1196, audiohebrew 9d21ecc, audiomix c6596f0, -verse fb7e674, -book a0d4c58, audioberean deb4454: ALL RECORDINGS FINAL. Nothing recording.
