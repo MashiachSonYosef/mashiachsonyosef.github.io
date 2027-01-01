@@ -18,3 +18,9 @@
   Recordings live: audioberean d7b3a2f, audiohebrew 91fdcbe, audio b58bfe8, audiomix-verse 2109419, audiomix-book f417583, audiomix 9047114.
   Waiting on: the owner trying the next book with the phone locked. Their video agent should fetch sound and times again together (times moved).
   Left alone: "increase" as a verb stressed like the noun in about 23 Berean places.
+- 1 Jan, later: OWNER agreed to the Hebrew and Berean mix («agree thats a no brainer don't forget to apply all the perfections to speech you worked on, i'll be reviewing again on monday when i'm back in the office»): to be live by Monday 4 January.
+  voice/bemix.py joins all 39 books from audiohebrew and audioberean packet for packet (110.6 h, about 1.1 GB, both at their published quality), so every corrected line is in it. voice/mixbe/<book>/ holds book.ogg, chapters, .one (its index entry).
+  heldbemix.py listens back to every line (log heldbemix.log). Joined verses: I Chronicles 12:5, I Kings 22:44, I Samuel 21:1 with 21:2, Psalms 51:2 52:2 54:2 60:2; Joshua 21:36-37 she reads alone.
+  NEXT: a new repository audiomix-berean (about 800 MB), the rest in audioberean/mix/ by the index's «at» (GitHub's 1 GB a site); then the way «bever» in listen-v1.js, zone.html, audio-chain, meta-chain, the home page; checks; ship.
+  Player: with the Berean chosen, Hebrew and English both on = this mix, verse by verse; no new button.
+- OWNER asked what expands the site next, MACULA with the STEP cards? Found: MACULA's English is on the cards already; not used: its Greek from the Septuagint (375k parts), who «he», «her» and the verbs point to (42.8k + 51.8k places), who does what (69k). Proposed as next after the mix.
