@@ -12,3 +12,4 @@
   21:35 are right), tear (down, away, off) said like a teardrop, bows down like a bow, present (verb), read (past), use, separate, wind (Isaiah 26:18), close (Jeremiah 13:21). Half the
   lines did not line up in that count, so there are more. Same voice in STEP and the mixes.
 - PLAN, waiting on the owner's word to set the workshop up again: re-say only those lines and set them into the published files without re-encoding the rest (cut at the pauses).
+- 1 Jan: player fix LIVE (main c4a360f4d9, gh-pages 656d53afd0). Voice workshop kept in wip/voice-workshop. voice/run.sh reading and laying (log voice/run.log, ends ALL DONE), then scratch/site.sh (settle, up.sh, commit, push.sh).

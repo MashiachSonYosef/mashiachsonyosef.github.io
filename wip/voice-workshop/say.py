@@ -22,7 +22,7 @@ def voiced(h,who):
     else: f=int(.01*SR)
     r=np.linspace(0,1,f,dtype=np.float32); a[:f]*=r; a[-f:]*=r[::-1]; return a
 if __name__=='__main__':
-    F=json.load(open('fix.json')); i,n=int(sys.argv[1]),int(sys.argv[2])
+    i,n=int(sys.argv[1]),int(sys.argv[2]); F=json.load(open('fix.json')) if len(sys.argv)<4 else [{**f,'who':'word','j':f['i']} for f in json.load(open('wfix.json'))]   # (a third word: the word mix's pieces)
     for f in F[i::n]:
         p=f"new/{f['who']}/{f['b']}-{f['l'].replace(':','.')}-{f['j']}"; os.makedirs(os.path.dirname(p),exist_ok=True)
         if os.path.exists(p+'.npy'): continue

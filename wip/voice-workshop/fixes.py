@@ -17,7 +17,7 @@ for who,d in(('be','be/text'),('en','text')):
 import phonemizer
 print(len(X)); O=[]; odd=collections.Counter()
 Q=phonemizer.phonemize([T.normalize_text(x[4]) for x in X],'en-us',preserve_punctuation=True,with_stress=True); Z='a-zɑæɐəɚɛɜɪᵻɔʊʌθðʃʒŋɡɹɾː'
-import collections; json.dump(W,open('w.json','w'),ensure_ascii=False); F=[]; seen=collections.Counter(); odd=[]
+import collections; json.dump(W,open('w.json','w'),ensure_ascii=False); F=[]; TR=[]; seen=collections.Counter(); odd=[]
 for x,q in zip(X,Q):
     ch=[]
     for w in WORDS:
@@ -26,11 +26,14 @@ for x,q in zip(X,Q):
         M=list(re.finditer(rf'(?<![{Z}ˈˌ])[ˈˌ]?(?:{W[w]})(?![{Z}])',q)); okk=len(A)==len(M)
         for k,a in enumerate(A):
             s=want(w,x[0],x[1],x[2],k,x[4][:a],x[4][a:].replace(x[4][a:a+len(w)],w,1),None)
-            if s is None: continue
+            if s is None:
+                if okk and x[0]=='en': TR.append([x[1],x[2],x[3],w,k,M[k][0]])
+                continue
+            if x[0]=='en': TR.append([x[1],x[2],x[3],w,k,s])
             if not okk: odd.append((w,)+x); continue
             m=M[k]; n=m[0]
             if n.replace('ˌ','ˈ')!=s.replace('ˌ','ˈ') and not (not re.search('[ˈˌ]',n) and n==s.replace('ˈ','').replace('ˌ','')) : ch.append((w,k,n,s,x[4][max(0,a-26):a+24]))
             seen[(x[0],w,'kept' if not ch or ch[-1][:2]!=(w,k) else 'changed')]+=1
     if ch: F.append({'who':x[0],'b':x[1],'l':x[2],'j':x[3],'t':x[4],'ch':ch})
-json.dump(F,open('fix.json','w'),ensure_ascii=False); print('lines',collections.Counter(f['who'] for f in F),'odd',len(odd),[(o[0],o[2],o[3]) for o in odd][:20])
+json.dump(F,open('fix.json','w'),ensure_ascii=False); json.dump(TR,open('truth.json','w'),ensure_ascii=False); print('lines',collections.Counter(f['who'] for f in F),'odd',len(odd),[(o[0],o[2],o[3]) for o in odd][:20])
 print({k:v for k,v in sorted(seen.items()) if k[2]=='changed'})
