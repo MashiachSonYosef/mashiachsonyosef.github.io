@@ -14,3 +14,7 @@
 - PLAN, waiting on the owner's word to set the workshop up again: re-say only those lines and set them into the published files without re-encoding the rest (cut at the pauses).
 - 1 Jan: player fix LIVE (main c4a360f4d9, gh-pages 656d53afd0). Voice workshop kept in wip/voice-workshop. voice/run.sh reading and laying (log voice/run.log, ends ALL DONE), then scratch/site.sh (settle, up.sh, commit, push.sh).
 - OWNER, 1 Jan: «push it all live when shes done» = go for the whole ship; then.sh does it.
+- 1 Jan 03:30 UTC: ALL LIVE. main 8033642544, gh-pages eccee1c53b, meta-chain version 10, 18 checks passed, gate MATCHED, live check passed. 397 Berean lines, 299 STEP phrases, 271 word pieces said again and set in place; 166 books held, 0 off.
+  Recordings live: audioberean d7b3a2f, audiohebrew 91fdcbe, audio b58bfe8, audiomix-verse 2109419, audiomix-book f417583, audiomix 9047114.
+  Waiting on: the owner trying the next book with the phone locked. Their video agent should fetch sound and times again together (times moved).
+  Left alone: "increase" as a verb stressed like the noun in about 23 Berean places.
