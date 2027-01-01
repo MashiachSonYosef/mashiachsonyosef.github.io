@@ -13,3 +13,4 @@
   lines did not line up in that count, so there are more. Same voice in STEP and the mixes.
 - PLAN, waiting on the owner's word to set the workshop up again: re-say only those lines and set them into the published files without re-encoding the rest (cut at the pauses).
 - 1 Jan: player fix LIVE (main c4a360f4d9, gh-pages 656d53afd0). Voice workshop kept in wip/voice-workshop. voice/run.sh reading and laying (log voice/run.log, ends ALL DONE), then scratch/site.sh (settle, up.sh, commit, push.sh).
+- OWNER, 1 Jan: «push it all live when shes done» = go for the whole ship; then.sh does it.
