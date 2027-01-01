@@ -39,7 +39,7 @@ def book(b):
             end=e+mv+start
         hi={v['l']:i for i,v in enumerate(hv)}
         for g,l in m:
-            say('he',hv,ha,H['seconds'],hi[g[0]['l']],hi[g[-1]['l']],NEXT,'he'); i=next(i for i,v in enumerate(bv) if v['l']==l); say('be',bv,ba,B['seconds'],i,i,TURN,'en')
+            say('he',hv,ha,H['seconds'],hi[g[0]['l']],hi[g[-1]['l']],NEXT,'he'); i=next(i for i,v in enumerate(bv) if v['l']==l); say('be',bv,ba,B['seconds'],i,i,TURN,'be')
         for i in range(len(V)-1,-1,-1):
             if V[i]['t'] is None: V[i]['t']=V[i+1]['t'] if i+1<len(V) else V[i-1]['t']
         quiet(.8); docs.append((n,V,start))
